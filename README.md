@@ -1,8 +1,29 @@
-# Moja Praca 2.2
+# Moja Praca 2.4
 
-## Aktualizacja z 2.1
+## Aktualizacja z 2.1, 2.2 lub 2.3
 
-Najpierw pobierz kopię zapasową w starej aplikacji. Wgraj wszystkie rozpakowane pliki do tego samego katalogu co dotychczasowy index.html, na tej samej gałęzi. Zachowaj adres i ikonę aplikacji. Nie przesyłaj kopii JSON do repozytorium. Po publikacji uruchom aplikację z internetem, zamknij ją i otwórz ponownie. W ustawieniach na dole zobaczysz numer 2.2. Aplikacja używa tej samej bazy co 2.1 i przyjmuje kopie z 2.1.
+Najpierw pobierz kopię zapasową w starej aplikacji i zachowaj ją w Plikach. Wgraj wszystkie rozpakowane pliki do tego samego katalogu co dotychczasowy index.html, na tej samej gałęzi. Zachowaj adres i ikonę aplikacji. Nie przesyłaj kopii JSON do repozytorium. Po publikacji uruchom aplikację z internetem, poczekaj na pobranie nowych plików, zamknij ją i otwórz ponownie. Po dotknięciu dzwonka sprawdź numer 2.4. Jeśli nadal widzisz starszą wersję, ponów otwarcie po zakończeniu publikacji. Nie czyść danych witryny.
+
+## Dzwonek → Kopie i odzyskiwanie
+
+- Zachowana jest baza z 2.1, 2.2 i 2.3. Przy pierwszym odczycie istniejących danych aplikacja tworzy punkt przywracania „Start 2.4”. Przed każdą zmianą wpisów lub wyglądu zapisuje poprzedni stan. Pamięta pięć takich stanów. Cofnięcie ostatniego usunięcia przywraca tylko ten wpis. Przywracanie pełnego stanu i import z pliku zastępują historię i wygląd.
+- Lokalne kopie dzielą pamięć aplikacji. Jeśli iPhone ją usunie, znikną razem z historią. Wybierz Pobierz kopię JSON, zapisz plik w iCloud Drive i dopiero po sprawdzeniu pliku potwierdź zapis w aplikacji. Baner przypomni o kolejnym zapisie domyślnie po tygodniu. Aplikacja nie ma dostępu do zawartości iCloud. Eksport obejmuje wpisy, stawkę i wygląd wraz ze zdjęciem, bez poprzednich stanów i ustawień przypomnień.
+- W ustawieniach wyglądu wybierz Wczytaj kopię, aby zaimportować plik z wersji 2.1, 2.2, 2.3 lub 2.4.
+
+## Dzwonek → Przypomnienie o godzinach
+
+1. Wybierz dni i godzinę. Zapisz przypomnienie. W aplikacji pojawi się ono po tej godzinie, gdy brakuje zmiany rozpoczynającej się dzisiaj.
+2. Aby otrzymywać powiadomienia po zamknięciu aplikacji, wybierz Pobierz alert do Kalendarza. Otwórz plik .ics i dodaj wydarzenie do prywatnego kalendarza. Jeśli iPhone wyświetla sam podgląd, wyślij plik do siebie i otwórz załącznik w Mail. Plik zawiera termin i tekst przypomnienia, bez zarobków.
+3. Sprawdź cykliczność oraz alert w chwili rozpoczęcia wydarzenia. Zezwól Kalendarzowi na powiadomienia. Jeśli import nie zachował alertu, ustaw go w wydarzeniu ręcznie. Kalendarz działa niezależnie od aplikacji, również po dodaniu godzin. Aby zmienić termin lub wyłączyć alert, edytuj albo usuń serię w Kalendarzu. Nie importuj jej wielokrotnie.
+
+## Dzwonek → Widżet na iPhone’a
+
+Możesz użyć systemowego widżetu Kalendarza do nadchodzących wydarzeń. Opcjonalny widżet podsumowania wymaga aplikacji Scriptable na iPhonie.
+
+1. W sekcji Pierwsza instalacja skopiuj kod. W Scriptable utwórz nowy skrypt przyciskiem +, wklej kod, nazwij go Moja Praca i zapisz.
+2. W Mojej Pracy wybierz miesiąc. Otwórz ponownie panel widżetu i skopiuj dane. Domyślnie zarobki są ukryte. Zawartość schowka obejmuje tylko miesiąc, godziny, datę odświeżenia i opcjonalną kwotę.
+3. Uruchom skrypt w Scriptable i wybierz Wklej podsumowanie. Jeśli pojawi się pytanie, zezwól na wklejenie. Podsumowanie jest zapisywane lokalnie w Scriptable.
+4. Na ekranie początkowym dodaj mały widżet Scriptable. Przytrzymaj go, wybierz edycję i wskaż zapisany skrypt. Aby uaktualnić dane lub ukryć poprzednio wyświetlaną kwotę, powtórz kroki 2–3. System sam ustala moment odświeżenia. Sprawdzaj datę na dole widżetu.
 
 ## Personalizacja
 
@@ -10,7 +31,7 @@ Dotknij suwaków w górnym prawym rogu. Wybierz ilustrację, a potem czcionkę i
 
 Własne zdjęcie jest kadrowane do szerokiego paska. Suwak zmienia pionowe położenie kadru. Ostatnie zdjęcie pozostaje w pamięci na tym urządzeniu i w kopii JSON również po zmianie motywu. Możesz je zastąpić innym. Motywy graficzne nie są oficjalnymi produktami marek.
 
-Czcionki Nunito, Montserrat, Lora i Roboto Condensed działają offline. Licencje w pliku style.css.
+Czcionka systemowa i 15 dołączonych czcionek działają offline. Licencje w pliku style.css.
 
 
 ## Uruchomienie na iPhonie
@@ -23,10 +44,10 @@ Czcionki Nunito, Montserrat, Lora i Roboto Condensed działają offline. Licencj
 ## Korzystanie
 
 - Strzałki zmieniają miesiąc. Dzisiaj wraca do bieżącej daty. Kropka oznacza pracę, obrys oznacza dzisiaj. Wybierz dzień i dodaj zmianę. Dotknij wpisu, aby go zmienić lub usunąć.
-- Podaj stawkę na rękę i napiwki gotówkowe. Suma u góry obejmuje obie kwoty. Nowa zmiana podpowiada ostatnio dodaną stawkę. Wcześniejsze wpisy zachowują własne stawki.
+- Podaj stawkę na rękę i napiwki gotówkowe. Kwota na rękę obejmuje tylko wynagrodzenie za godziny. Napiwki widać osobno. Po aktualizacji odśwież dane widżetu, aby zastąpić poprzednią kwotę. Nowa zmiana podpowiada ostatnio dodaną stawkę. Wcześniejsze wpisy zachowują własne stawki.
 - Wcześniejsza godzina końca oznacza kolejny dzień. Zmiana trwa krócej niż dobę. Aplikacja liczy wpisane godziny zegarowe bez korekty czasu letniego i zimowego. W razie potrzeby skoryguj godziny ręcznie. Płaca jest zaokrąglana do groszy dla całej zmiany, a po północy pozostała kwota trafia do kolejnego dnia. Napiwki przypadają na dzień rozpoczęcia. Edycja i usuwanie obejmują całą zmianę.
 - W prawym górnym rogu ustaw wygląd i wybierz Zapisz wygląd. Tam też pobierzesz kopię wszystkich miesięcy i ustawień.
 
 ## Bezpieczeństwo danych
 
-Zapis jest lokalny w IndexedDB. Brak konta i synchronizacji. Safari i aplikacja z ikony mogą używać osobnych magazynów. Zmiana adresu, wyczyszczenie danych, usunięcie aplikacji albo zwolnienie pamięci przez system może spowodować utratę dostępu do wpisów. Regularnie pobieraj kopię JSON do iCloud Drive, zwłaszcza przed aktualizacją. Wczytanie kopii v2.1 lub v2.2 zastępuje całą historię oraz wygląd po potwierdzeniu. Zachowaj najpierw aktualną kopię. Plik zawiera zarobki w postaci jawnej.
+Zapis jest lokalny w IndexedDB. Brak konta i synchronizacji. Safari i aplikacja z ikony mogą używać osobnych magazynów. Zmiana adresu, wyczyszczenie danych, usunięcie aplikacji albo zwolnienie pamięci przez system może spowodować utratę dostępu do wpisów. Regularnie pobieraj kopię JSON do iCloud Drive, zwłaszcza przed aktualizacją. Wczytanie kopii v2.1, v2.2, v2.3 lub v2.4 zastępuje całą historię oraz wygląd po potwierdzeniu. Zachowaj najpierw aktualną kopię. Plik zawiera zarobki w postaci jawnej.

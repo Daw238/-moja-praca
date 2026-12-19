@@ -3,13 +3,13 @@
 <title>Moja Praca</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="180.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="style.css">
 <body><main>
-<header><img src="180.png" width="36" alt=""><b>Moja Praca</b><button id="options" aria-label="Ustawienia"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></header>
+<header><img src="180.png" width="36" alt=""><b>Moja Praca</b><button id="bell" disabled aria-label="Przypomnienia, kopie i widżet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM10 21h4"/></svg></button><button id="options" aria-label="Ustawienia"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></header>
 <p id="alert" role="alert" hidden></p>
-<nav><button id="prev" aria-label="Poprzedni miesiąc">‹</button><button id="month"></button><button id="next" aria-label="Następny miesiąc">›</button></nav>
-<section id="hero"><div class="art" aria-hidden="true"></div><small>ŁĄCZNIE NA RĘKĘ</small><strong id="total"></strong><div id="metrics"></div></section>
+<div id="notices" role="status"></div><nav><button id="prev" aria-label="Poprzedni miesiąc">‹</button><button id="month"></button><button id="next" aria-label="Następny miesiąc">›</button></nav>
+<section id="hero"><div class="art" aria-hidden="true"></div><small>NA RĘKĘ · BEZ NAPIWKÓW</small><strong id="total"></strong><div id="metrics"></div></section>
 <section><div class="row"><b>Kalendarz</b><button id="today">Dzisiaj</button></div><div id="grid"></div></section>
 <div class="row"><b id="day"></b><span id="daily"></span></div>
-<div id="items"></div>
+<div id="dailyPay" hidden></div><div id="items"></div>
 <footer><button class="primary" id="add">＋ Dodaj zmianę</button></footer>
 </main>
 <dialog id="edit"><form id="form"><div class="row"><b id="title"></b><button type="button" class="close" aria-label="Zamknij">×</button></div>
@@ -18,15 +18,38 @@
 <div class="pair"><label>Stawka netto (zł/h)<input inputmode="decimal" id="rate" required placeholder="0,00"></label><label>Napiwki (zł)<input inputmode="decimal" id="tip" placeholder="0,00"></label></div>
 <p id="calc"></p><button class="primary">Zapisz zmianę</button><button type="button" id="remove">Usuń zmianę</button></form></dialog>
 <dialog id="prefs"><div class="row"><b>Wygląd i dane</b><button class="close" aria-label="Zamknij">×</button></div>
-<label>Motyw graficzny<select id="art"><option>Bez ilustracji</option><option>Kokardki · styl Hello Kitty</option><option>Alfa 159 Sportwagon Ti</option><option>Anime · Tokio</option><option>Pokémon · Poké Balle</option><option>Night Drive</option><option>Zorza polarna</option><option>Wielka fala</option><option>Saturn</option><option>Własne zdjęcie</option></select></label>
+<label>Motyw graficzny<select id="art"><option>Bez ilustracji</option><option>Hello Kitty</option><option>Alfa 159 Ti · Black Edition</option><option>Anime · Tokio</option><option>Pokémon · Poké Balle</option><option>Night Drive</option><option>Zorza polarna</option><option>Wielka fala</option><option>Saturn</option><option>Własne zdjęcie</option><option>Wilk</option><option>Karpie koi</option><option>Tropikalna plaża</option><option>Sakura</option><option>Neon Racing</option><option>Dolomity</option><option>Spadające gwiazdy</option><option>Alfa 159 Ti · Noc w deszczu</option></select></label>
 <div id="custom" hidden><button id="pick">Wybierz zdjęcie</button><input id="photo" type="file" accept="image/*" hidden><label>Położenie kadru<input id="crop" type="range" min="0" max="100" value="50"></label></div>
 <div id="sample"><div class="art" aria-hidden="true"></div><b>Za pracę · 1 245,50 zł</b></div>
-<label>Czcionka<select id="font"><option>Systemowa</option><option>Nunito</option><option>Montserrat</option><option>Lora</option><option>Roboto Condensed</option></select></label>
+<label>Czcionka<select id="font"><option>Systemowa</option><option>Nunito</option><option>Montserrat</option><option>Lora</option><option>Roboto Condensed</option><option>Inter</option><option>Oswald</option><option>Quicksand</option><option>Raleway</option><option>Rubik</option><option>Comfortaa</option><option>Manrope</option><option>Playfair Display</option><option>JetBrains Mono</option><option>Merriweather</option><option>Exo 2</option></select></label>
 <label>Kolor bazowy<select id="theme"><option>Zielony</option><option>Niebieski</option><option>Fioletowy</option><option>Bursztynowy</option><option>Jasny</option></select></label>
 <label>Własny kolor<input type="color" id="color"></label>
-<div class="pair"><label>Wzór tła<select id="pattern"><option>Gładki</option><option>Siatka</option><option>Linie</option></select></label>
+<div class="pair"><label>Wzór tła<select id="pattern"><option>Gładki</option><option>Siatka</option><option>Linie</option><option>Kropki</option><option>Pasy ukośne</option><option>Karbon</option><option>Romby</option><option>Szachownica</option><option>Pionowe linie</option><option>Konfetti</option><option>Fale</option><option>Plaster miodu</option><option>Gwiazdy</option><option>Tartan</option><option>Poświata</option></select></label>
 <label>Zaokrąglenia<select id="radius"><option>Małe</option><option>Średnie</option><option>Duże</option></select></label></div>
 <button id="apply" class="primary">Zapisz wygląd</button>
 <h3>Kopia zapasowa</h3><p>Dane są tylko na tym urządzeniu. Regularnie zapisuj kopię w Plikach lub iCloud Drive.</p>
-<button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><input type="file" id="file" hidden accept=".json,application/json"><p id="offline">Sprawdzam dostęp offline…</p><small>Moja Praca · 2.2</small></dialog>
-<script src="app.js"></script></body></html>
+<button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><input type="file" id="file" hidden accept=".json,application/json"><p id="offline">Sprawdzam dostęp offline…</p><small>Moja Praca · 2.4</small></dialog>
+<dialog id="tools"><div class="row"><b>Moja Praca · 2.4</b><button class="close" aria-label="Zamknij">×</button></div>
+<details id="alarmPanel" open><summary>Przypomnienie o godzinach</summary>
+<label>O której godzinie?<input type="time" value="21:00" id="when"></label>
+<div id="week"></div>
+<p>Po wybranej godzinie w aplikacji pojawi się przypomnienie, jeśli nie masz wpisu na dziś.</p>
+<button id="schedule" class="primary">Zapisz przypomnienie</button>
+<button id="ics">Pobierz alert do Kalendarza</button>
+<p>Otwórz pobrany plik .ics i dodaj wydarzenie. Jeśli widać tylko podgląd, otwórz załącznik w Mail. Sprawdź alert w Kalendarzu i jego uprawnienia. Powiadomienia z Kalendarza przychodzą również po wpisaniu godzin. Zmieniając termin, usuń starą serię w Kalendarzu.</p>
+<button id="off">Wyłącz w aplikacji</button><p id="schedStatus" role="status"></p></details>
+<details id="safe"><summary>Kopie i odzyskiwanie</summary>
+<p id="info"></p><button id="export2">Pobierz kopię JSON</button>
+<button id="verified">Potwierdź zapis w Plikach</button>
+<label>Przypominaj o kopii do iCloud Drive<select id="interval"><option value="1">Codziennie</option><option value="7">Co tydzień</option><option value="30">Co 30 dni</option><option value="0">Nigdy</option></select></label>
+<p>Przed zapisem aplikacja zachowuje 5 ostatnich stanów na tym urządzeniu. Przywrócenie zastępuje wpisy i wygląd. Kopię z pliku wczytasz w ustawieniach wyglądu.</p>
+<div id="history"></div></details>
+<details id="widgets"><summary>Widżet na iPhone’a</summary>
+<p>Do podglądu najbliższego alertu wystarczy widżet Kalendarza. Do podsumowania miesiąca zainstaluj Scriptable.</p>
+<div id="widgetSample"></div>
+<label><input type="checkbox" id="withPay"> Pokaż wypłatę bez napiwków</label>
+<button id="copyStats" class="primary">Kopiuj dane miesiąca</button><p id="copyStatus" role="status"></p>
+<p>Odświeżanie ręczne. Skopiuj dane, uruchom skrypt w Scriptable i wybierz „Wklej podsumowanie”. iOS sam ustala moment odświeżenia widżetu.</p>
+<details><summary>Pierwsza instalacja</summary><p>Skopiuj kod, otwórz Scriptable, wybierz +, wklej kod i zapisz jako Moja Praca. Dodaj widżet Scriptable na ekranie i w edycji widżetu wybierz ten skrypt. Następnie skopiuj dane miesiąca jak wyżej.</p><button id="copyScript">Kopiuj kod widżetu</button><p id="scriptStatus" role="status"></p></details></details>
+</dialog>
+<script src="extras.js"></script><script src="app.js"></script></body></html>
