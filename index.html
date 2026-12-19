@@ -1,101 +1,28 @@
 <!doctype html>
-<html lang="pl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101827">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Moja Praca">
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <title>Moja Praca</title>
-  <style>
-    :root{color-scheme:dark;--bg:#0b1220;--panel:#141f30;--panel2:#1d2b40;--muted:#9aabc1;--text:#f4f7fb;--green:#55dfa0;--line:#2b3a50;--blue:#8ebcff}
-    *{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#111d30 0,#0b1220 260px);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
-    .app{max-width:560px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 20px}.brand{font-weight:800;letter-spacing:.5px;font-size:19px}.month{color:var(--muted);font-size:13px}
-    .hero{background:linear-gradient(145deg,#1d3048,#142236);border:1px solid #2c405b;border-radius:24px;padding:22px;margin-bottom:14px;box-shadow:0 12px 30px #0003}
-    .eyebrow{font-size:11px;letter-spacing:1.2px;color:var(--muted);font-weight:700}.total{font-size:38px;font-weight:850;letter-spacing:-1.5px;margin:8px 0 18px;font-variant-numeric:tabular-nums}
-    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#ffffff0b;border-radius:14px;padding:12px 10px}.stat span{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.stat strong{font-size:16px;font-variant-numeric:tabular-nums}
-    .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}.panel h2{font-size:17px;margin:0 0 14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted);font-weight:650}input{width:100%;border:1px solid #34465f;background:#0e1929;color:var(--text);border-radius:12px;padding:13px 12px;font:inherit;min-width:0}input:focus{outline:2px solid #689fe8;border-color:transparent}
-    button{border:0;border-radius:13px;padding:14px 16px;font:700 15px inherit;cursor:pointer}.primary{background:var(--green);color:#082016;width:100%;margin-top:14px}.secondary{background:var(--panel2);color:var(--text)}.danger{background:#482530;color:#ffd9df;padding:8px 11px;font-size:12px}
-    .hint{color:var(--muted);font-size:12px;line-height:1.45;margin:10px 0 0}.monthrow{display:flex;justify-content:space-between;align-items:center;gap:10px}.monthrow input{max-width:190px}
-    .breakdown{display:grid;gap:10px}.lineitem{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px}.lineitem strong{color:var(--text);font-variant-numeric:tabular-nums}.lineitem.totalrow{border-top:1px solid var(--line);padding-top:12px;margin-top:2px;color:var(--text);font-weight:750}.lineitem.totalrow strong{color:var(--green);font-size:19px}
-    .entry{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.entry:last-child{border-bottom:0}.entrymain{min-width:0}.entrytitle{font-weight:700;font-size:14px}.entrysub{font-size:12px;color:var(--muted);margin-top:4px}.entryright{text-align:right;white-space:nowrap}.entryamount{font-weight:800}.entrytip{font-size:11px;color:var(--muted);margin-top:3px}.empty{color:var(--muted);font-size:13px;text-align:center;padding:16px 4px}
-    .tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1}.tabs .active{background:#304968;color:#fff}.footer{text-align:center;color:#71839b;font-size:11px;padding:16px 0}
-    @media(max-width:380px){.stats{grid-template-columns:1fr 1fr}.total{font-size:33px}.formgrid{gap:9px}}
-  </style>
-</head>
-<body>
-<div class="app">
-  <header class="top"><div class="brand">MOJA PRACA</div><div class="month" id="monthLabel"></div></header>
-  <section class="hero">
-    <div class="eyebrow">ZAROBEK W WYBRANYM MIESIĄCU</div>
-    <div class="total" id="grandTotal">0,00 zł</div>
-    <div class="stats">
-      <div class="stat"><span>Godziny</span><strong id="hoursTotal">0 h</strong></div>
-      <div class="stat"><span>Wynagrodzenie</span><strong id="wageTotal">0 zł</strong></div>
-      <div class="stat"><span>Napiwki</span><strong id="tipsTotal">0 zł</strong></div>
-    </div>
-  </section>
-
-  <section class="panel">
-    <div class="monthrow"><h2>Rozliczenie miesiąca</h2><input id="monthPicker" type="month" aria-label="Wybierz miesiąc"></div>
-    <div class="breakdown" style="margin-top:16px">
-      <div class="lineitem"><span>Wynagrodzenie (na rękę)</span><strong id="wageBreak">0,00 zł</strong></div>
-      <div class="lineitem"><span>Napiwki gotówką</span><strong id="cashBreak">0,00 zł</strong></div>
-      <div class="lineitem"><span>Napiwki kartą</span><strong id="cardBreak">0,00 zł</strong></div>
-      <div class="lineitem"><span>Łącznie napiwki</span><strong id="tipsBreak">0,00 zł</strong></div>
-      <div class="lineitem"><span>Liczba zmian</span><strong id="shiftsBreak">0</strong></div>
-      <div class="lineitem totalrow"><span>Razem na rękę</span><strong id="allBreak">0,00 zł</strong></div>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>Dodaj dzień pracy</h2>
-    <form id="shiftForm">
-      <div class="formgrid">
-        <div class="field full"><label for="date">Data</label><input id="date" type="date" required></div>
-        <div class="field"><label for="start">Od</label><input id="start" type="time" value="08:00" required></div>
-        <div class="field"><label for="end">Do</label><input id="end" type="time" value="16:00" required></div>
-        <div class="field full"><label for="rate">Stawka na rękę (zł za godzinę)</label><input id="rate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="np. 30" required></div>
-        <div class="field"><label for="cash">Napiwki gotówką (zł)</label><input id="cash" type="number" min="0" step="0.01" inputmode="decimal" value="0"></div>
-        <div class="field"><label for="card">Napiwki kartą (zł)</label><input id="card" type="number" min="0" step="0.01" inputmode="decimal" value="0"></div>
-      </div>
-      <p class="hint" id="preview">Wpisz godziny i stawkę, aby obliczyć zarobek.</p>
-      <button class="primary" type="submit">Zapisz zmianę</button>
-    </form>
-  </section>
-
-  <section class="panel">
-    <h2>Historia zmian</h2>
-    <div id="entries"></div>
-  </section>
-  <div class="footer">Dane są zapisywane lokalnie na tym urządzeniu.</div>
-</div>
-<script>
-const $ = id => document.getElementById(id);
-const money = n => new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN'}).format(n || 0);
-const today = new Date();
-const monthKey = d => d.slice(0,7);
-let shifts = JSON.parse(localStorage.getItem('mojaPracaShifts') || '[]');
-$('date').value = today.toISOString().slice(0,10);
-$('monthPicker').value = today.toISOString().slice(0,7);
-$('monthLabel').textContent = today.toLocaleDateString('pl-PL',{month:'long',year:'numeric'});
-function duration(start,end){let [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number);let mins=eh*60+em-(sh*60+sm);if(mins<0)mins+=1440;return mins/60;}
-function calcPreview(){const s=$('start').value,e=$('end').value,r=Number($('rate').value),c=Number($('cash').value)||0,k=Number($('card').value)||0;if(s&&e&&$('rate').value!==''){let h=duration(s,e);$('preview').textContent=`Czas pracy: ${h.toLocaleString('pl-PL')} h · Wynagrodzenie: ${money(h*r)} · Razem z napiwkami: ${money(h*r+c+k)}`;}else $('preview').textContent='Wpisz godziny i stawkę, aby obliczyć zarobek.';}
-['start','end','rate','cash','card'].forEach(id=>$(id).addEventListener('input',calcPreview));
-$('shiftForm').addEventListener('submit',e=>{e.preventDefault();const date=$('date').value,start=$('start').value,end=$('end').value,rate=Number($('rate').value),cash=Number($('cash').value)||0,card=Number($('card').value)||0;if(!date||!start||!end||rate<0)return;const hours=duration(start,end);shifts.push({id:Date.now(),date,start,end,rate,cash,card,hours});save();$('cash').value=0;$('card').value=0;render();calcPreview();});
-function save(){localStorage.setItem('mojaPracaShifts',JSON.stringify(shifts));}
-function removeShift(id){if(confirm('Usunąć tę zmianę?')){shifts=shifts.filter(x=>x.id!==id);save();render();}}
-function render(){const month=$('monthPicker').value;const list=shifts.filter(x=>monthKey(x.date)===month).sort((a,b)=>b.date.localeCompare(a.date)||b.start.localeCompare(a.start));const hours=list.reduce((s,x)=>s+x.hours,0),wage=list.reduce((s,x)=>s+x.hours*x.rate,0),cash=list.reduce((s,x)=>s+x.cash,0),card=list.reduce((s,x)=>s+x.card,0),tips=cash+card;
-$('hoursTotal').textContent=hours.toLocaleString('pl-PL',{maximumFractionDigits:2})+' h';$('wageTotal').textContent=money(wage);$('tipsTotal').textContent=money(tips);$('grandTotal').textContent=money(wage+tips);
-$('wageBreak').textContent=money(wage);$('cashBreak').textContent=money(cash);$('cardBreak').textContent=money(card);$('tipsBreak').textContent=money(tips);$('shiftsBreak').textContent=list.length;$('allBreak').textContent=money(wage+tips);
-$('entries').innerHTML=list.length?list.map(x=>`<div class="entry"><div class="entrymain"><div class="entrytitle">${new Date(x.date+'T12:00:00').toLocaleDateString('pl-PL',{day:'numeric',month:'short'})} · ${x.start}–${x.end}</div><div class="entrysub">${x.hours.toLocaleString('pl-PL')} h × ${money(x.rate)}/h</div></div><div class="entryright"><div class="entryamount">${money(x.hours*x.rate+x.cash+x.card)}</div><div class="entrytip">napiwki ${money(x.cash+x.card)}</div><button class="danger" onclick="removeShift(${x.id})">Usuń</button></div></div>`).join(''):'<div class="empty">Brak zapisanych zmian w tym miesiącu.</div>';
-}
-$('monthPicker').addEventListener('change',render);
-window.removeShift=removeShift;render();calcPreview();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script>
-</body>
-</html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Moja Praca</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="180.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+<body><main>
+<header><img src="180.png" width="36" alt=""><b>Moja Praca</b><button id="options" aria-label="Ustawienia"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></header>
+<p id="alert" role="alert" hidden></p>
+<nav><button id="prev" aria-label="Poprzedni miesiąc">‹</button><button id="month"></button><button id="next" aria-label="Następny miesiąc">›</button></nav>
+<section id="hero"><small>ŁĄCZNIE NA RĘKĘ</small><strong id="total"></strong><div id="metrics"></div></section>
+<section><div class="row"><b>Kalendarz</b><button id="today">Dzisiaj</button></div><div id="grid"></div></section>
+<div class="row"><b id="day"></b><span id="daily"></span></div>
+<div id="items"></div>
+<footer><button class="primary" id="add">＋ Dodaj zmianę</button></footer>
+</main>
+<dialog id="edit"><form id="form"><div class="row"><b id="title"></b><button type="button" class="close" aria-label="Zamknij">×</button></div>
+<label>Data rozpoczęcia<input type="date" id="date" required min="1900-01-01" max="2099-12-31"></label>
+<div class="pair"><label>Od<input type="time" required id="start"></label><label>Do<input type="time" required id="end"></label></div>
+<div class="pair"><label>Stawka netto (zł/h)<input inputmode="decimal" id="rate" required placeholder="0,00"></label><label>Napiwki (zł)<input inputmode="decimal" id="tip" placeholder="0,00"></label></div>
+<p id="calc"></p><button class="primary">Zapisz zmianę</button><button type="button" id="remove">Usuń zmianę</button></form></dialog>
+<dialog id="prefs"><div class="row"><b>Wygląd i dane</b><button class="close" aria-label="Zamknij">×</button></div>
+<label>Motyw<select id="theme"><option>Zielony</option><option>Niebieski</option><option>Fioletowy</option><option>Bursztynowy</option><option>Jasny</option></select></label>
+<label>Własny kolor<input type="color" id="color"></label>
+<div class="pair"><label>Wzór tła<select id="pattern"><option>Gładki</option><option>Siatka</option><option>Linie</option></select></label>
+<label>Zaokrąglenia<select id="radius"><option>Małe</option><option>Średnie</option><option>Duże</option></select></label></div>
+<button id="apply" class="primary">Zapisz wygląd</button>
+<h3>Kopia zapasowa</h3><p>Dane są tylko na tym urządzeniu. Regularnie zapisuj kopię w Plikach lub iCloud Drive.</p>
+<button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><input type="file" id="file" hidden accept=".json,application/json"><p id="offline">Sprawdzam dostęp offline…</p><small>Moja Praca · 2.1</small></dialog>
+<script src="app.js"></script></body></html>
