@@ -1,0 +1,155 @@
+'use strict';
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+const iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
+const date=s=>new Date(s+'T12:00:00'), move=(s,n)=>{let d=date(s);d.setDate(d.getDate()+n);return iso(d)};
+const money=n=>(n/100).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
+const duration=n=>Math.floor(n/60)+' h '+pad(n%60)+' min';
+const palette=['#76efbc','#81c4ff','#c6a9ff','#ffc467','#175cc5'];
+let state={version:21,rev:0,rows:[],look:{theme:0,color:palette[0],pattern:0,radius:1},rate:0};
+let selected=iso(new Date()),db,editing,days,busy=false;
+const validDate=s=>typeof s==='string'&&/^(19|20)\d\d-\d\d-\d\d$/.test(s)&&iso(date(s))===s;
+const integer=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
+const offset=s=>Date.parse(s+'T00:00Z')/60000;
+const range=r=>[offset(r.day)+r.a,offset(r.day)+r.b+(r.b<r.a?1440:0)];
+function validate(x){
+ const l=x.look;
+ if(x.version!==21||!integer(x.rate,9999999)||!integer(l.theme,4)||!integer(l.pattern,2)||!integer(l.radius,2)||typeof l.color!=='string'||!/^#[0-9a-f]{6}$/i.test(l.color)||!Array.isArray(x.rows)||x.rows.length>100000)throw Error('Nieprawidłowa kopia v2.1.');
+ const ids=new Set();
+ for(const r of x.rows){
+ if(!validDate(r.day)||!integer(r.a,1439)||!integer(r.b,1439)||r.a===r.b||!integer(r.rate,9999999)||!integer(r.tip,9999999)||!integer(r.id,Number.MAX_SAFE_INTEGER)||ids.has(r.id)||!validDate(move(r.day,Number(r.b<r.a))))throw Error('Niepoprawna data, godziny lub kwota.');
+ ids.add(r.id);
+ }
+ let last=-Infinity;
+ for(const [a,b] of x.rows.map(range).sort((a,b)=>a[0]-b[0])){
+ if(a<last)throw Error('Godziny nakładają się na inną zmianę.');
+ last=b;
+ }
+}
+function parts(r){
+ const n=(r.b-r.a+1440)%1440,m=Math.min(1440-r.a,n);
+ const pay=Math.round(n*r.rate/60), first=Math.round(m*r.rate/60);
+ const out=[{r,d:r.day,a:r.a,b:r.a+m,n:m,pay:first,tip:r.tip}];
+ if(n>m)out.push({r,d:move(r.day,1),a:0,b:r.b,n:n-m,pay:pay-first,tip:0});
+ return out;
+}
+function appearance(l){
+ const b=document.body;
+ b.className=[l.theme===4?'light':'',['','grid','lines'][l.pattern]].join(' ');
+ const lum=l.color.slice(1).match(/../g).reduce((sum,h,i)=>{
+ let c=parseInt(h,16)/255;return sum+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)},0);
+ b.style.setProperty('--a',l.color);b.style.setProperty('--on',lum>.179?'#000':'#fff');
+ b.style.setProperty('--r',[8,20,30][l.radius]+'px');
+}
+const clock=n=>pad(Math.floor(n/60))+':'+pad(n%60);
+function render(){
+ appearance(state.look);
+ const base=selected.slice(0,8),first=date(base+'01'),now=iso(new Date());
+ $('month').textContent=first.toLocaleDateString('pl-PL',{month:'long',year:'numeric'});
+ let mins=0,pay=0,tips=0;days={};
+ for(const p of state.rows.flatMap(parts))if(p.d.startsWith(base)){
+ (days[p.d]??=[]).push(p);mins+=p.n;pay+=p.pay;tips+=p.tip;
+ }
+ $('total').textContent=money(pay+tips);
+ $('metrics').innerHTML='Czas pracy|Wypłata|Napiwki'.split('|').map((t,i)=>'<div>'+t+'<b>'+[duration(mins),money(pay),money(tips)][i]+'</b></div>').join('');
+ const g=$('grid');g.innerHTML='Pn Wt Śr Cz Pt So Nd'.split(' ').map(t=>'<span>'+t+'</span>').join('');
+ for(let i=1;i<=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();i++){
+ const s=base+pad(i),b=document.createElement('button');b.textContent=i;
+ if(i===1)b.style.gridColumnStart=(first.getDay()+6)%7+1;
+ if(s===selected)b.classList.add('selected');
+ if(s===now)b.classList.add('now');
+ if(days[s])b.classList.add('worked');
+ b.setAttribute('aria-label',s+(days[s]?' — praca':''));
+ b.setAttribute('aria-pressed',s===selected);
+ b.onclick=()=>{selected=s;render()};g.append(b);
+ }
+ const entries=(days[selected]||[]).sort((a,b)=>a.a-b.a);
+ $('day').textContent=date(selected).toLocaleDateString('pl-PL',{day:'numeric',month:'long'});
+ $('daily').textContent=entries.length?duration(entries.reduce((n,p)=>n+p.n,0)):'';
+ $('items').innerHTML=entries.length?'':'<p>Brak zmian w tym dniu.</p>';
+ for(const p of entries){
+ const b=document.createElement('button');b.className='item';
+ b.innerHTML='<div class="row">'+clock(p.a)+' – '+clock(p.b)+'<b>'+money(p.pay+p.tip)+'</b></div><span>'+money(p.r.rate)+'/h · napiwki '+money(p.tip)+(p.r.b<p.r.a?' · zmiana nocna':'')+'</span>';
+ b.onclick=()=>openEdit(p.r);$('items').append(b);
+ }
+}
+function month(n){let d=date(selected.slice(0,8)+'01');d.setMonth(d.getMonth()+n);if(validDate(iso(d))){selected=iso(d);render()}}
+$('prev').onclick=()=>month(-1);$('next').onclick=()=>month(1);
+$('today').onclick=$('month').onclick=()=>{selected=iso(new Date());render()};
+function warning(t){$('alert').textContent=t;$('alert').hidden=false}
+function read(){
+ const req=db.transaction('data').objectStore('data').get('all');
+ req.onsuccess=()=>{if(req.result)state=req.result;render();$('add').disabled=$('options').disabled=false};
+ req.onerror=()=>warning('Nie udało się odczytać danych. Odśwież stronę.');
+}
+$('add').disabled=$('options').disabled=true;
+function init(){
+ const req=indexedDB.open('moja-praca-21:'+new URL('.',location.href).pathname,1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('data');
+ req.onsuccess=()=>{db=req.result;read()};
+ req.onerror=()=>warning('Brak dostępu do pamięci. Otwórz aplikację w zwykłej karcie Safari.');
+}
+try{init()}catch{warning('Pamięć urządzenia niedostępna.')}
+function save(change,dialog,day=selected){
+ if(busy)return;
+ try{
+ const next={...state,...change,rev:state.rev+1};validate(next);
+ const tx=db.transaction('data','readwrite'),store=tx.objectStore('data'),req=store.get('all');
+ busy=true;let conflict=false;
+ req.onsuccess=()=>{
+ if((req.result?.rev??0)!==state.rev){conflict=true;tx.abort();return}
+ store.put(next,'all');
+ };
+ tx.onabort=()=>{busy=false;alert(conflict?'Dane zmieniły się w innej karcie. Odśwież stronę przed zapisem.':'Nie zapisano. Sprawdź wolne miejsce na urządzeniu.')};
+ tx.oncomplete=()=>{busy=false;state=next;selected=day;dialog.close();render()};
+ }catch(e){busy=false;alert(e.message)}
+}
+const amount=id=>{
+ const s=$(id).value.trim().replace(',','.')||(id==='tip'?'0':'');
+ if(!/^\d{1,5}([.]\d{1,2})?$/.test(s))throw Error('Podaj kwotę z dokładnością do grosza.');
+ return Math.round(Number(s)*100);
+};
+const minutes=id=>{let [h,m]=$(id).value.split(':').map(Number);return h*60+m};
+function current(){
+ const r={id:editing?.id??Date.now(),day:$('date').value,a:minutes('start'),b:minutes('end'),rate:amount('rate'),tip:amount('tip')};
+ if(r.a===r.b)throw Error('Wybierz różne godziny rozpoczęcia i zakończenia.');
+ validate({...state,rows:[r]});return r;
+}
+function preview(){
+ try{const r=current(),ps=parts(r);
+ $('calc').textContent=duration(ps.reduce((n,p)=>n+p.n,0))+' · '+money(ps.reduce((n,p)=>n+p.pay+p.tip,0))+(r.b<r.a?' · Koniec następnego dnia. Napiwki liczymy w dniu rozpoczęcia.':'');
+ }catch(e){$('calc').textContent=e.message}
+}
+function openEdit(r){
+ editing=r;$('title').textContent=r?'Edytuj zmianę':'Nowa zmiana';$('remove').hidden=!r;
+ $('date').value=r?.day??selected;$('start').value=clock(r?.a??480);$('end').value=clock(r?.b??960);
+ $('rate').value=r?r.rate/100:state.rate?state.rate/100:'';$('tip').value=r?r.tip/100:'';
+ preview();$('edit').showModal();
+}
+$('form').oninput=preview;$('add').onclick=()=>openEdit();
+const rest=()=>state.rows.filter(r=>r.id!==editing?.id);
+$('form').onsubmit=e=>{e.preventDefault();try{const r=current();save({rows:[...rest(),r],rate:editing?state.rate:r.rate},$('edit'),r.day)}catch(e){alert(e.message)}};
+$('remove').onclick=()=>{if(editing&&confirm('Usunąć całą zmianę z '+editing.day+'?'))save({rows:rest()},$('edit'))};
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+const look=()=>({theme:$('theme').selectedIndex,color:$('color').value,pattern:$('pattern').selectedIndex,radius:$('radius').selectedIndex});
+$('options').onclick=()=>{
+ for(const id of ['theme','pattern','radius'])$(id).selectedIndex=state.look[id];
+ $('color').value=state.look.color;$('prefs').showModal();
+};
+$('prefs').oninput=e=>{if(e.target.id==='theme')$('color').value=palette[look().theme];appearance(look())};
+$('prefs').onclose=()=>appearance(state.look);
+$('apply').onclick=()=>save({look:look()},$('prefs'));
+$('backup').onclick=()=>{
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));
+ link.download='Moja-Praca-'+iso(new Date())+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+};
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ try{
+ if(f.size>20000000)throw Error();
+ const x=JSON.parse(await f.text());validate(x);
+ if(confirm('Kopia zawiera '+x.rows.length+' zmian. Zastąpi obecne wpisy ('+state.rows.length+') i wygląd. Kontynuować?'))save({rows:x.rows,look:x.look,rate:x.rate},$('prefs'),x.rows.map(r=>r.day).sort().pop()||selected);
+ }catch{alert('Nieprawidłowa kopia Moja Praca v2.1. Dane pozostają bez zmian.')}
+};
+$('offline').textContent='Tryb offline niedostępny.';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='Aplikacja gotowa do pracy offline.'}).catch(()=>{});
