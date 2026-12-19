@@ -6,6 +6,7 @@ const money=n=>(n/100).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFr
 const duration=n=>Math.floor(n/60)+' h '+pad(n%60)+' min';
 const palette=['#76efbc','#81c4ff','#c6a9ff','#ffc467','#175cc5'];
 let state={version:21,rev:0,rows:[],look:{theme:0,color:palette[0],pattern:0,radius:1},rate:0};
+let photo='';
 let selected=iso(new Date()),db,editing,days,busy=false;
 const validDate=s=>typeof s==='string'&&/^(19|20)\d\d-\d\d-\d\d$/.test(s)&&iso(date(s))===s;
 const integer=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
@@ -13,7 +14,7 @@ const offset=s=>Date.parse(s+'T00:00Z')/60000;
 const range=r=>[offset(r.day)+r.a,offset(r.day)+r.b+(r.b<r.a?1440:0)];
 function validate(x){
  const l=x.look;
- if(x.version!==21||!integer(x.rate,9999999)||!integer(l.theme,4)||!integer(l.pattern,2)||!integer(l.radius,2)||typeof l.color!=='string'||!/^#[0-9a-f]{6}$/i.test(l.color)||!Array.isArray(x.rows)||x.rows.length>100000)throw Error('Nieprawidłowa kopia v2.1.');
+ if(x.version!==21||!integer(x.rate,9999999)||!integer(l.art??0,9)||!integer(l.crop??50,100)||(l.art===9&&!l.photo)||(l.photo!==undefined&&(typeof l.photo!=='string'||l.photo.length>3000000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(l.photo)))||!integer(l.font??0,4)||!integer(l.theme,4)||!integer(l.pattern,2)||!integer(l.radius,2)||typeof l.color!=='string'||!/^#[0-9a-f]{6}$/i.test(l.color)||!Array.isArray(x.rows)||x.rows.length>100000)throw Error('Nieprawidłowa kopia v2.1 lub v2.2.');
  const ids=new Set();
  for(const r of x.rows){
  if(!validDate(r.day)||!integer(r.a,1439)||!integer(r.b,1439)||r.a===r.b||!integer(r.rate,9999999)||!integer(r.tip,9999999)||!integer(r.id,Number.MAX_SAFE_INTEGER)||ids.has(r.id)||!validDate(move(r.day,Number(r.b<r.a))))throw Error('Niepoprawna data, godziny lub kwota.');
@@ -34,6 +35,16 @@ function parts(r){
 }
 function appearance(l){
  const b=document.body;
+ const a=l.art||0;
+ b.dataset.art=a;
+ $('custom').hidden=a!==9;
+ if(a===9){
+ b.style.setProperty('--image',l.photo?'url("'+l.photo+'")':'none');
+ b.style.setProperty('--pos',(l.crop??50)+'%');
+ }
+ b.style.setProperty('--font',['-apple-system,BlinkMacSystemFont,"Segoe UI"','nunito','montserrat','lora','roboto-condensed'][l.font||0]);
+ if(a!==9)b.style.setProperty('--image',a?'url(sheet'+Math.ceil(a/4)+'.webp)':'none');
+ if(a!==9)b.style.setProperty('--pos',((a-1)%4)*100/3+'%');
  b.className=[l.theme===4?'light':'',['','grid','lines'][l.pattern]].join(' ');
  const lum=l.color.slice(1).match(/../g).reduce((sum,h,i)=>{
  let c=parseInt(h,16)/255;return sum+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)},0);
@@ -130,14 +141,38 @@ const rest=()=>state.rows.filter(r=>r.id!==editing?.id);
 $('form').onsubmit=e=>{e.preventDefault();try{const r=current();save({rows:[...rest(),r],rate:editing?state.rate:r.rate},$('edit'),r.day)}catch(e){alert(e.message)}};
 $('remove').onclick=()=>{if(editing&&confirm('Usunąć całą zmianę z '+editing.day+'?'))save({rows:rest()},$('edit'))};
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-const look=()=>({theme:$('theme').selectedIndex,color:$('color').value,pattern:$('pattern').selectedIndex,radius:$('radius').selectedIndex});
-$('options').onclick=()=>{
- for(const id of ['theme','pattern','radius'])$(id).selectedIndex=state.look[id];
- $('color').value=state.look.color;$('prefs').showModal();
+$('pick').onclick=()=>$('photo').click();
+$('photo').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ e.target.value='';
+ const url=URL.createObjectURL(file);
+ try{
+ const img=new Image();img.src=url;await img.decode();
+ const canvas=document.createElement('canvas');
+ const scale=Math.min(1,1400/img.width,1800/img.height);
+ canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+ canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+ const data=canvas.toDataURL('image/jpeg',.8);
+ if(data.length>3000000||data==='data:,')throw Error();
+ photo=data;$('crop').value=50;appearance(look());
+ }catch{alert('Wybierz inne zdjęcie, najlepiej w formacie JPG.')}
+ finally{URL.revokeObjectURL(url)}
 };
-$('prefs').oninput=e=>{if(e.target.id==='theme')$('color').value=palette[look().theme];appearance(look())};
+const look=()=>({photo:photo||undefined,crop:Number($('crop').value),art:$('art').selectedIndex,font:$('font').selectedIndex,theme:$('theme').selectedIndex,color:$('color').value,pattern:$('pattern').selectedIndex,radius:$('radius').selectedIndex});
+$('options').onclick=()=>{
+ for(const id of ['theme','pattern','radius','art','font'])$(id).selectedIndex=state.look[id]??0;
+ photo=state.look.photo||'';$('crop').value=state.look.crop??50;$('color').value=state.look.color;$('prefs').showModal();
+};
+$('prefs').oninput=e=>{if(e.target.id==='art'){
+ const a=look().art;
+ if(a&&a<9){
+ $('theme').selectedIndex=[0,4,0,2,4,2,0,4,2][a];
+ $('color').value=['','#ffaccd','#62d7c6','#c5b3ff','#ffdb62','#ff85b4','#78efc2','#f6b09b','#a1b7ff'][a];
+ }
+ }
+ if(e.target.id==='theme')$('color').value=palette[look().theme];appearance(look())};
 $('prefs').onclose=()=>appearance(state.look);
-$('apply').onclick=()=>save({look:look()},$('prefs'));
+$('apply').onclick=()=>{if(look().art===9&&!photo)return alert('Najpierw wybierz zdjęcie.');save({look:look()},$('prefs'))};
 $('backup').onclick=()=>{
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));
  link.download='Moja-Praca-'+iso(new Date())+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
@@ -149,7 +184,7 @@ $('file').onchange=async e=>{
  if(f.size>20000000)throw Error();
  const x=JSON.parse(await f.text());validate(x);
  if(confirm('Kopia zawiera '+x.rows.length+' zmian. Zastąpi obecne wpisy ('+state.rows.length+') i wygląd. Kontynuować?'))save({rows:x.rows,look:x.look,rate:x.rate},$('prefs'),x.rows.map(r=>r.day).sort().pop()||selected);
- }catch{alert('Nieprawidłowa kopia Moja Praca v2.1. Dane pozostają bez zmian.')}
+ }catch{alert('Nieprawidłowa kopia Moja Praca v2.1 lub v2.2. Dane pozostają bez zmian.')}
 };
 $('offline').textContent='Tryb offline niedostępny.';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='Aplikacja gotowa do pracy offline.'}).catch(()=>{});

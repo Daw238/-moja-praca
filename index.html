@@ -6,7 +6,7 @@
 <header><img src="180.png" width="36" alt=""><b>Moja Praca</b><button id="options" aria-label="Ustawienia"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></header>
 <p id="alert" role="alert" hidden></p>
 <nav><button id="prev" aria-label="Poprzedni miesiąc">‹</button><button id="month"></button><button id="next" aria-label="Następny miesiąc">›</button></nav>
-<section id="hero"><small>ŁĄCZNIE NA RĘKĘ</small><strong id="total"></strong><div id="metrics"></div></section>
+<section id="hero"><div class="art" aria-hidden="true"></div><small>ŁĄCZNIE NA RĘKĘ</small><strong id="total"></strong><div id="metrics"></div></section>
 <section><div class="row"><b>Kalendarz</b><button id="today">Dzisiaj</button></div><div id="grid"></div></section>
 <div class="row"><b id="day"></b><span id="daily"></span></div>
 <div id="items"></div>
@@ -18,11 +18,15 @@
 <div class="pair"><label>Stawka netto (zł/h)<input inputmode="decimal" id="rate" required placeholder="0,00"></label><label>Napiwki (zł)<input inputmode="decimal" id="tip" placeholder="0,00"></label></div>
 <p id="calc"></p><button class="primary">Zapisz zmianę</button><button type="button" id="remove">Usuń zmianę</button></form></dialog>
 <dialog id="prefs"><div class="row"><b>Wygląd i dane</b><button class="close" aria-label="Zamknij">×</button></div>
-<label>Motyw<select id="theme"><option>Zielony</option><option>Niebieski</option><option>Fioletowy</option><option>Bursztynowy</option><option>Jasny</option></select></label>
+<label>Motyw graficzny<select id="art"><option>Bez ilustracji</option><option>Kokardki · styl Hello Kitty</option><option>Alfa 159 Sportwagon Ti</option><option>Anime · Tokio</option><option>Pokémon · Poké Balle</option><option>Night Drive</option><option>Zorza polarna</option><option>Wielka fala</option><option>Saturn</option><option>Własne zdjęcie</option></select></label>
+<div id="custom" hidden><button id="pick">Wybierz zdjęcie</button><input id="photo" type="file" accept="image/*" hidden><label>Położenie kadru<input id="crop" type="range" min="0" max="100" value="50"></label></div>
+<div id="sample"><div class="art" aria-hidden="true"></div><b>Za pracę · 1 245,50 zł</b></div>
+<label>Czcionka<select id="font"><option>Systemowa</option><option>Nunito</option><option>Montserrat</option><option>Lora</option><option>Roboto Condensed</option></select></label>
+<label>Kolor bazowy<select id="theme"><option>Zielony</option><option>Niebieski</option><option>Fioletowy</option><option>Bursztynowy</option><option>Jasny</option></select></label>
 <label>Własny kolor<input type="color" id="color"></label>
 <div class="pair"><label>Wzór tła<select id="pattern"><option>Gładki</option><option>Siatka</option><option>Linie</option></select></label>
 <label>Zaokrąglenia<select id="radius"><option>Małe</option><option>Średnie</option><option>Duże</option></select></label></div>
 <button id="apply" class="primary">Zapisz wygląd</button>
 <h3>Kopia zapasowa</h3><p>Dane są tylko na tym urządzeniu. Regularnie zapisuj kopię w Plikach lub iCloud Drive.</p>
-<button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><input type="file" id="file" hidden accept=".json,application/json"><p id="offline">Sprawdzam dostęp offline…</p><small>Moja Praca · 2.1</small></dialog>
+<button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><input type="file" id="file" hidden accept=".json,application/json"><p id="offline">Sprawdzam dostęp offline…</p><small>Moja Praca · 2.2</small></dialog>
 <script src="app.js"></script></body></html>
