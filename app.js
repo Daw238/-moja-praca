@@ -132,7 +132,7 @@ function save(change,dialog,day=selected,mode='',syncBase=null){
  store.put(next,'all');
  };
  tx.onabort=()=>{busy=false;alert(conflict?loc312("Dane zmieniły się w innej karcie. Odśwież stronę przed zapisem.","Data changed in another tab. Refresh before saving.","Дані змінено в іншій вкладці. Оновіть перед збереженням."):loc312("Nie zapisano. Sprawdź wolne miejsce na urządzeniu.","Save failed. Check free space on the device.","Не вдалося зберегти. Перевірте вільне місце на пристрої."))};
- tx.oncomplete=()=>{busy=false;state=next;masked=!!state.look.ui?.mask;selected=day;if(dialog===$('edit'))switch3('calendar');dialog?.close();if(dialog===$('studio'))$('prefs').close();if(dialog===$('arrange'))$('prefs').close();render();afterLocal(mode);B01.notify(earned01,mode);if(added&&!document.body.classList.contains("guarded"))finish32(false)};
+ tx.oncomplete=()=>{busy=false;state=next;masked=!!state.look.ui?.mask;selected=day;if(dialog===$('edit'))switch3('calendar');if(dialog===$('studio'))window.Intro13?.commit();dialog?.close();if(dialog===$('studio'))$('prefs').close();if(dialog===$('arrange'))$('prefs').close();render();afterLocal(mode);B01.notify(earned01,mode);if(added&&!document.body.classList.contains("guarded"))finish32(false)};
  }catch(e){busy=false;alert(e.message)}
 }
 const amount=id=>{

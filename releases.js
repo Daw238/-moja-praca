@@ -1,5 +1,9 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.1.3 Beta',added:[
+loc312('Animacja przy uruchomieniu zmienia się zależnie od pory dnia.','The opening animation follows the time of day.','Анімація запуску змінюється залежно від часу доби.'),
+loc312('W zakładce Efekty możesz obejrzeć podgląd, wybrać porę dnia lub wyłączyć animację na tym urządzeniu.','In Effects, preview the animation, choose a time of day or turn it off on this device.','У розділі ефектів можна переглянути анімацію, вибрати час доби або вимкнути її на цьому пристрої.')]},
+
 {version:'0.1.2 Beta',changed:[
 loc312('Do odznak zaliczamy dziennie do 1 200 zł zarobków i 150 zł napiwków.','Daily badge limits are now PLN 1,200 in pay and PLN 150 in tips.','Денні ліміти для відзнак зросли до 1 200 зл заробітку та 150 зл чайових.'),
 loc312('Akceptujemy stawki do 600 zł/h i pojedyncze napiwki do 1 500 zł.','Rates up to PLN 600/h and individual tips up to PLN 1,500 now qualify.','Враховуємо ставки до 600 зл/год і окремі чайові до 1 500 зл.')]},
