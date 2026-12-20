@@ -14,7 +14,7 @@ const offset=s=>Date.parse(s+'T00:00Z')/60000;
 const range=r=>[offset(r.day)+r.a,offset(r.day)+r.b+(r.b<r.a?1440:0)];
 function validate(x){
  const l=x.look;
- if(x.version!==21||!integer(x.rate,9999999)||!integer(l.art??0,17)||!integer(l.crop??50,100)||(l.art===9&&!l.photo)||(l.photo!==undefined&&(typeof l.photo!=='string'||l.photo.length>3000000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(l.photo)))||!integer(l.font??0,15)||!integer(l.theme,4)||!integer(l.pattern,14)||!integer(l.radius,2)||typeof l.color!=='string'||!/^#[0-9a-f]{6}$/i.test(l.color)||!Array.isArray(x.rows)||x.rows.length>100000)throw Error('Nieprawidłowa kopia v2.1–2.5.');
+ if(x.version!==21||!integer(x.rate,9999999)||!integer(l.art??0,17)||!integer(l.crop??50,100)||(l.art===9&&!l.photo)||(l.photo!==undefined&&(typeof l.photo!=='string'||l.photo.length>3000000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(l.photo)))||!integer(l.font??0,15)||!integer(l.theme,4)||!integer(l.pattern,14)||!integer(l.radius,2)||typeof l.color!=='string'||!/^#[0-9a-f]{6}$/i.test(l.color)||!Array.isArray(x.rows)||x.rows.length>100000)throw Error('Nieprawidłowa kopia v2.1–2.6.2.');
  const ids=new Set();
  for(const r of x.rows){
  if(!validDate(r.day)||!integer(r.a,1439)||!integer(r.b,1439)||r.a===r.b||!integer(r.rate,9999999)||!integer(r.tip,9999999)||!integer(r.id,Number.MAX_SAFE_INTEGER)||ids.has(r.id)||!validDate(move(r.day,Number(r.b<r.a))))throw Error('Niepoprawna data, godziny lub kwota.');
@@ -95,7 +95,7 @@ $('today').onclick=$('month').onclick=()=>{selected=iso(new Date());render()};
 function warning(t){$('alert').textContent=t;$('alert').hidden=false}
 function read(){
  const req=db.transaction('data').objectStore('data').get('all');
- req.onsuccess=()=>{if(req.result)state=req.result;setupTools();startSync();render();$('add').disabled=$('options').disabled=false};
+ req.onsuccess=()=>{if(req.result)state=req.result;setupTools();startSync();render();showNews();$('add').disabled=$('options').disabled=false};
  req.onerror=()=>warning('Nie udało się odczytać danych. Odśwież stronę.');
 }
 $('add').disabled=$('options').disabled=true;
@@ -189,7 +189,7 @@ $('prefs').onclose=()=>appearance(state.look);
 $('apply').onclick=()=>{if(look().art===9&&!photo)return alert('Najpierw wybierz zdjęcie.');save({look:look()},$('prefs'))};
 $('backup').onclick=()=>{
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(exportState(state))],{type:'application/json'}));
- link.download='Moja-Praca-'+iso(new Date())+'.json';document.body.append(link);link.click();link.remove();meta({exported:Date.now()});setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+ link.download='Fajranto-'+iso(new Date())+'.json';document.body.append(link);link.click();link.remove();meta({exported:Date.now()});setTimeout(()=>URL.revokeObjectURL(link.href),60000);
 };
 $('restore').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
@@ -198,7 +198,7 @@ $('file').onchange=async e=>{
  if(f.size>20000000)throw Error();
  const x=JSON.parse(await f.text());validate(x);
  if(confirm('Kopia zawiera '+x.rows.length+' zmian. Zastąpi obecne wpisy ('+state.rows.length+') i wygląd. Kontynuować?'))save({rows:x.rows,look:x.look,rate:x.rate},$('prefs'),x.rows.map(r=>r.day).sort().pop()||selected,'restore');
- }catch{alert('Nieprawidłowa kopia Moja Praca v2.1–2.5. Dane pozostają bez zmian.')}
+ }catch{alert('Nieprawidłowa kopia Fajranto v2.1–2.6.2. Dane pozostają bez zmian.')}
 };
 $('offline').textContent='Tryb offline niedostępny.';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='Aplikacja gotowa do pracy offline.'}).catch(()=>{});
