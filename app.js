@@ -57,6 +57,7 @@ function appearance(l){
 }
 const clock=n=>pad(Math.floor(n/60))+':'+pad(n%60);
 function render(){
+ updatePulse33();
  appearance(state.look);refreshTools();draw26();
  const base=selected.slice(0,8),first=date(base+'01'),now=iso(new Date());
  $('month').textContent=monthLabel(base.slice(0,7));
@@ -174,7 +175,7 @@ $('photo').onchange=async e=>{
  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
  const data=canvas.toDataURL('image/jpeg',.8);
  if(data.length>3000000||data==='data:,')throw Error();
- photo=data;resetPicture();appearance(look());
+ if(!$('studio').open)return;photo=data;resetPicture();select33(9);
  }catch{alert(loc312("Wybierz inne zdjęcie, najlepiej w formacie JPG.","Choose another photo, preferably JPG.","Виберіть інше фото, бажано JPG."))}
  finally{URL.revokeObjectURL(url)}
 };
