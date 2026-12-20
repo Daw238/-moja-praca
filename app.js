@@ -59,7 +59,7 @@ const clock=n=>pad(Math.floor(n/60))+':'+pad(n%60);
 function render(){
  appearance(state.look);refreshTools();draw26();
  const base=selected.slice(0,8),first=date(base+'01'),now=iso(new Date());
- $('month').textContent=first.toLocaleDateString(loc312("pl-PL","en-GB","uk-UA"),{month:'long',year:'numeric'});
+ $('month').textContent=monthLabel(base.slice(0,7));
  let mins=0,pay=0,tips=0;days={};
  for(const p of state.rows.flatMap(parts))if(p.d.startsWith(base)){
  (days[p.d]??=[]).push(p);mins+=p.n;pay+=p.pay;tips+=p.tip;
