@@ -231,7 +231,7 @@ function paint32(){
  $('orb').innerHTML='<svg viewBox="0 0 42 36"><circle cx="21" cy="17" r="13" fill="'+sun+'"/><path d="M12 11l9 7 9-8" fill="none" stroke="'+land+'" stroke-width="2.6" stroke-linecap="round"/><path d="M0 25L9 19L22 26L32 20L42 25V36H0Z" fill="'+sky+'"/><path d="M0 29L15 25L24 30L36 24L42 29V36H0Z" fill="'+land+'"/></svg>';
  $('sample32').innerHTML=scene(theme,'card')+'<b>'+name+'</b>';
  
- wallpaper();adjust32();effects01();if($('studio').open)preview33()
+ wallpaper();adjust32();effects01();if(typeof Driver15!=='undefined')Driver15.skin();if($('studio').open)preview33()
 }
 function pane32(k){
  for(const b of document.querySelectorAll('[data-pane]')){

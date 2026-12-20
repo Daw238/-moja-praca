@@ -81,12 +81,13 @@ function render(){
  dashboard(mins,pay,tips);decorate();B01.home();Driver15.home();const entries=(days[selected]||[]).sort((a,b)=>a.a-b.a);
  $('day').textContent=date(selected).toLocaleDateString(loc312("pl-PL","en-GB","uk-UA"),{day:'numeric',month:'long'});
  $('daily').textContent=entries.length?duration(entries.reduce((n,p)=>n+p.n,0)):'';
- $('dailyPay').hidden=entries.length<2;
+ $('dailyPay').hidden=entries.length<2||!!Driver15.fixedDay(selected);
  $('dailyPay').textContent=loc312("Za dzień ","Daily pay ","За день ")+money(entries.reduce((n,p)=>n+p.pay,0))+loc312(" · Napiwki "," · Tips "," · Чайові ")+money(entries.reduce((n,p)=>n+p.tip,0));
  $('items').innerHTML=entries.length?'':loc312("<p>Brak zmian w tym dniu.</p>","<p>No shifts on this day.</p>","<p>Цього дня немає змін.</p>");
  for(const p of entries){
  const b=document.createElement('button');b.className='item';
  b.innerHTML='<div class="row">'+clock(p.a)+' – '+clock(p.b)+'<b>'+money(p.pay)+'</b></div><span>'+money(p.r.rate)+loc312("/h · napiwki ","/h · tips ","/год · чайові ")+money(p.tip)+(p.r.b<p.r.a?loc312(" · zmiana nocna"," · overnight shift"," · нічна зміна"):'')+'</span>';
+ if(Driver15.fixedDay(selected))b.innerHTML='<div class="row">'+clock(p.a)+' – '+clock(p.b)+'<b>'+duration(p.n)+'</b></div><span>'+loc312('Napiwki','Tips','Чайові')+' · '+money(p.tip)+'</span>';
  b.onclick=()=>openEdit(p.r);$('items').append(b);
  }
 }

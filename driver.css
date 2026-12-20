@@ -35,3 +35,19 @@
 .salary17 .drvStats div{background:var(--panel)}
 .salary17 small{color:var(--sub);font-size:13px}
 #driverModal select{max-width:100%}
+
+#driverCard.tinted18{padding:0 15px 14px;overflow:hidden;isolation:isolate}
+#driverCard .scenic18{position:relative;isolation:isolate;margin:0 -15px 13px;padding:20px 15px;min-height:119px;color:#fff;background:var(--base,#281534);overflow:hidden}
+.driverArt18,.driverArt18:after{position:absolute;inset:0;pointer-events:none}
+#driverCard .driverArt18{z-index:-1;overflow:hidden}
+.driverArt18:after{content:'';background:linear-gradient(90deg,rgba(10,9,24,.87),rgba(10,9,24,.66) 44%,rgba(10,9,24,.04) 81%)}
+#driverCard .scenic18 :is(b,small){color:white;text-shadow:0 1px 5px #090713;line-height:1.35}
+#driverCard .scenic18 b{display:block;font-size:calc(20px * var(--sz,1));letter-spacing:-.4px}
+#driverCard .scenic18 small{margin-top:5px;font-size:calc(14px * var(--sz,1))}
+#driverCard .scenic18 span.truckPic{display:none}
+#driverCard .scenic18 img.truckPic{width:clamp(62px,19vw,90px);height:68px;border:2px solid #ffffffac;box-shadow:0 2px 9px #0005}
+#driverCard .scenic18 #drvConfig{align-self:flex-end;border-radius:50%;background:#100d20a8;color:white;border:1px solid #ffffff61;min-width:42px;width:42px;min-height:42px;font:22px system-ui;padding:0;position:relative;top:9px;right:-5px}
+#driverCard.tinted18 :is(.salary17,.drvStats>div,#drvDay){background:color-mix(in srgb,var(--panel) 89%,var(--a));color:var(--ink)}
+#driverCard.tinted18 .salary17 .drvStats>div{background:var(--panel)}
+#driverCard.tinted18 .drvSum16{border-color:color-mix(in srgb,var(--a) 36%,transparent)}
+#driverCard.tinted18 .drvSum16 b{padding:3px 11px;background:var(--a);color:var(--on);border-radius:20px}
