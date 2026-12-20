@@ -1,13 +1,14 @@
+const presetNames312={Minimalistyczny:loc312("Minimalistyczny","Minimal","Мінімальний"),Standardowy:loc312("Standardowy","Standard","Стандартний"),Rozbudowany:loc312("Rozbudowany","Expanded","Розширений")};
 'use strict';
 const scenes=[
- ['Fajranto · Zachód słońca','#ffad73','#4c1c44','#ff567a','#ffce50','#932459','#410e43','#1b0925'],
- ['Fajranto · Błękitna godzina','#89ceff','#122856','#687dfd','#c3f6ff','#444fbb','#25296e','#10153b'],
- ['Fajranto · Malinowy świt','#ffb3cb','#641e46','#ff4c74','#ffe295','#c94077','#7e1951','#301433'],
- ['Fajranto · Złote szczyty','#ffcf69','#582817','#ff8137','#fff8b3','#c55829','#77302d','#301623'],
- ['Fioletowa mgła','#d3acff','#3a205e','#ab79fe','#ffdbff','#7844a5','#4a2877','#201439'],
- ['Lodowiec','#96eeff','#08355d','#78caec','#f2fdff','#5c9dcc','#155789','#062844'],
- ['Morskie fale','#74e6d3','#144056','#42dfcf','#ffecaa','#1c958e','#115461','#072c3f'],
- ['Sosnowa dolina','#bbeb98','#163b37','#c9dd88','#fff6c1','#468673','#1c5c53','#082e2a']
+ [loc312("Fajranto · Zachód słońca","Fajranto · Sunset","Fajranto · Захід сонця"),'#ffad73','#4c1c44','#ff567a','#ffce50','#932459','#410e43','#1b0925'],
+ [loc312("Fajranto · Błękitna godzina","Fajranto · Blue hour","Fajranto · Синя година"),'#89ceff','#122856','#687dfd','#c3f6ff','#444fbb','#25296e','#10153b'],
+ [loc312("Fajranto · Malinowy świt","Fajranto · Raspberry dawn","Fajranto · Малиновий світанок"),'#ffb3cb','#641e46','#ff4c74','#ffe295','#c94077','#7e1951','#301433'],
+ [loc312("Fajranto · Złote szczyty","Fajranto · Golden peaks","Fajranto · Золоті вершини"),'#ffcf69','#582817','#ff8137','#fff8b3','#c55829','#77302d','#301623'],
+ [loc312("Fioletowa mgła","Purple mist","Фіолетовий туман"),'#d3acff','#3a205e','#ab79fe','#ffdbff','#7844a5','#4a2877','#201439'],
+ [loc312("Lodowiec","Glacier","Льодовик"),'#96eeff','#08355d','#78caec','#f2fdff','#5c9dcc','#155789','#062844'],
+ [loc312("Morskie fale","Ocean waves","Морські хвилі"),'#74e6d3','#144056','#42dfcf','#ffecaa','#1c958e','#115461','#072c3f'],
+ [loc312("Sosnowa dolina","Pine valley","Соснова долина"),'#bbeb98','#163b37','#c9dd88','#fff6c1','#468673','#1c5c53','#082e2a']
 ];
 function landscape(i){
  const [,accent,sky,low,high,far,mid,near]=scenes[i];
@@ -20,12 +21,12 @@ function landscape(i){
 scenes.forEach(([s],i)=>$('art').add(new Option(s)));
 for(const id of ['art','font','theme','pattern','radius']){
  const list=$(id),opts=[...list.options];opts.forEach((op,i)=>op.value=i);
- const cmp=new Intl.Collator('pl',{sensitivity:'base',numeric:true});
+ const cmp=new Intl.Collator(loc312("pl","en","uk"),{sensitivity:'base',numeric:true});
  opts.sort((a,b)=>id==='art'&&(a.value==='9'||b.value==='9')?Number(a.value==='9')-Number(b.value==='9'):cmp.compare(a.text,b.text));
  list.replaceChildren(...opts);
 }
-const sliders={pan:[50,'Lewo i prawo'],zoom:[100,'Powiększenie'],stretchX:[100,'Szerokość'],stretchY:[100,'Wysokość']};
-$('sizing').innerHTML=Object.entries(sliders).map(([k,[v,t]])=>'<label>'+t+' <output id="'+k+'Out"></output><input type="range" min="'+(v===50?0:100)+'" max="'+(v===50?100:300)+'" id="'+k+'"></label>').join('')+'<button id="resetPic">Przywróć kadr</button>';
+const sliders={pan:[50,loc312("Lewo i prawo","Left and right","Ліворуч і праворуч")],zoom:[100,loc312("Powiększenie","Zoom","Масштаб")],stretchX:[100,loc312("Szerokość","Width","Ширина")],stretchY:[100,loc312("Wysokość","Height","Висота")]};
+$('sizing').innerHTML=Object.entries(sliders).map(([k,[v,t]])=>'<label>'+t+' <output id="'+k+'Out"></output><input type="range" min="'+(v===50?0:100)+'" max="'+(v===50?100:300)+'" id="'+k+'"></label>').join('')+loc312("<button id=\"resetPic\">Przywróć kadr</button>","<button id=\"resetPic\">Reset crop</button>","<button id=\"resetPic\">Скинути кадрування</button>");
 $('sample').after($('sizing'));
 function resetPicture(l={}){
  $('crop').value=l.crop??50;
@@ -46,7 +47,7 @@ function paint3(l){
  for(const axis of ['X','Y'])b.style.setProperty('--s'+axis,(l.zoom??100)*(l['stretch'+axis]??100)/10000);
  }
 }
-const labels={pay:'Wynagrodzenie na rękę',minutes:'Przepracowane godziny',count:'Dni pracy',tips:'Napiwki',goal:'Cel finansowy',hours:'Cel godzinowy',forecast:'Prognoza zarobków',average:'Średnia za dzień pracy',payday:'Odliczanie do wypłaty',latest:'Ostatnie wpisy',delta:'Porównanie z poprzednim miesiącem',chart:'Wykres zarobków',stats:'Statystyki',goals:'Cele',math:'Kalkulator'};
+const labels={pay:loc312("Wynagrodzenie na rękę","Net pay","Зарплата на руки"),minutes:loc312("Przepracowane godziny","Hours worked","Відпрацьовані години"),count:loc312("Dni pracy","Days worked","Робочі дні"),tips:loc312("Napiwki","Tips","Чайові"),goal:loc312("Cel finansowy","Pay goal","Фінансова ціль"),hours:loc312("Cel godzinowy","Hours goal","Ціль у годинах"),forecast:loc312("Prognoza zarobków","Pay forecast","Прогноз зарплати"),average:loc312("Średnia za dzień pracy","Average per workday","У середньому за робочий день"),payday:loc312("Odliczanie do wypłaty","Payday countdown","Днів до зарплати"),latest:loc312("Ostatnie wpisy","Recent entries","Останні записи"),delta:loc312("Porównanie z poprzednim miesiącem","Previous month comparison","Порівняння з минулим місяцем"),chart:loc312("Wykres zarobków","Earnings chart","Графік заробітку"),stats:loc312("Statystyki","Stats","Статистика"),goals:loc312("Cele","Goals","Цілі"),math:loc312("Kalkulator","Calculator","Калькулятор")};
 const order3=['summary','goal','hours','calendar','latest','forecast','average','payday','delta','chart'];
 const presets={Minimalistyczny:['pay','minutes'],Standardowy:['pay','minutes','count','tips','goal','latest'],Rozbudowany:Object.keys(labels)};
 const defaults3=()=>({on:[...presets.Standardowy,'stats','goals','math'],order:[...order3],day:10,mask:false});
@@ -64,15 +65,15 @@ let draft;
 $('personal').onclick=()=>{draft=structuredClone(ui3());buildControls();$('arrange').showModal()};
 function buildControls(){
  const box=$('controls');
- box.innerHTML='<label>Układ<select id="preset">'+[...Object.keys(presets),'Własny'].map(k=>'<option>'+k+'</option>').join('')+'</select></label><div id="toggles"></div><label>Dzień wypłaty<input id="payDay" type="number" min="1" max="31" value="'+draft.day+'"></label><h3>Kolejność kafelków</h3><p>Przeciągnij uchwyt lub użyj strzałek.</p><div id="sort3"></div><button id="restoreUI">Przywróć standardowy układ</button>';
- $('preset').value=Object.keys(presets).find(k=>Object.keys(labels).filter(t=>!['stats','math','goals'].includes(t)).every(t=>draft.on.includes(t)===presets[k].includes(t)))||'Własny';
+ box.innerHTML=loc312("<label>Układ<select id=\"preset\">","<label>Layout<select id=\"preset\">","<label>Макет<select id=\"preset\">")+[...Object.keys(presets),loc312("Własny","Custom","Власний")].map(k=>'<option value="'+k+'">'+(presetNames312[k]||k)+'</option>').join('')+loc312("</select></label><div id=\"toggles\"></div><label>Dzień wypłaty<input id=\"payDay\" type=\"number\" min=\"1\" max=\"31\" value=\"","</select></label><div id=\"toggles\"></div><label>Payday<input id=\"payDay\" type=\"number\" min=\"1\" max=\"31\" value=\"","</select></label><div id=\"toggles\"></div><label>День виплати<input id=\"payDay\" type=\"number\" min=\"1\" max=\"31\" value=\"")+draft.day+loc312("\"></label><h3>Kolejność kafelków</h3><p>Przeciągnij uchwyt lub użyj strzałek.</p><div id=\"sort3\"></div><button id=\"restoreUI\">Przywróć standardowy układ</button>","\"></label><h3>Card order</h3><p>Drag a handle or use the arrows.</p><div id=\"sort3\"></div><button id=\"restoreUI\">Restore default layout</button>","\"></label><h3>Порядок карток</h3><p>Перетягніть картку за маркер або використайте стрілки.</p><div id=\"sort3\"></div><button id=\"restoreUI\">Відновити типовий макет</button>");
+ $('preset').value=Object.keys(presets).find(k=>Object.keys(labels).filter(t=>!['stats','math','goals'].includes(t)).every(t=>draft.on.includes(t)===presets[k].includes(t)))||loc312("Własny","Custom","Власний");
  $('preset').onchange=e=>{const a=presets[e.target.value];if(a){draft.on=[...new Set([...a,...draft.on.filter(t=>['stats','math','goals'].includes(t))])];buildControls()}};
  $('payDay').oninput=e=>draft.day=Number(e.target.value);
  $('restoreUI').onclick=()=>{draft={...defaults3(),mask:masked};buildControls()};
  for(const [k,t] of Object.entries(labels)){
- if(k==='stats')$('toggles').insertAdjacentHTML('beforeend','<h3>Dolny pasek</h3>');
+ if(k==='stats')$('toggles').insertAdjacentHTML('beforeend',loc312("<h3>Dolny pasek</h3>","<h3>Bottom bar</h3>","<h3>Нижня панель</h3>"));
  const label=document.createElement('label');label.className='row';label.innerHTML=t+'<input type="checkbox">';
- const c=label.lastChild;c.checked=draft.on.includes(k);c.onchange=()=>{draft.on=c.checked?[...draft.on,k]:draft.on.filter(x=>x!==k);$('preset').value='Własny'};
+ const c=label.lastChild;c.checked=draft.on.includes(k);c.onchange=()=>{draft.on=c.checked?[...draft.on,k]:draft.on.filter(x=>x!==k);$('preset').value=loc312("Własny","Custom","Власний")};
  $('toggles').append(label)
  }
  sort3()
@@ -81,7 +82,7 @@ function sort3(){
  const box=$('sort3');box.replaceChildren();
  const moveCard=(a,b)=>{if(b<0||b>=draft.order.length||a===b)return;draft.order.splice(b,0,draft.order.splice(a,1)[0]);sort3()};
  draft.order.forEach((k,i)=>{
- const r=document.createElement('div');r.className='row';r.innerHTML='<span>⠿ '+(labels[k]|| (k==='summary'?'Podsumowanie':'Kalendarz'))+'</span><button aria-label="W górę">↑</button><button aria-label="W dół">↓</button>';
+ const r=document.createElement('div');r.className='row';r.innerHTML='<span>⠿ '+(labels[k]|| (k==='summary'?loc312("Podsumowanie","Summary","Підсумок"):loc312("Kalendarz","Calendar","Календар")))+loc312("</span><button aria-label=\"W górę\">↑</button><button aria-label=\"W dół\">↓</button>","</span><button aria-label=\"Move up\">↑</button><button aria-label=\"Move down\">↓</button>","</span><button aria-label=\"Вгору\">↑</button><button aria-label=\"Вниз\">↓</button>");
  r.children[1].onclick=()=>moveCard(i,i-1);r.children[2].onclick=()=>moveCard(i,i+1);
  const h=r.firstChild;let startY;
  h.onpointerdown=e=>{startY=e.clientY;h.setPointerCapture(e.pointerId);r.classList.add('drag')};
@@ -90,7 +91,7 @@ function sort3(){
  h.onpointercancel=sort3;box.append(r)
  })
 }
-$('saveUI').onclick=()=>{if(!integer(draft.day,31)||!draft.day)return alert('Wybierz dzień od 1 do 31.');saveUI(draft,$('arrange'))};
+$('saveUI').onclick=()=>{if(!integer(draft.day,31)||!draft.day)return alert(loc312("Wybierz dzień od 1 do 31.","Choose a day from 1 to 31.","Виберіть день від 1 до 31."));saveUI(draft,$('arrange'))};
 let page3='calendar',yearly=false;
 function switch3(k){
  page3=k;home26();
@@ -109,11 +110,11 @@ const active3=k=>ui3().on.includes(k);
 const period3=()=>selected.slice(0,7);
 const progress3=(title,n,target,unit)=>{
  const pct=target?Math.floor(n/target*100):0;
- return '<div class="row"><b>'+title+'</b><b>'+(target?pct+'%':'')+'</b></div>'+(target?'<progress max="100" value="'+Math.min(100,pct)+'"></progress><div>'+unit(n)+' / '+unit(target)+'</div>':'Ustaw cel w zakładce Cele');
+ return '<div class="row"><b>'+title+'</b><b>'+(target?pct+'%':'')+'</b></div>'+(target?'<progress max="100" value="'+Math.min(100,pct)+'"></progress><div>'+unit(n)+' / '+unit(target)+'</div>':loc312("Ustaw cel w zakładce Cele","Set a goal in Goals","Установіть ціль у розділі «Цілі»"));
 };
 function dashboard(mins,pay,tips){
  const u=ui3(),key=period3(),goal=state.look.goals?.[key],num=Object.keys(days).length;
- $('eye').setAttribute('aria-label',masked?'Pokaż kwoty':'Ukryj kwoty');$('slash').style.display=masked?'':'none';
+ $('eye').setAttribute('aria-label',masked?loc312("Pokaż kwoty","Show amounts","Показати суми"):loc312("Ukryj kwoty","Hide amounts","Приховати суми"));$('slash').style.display=masked?'':'none';
  for(const k of ['stats','goals','math'])$(k+'Btn').hidden=!active3(k);
  if(page3!=='calendar'&&!active3(page3))switch3('calendar');
  if(page3==='goals')drawGoals();
@@ -138,31 +139,31 @@ function dashboard(mins,pay,tips){
  if(k==='goal'||k==='hours'){
  if(!active3('goals'))continue;
  if(!goal?.[k==='goal'?'pay':'n']){
- const button=document.createElement('button');button.className='setGoal3';button.textContent=k==='goal'?'◎  Ustaw cel finansowy':'◎  Ustaw cel godzinowy';button.onclick=()=>switch3('goals');s.append(button);cards.append(s);continue
+ const button=document.createElement('button');button.className='setGoal3';button.textContent=k==='goal'?loc312("◎  Ustaw cel finansowy","◎  Set a pay goal","◎  Установити фінансову ціль"):loc312("◎  Ustaw cel godzinowy","◎  Set an hours goal","◎  Установити ціль у годинах");button.onclick=()=>switch3('goals');s.append(button);cards.append(s);continue
  }
  s.innerHTML=k==='goal'?progress3(labels[k],pay,goal.pay,money):progress3(labels[k],mins,goal.n,duration);
  s.onclick=()=>switch3('goals');
  }
- if(k==='payday'){if(key!==cur)continue;value(due===today?'Dzisiaj':(offset(due)-offset(today))/1440+' dni · '+due.slice(8)+'.'+due.slice(5,7))}
+ if(k==='payday'){if(key!==cur)continue;value(due===today?loc312("Dzisiaj","Today","Сьогодні"):(offset(due)-offset(today))/1440+loc312(" dni · "," days · "," дн. · ")+due.slice(8)+'.'+due.slice(5,7))}
  if(k==='average')value(num?money(Math.round(pay/num)):'—');
  if(k==='forecast'){
  if(key!==cur)continue;
  const earned=Object.entries(days).filter(([d])=>d<=today).flatMap(([,a])=>a).reduce((sum,p)=>sum+p.pay,0);
- value(money(Math.round(earned/now.getDate()*last(now.getFullYear(),now.getMonth()))));s.innerHTML+='<p>Na podstawie średniej za dzień kalendarzowy do dziś.</p>'
+ value(money(Math.round(earned/now.getDate()*last(now.getFullYear(),now.getMonth()))));s.innerHTML+=loc312("<p>Na podstawie średniej za dzień kalendarzowy do dziś.</p>","<p>Based on the average per calendar day so far.</p>","<p>На основі середнього заробітку за календарний день до сьогодні.</p>")
  }
  if(k==='latest'){
  const dates=Object.keys(days).sort().reverse().slice(0,3);if(!dates.length)continue;
- s.innerHTML='<b>Ostatnie wpisy</b>';for(const d of dates){
- const btn=document.createElement('button');btn.className='row';btn.innerHTML='<span>'+Number(d.slice(8))+' '+date(d).toLocaleString('pl',{month:'short'})+' · '+fmt26(days[d].reduce((n,p)=>n+p.n,0),1)+'</span><b>'+money(days[d].reduce((n,p)=>n+p.pay,0))+'</b>';
+ s.innerHTML=loc312("<b>Ostatnie wpisy</b>","<b>Recent entries</b>","<b>Останні записи</b>");for(const d of dates){
+ const btn=document.createElement('button');btn.className='row';btn.innerHTML='<span>'+Number(d.slice(8))+' '+date(d).toLocaleString(loc312("pl","en","uk"),{month:'short'})+' · '+fmt26(days[d].reduce((n,p)=>n+p.n,0),1)+'</span><b>'+money(days[d].reduce((n,p)=>n+p.pay,0))+'</b>';
  btn.onclick=()=>{selected=d;render();$('day').scrollIntoView({block:'center'})};s.append(btn)
  }}
  if(k==='delta'){
- const prev=map.get(move(key+'-01',-1).slice(0,7));value(prev?(!masked&&pay>prev.pay?'+':'')+money(pay-prev.pay):'Brak danych')
+ const prev=map.get(move(key+'-01',-1).slice(0,7));value(prev?(!masked&&pay>prev.pay?'+':'')+money(pay-prev.pay):loc312("Brak danych","No data","Немає даних"))
  }
  if(k==='chart'){
  let months=Array.from({length:6},(_,i)=>{let d=date(key+'-01');d.setMonth(d.getMonth()+i-5);return [abbreviations26[d.getMonth()],map.get(iso(d).slice(0,7))?.pay||0]});
  const max=Math.max(1,...months.map(a=>a[1]));
- s.innerHTML='<b>Ostatnie 6 miesięcy</b><div class="bars26">'+months.map(([name,n])=>'<button disabled><span style="height:'+100*n/max+'%"></span><em>'+name+'</em></button>').join('')+'</div>';
+ s.innerHTML=loc312("<b>Ostatnie 6 miesięcy</b><div class=\"bars26\">","<b>Last 6 months</b><div class=\"bars26\">","<b>Останні 6 місяців</b><div class=\"bars26\">")+months.map(([name,n])=>'<button disabled><span style="height:'+100*n/max+'%"></span><em>'+name+'</em></button>').join('')+'</div>';
  }
  cards.append(s)
  }
@@ -171,14 +172,14 @@ function drawGoals(){
  const k=yearly?selected.slice(0,4):period3(),g=state.look.goals?.[k]||{pay:0,n:0};
  let pay=0,n=0;for(const p of state.rows.flatMap(parts))if(p.d.startsWith(k)){pay+=p.pay;n+=p.n}
  const box=$('goals3');
- box.innerHTML='<h2>Cele · '+(yearly?k:monthLabel(k))+'</h2><div class="seg26"><button aria-pressed="'+!yearly+'">Miesiąc</button><button aria-pressed="'+yearly+'">Rok</button></div><section>'+progress3('Na rękę bez napiwków',pay,g.pay,money)+(g.pay?'<p>'+(pay>=g.pay?'Cel osiągnięty!':'Brakuje '+money(g.pay-pay)+(state.rate&&!masked?' · '+duration(Math.ceil((g.pay-pay)*60/state.rate))+' przy '+money(state.rate)+'/h':''))+'</p>':'')+'</section><section>'+progress3('Godziny',n,g.n,duration)+(g.n?'<p>'+(n>=g.n?'Cel osiągnięty!':'Brakuje '+duration(g.n-n))+'</p>':'')+'</section><section><p>Okres wybierzesz w kalendarzu. Pozostaw pole puste, aby wyłączyć dany cel.</p>'+(masked?'Odkryj kwoty ikoną oka, aby edytować cele.':'<form><label>Cel na rękę (zł)<input id="gpay" type="number" step=".01" min="0" max="9999999" value="'+(g.pay/100||'')+'"></label><label>Godziny<input id="ghours" type="number" step=".01" min="0" max="'+(yearly?8784:744)+'" value="'+(Number((g.n/60).toFixed(2))||'')+'"></label><button class="primary">Zapisz cele</button></form>')+'</section>';
+ box.innerHTML=loc312("<h2>Cele · ","<h2>Goals · ","<h2>Цілі · ")+(yearly?k:monthLabel(k))+'</h2><div class="seg26"><button aria-pressed="'+!yearly+loc312("\">Miesiąc</button><button aria-pressed=\"","\">Month</button><button aria-pressed=\"","\">Місяць</button><button aria-pressed=\"")+yearly+loc312("\">Rok</button></div><section>","\">Year</button></div><section>","\">Рік</button></div><section>")+progress3(loc312("Na rękę bez napiwków","Net pay excluding tips","На руки без чайових"),pay,g.pay,money)+(g.pay?'<p>'+(pay>=g.pay?loc312("Cel osiągnięty!","Goal reached!","Цілі досягнуто!"):loc312("Brakuje ","Remaining ","Залишилося ")+money(g.pay-pay)+(state.rate&&!masked?' · '+duration(Math.ceil((g.pay-pay)*60/state.rate))+loc312(" przy "," at "," за ставкою ")+money(state.rate)+loc312("/h","/h","/год"):''))+'</p>':'')+'</section><section>'+progress3(loc312("Godziny","Hours","Години"),n,g.n,duration)+(g.n?'<p>'+(n>=g.n?loc312("Cel osiągnięty!","Goal reached!","Цілі досягнуто!"):loc312("Brakuje ","Remaining ","Залишилося ")+duration(g.n-n))+'</p>':'')+loc312("</section><section><p>Okres wybierzesz w kalendarzu. Pozostaw pole puste, aby wyłączyć dany cel.</p>","</section><section><p>Choose the period in Calendar. Leave a field blank to turn off that goal.</p>","</section><section><p>Виберіть період у календарі. Залиште поле порожнім, щоб вимкнути ціль.</p>")+(masked?loc312("Odkryj kwoty ikoną oka, aby edytować cele.","Tap the eye to show amounts and edit goals.","Натисніть значок ока, щоб показати суми й редагувати цілі."):loc312("<form><label>Cel na rękę (zł)<input id=\"gpay\" type=\"number\" step=\".01\" min=\"0\" max=\"9999999\" value=\"","<form><label>Net pay goal (PLN)<input id=\"gpay\" type=\"number\" step=\".01\" min=\"0\" max=\"9999999\" value=\"","<form><label>Ціль на руки (зл)<input id=\"gpay\" type=\"number\" step=\".01\" min=\"0\" max=\"9999999\" value=\"")+(g.pay/100||'')+loc312("\"></label><label>Godziny<input id=\"ghours\" type=\"number\" step=\".01\" min=\"0\" max=\"","\"></label><label>Hours<input id=\"ghours\" type=\"number\" step=\".01\" min=\"0\" max=\"","\"></label><label>Години<input id=\"ghours\" type=\"number\" step=\".01\" min=\"0\" max=\"")+(yearly?8784:744)+'" value="'+(Number((g.n/60).toFixed(2))||'')+loc312("\"></label><button class=\"primary\">Zapisz cele</button></form>","\"></label><button class=\"primary\">Save goals</button></form>","\"></label><button class=\"primary\">Зберегти цілі</button></form>"))+'</section>';
  box.querySelectorAll('.seg26 button').forEach((b,i)=>b.onclick=()=>{yearly=!!i;drawGoals()});
  const form=box.querySelector('form');if(form)form.onsubmit=e=>{e.preventDefault();const goals={...state.look.goals,[k]:{pay:Math.round(100*$('gpay').value),n:Math.round(60*$('ghours').value)}};save({look:{...state.look,goals}})}
 }
 let mode3=0;
 function calculator(){
  const box=$('math3');
- box.innerHTML='<h2>Kalkulator zarobków</h2><section><select id="mode3" aria-label="Tryb kalkulatora"><option>Ile zarobię?</option><option>Ile muszę pracować?</option><option>Co jeśli zmienię stawkę?</option></select>'+['Stawka netto (zł/h)','Godziny dziennie','Dni pracy w miesiącu','Premia (zł)','Cel (zł)','Nowa stawka (zł/h)'].map((t,i)=>'<label>'+t+'<input type="number" min="'+(i===3?0:i===2?1:0.01)+'" step="'+(i===2?1:0.01)+'" max="'+[99999,24,31,999999,999999,99999][i]+'" value="'+[(masked?0:state.rate/100)||35,8,22,0,6000,40][i]+'"></label>').join('')+'</section><section id="answer"></section><p>Symulacja bez napiwków. Nie zmienia zapisanych godzin ani stawek.</p>';
+ box.innerHTML=loc312("<h2>Kalkulator zarobków</h2><section><select id=\"mode3\" aria-label=\"Tryb kalkulatora\"><option>Ile zarobię?</option><option>Ile muszę pracować?</option><option>Co jeśli zmienię stawkę?</option></select>","<h2>Pay calculator</h2><section><select id=\"mode3\" aria-label=\"Calculator mode\"><option>How much will I earn?</option><option>How long do I need to work?</option><option>What if my rate changes?</option></select>","<h2>Калькулятор зарплати</h2><section><select id=\"mode3\" aria-label=\"Режим калькулятора\"><option>Скільки я зароблю?</option><option>Скільки часу треба працювати?</option><option>Що буде, якщо зміниться ставка?</option></select>")+[loc312("Stawka netto (zł/h)","Net rate (PLN/h)","Ставка на руки (зл/год)"),loc312("Godziny dziennie","Hours per day","Годин на день"),loc312("Dni pracy w miesiącu","Workdays per month","Робочих днів на місяць"),loc312("Premia (zł)","Bonus (PLN)","Премія (зл)"),loc312("Cel (zł)","Goal (PLN)","Ціль (зл)"),loc312("Nowa stawka (zł/h)","New rate (PLN/h)","Нова ставка (зл/год)")].map((t,i)=>'<label>'+t+'<input type="number" min="'+(i===3?0:i===2?1:0.01)+'" step="'+(i===2?1:0.01)+'" max="'+[99999,24,31,999999,999999,99999][i]+'" value="'+[(masked?0:state.rate/100)||35,8,22,0,6000,40][i]+'"></label>').join('')+loc312("</section><section id=\"answer\"></section><p>Symulacja bez napiwków. Nie zmienia zapisanych godzin ani stawek.</p>","</section><section id=\"answer\"></section><p>Estimate excluding tips. Saved hours and rates stay unchanged.</p>","</section><section id=\"answer\"></section><p>Розрахунок без чайових. Збережені години й ставки не зміняться.</p>");
  $('mode3').selectedIndex=mode3;box.oninput=recalc3;recalc3()
 }
 function recalc3(){
@@ -187,8 +188,8 @@ function recalc3(){
  const inputs=[...$('math3').querySelectorAll('input')];
  inputs.forEach((el,i)=>el.parentElement.hidden=![[0,1,2,3],[0,1,4],[0,1,2,5]][mode3].includes(i));
  const [r,h,d,b,g,f]=inputs.map(el=>Number(el.value)),ans=$('answer');
- if(inputs.some(el=>!el.parentElement.hidden&&(!el.value||!el.validity.valid))){ans.textContent='Sprawdź wartości w widocznych polach.';return}
+ if(inputs.some(el=>!el.parentElement.hidden&&(!el.value||!el.validity.valid))){ans.textContent=loc312("Sprawdź wartości w widocznych polach.","Check the values in the visible fields.","Перевірте значення у видимих полях.");return}
  const a=Math.round(r*100*h*d),z=Math.round(f*100*h*d);
  const m=Math.ceil(Math.round(g*100)*60/Math.round(r*100));
- ans.innerHTML=mode3===0?'Na rękę za miesiąc<strong>'+money(a+Math.round(b*100))+'</strong>Za godziny '+money(a):mode3===1?'Potrzebny czas<strong>'+duration(m)+'</strong>'+Math.ceil(Math.round(g*100)*100/(Math.round(r*100)*Math.round(100*h)))+' dni pracy (ostatni może być krótszy)':'Różnica miesięczna<strong>'+money(z-a)+'</strong>Miesiąc · '+money(a)+' → '+money(z)+'<p>Rok · '+money(12*a)+' → '+money(12*z)+'</p>Różnica roczna · '+money((z-a)*12)
+ ans.innerHTML=mode3===0?loc312("Na rękę za miesiąc<strong>","Monthly net pay<strong>","На руки за місяць<strong>")+money(a+Math.round(b*100))+loc312("</strong>Za godziny ","</strong>Hourly earnings ","</strong>За години ")+money(a):mode3===1?loc312("Potrzebny czas<strong>","Time needed<strong>","Потрібний час<strong>")+duration(m)+'</strong>'+Math.ceil(Math.round(g*100)*100/(Math.round(r*100)*Math.round(100*h)))+loc312(" dni pracy (ostatni może być krótszy)"," workdays (last day may be shorter)"," роб. дн. (останній може бути коротшим)"):loc312("Różnica miesięczna<strong>","Monthly difference<strong>","Різниця за місяць<strong>")+money(z-a)+loc312("</strong>Miesiąc · ","</strong>Month · ","</strong>Місяць · ")+money(a)+' → '+money(z)+loc312("<p>Rok · ","<p>Year · ","<p>Рік · ")+money(12*a)+' → '+money(12*z)+loc312("</p>Różnica roczna · ","</p>Annual difference · ","</p>Різниця за рік · ")+money((z-a)*12)
 }

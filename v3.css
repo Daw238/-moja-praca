@@ -56,3 +56,18 @@ body[data-scene=yes] #hero .art{mask-image:linear-gradient(to right,#0007 0%,#00
 #pushOptions button,#bio31,#off31{margin:5px 0}
 #unlock31{margin-bottom:15px}
 body.guarded #thanks{display:none!important}
+#languages312{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0 0}
+#languages312 span{grid-column:1/-1;color:var(--sub);font-size:14px}
+#languages312 button{font:600 clamp(12px,3.55vw,14px) system-ui;display:grid;justify-items:center;gap:6px;padding:10px 0;border:1.5px solid transparent}
+#languages312 svg{width:30px;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
+#languages312 [aria-pressed=true]{border-color:var(--a);background:color-mix(in srgb,var(--a) 14%,var(--panel))}
+html[lang=uk] .tabs26 button:not(#add){font-size:clamp(8px,2.4vw,11px);letter-spacing:-.15px}
+html[lang=uk] .tabs26 #mathBtn{flex:1.24}
+html[lang=uk] .tabs26 #goalsBtn{flex:.8}
+html[lang=uk] #hero small{font-size:9px;letter-spacing:.3px}
+html:not([lang=pl]) dialog{overflow-wrap:anywhere}
+html:not([lang=pl]) #metrics b{font-size:clamp(12px,3.45vw,15px)}
+html:not([lang=pl]) #metrics{font-size:11px}
+html:not([lang=pl]) .row>*{min-width:0}
+html:not([lang=pl]) #sort3 button{flex-shrink:0}
+html:not([lang=pl]) #week button{padding-inline:3px}
