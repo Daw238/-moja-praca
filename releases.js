@@ -1,5 +1,9 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.1.8 Beta',added:[
+loc312('Panel kierowcy przejmuje ilustrację i efekty wybranego motywu.','The driver panel follows your theme and its effects.','Панель водія використовує ілюстрацію та ефекти вибраної теми.')],changed:[
+loc312('Zdjęcie pojazdu pozostaje obok nazwy. Liczniki i kwoty mają osobne tło.','Vehicle photos stay beside the name. Counters and amounts have a separate background.','Фото залишається біля назви авто. Лічильники та суми мають окремий фон.')]},
+
 {version:'0.1.7 Beta',added:[
 loc312('W ustawieniach kierowcy wybierz stałą pensję netto od wybranego miesiąca.','Choose a fixed monthly net salary in driver settings.','Виберіть фіксовану зарплату в налаштуваннях водія.'),
 loc312('Porównaj pensję z przebiegiem i godzinami z Fajrant!','See pay per kilometre and per hour worked.','Переглядайте дохід за кілометр і годину.')],changed:[

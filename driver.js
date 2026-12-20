@@ -206,11 +206,24 @@ function history(){
  }
  sel.onchange=draw;draw()
 }
+function skin(){
+ const line=card.querySelector('.drvPicture');
+ if(!line||card.hidden)return;
+ const i=classic?Number(document.body.dataset.art):theme+26;
+ line.querySelector('.driverArt18')?.remove();
+ line.classList.toggle('scenic18',!!i);
+ card.classList.toggle('tinted18',!!i);
+ if(!i)return;
+ const layer=el('div','','driverArt18');layer.setAttribute('aria-hidden','true');
+ layer.innerHTML=classic?classicArt33(i):scene(theme,'card');
+ accent01(layer,i);line.prepend(layer)
+}
 function home(){
  const x=data(),car=find(x);$('hero').querySelector('small').textContent=x.on?tr('Z GODZIN · BEZ NAPIWKÓW|HOURLY PAY · NO TIPS|ПОГОДИННО · БЕЗ ЧАЙОВИХ'):heroText;card.hidden=!x.on;card.replaceChildren();if(!x.on||!car)return;
  const d=selected,fixed=salary(x,d),k=key(car.id,d),r=x.logs[k]||blank(x,car,d),s=totals(x,d.slice(0,7)),line=el('div','','drvPicture');
  if(fixed){$('hero').querySelector('small').textContent=tr('STAŁA PENSJA NETTO|NET SALARY|ЧИСТА ЗАРПЛАТА');$('total').textContent=money(fixed)}
  image(line,state.look.truckPics15?.[car.id]);const name=el('div');name.append(el('b',car.name),el('small',date(d).toLocaleDateString(appLang312,{day:'numeric',month:'long'})));line.append(name,btn('⚙',()=>settings(),'drvConfig'));card.append(line);
+ $('drvConfig').setAttribute('aria-label',title);skin();
  if(x.cars.length>1)choose(card,x,v=>{const copy=clone();copy.active=v;store(copy)});
  counters(card,split(r),(j,i)=>{
  if(busy)return;const copy=clone(),counts=split(r);counts[j]+=i;const n=countSum(counts);if(counts[j]<0||n>9999)return;
@@ -225,5 +238,5 @@ function home(){
  const month=btn('',history,'drvMonth');month.textContent=monthLabel(d.slice(0,7))+' · '+all+' ›';card.append(month);if(fixed)payPanel(card,s,fixed);stats(card,s,fixed);
  if(!fixed)card.append(el('div',tr('Razem z godzinówką, bez napiwków|With hourly pay, excluding tips|З погодинною оплатою без чайових')+' · '+money(s.pay+s.hour),'drvTotal'))
 }
-return {fixedDay,salary,valid,home,totals,amount}
+return {fixedDay,salary,valid,home,totals,amount,skin}
 })();
