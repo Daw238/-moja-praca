@@ -57,7 +57,7 @@ function appearance(l){
 }
 const clock=n=>pad(Math.floor(n/60))+':'+pad(n%60);
 function render(){
- appearance(state.look);refreshTools();
+ appearance(state.look);refreshTools();draw26();
  const base=selected.slice(0,8),first=date(base+'01'),now=iso(new Date());
  $('month').textContent=first.toLocaleDateString('pl-PL',{month:'long',year:'numeric'});
  let mins=0,pay=0,tips=0;days={};
@@ -102,12 +102,12 @@ $('add').disabled=$('options').disabled=true;
 function init(){
  const req=indexedDB.open(localName+accountSuffix(),1);
  req.onupgradeneeded=()=>req.result.createObjectStore('data');
- req.onsuccess=()=>{db=req.result;read()};
+ req.onsuccess=()=>{db=req.result;db.onversionchange=()=>{db.close();document.body.classList.add('guarded');location.reload()};read()};
  req.onerror=()=>warning('Brak dostępu do pamięci. Otwórz aplikację w zwykłej karcie Safari.');
 }
-bootCloud().then(init).catch(()=>warning('Nie udało się otworzyć sesji. Odśwież stronę.'))
+
 function save(change,dialog,day=selected,mode='',syncBase=null){
- if(busy)return;
+ if(busy||exiting)return;
  try{
  const next={...state,...change,rev:state.rev+1};validate(next);
  if(ownerId){

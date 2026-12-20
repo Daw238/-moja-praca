@@ -71,12 +71,7 @@ function startSync(){
  api?'Zaloguj się, aby otworzyć historię konta.':'Właściciel strony musi najpierw skonfigurować Supabase. Przed usunięciem aplikacji pobierz kopię JSON.');
  return;
  }
- $('logout').onclick=async()=>{
- if(busy||syncing)return alert('Poczekaj na zakończenie zapisu.');
- if(state.token!==state.base&&!confirm('Są niewysłane zmiany. Pobierz kopię przed usunięciem aplikacji. Wylogować?'))return;
- try{const {error}=await api.auth.signOut({scope:'local'});if(error)throw error;if(!stopped)identityChanged()}
- catch{alert('Nie wylogowano. Sprawdź połączenie.')}
- };
+ $('logout').onclick=()=>exit26();
  $('synchronize').onclick=syncNow;
  $('fromGuest').onclick=()=>{
  if(!known||!guestData||busy||syncing||conflictRow||state.rows.length)return;

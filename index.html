@@ -1,16 +1,20 @@
 <!doctype html>
 <html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Moja Praca</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="180.png"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="layout.css">
 <body><main>
-<header><img src="180.png" width="36" alt=""><b>Moja Praca</b><button id="bell" disabled aria-label="Przypomnienia, kopie i widżet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM10 21h4"/></svg></button><button id="options" aria-label="Ustawienia"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></header>
+<header><img src="180.png" width="36" alt=""><b>Moja Praca</b><button id="privacyBtn" aria-label="Prywatność"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg></button><button id="bell" disabled aria-label="Przypomnienia, kopie i widżet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM10 21h4"/></svg></button><button id="options" aria-label="Ustawienia"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></header>
 <button id="syncLabel" disabled>Otwieram dane…</button><p id="alert" role="alert" hidden></p>
-<div id="notices" role="status"></div><nav><button id="prev" aria-label="Poprzedni miesiąc">‹</button><button id="month"></button><button id="next" aria-label="Następny miesiąc">›</button></nav>
+<div class="tabs26">
+<button id="calendarBtn" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="16" height="14" rx="3"/><path d="M2 9H18M6 1V6M14 1V6"/></svg>Kalendarz</button>
+<button id="statsBtn" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M4 16V10M10 16V4M16 16V7"/></svg>Statystyki</button>
+</div>
+<div id="stats26" hidden></div><div id="calendar26"><div id="notices" role="status"></div><nav><button id="prev" aria-label="Poprzedni miesiąc">‹</button><button id="month"></button><button id="next" aria-label="Następny miesiąc">›</button></nav>
 <section id="hero"><div class="art" aria-hidden="true"></div><small>NA RĘKĘ · BEZ NAPIWKÓW</small><strong id="total"></strong><div id="metrics"></div></section>
 <section><div class="row"><b>Kalendarz</b><button id="today">Dzisiaj</button></div><div id="grid"></div></section>
 <div class="row"><b id="day"></b><span id="daily"></span></div>
 <div id="dailyPay" hidden></div><div id="items"></div>
-<footer><button class="primary" id="add">＋ Dodaj zmianę</button></footer>
+<footer><button class="primary" id="add">＋ Dodaj zmianę</button></footer></div>
 </main>
 <dialog id="edit"><form id="form"><div class="row"><b id="title"></b><button type="button" class="close" aria-label="Zamknij">×</button></div>
 <label>Data rozpoczęcia<input type="date" id="date" required min="1900-01-01" max="2099-12-31"></label>
@@ -28,8 +32,8 @@
 <label>Zaokrąglenia<select id="radius"><option>Małe</option><option>Średnie</option><option>Duże</option></select></label></div>
 <button id="apply" class="primary">Zapisz wygląd</button>
 <h3>Kopia zapasowa</h3><p>Kopie JSON zapisujesz samodzielnie. Regularnie zapisuj kopię w Plikach lub iCloud Drive.</p>
-<button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><input type="file" id="file" hidden accept=".json,application/json"><p id="offline">Sprawdzam dostęp offline…</p><small>Moja Praca · 2.5.1</small></dialog>
-<dialog id="tools"><div class="row"><b>Moja Praca · 2.5.1</b><button class="close" aria-label="Zamknij">×</button></div>
+<button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><input type="file" id="file" hidden accept=".json,application/json"><p id="offline">Sprawdzam dostęp offline…</p><small>Moja Praca · 2.6</small></dialog>
+<dialog id="tools"><div class="row"><b>Moja Praca · 2.6</b><button class="close" aria-label="Zamknij">×</button></div>
 <details id="alarmPanel" open><summary>Przypomnienie o godzinach</summary>
 <label>O której godzinie?<input type="time" value="21:00" id="when"></label>
 <div id="week"></div>
@@ -67,7 +71,17 @@
 <button id="downloadHere">Pobierz z telefonu</button><button id="downloadThere">Pobierz z chmury</button>
 <button id="useThere">Zachowaj wersję z chmury</button><button id="useHere">Zachowaj wersję z telefonu</button></div>
 <button id="fromGuest" hidden>Kopiuj lokalne wpisy na konto</button>
-<button id="synchronize">Synchronizuj teraz</button><button id="logout">Wyloguj się</button>
-<p>Wylogowanie wraca do osobnego trybu lokalnego. Na tym urządzeniu pozostaje pamięć konta do pracy offline. Chmura nie zastępuje niezależnej kopii JSON.</p>
+<button id="synchronize">Synchronizuj teraz</button><label><input id="wipe26" type="checkbox"> Usuń również pamięć offline tego konta</label><button id="logout">Wyloguj się</button>
+<p>Wylogowanie wraca do osobnego trybu lokalnego. Bez zaznaczenia opcji pamięć konta pozostanie na urządzeniu. Chmura nie zastępuje niezależnej kopii JSON.</p>
 </div></dialog>
-<script src="config.js"></script><script src="sdk.js"></script><script src="cloud.js"></script><script src="extras.js"></script><script src="app.js"></script></body></html>
+<dialog id="privacy26"><div class="row"><b>Prywatność</b><button class="close" aria-label="Zamknij">×</button></div>
+<p id="pinStatus"></p>
+<button id="setPin">Ustaw PIN</button> <button id="nowLock">Zablokuj teraz</button> <button id="removePin">Wyłącz PIN</button>
+<p>Blokada osłania widok po otwarciu lub powrocie do aplikacji na tym urządzeniu. Nie szyfruje bazy ani plików. Nie obejmuje widżetu. Zapisz kopię JSON przed ustawieniem kodu. Nie da się go odzyskać w aplikacji.</p>
+<details><summary>Jak aplikacja przetwarza dane?</summary>
+<p>Bez logowania historia zostaje w tej przeglądarce. Po zalogowaniu Google potwierdza tożsamość. Supabase obsługuje konto, e-mail i synchronizację dat, godzin, stawek, napiwków oraz ustawień wyglądu. Służą do obliczeń i odzyskania historii. Administrator projektu ma dostęp do danych. Nie ma szyfrowania od końca do końca.</p>
+<p>Na urządzeniu pozostają też kopie zmian, własne zdjęcie i przypomnienia. Wylogowanie z czyszczeniem usuwa lokalną bazę danego konta tutaj. Oddzielny tryb lokalny, inne urządzenia, widżet, kalendarz i wyeksportowane pliki wymagają osobnego usunięcia. Plik JSON zawiera jawne dane.</p>
+<p>Możesz edytować i eksportować wpisy. Konto i bieżąca historia pozostają w chmurze do usunięcia. Kopie usługodawcy mogą mieć osobny okres przechowywania. W sprawie danych skontaktuj się z osobą, która udostępniła aplikację.</p></details>
+<div id="danger26" hidden><button id="delete26">Usuń konto i historię w chmurze</button><p>Wymaga aktywacji funkcji przez administratora oraz świeżego logowania. Nie usuwa konta Google.</p></div></dialog>
+<dialog id="gate26"><form id="gateForm"><h2 id="pinTitle">Moja Praca</h2><label id="pinAsk" for="code26"></label><input id="code26" inputmode="numeric" type="password" maxlength="6" autocomplete="off" required pattern="[0-9]{6}"><p id="pinError" role="status"></p><button class="primary">Dalej</button><button type="button" id="cancel26">Anuluj</button></form></dialog>
+<script src="config.js"></script><script src="sdk.js"></script><script src="cloud.js"></script><script src="extras.js"></script><script src="app.js"></script><script src="stats.js"></script><script src="privacy.js"></script></body></html>
