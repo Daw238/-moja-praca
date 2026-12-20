@@ -14,7 +14,7 @@ const offset=s=>Date.parse(s+'T00:00Z')/60000;
 const range=r=>[offset(r.day)+r.a,offset(r.day)+r.b+(r.b<r.a?1440:0)];
 function validate(x){
  const l=x.look;
- if(x.version!==21||!integer(x.rate,9999999)||!integer(l.art??0,25)||!valid3(l)||!integer(l.crop??50,100)||(l.art===9&&!l.photo)||(l.photo!==undefined&&(typeof l.photo!=='string'||l.photo.length>3000000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(l.photo)))||!integer(l.font??0,15)||!integer(l.theme,4)||!integer(l.pattern,14)||!integer(l.radius,2)||typeof l.color!=='string'||!/^#[0-9a-f]{6}$/i.test(l.color)||!Array.isArray(x.rows)||x.rows.length>100000)throw Error(loc312("Nieprawidłowa kopia v2.1–3.0.","Invalid Fajranto backup.","Неправильна копія Fajranto."));
+ if(!valid32(l)||x.version!==21||!integer(x.rate,9999999)||!integer(l.art??0,25)||!valid3(l)||!integer(l.crop??50,100)||(l.art===9&&!l.photo)||(l.photo!==undefined&&(typeof l.photo!=='string'||l.photo.length>3000000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(l.photo)))||!integer(l.font??0,15)||!integer(l.theme,4)||!integer(l.pattern,14)||!integer(l.radius,2)||typeof l.color!=='string'||!/^#[0-9a-f]{6}$/i.test(l.color)||!Array.isArray(x.rows)||x.rows.length>100000)throw Error(loc312("Nieprawidłowa kopia v2.1–3.2.","Invalid Fajranto backup.","Неправильна копія Fajranto."));
  const ids=new Set();
  for(const r of x.rows){
  if(!validDate(r.day)||!integer(r.a,1439)||!integer(r.b,1439)||r.a===r.b||!integer(r.rate,9999999)||!integer(r.tip,9999999)||!integer(r.id,Number.MAX_SAFE_INTEGER)||ids.has(r.id)||!validDate(move(r.day,Number(r.b<r.a))))throw Error(loc312("Niepoprawna data, godziny lub kwota.","Invalid date, time or amount.","Неправильна дата, час або сума."));
@@ -53,7 +53,7 @@ function appearance(l){
  const lum=l.color.slice(1).match(/../g).reduce((sum,h,i)=>{
  let c=parseInt(h,16)/255;return sum+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)},0);
  b.style.setProperty('--a',l.color);b.style.setProperty('--on',lum>.179?'#000':'#fff');
- b.style.setProperty('--r',[8,20,30][l.radius]+'px');
+ b.style.setProperty('--r',[8,20,30][l.radius]+'px');apply32(l);
 }
 const clock=n=>pad(Math.floor(n/60))+':'+pad(n%60);
 function render(){
@@ -75,9 +75,9 @@ function render(){
  if(days[s])b.classList.add('worked');
  b.setAttribute('aria-label',s+(days[s]?loc312(" — praca"," — work"," — робота"):''));
  b.setAttribute('aria-pressed',s===selected);
- b.onclick=()=>{selected=s;render()};g.append(b);
+ b.onclick=()=>{if(selected===s)return openMark();selected=s;render()};g.append(b);
  }
- dashboard(mins,pay,tips);const entries=(days[selected]||[]).sort((a,b)=>a.a-b.a);
+ dashboard(mins,pay,tips);decorate();const entries=(days[selected]||[]).sort((a,b)=>a.a-b.a);
  $('day').textContent=date(selected).toLocaleDateString(loc312("pl-PL","en-GB","uk-UA"),{day:'numeric',month:'long'});
  $('daily').textContent=entries.length?duration(entries.reduce((n,p)=>n+p.n,0)):'';
  $('dailyPay').hidden=entries.length<2;
@@ -109,7 +109,12 @@ function init(){
 function save(change,dialog,day=selected,mode='',syncBase=null){
  if(busy||exiting)return;
  try{
- const next={...state,...change,rev:state.rev+1};validate(next);
+ const next={...state,...change,rev:state.rev+1};const added=dialog===$('edit')&&!editing&&change.rows&&mode==='';
+ if(dialog===$('edit')&&change.rows&&mode===''&&next.look.marks32){
+ const m={...next.look.marks32};for(const p of parts(next.rows.at(-1)))delete m[p.d];
+ next.look={...next.look,marks32:m}
+ }
+ validate(next);
  if(ownerId){
  next.token=mode==='remote'?syncBase:crypto.randomUUID();
  next.base=syncBase||state.base||null;
@@ -125,7 +130,7 @@ function save(change,dialog,day=selected,mode='',syncBase=null){
  store.put(next,'all');
  };
  tx.onabort=()=>{busy=false;alert(conflict?loc312("Dane zmieniły się w innej karcie. Odśwież stronę przed zapisem.","Data changed in another tab. Refresh before saving.","Дані змінено в іншій вкладці. Оновіть перед збереженням."):loc312("Nie zapisano. Sprawdź wolne miejsce na urządzeniu.","Save failed. Check free space on the device.","Не вдалося зберегти. Перевірте вільне місце на пристрої."))};
- tx.oncomplete=()=>{busy=false;state=next;masked=!!state.look.ui?.mask;selected=day;if(dialog===$('edit'))switch3('calendar');dialog?.close();if(dialog===$('arrange'))$('prefs').close();render();afterLocal(mode)};
+ tx.oncomplete=()=>{busy=false;state=next;masked=!!state.look.ui?.mask;selected=day;if(dialog===$('edit'))switch3('calendar');dialog?.close();if(dialog===$('studio'))$('prefs').close();if(dialog===$('arrange'))$('prefs').close();render();afterLocal(mode);if(added&&!document.body.classList.contains("guarded"))finish32(false)};
  }catch(e){busy=false;alert(e.message)}
 }
 const amount=id=>{
@@ -173,13 +178,13 @@ $('photo').onchange=async e=>{
  }catch{alert(loc312("Wybierz inne zdjęcie, najlepiej w formacie JPG.","Choose another photo, preferably JPG.","Виберіть інше фото, бажано JPG."))}
  finally{URL.revokeObjectURL(url)}
 };
-const look=()=>({...state.look,...picture(),photo:photo||undefined,crop:Number($('crop').value),art:+$('art').value,font:+$('font').value,theme:+$('theme').value,color:$('color').value,pattern:+$('pattern').value,radius:+$('radius').value});
-$('options').onclick=()=>{
+const look=()=>({...state.look,...(classicDraft?{fx32:{...default32,...state.look.fx32,theme:-1}}:{}),...picture(),photo:photo||undefined,crop:Number($('crop').value),art:+$('art').value,font:+$('font').value,theme:+$('theme').value,color:$('color').value,pattern:+$('pattern').value,radius:+$('radius').value});
+$('options').onclick=()=>{classicDraft=false;
  for(const id of ['theme','pattern','radius','art','font'])$(id).value=state.look[id]??0;resetPicture(state.look);
  photo=state.look.photo||'';$('crop').value=state.look.crop??50;$('color').value=state.look.color;$('prefs').showModal();
 };
 $('prefs').oninput=e=>{if(e.target.id==='art'){
- const a=look().art;
+ classicDraft=true;const a=look().art;
  if(a&&a!==9){
  $('theme').value=a>=18?2:[0,4,0,2,4,2,0,4,2,0,1,0,4,4,2,3,2,0][a];
  $('color').value=a>=18?scenes[a-18][1]:['','#ffaccd','#fa6467','#c5b3ff','#ffdb62','#ff85b4','#78efc2','#f6b09b','#a1b7ff',null,'#b3cde5','#f8af74','#70e7db','#ffb9cf','#70dcff','#ffbf80','#baabff','#adc3cf'][a];
@@ -199,7 +204,7 @@ $('file').onchange=async e=>{
  if(f.size>20000000)throw Error();
  const x=JSON.parse(await f.text());validate(x);
  if(confirm(loc312("Kopia zawiera ","Backup contains ","Копія містить ")+x.rows.length+loc312(" zmian. Zastąpi obecne wpisy ("," shifts. It will replace your entries ("," змін. Буде замінено записи (")+state.rows.length+loc312(") i wygląd. Kontynuować?",") and appearance. Continue?",") і вигляд. Продовжити?")))save({rows:x.rows,look:x.look,rate:x.rate},$('prefs'),x.rows.map(r=>r.day).sort().pop()||selected,'restore');
- }catch{alert(loc312("Nieprawidłowa kopia Fajranto v2.1–3.0. Dane pozostają bez zmian.","Invalid Fajranto backup. Your data is unchanged.","Неправильна копія Fajranto. Дані залишилися без змін."))}
+ }catch{alert(loc312("Nieprawidłowa kopia Fajranto v2.1–3.2. Dane pozostają bez zmian.","Invalid Fajranto backup. Your data is unchanged.","Неправильна копія Fajranto. Дані залишилися без змін."))}
 };
 $('offline').textContent=loc312("Tryb offline niedostępny.","Offline mode unavailable.","Автономний режим недоступний.");
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent=loc312("Aplikacja gotowa do pracy offline.","Ready for offline use.","Застосунок готовий до роботи без мережі.")}).catch(()=>{});

@@ -5,8 +5,8 @@ let api,ownerId='',email='',syncing=false,again=false,conflictRow=null,guestData
 const accountSuffix=()=>ownerId?'|'+cfg.url+'|'+ownerId:'';
 const exportState=({version,look,rows,rate})=>({version,look,rows,rate});
 function pack(x){
- const {theme,color,pattern,radius,art,font,ui,goals}=x.look;
- return {version:21,rate:x.rate,look:{theme,color,pattern,radius,...(ui?{ui}:{}),...(goals?{goals}:{}),art:art===9?0:art||0,font:font||0},
+ const {theme,color,pattern,radius,art,font,ui,goals,marks32,quota32,fx32}=x.look;
+ return {version:21,rate:x.rate,look:{theme,color,pattern,radius,...(marks32?{marks32}:{}),...(quota32!==undefined?{quota32}:{}),...(fx32?{fx32}:{}),...(ui?{ui}:{}),...(goals?{goals}:{}),art:art===9?0:art||0,font:font||0},
  rows:x.rows.map(({id,day,a,b,rate,tip})=>({id,day,a,b,rate,tip}))};
 }
 function statusCloud(label,msg,ok=false){
@@ -121,6 +121,7 @@ function afterLocal(mode){
 }
 function receive(row,dialog){
  const x=pack(row.payload);
+ if(state.look.wall32)x.look.wall32=state.look.wall32;
  if(state.look.photo){
  for(const k of ['zoom','stretchX','stretchY','pan'])x.look[k]=state.look[k];x.look.photo=state.look.photo;x.look.crop=state.look.crop??50;
  if(state.look.art===9)x.look.art=9;
