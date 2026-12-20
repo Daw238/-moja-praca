@@ -16,6 +16,7 @@ const rowOk=r=>ratesOk(r)&&(r.counts===undefined||Array.isArray(r.counts)&&r.cou
 function valid(x){
  if(x===undefined)return true;
  if(!x||!Array.isArray(x.cars)||typeof x.on!=='boolean'||!x.logs||Array.isArray(x.logs)||typeof x.logs!=='object')return false;
+ if(x.salaries!==undefined&&(!x.salaries||typeof x.salaries!=='object'||Array.isArray(x.salaries)||!Object.entries(x.salaries).every(([m,v])=>validDate(m+'-01')&&integer(v,999999999))))return false;
  const seen=new Set();
  for(const v of x.cars){
  if(!v||!/^v[0-9]+$/.test(v.id)||seen.has(v.id)||typeof v.name!=='string'||!v.name.trim()||v.name.length>55||!ratesOk(v.rates))return false;
@@ -27,13 +28,25 @@ function amount(r){
  const km=r.b===null?0:r.b-r.a;
  return {...Object.fromEntries(split(r).map((v,i)=>[types[i],v])),km,paid:km-r.empty,jobs:r.n,pay:(km-r.empty)*r.km+r.n*r.job+r.base+Math.round(r.pct*r.value/10000)+r.extra,fuel:r.fuel,cost:r.cost}
 }
+const salary=(x,d)=>{const m=Object.keys(x.salaries||{}).filter(k=>k<=d.slice(0,7)).sort().pop();return m?x.salaries[m]:0};
+const fixedDay=d=>data().on&&salary(data(),d)>0;
+const fixedTitle=tr('Stała pensja|Fixed salary|Фіксована зарплата');
+function payPanel(parent,s,pay){
+ const panel=el('div','','salary17');
+ panel.append(el('span',tr('Pensja netto|Net salary|Зарплата на руки')),el('strong',money(pay)));
+ const g=el('div','','drvStats');
+ for(const [unit,quantity,value] of [['km',s.km+' km',s.km?pay/s.km:null],['h',duration(s.minutes),s.minutes?pay*60/s.minutes:null]]){
+ const item=el('div',quantity);item.append(el('b',value===null?'— / '+unit:money(Math.round(value))+' / '+unit));g.append(item)
+ }
+ panel.append(g,el('small',tr('Pełna pensja podzielona przez wpisane km i czas z Fajrant!|Full salary divided by logged distance and shift time.|Повна зарплата за внесеним пробігом і часом змін.')));parent.append(panel)
+}
 function totals(x,dateKey,id=''){
- const s={repair:0,tow:0,rental:0,other:0,km:0,paid:0,jobs:0,pay:0,fuel:0,cost:0,hour:0,count:0};
+ const s={repair:0,tow:0,rental:0,other:0,km:0,paid:0,jobs:0,pay:0,fuel:0,cost:0,hour:0,minutes:0,count:0};
  for(const [k,r] of Object.entries(x.logs)){
  const [car,d]=k.split('_');if(id&&car!==id||!d.startsWith(dateKey))continue;
  for(const [name,n] of Object.entries(amount(r)))s[name]+=n;s.count++
  }
- for(const row of state.rows)for(const p of parts(row))if(p.d.startsWith(dateKey))s.hour+=p.pay;
+ for(const row of state.rows)for(const p of parts(row))if(p.d.startsWith(dateKey)){s.hour+=p.pay;s.minutes+=p.n}
  return s
 }
 const find=x=>x.cars.find(c=>c.id===x.active);
@@ -43,16 +56,16 @@ function suggest(x,id,d){
  return a
 }
 function blank(x,car,d){return {...fresh(car),a:suggest(x,car.id,d)}}
-function store(x,dialog=null,photos=state.look.truckPics15){
+function store(x,dialog=null,photos=state.look.truckPics15,day=selected){
  if(busy||exiting)return;
- save({look:{...state.look,driver15:x,truckPics15:photos}},dialog)
+ save({look:{...state.look,driver15:x,truckPics15:photos}},dialog,day)
 }
 function show(t){
- heading.textContent=t;content.replaceChildren();if(!mod.open)mod.showModal();mod.scrollTop=0
+ content.oninput=null;heading.textContent=t;content.replaceChildren();if(!mod.open)mod.showModal();mod.scrollTop=0
 }
 function field(parent,t,v,id,type='n'){
  const l=el('label',tr(t)),i=el('input');i.id='drv'+id;i.value=v??'';
- if(type==='text')i.maxLength=55;else if(type==='date')i.type='date';else i.inputMode=type==='i'?'numeric':'decimal';
+ if(type==='text')i.maxLength=55;else if(type==='date'){i.type='date';i.value=v;i.min='1900-01-01';i.max='2099-12-31'}else i.inputMode=type==='i'?'numeric':'decimal';
  l.append(i);parent.append(l);return i
 }
 function num(i,whole=false,optional=false){
@@ -87,8 +100,11 @@ function settings(add=false){
  const preview=el('div','','drvPicture'),file=el('input');file.type='file';file.accept='image/*';file.hidden=true;file.id='truckFile';
  const pic=()=>{preview.replaceChildren();image(preview,pics[id]);preview.append(btn('Zdjęcie|Photo|Фото',()=>file.click()));if(pics[id])preview.append(btn('Usuń|Remove|Видалити',()=>{delete pics[id];pic()}))};pic();content.append(preview,file,el('small',tr('Zdjęcie pozostaje na urządzeniu i w kopii JSON.|Photo stays on this device and in JSON backups.|Фото зберігається на пристрої та в копії JSON.')));
  const ok=btn('Zapisz i włącz|Save and enable|Зберегти й увімкнути',()=>{
- const v={id,name:name.value.trim(),rates:read()};
+ const v={id,name:name.value.trim(),rates:mode.value==='fixed'?(car?.rates||defaults()):read()};
  if(!v.name||!ratesOk(v.rates))return alert(tr('Wpisz nazwę i sprawdź stawki.|Enter a name and check rates.|Вкажіть назву і перевірте ставки.'));
+ const pay=mode.value==='fixed'?num(salaryInput):0;
+ if(!integer(pay,999999999)||mode.value==='fixed'&&!pay)return alert(tr('Wpisz pensję netto.|Enter net salary.|Вкажіть чисту зарплату.'));
+ if(pay!==salary(x,m))x.salaries={...x.salaries,[m]:pay};
  if(car)Object.assign(car,v);else if(!x.cars.some(c=>c.id===id))x.cars.push(v);
  x.active=id;x.on=true;store(x,mod,pics)
  },'drvEnable');
@@ -97,8 +113,15 @@ function settings(add=false){
  try{const img=new Image();img.src=u;await img.decode();const cv=el('canvas'),s=Math.min(1,640/Math.max(img.width,img.height));cv.width=Math.max(1,img.width*s);cv.height=Math.max(1,img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);pics[id]=cv.toDataURL('image/jpeg',.78);pic()}
  catch{alert(tr('Wybierz inne zdjęcie.|Choose another photo.|Виберіть інше фото.'))}finally{URL.revokeObjectURL(u);ok.disabled=false}
  };
- content.append(el('h3',tr('Stawki netto dla nowych dni|Net rates for new days|Чисті ставки для нових днів')),el('p',tr('Składniki sumują się. Zostaw puste pola, których nie używasz. Godziny wpisuj przez przycisk Fajrant!|Rates are added. Leave unused fields blank. Log hours with the central button.|Ставки додаються. Зайві поля залиште порожніми. Години вносьте центральною кнопкою.')));
- const read=rates(content,car?.rates||defaults());ok.className='primary';content.append(ok);
+ const m=selected.slice(0,7),prior=salary(x,m),mode=el('select'),group=el('label',tr('Rozliczenie od miesiąca|Pay starting in|Оплата з місяця')+' · '+monthLabel(m));
+ mode.id='drvMode';mode.add(new Option(fixedTitle,'fixed'));mode.add(new Option(tr('Według stawek|Variable rates|За ставками'),'variable'));
+ mode.value=prior||!x.cars.length?'fixed':'variable';group.append(mode);content.append(group);
+ const fixed=el('div'),variable=el('div');content.append(fixed,variable);
+ const salaryInput=field(fixed,'Pensja miesięczna netto (zł)|Monthly net salary (PLN)|Місячна зарплата на руки (зл)',prior?prior/100:'','Salary');
+ fixed.append(el('small',tr('Jedna pensja dla wszystkich pojazdów od tego miesiąca do kolejnej zmiany. Zlecenia nie zwiększają pensji. Godziny dodawaj przez Fajrant!|One salary across all vehicles until changed. Jobs do not increase salary. Use the center button for hours.|Одна зарплата на всі авто до наступної зміни. Замовлення її не збільшують. Години вносьте центральною кнопкою.')));
+ mode.onchange=()=>{variable.hidden=mode.value==='fixed';fixed.hidden=!variable.hidden};mode.onchange();
+ variable.append(el('h3',tr('Stawki netto dla nowych dni|Net rates for new days|Чисті ставки для нових днів')),el('p',tr('Składniki sumują się. Zostaw puste pola, których nie używasz. Godziny wpisuj przez przycisk Fajrant!|Rates are added. Leave unused fields blank. Log hours with the central button.|Ставки додаються. Зайві поля залиште порожніми. Години вносьте центральною кнопкою.')));
+ const read=rates(variable,car?.rates||defaults());ok.className='primary';content.append(ok);
  if(car&&x.on)content.append(btn('Ukryj tryb bez usuwania danych|Hide mode and keep data|Приховати режим і зберегти дані',()=>{x.on=false;store(x,mod)},'drvOff'))
 }
 function counters(parent,counts,change){
@@ -122,31 +145,43 @@ function breakdown(v){return types.map((k,i)=>v[k]?names[i]+' '+v[k]:'').filter(
 function edit(d=selected,id=data().active){
  if(!canView())return;
  const x=clone(),car=x.cars.find(v=>v.id===id),k=key(id,d),old=x.logs[k],r=old||blank(x,car,d);
- show(car.name+' · '+d.slice(8)+'.'+d.slice(5,7));
+ show(car.name);
+ const fixed=salary(x,d),picker=field(content,'Data wpisu|Entry date|Дата запису',d,'Date','date');
+ let dirty=false;
+ picker.onchange=()=>{
+ const next=picker.value;
+ if(!validDate(next)||next===d||dirty&&!confirm(tr('Zmienić dzień i odrzucić niezapisane zmiany?|Discard unsaved edits and switch day?|Відкинути незбережені зміни й змінити день?'))){picker.value=d;return}
+ edit(next,id)
+ };
  const p=pair(content),a=field(p,'Stan początkowy|Start odometer|На початку',r.a,'a','i'),b=field(p,'Stan końcowy|End odometer|Наприкінці',r.b,'b','i');
  const counts=split(r);
  if(!old&&r.a!==null)content.append(el('small',tr('Początek z ostatniego zapisu. Sprawdź licznik.|Start from the last entry. Check the odometer.|Початок з останнього запису. Перевірте одометр.')));
  const q=pair(content),empty=field(q,'Niepłatne km|Unpaid km|Неоплачені км',r.empty||'','empty','i'),kmText=el('p');q.append(kmText);
- const change=counters(content,counts,(j,i)=>{counts[j]+=i;change();update()});
- const g=pair(content),value=field(g,'Obrót do prowizji (zł)|Commission basis (PLN)|База комісії (зл)',r.value/100||'','value'),extra=field(g,'Kwota ręczna (zł)|Extra pay (PLN)|Доплата (зл)',r.extra/100||'','extra');
+ const change=counters(content,counts,(j,i)=>{dirty=true;counts[j]+=i;change();update()});
+ let value,extra,read;
+ if(!fixed){
+ const g=pair(content);value=field(g,'Obrót do prowizji (zł)|Commission basis (PLN)|База комісії (зл)',r.value/100||'','value'),extra=field(g,'Kwota ręczna (zł)|Extra pay (PLN)|Доплата (зл)',r.extra/100||'','extra');
  const det=el('details');det.append(el('summary',tr('Stawki na ten dzień|Rates for this day|Ставки на цей день')));content.append(det);
- const read=rates(det,r);
+ read=rates(det,r);
+ }
  const f=pair(content),fuel=field(f,'Tankowanie (l)|Refuel (l)|Заправка (л)',r.fuel/100||'','fuel'),cost=field(f,'Koszt paliwa (zł)|Fuel cost (PLN)|Вартість пального (зл)',r.cost/100||'','cost');
  const note=field(content,'Trasa / notatka|Route / note|Маршрут / примітка',r.note,'note','text');note.maxLength=300;
- const label=el('b','','drvResult'),ok=btn('Zapisz dzień|Save day|Зберегти день',()=>{const v=update();if(!v)return;x.logs[k]=v;store(x,mod)},'drvSave');ok.className='primary';
- content.append(el('small',tr('Stawki i kwota ręczna sumują się. Paliwo pokazujemy osobno. Dniówka raz na pojazd i dzień.|Rates and extra pay add up. Fuel is separate. Daily pay applies once per vehicle per day.|Ставки та доплата додаються. Пальне окремо. Денна ставка один раз за авто на день.')),label,ok);
- if(old)content.append(btn('Usuń dzień pojazdu|Delete vehicle day|Видалити день авто',()=>{if(confirm(tr('Usunąć ten wpis kierowcy?|Delete this driver entry?|Видалити запис водія?'))){delete x.logs[k];store(x,mod)}},'drvDelete'));
+ const label=el('b','','drvResult'),ok=btn('Zapisz dzień|Save day|Зберегти день',()=>{const v=update();if(!v)return;x.logs[k]=v;store(x,mod,undefined,d)},'drvSave');ok.className='primary';
+ if(!fixed) content.append(el('small',tr('Stawki i kwota ręczna sumują się. Paliwo pokazujemy osobno. Dniówka raz na pojazd i dzień.|Rates and extra pay add up. Fuel is separate. Daily pay applies once per vehicle per day.|Ставки та доплата додаються. Пальне окремо. Денна ставка один раз за авто на день.')),label,ok);
+ else content.append(label,ok)
+ if(old)content.append(btn('Usuń dzień pojazdu|Delete vehicle day|Видалити день авто',()=>{if(confirm(tr('Usunąć ten wpis kierowcy?|Delete this driver entry?|Видалити запис водія?'))){delete x.logs[k];store(x,mod,undefined,d)}},'drvDelete'));
  function update(){
- const v={...read(),a:num(a,true,true),b:num(b,true,true),empty:num(empty,true),counts:[...counts],n:countSum(counts),value:num(value),extra:num(extra),fuel:num(fuel),cost:num(cost),note:note.value};
+ const v={...(fixed?r:read()),a:num(a,true,true),b:num(b,true,true),empty:num(empty,true),counts:[...counts],n:countSum(counts),value:fixed?r.value:num(value),extra:fixed?r.extra:num(extra),fuel:num(fuel),cost:num(cost),note:note.value};
  const validRow=rowOk(v);ok.disabled=!validRow;
  kmText.textContent=validRow?amount(v).paid+' '+tr('km płatnych|paid km|оплачуваних км'):'';
- label.textContent=validRow?tr('Za jazdę i zlecenia · |Driver pay · |Дохід водія · ')+money(amount(v).pay):invalid;return validRow?v:null
+ label.textContent=validRow&&fixed?amount(v).km+' km · '+jobs+' '+v.n:validRow?tr('Za jazdę i zlecenia · |Driver pay · |Дохід водія · ')+money(amount(v).pay):invalid;return validRow?v:null
  }
- content.oninput=update;mod.addEventListener('close',()=>content.oninput=null,{once:true});update()
+ if(fixed)q.hidden=true;
+ content.oninput=e=>{if(e.target!==picker)dirty=true;update()};update()
 }
-function stats(parent,s){
+function stats(parent,s,fixed=0){
  const g=el('div','','drvStats');
- for(const [l,v] of [['Przebieg|Distance|Пробіг',s.km+' km'],['Płatne|Paid|Оплачено',s.paid+' km'],[jobs,s.jobs],['Kierowca|Driver|Водій',money(s.pay)]]){const e=el('div',tr(l));e.append(el('b',String(v)));g.append(e)}parent.append(g);
+ for(const [l,v] of [['Przebieg|Distance|Пробіг',s.km+' km'],['Płatne|Paid|Оплачено',s.paid+' km'],[jobs,s.jobs],['Kierowca|Driver|Водій',money(s.pay)]]){if(fixed&&(l.startsWith("Płatne")||l.startsWith("Kierowca")))continue;const e=el('div',tr(l));e.append(el('b',String(v)));g.append(e)}parent.append(g);
  const detail=el('div','','drvBreak16');
  types.forEach((k,i)=>{if(i===3&&!s[k])return;const line=el('div');line.append(el('span',names[i]),el('b',String(s[k])));detail.append(line)});parent.append(detail)
 }
@@ -155,39 +190,40 @@ function history(){
  const x=data(),m=selected.slice(0,7);show(monthLabel(m));
  const list=el('div'),sel=el('select');sel.add(new Option(all,''));for(const c of x.cars)sel.add(new Option(c.name,c.id));content.append(sel,list);
  function draw(){
- const id=sel.value,s=totals(x,m,id),prev=totals(x,move(m+'-01',-1).slice(0,7),id);list.replaceChildren();stats(list,s);
- list.append(el('p',tr('Poprzedni miesiąc|Last month|Минулий місяць')+' · '+prev.km+' km · '+jobs+' '+prev.jobs+' · '+money(prev.pay)),el('p',tr('Paliwo|Fuel|Пальне')+' · '+s.fuel/100+' l · '+money(s.cost)));
+ const id=sel.value,s=totals(x,m,id),prev=totals(x,move(m+'-01',-1).slice(0,7),id);list.replaceChildren();const fixed=salary(x,m);if(fixed&&!id)payPanel(list,s,fixed);stats(list,s,fixed);
+ list.append(el('p',tr('Poprzedni miesiąc|Last month|Минулий місяць')+' · '+prev.km+' km · '+jobs+' '+prev.jobs+(fixed||salary(x,move(m+'-01',-1))?'':' · '+money(prev.pay))),el('p',tr('Paliwo|Fuel|Пальне')+' · '+s.fuel/100+' l · '+money(s.cost)));
  const daily=new Map();
  for(const [k,r] of Object.entries(x.logs)){const [v,d]=k.split('_');if(d.startsWith(m)&&(!id||v===id))daily.set(d,(daily.get(d)||0)+amount(r).pay)}
  if(daily.size){
  const best=[...daily].sort((a,b)=>b[1]-a[1])[0];
- list.append(el('p',tr('Średnio dziennie|Daily average|У середньому за день')+' · '+num15(s.km/daily.size)+' km · '+jobs+' '+num15(s.jobs/daily.size)),el('p',tr('Najlepszy dzień za jazdę|Best driving day|Найкращий день водія')+' · '+best[0]+' · '+money(best[1])));
+ list.append(el('p',tr('Średnio dziennie|Daily average|У середньому за день')+' · '+num15(s.km/daily.size)+' km · '+jobs+' '+num15(s.jobs/daily.size)));if(!fixed)list.append(el('p',tr('Najlepszy dzień za jazdę|Best driving day|Найкращий день водія')+' · '+best[0]+' · '+money(best[1])));
  }
- if(!id)list.append(el('p',tr('Godziny z Fajranto|Fajranto shifts|Зміни Fajranto')+' · '+money(s.hour)),el('b',tr('Łącznie bez napiwków|Total excluding tips|Разом без чайових')+' · '+money(s.pay+s.hour)));
+ if(!id&&!fixed)list.append(el('p',tr('Godziny z Fajranto|Fajranto shifts|Зміни Fajranto')+' · '+money(s.hour)),el('b',tr('Łącznie bez napiwków|Total excluding tips|Разом без чайових')+' · '+money(s.pay+s.hour)));
  for(const k of Object.keys(x.logs).filter(k=>k.split('_')[1].startsWith(m)).sort((a,b)=>b.split('_')[1].localeCompare(a.split('_')[1]))){
  const [car,d]=k.split('_');if(id&&car!==id)continue;const r=x.logs[k],v=amount(r);
- const row=btn('',()=>edit(d,car));row.textContent=d.slice(8)+' · '+x.cars.find(c=>c.id===car).name+' · '+v.km+' km · '+jobs+' '+v.jobs+' · '+money(v.pay)+(!masked&&r.note?' — '+r.note:'');if(v.jobs)row.append(el('small',breakdown(v)));list.append(row)
+ const row=btn('',()=>edit(d,car));row.textContent=d.slice(8)+' · '+x.cars.find(c=>c.id===car).name+' · '+v.km+' km · '+jobs+' '+v.jobs+(fixed?'':' · '+money(v.pay))+(!masked&&r.note?' — '+r.note:'');if(v.jobs)row.append(el('small',breakdown(v)));list.append(row)
  }
  }
  sel.onchange=draw;draw()
 }
 function home(){
  const x=data(),car=find(x);$('hero').querySelector('small').textContent=x.on?tr('Z GODZIN · BEZ NAPIWKÓW|HOURLY PAY · NO TIPS|ПОГОДИННО · БЕЗ ЧАЙОВИХ'):heroText;card.hidden=!x.on;card.replaceChildren();if(!x.on||!car)return;
- const d=selected,k=key(car.id,d),r=x.logs[k]||blank(x,car,d),s=totals(x,d.slice(0,7)),line=el('div','','drvPicture');
+ const d=selected,fixed=salary(x,d),k=key(car.id,d),r=x.logs[k]||blank(x,car,d),s=totals(x,d.slice(0,7)),line=el('div','','drvPicture');
+ if(fixed){$('hero').querySelector('small').textContent=tr('STAŁA PENSJA NETTO|NET SALARY|ЧИСТА ЗАРПЛАТА');$('total').textContent=money(fixed)}
  image(line,state.look.truckPics15?.[car.id]);const name=el('div');name.append(el('b',car.name),el('small',date(d).toLocaleDateString(appLang312,{day:'numeric',month:'long'})));line.append(name,btn('⚙',()=>settings(),'drvConfig'));card.append(line);
  if(x.cars.length>1)choose(card,x,v=>{const copy=clone();copy.active=v;store(copy)});
  counters(card,split(r),(j,i)=>{
  if(busy)return;const copy=clone(),counts=split(r);counts[j]+=i;const n=countSum(counts);if(counts[j]<0||n>9999)return;
  if(!n&&r.a===null&&r.b===null&&!r.value&&!r.extra&&!r.note&&!r.fuel&&!r.cost){
- if(r.base&&!confirm(tr('Usunąć pusty dzień razem z dniówką?|Remove the empty day and daily pay?|Видалити порожній день з денною ставкою?')))return;
+ if(!fixed&&r.base&&!confirm(tr('Usunąć pusty dzień razem z dniówką?|Remove the empty day and daily pay?|Видалити порожній день з денною ставкою?')))return;
  delete copy.logs[k]
  }
  else copy.logs[k]={...r,n,counts};store(copy)
  });
  const today=amount(r);
- const open=btn('',()=>edit(),'drvDay');open.textContent=(x.logs[k]?today.km+' km · '+money(today.pay)+' · ':'')+tr('Wpis dnia|Day entry|Запис дня')+' ›';card.append(open);
- const month=btn('',history,'drvMonth');month.textContent=monthLabel(d.slice(0,7))+' · '+all+' ›';card.append(month);stats(card,s);
- card.append(el('div',tr('Razem z godzinówką, bez napiwków|With hourly pay, excluding tips|З погодинною оплатою без чайових')+' · '+money(s.pay+s.hour),'drvTotal'))
+ const open=btn('',()=>edit(),'drvDay');open.textContent=(x.logs[k]?today.km+' km · '+(fixed?'':money(today.pay)+' · '):'')+tr('Wpis dnia|Day entry|Запис дня')+' ›';card.append(open);
+ const month=btn('',history,'drvMonth');month.textContent=monthLabel(d.slice(0,7))+' · '+all+' ›';card.append(month);if(fixed)payPanel(card,s,fixed);stats(card,s,fixed);
+ if(!fixed)card.append(el('div',tr('Razem z godzinówką, bez napiwków|With hourly pay, excluding tips|З погодинною оплатою без чайових')+' · '+money(s.pay+s.hour),'drvTotal'))
 }
-return {valid,home,totals,amount}
+return {fixedDay,salary,valid,home,totals,amount}
 })();

@@ -250,14 +250,21 @@ function finish32(sample){
  const entries=days[selected]||[],fallback=sample&&!entries.length;
  const sum=k=>entries.reduce((n,p)=>n+p[k],0);
  const m=fallback?510:sum('n'),pay=fallback?29750:sum('pay'),tips=fallback?4200:sum('tip');
- const key=period3(),goal=state.look.goals?.[key]?.pay||0,total=byMonth(key).reduce((n,p)=>n+p.pay,0)+(fallback?pay:0),pct=goal?Math.round(total*100/goal):0;
+ const key=period3(),goal=Driver15.fixedDay(selected)?0:state.look.goals?.[key]?.pay||0,total=byMonth(key).reduce((n,p)=>n+p.pay,0)+(fallback?pay:0),pct=goal?Math.round(total*100/goal):0;
  dialog.className=full?'animated':'still';
  $('finalArt').innerHTML=classic?classicArt33(+document.body.dataset.art):scene(theme,'finish');$('finalArt').hidden=classic&&document.body.dataset.art==='0';
  $('finalBody').innerHTML='<div class="overline">'+(sample?loc312('PODGLĄD  ·  ','PREVIEW  ·  ','ПЕРЕГЛЯД  ·  '):'')+dateLabel(selected)+'</div><h1>'+title32+'</h1><div class="receipt"><span>'+loc312('Na rękę bez napiwków','Take-home pay excluding tips','На руки без чайових')+'</span><strong id="earned"></strong><div class="row"><span>'+loc312('Czas pracy','Hours','Час роботи')+'</span><b>'+duration(m)+'</b></div><div class="row"><span>'+loc312('Napiwki','Tips','Чайові')+'</span><b>'+money(tips)+'</b></div>'+(goal&&active3('goal')&&active3('goals')&&!masked?'<div class="row"><span>'+loc312('Cel miesięczny','Monthly goal','Місячна ціль')+'</span><b>'+pct+'%</b></div><div class="trail"><i style="width:'+Math.min(100,pct)+'%"></i></div>':'')+'</div><button class="primary">OK</button>';
+ const fixed17=Driver15.fixedDay(selected);
+ if(fixed17){
+ const receipt=$('finalBody').querySelector('.receipt');
+ receipt.querySelector('span').textContent=loc312('Czas pracy','Hours worked','Час роботи');
+ receipt.querySelector('.row').remove()
+ }
  finishArt01();dialog.showModal();dialog.scrollTop=0;
  const t0=performance.now();
  function step(t){
  const ratio=full&&!masked?Math.min(1,Math.max(0,(t-t0)/1300)):1;
+ if(fixed17){$('earned').textContent=duration(m);return}
  $('earned').textContent=money(Math.round(pay*(1-(1-ratio)**3)));
  if(ratio<1)raf32=requestAnimationFrame(step);
  }

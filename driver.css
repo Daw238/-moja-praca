@@ -27,3 +27,11 @@
 #driverModal .drvCount button,#driverCard .drvCount button{width:44px;min-width:44px;min-height:44px;margin:0}
 .drvCount span{font-size:calc(14px * var(--sz,1))}
 @media(max-width:360px){.drvCount{gap:4px}.drvCount b{min-width:26px;font-size:17px}.drvCount span{font-size:13px}}
+
+#driverModal [hidden]{display:none!important}
+#driverModal input[type=date]{max-width:100%;display:block;box-sizing:border-box;min-height:44px}
+.salary17{padding:14px;background:var(--line);border-radius:16px;margin-top:12px}
+.salary17 strong{display:block;font-size:24px;margin-top:4px}
+.salary17 .drvStats div{background:var(--panel)}
+.salary17 small{color:var(--sub);font-size:13px}
+#driverModal select{max-width:100%}

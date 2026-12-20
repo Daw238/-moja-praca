@@ -1,5 +1,10 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.1.7 Beta',added:[
+loc312('W ustawieniach kierowcy wybierz stałą pensję netto od wybranego miesiąca.','Choose a fixed monthly net salary in driver settings.','Виберіть фіксовану зарплату в налаштуваннях водія.'),
+loc312('Porównaj pensję z przebiegiem i godzinami z Fajrant!','See pay per kilometre and per hour worked.','Переглядайте дохід за кілометр і годину.')],changed:[
+loc312('Wybieraj datę we wpisie dnia. Przy stałej pensji ukrywamy prowizję i stawki.','Choose the entry date. Fixed pay hides commission and rates.','Вибирайте дату запису. За фіксованої зарплати ставки та комісія приховані.')]},
+
 {version:'0.1.6 Beta',changed:[
 loc312('Osobne liczniki zleceń dla usprawnień, holowania i wynajmu w widoku dnia i podsumowaniu miesiąca.','Separate roadside repair, towing and rental counts for each day and month.','Окремі лічильники ремонту, буксирування й оренди за день та місяць.'),
 loc312('Starsze zlecenia zachowują wartość. Możesz je przypisać do kategorii we wpisie dnia.','Older jobs retain their value. Assign categories in the daily entry.','Попередні замовлення зберігають вартість. Категорії можна змінити в записі дня.')]},
