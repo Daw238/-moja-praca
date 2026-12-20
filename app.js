@@ -142,13 +142,16 @@ const amount=id=>{
 };
 const minutes=id=>{let [h,m]=$(id).value.split(':').map(Number);return h*60+m};
 function current(){
- const r={id:editing?.id??Date.now(),day:$('date').value,a:minutes('start'),b:minutes('end'),rate:amount('rate'),tip:amount('tip')};
+ const r={id:editing?.id??Date.now(),day:$('date').value,a:minutes('start'),b:minutes('end'),rate:Driver15.fixedDay($('date').value)?(editing?.rate??0):amount('rate'),tip:amount('tip')};
  if(r.a===r.b)throw Error(loc312("Wybierz różne godziny rozpoczęcia i zakończenia.","Choose different start and end times.","Виберіть різний час початку та завершення."));
  validate({...state,rows:[r]});return r;
 }
 function preview(){
+ const fixed=Driver15.fixedDay($('date').value);
+ $('rate').closest('label').hidden=!!fixed;$('rate').disabled=!!fixed;
  try{const r=current(),ps=parts(r);
  $('calc').textContent=duration(ps.reduce((n,p)=>n+p.n,0))+loc312(" · Za pracę "," · Pay "," · За роботу ")+money(ps.reduce((n,p)=>n+p.pay,0))+loc312(" · Napiwki "," · Tips "," · Чайові ")+money(r.tip)+(r.b<r.a?loc312(" · Koniec następnego dnia. Napiwki liczymy w dniu rozpoczęcia."," · Ends the next day. Tips count toward the start date."," · Завершення наступного дня. Чайові враховуються в день початку."):'');
+ if(fixed){$('calc').textContent=duration(ps.reduce((n,p)=>n+p.n,0))+loc312(' · Stała pensja',' · Fixed salary',' · Фіксована зарплата');return}
  if(r.rate>60000||r.tip>150000)$('calc').textContent+=loc312(' ⚠ Sprawdź kwoty. Stawki powyżej 600 zł/h lub napiwki powyżej 1500 zł nie liczą się do odpowiednich odznak.',' ⚠ Check amounts. Rates over PLN 600/h or tips over PLN 1500 do not count toward their badges.',' ⚠ Перевірте суми. Ставки понад 600 зл/год або чайові понад 1500 зл не враховуються для відповідних відзнак.');
  }catch(e){$('calc').textContent=e.message}
 }
@@ -161,7 +164,7 @@ function openEdit(r){
 }
 $('form').oninput=preview;$('add').onclick=()=>openEdit();
 const rest=()=>state.rows.filter(r=>r.id!==editing?.id);
-$('form').onsubmit=e=>{e.preventDefault();try{const r=current();save({rows:[...rest(),r],rate:editing?state.rate:r.rate},$('edit'),r.day)}catch(e){alert(e.message)}};
+$('form').onsubmit=e=>{e.preventDefault();try{const r=current();save({rows:[...rest(),r],rate:editing||Driver15.fixedDay(r.day)?state.rate:r.rate},$('edit'),r.day)}catch(e){alert(e.message)}};
 $('remove').onclick=()=>{if(editing&&confirm(loc312("Usunąć całą zmianę z ","Delete the entire shift starting on ","Видалити всю зміну за ")+editing.day+'?'))save({rows:rest()},$('edit'),selected,'delete')};
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('pick').onclick=()=>$('photo').click();
