@@ -1,14 +1,22 @@
-# Fajranto 2.6.3
+# Fajranto 3.0
 
-## Aktualizacja z 2.1, 2.2, 2.3, 2.4 lub 2.5.1
+## Nowości w wersji 3.0
 
-Najpierw pobierz kopię zapasową w starej aplikacji i zachowaj ją w Plikach. Wgraj wszystkie rozpakowane pliki do tego samego katalogu co dotychczasowy index.html, na tej samej gałęzi. Zachowaj adres i ikonę aplikacji. Nie przesyłaj kopii JSON do repozytorium. Po publikacji uruchom aplikację z internetem, poczekaj na pobranie nowych plików, zamknij ją i otwórz ponownie. Po dotknięciu dzwonka sprawdź numer 2.6.3.1. Jeśli nadal widzisz starszą wersję, ponów otwarcie po zakończeniu publikacji. Nie czyść danych witryny.
+- W ustawieniach wybierz „Fajranto · Zachód słońca” i zapisz wygląd. To domyślny motyw nowych instalacji. Aktualizacja zachowuje wcześniejszy wybór.
+- Opcja „Dostosuj ekran główny” pozwala ukrywać informacje i zakładki, przesuwać kafelki oraz ustawić dzień wypłaty. Kolejność zmienisz uchwytem lub strzałkami. Zapisz wygląd przed zmianą układu.
+- Wybierz miesiąc w kalendarzu, a w Celach ustaw kwotę lub godziny na miesiąc albo rok. Na stronie głównej widać cele miesięczne. Napiwki są oddzielne. Prognoza korzysta ze średniej za dzień kalendarzowy. Kalkulator nie zmienia zapisów.
+- Oko ukrywa kwoty w podsumowaniach. Formularze, pliki kopii i wygenerowane wcześniej widżety mogą pokazywać kwoty. Do blokowania dostępu służy PIN.
+- Przy aktywnym koncie cele i układ synchronizują się razem z wpisami. Zaktualizuj aplikację na wszystkich urządzeniach przed edycją. Starsze wersje mogą pomijać nowe ustawienia lub nie rozpoznać nowych ilustracji. Do tej aktualizacji nie trzeba zmieniać tabeli mp25.
+
+## Aktualizacja z 2.1, 2.2, 2.3, 2.4, 2.5 lub 2.6.x
+
+Najpierw pobierz kopię zapasową w starej aplikacji i zachowaj ją w Plikach. Wgraj wszystkie rozpakowane pliki do tego samego katalogu co dotychczasowy index.html, na tej samej gałęzi. Zachowaj adres i ikonę aplikacji. Nie przesyłaj kopii JSON do repozytorium. Po publikacji uruchom aplikację z internetem, poczekaj na pobranie nowych plików, zamknij ją i otwórz ponownie. Po dotknięciu dzwonka sprawdź numer 3.0. Jeśli nadal widzisz starszą wersję, ponów otwarcie po zakończeniu publikacji. Nie czyść danych witryny.
 
 ## Dzwonek → Kopie i odzyskiwanie
 
 - Zachowana jest baza z 2.1, 2.2 i 2.3. Przy pierwszym odczycie istniejących danych aplikacja tworzy punkt przywracania „Start 2.5”. Przed każdą zmianą wpisów lub wyglądu zapisuje poprzedni stan. Pamięta pięć takich stanów. Cofnięcie ostatniego usunięcia przywraca tylko ten wpis. Przywracanie pełnego stanu i import z pliku zastępują historię i wygląd.
 - Lokalne kopie dzielą pamięć aplikacji. Jeśli iPhone ją usunie, znikną razem z historią. Wybierz Pobierz kopię JSON, zapisz plik w iCloud Drive i dopiero po sprawdzeniu pliku potwierdź zapis w aplikacji. Baner przypomni o kolejnym zapisie domyślnie po tygodniu. Aplikacja nie ma dostępu do zawartości iCloud. Eksport obejmuje wpisy, stawkę i wygląd wraz ze zdjęciem, bez poprzednich stanów i ustawień przypomnień.
-- W ustawieniach wyglądu wybierz Wczytaj kopię, aby zaimportować plik z wersji 2.1, 2.2, 2.3, 2.4 lub 2.5.1.
+- W ustawieniach wyglądu wybierz Wczytaj kopię, aby zaimportować plik z wersji 2.1, 2.2, 2.3, 2.4, 2.5 lub 2.6.x.
 
 ## Dzwonek → Przypomnienie o godzinach
 
@@ -29,7 +37,7 @@ Możesz użyć systemowego widżetu Kalendarza do nadchodzących wydarzeń. Opcj
 
 Dotknij suwaków w górnym prawym rogu. Wybierz ilustrację, a potem czcionkę i kolor. Zobaczysz podgląd z przykładową kwotą. Zatwierdź przez „Zapisz wygląd”. Opcja „Bez ilustracji” usuwa pasek graficzny. Wzór tła pozostaje niezależny.
 
-Własne zdjęcie jest kadrowane do szerokiego paska. Suwak zmienia pionowe położenie kadru. Ostatnie zdjęcie pozostaje w pamięci na tym urządzeniu i w kopii JSON również po zmianie motywu. Możesz je zastąpić innym. Motywy graficzne nie są oficjalnymi produktami marek.
+Własne zdjęcie jest kadrowane do szerokiego paska. Suwakami ustawisz położenie w obu osiach, powiększenie, szerokość i wysokość. Przy powiększeniu 100% położenie zmienia się tylko tam, gdzie zdjęcie wystaje poza kadr. Ostatnie zdjęcie pozostaje w pamięci na tym urządzeniu i w kopii JSON również po zmianie motywu. Możesz je zastąpić innym. Motywy graficzne nie są oficjalnymi produktami marek.
 
 Czcionka systemowa i 15 dołączonych czcionek działają offline. Licencje w pliku style.css.
 
