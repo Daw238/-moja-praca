@@ -21,7 +21,7 @@ function values26(k){
 function fmt26(n,i){
  if(i===1)return Math.floor(n/60)+' h'+(n%60?' '+n%60+' min':'');
  if(i===2)return String(n);
- return (n/100).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/^(\d)(\d{3}),/,'$1 $2,')+' zł';
+ if(masked)return '•••• zł';return (n/100).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/^(\d)(\d{3}),/,'$1 $2,')+' zł';
 }
 function open26(){
  const k=selected.slice(0,7);
