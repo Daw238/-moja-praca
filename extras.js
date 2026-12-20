@@ -3,8 +3,8 @@ const weekdays=['SU','MO','TU','WE','TH','FR','SA'];
 const localTime=n=>n?new Date(n).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'}):'brak';
 function setupTools(){
  const tx=db.transaction('data','readwrite'),s=tx.objectStore('data');
- const m=s.get('settings'),old=s.get('start24'),live=s.get('all');
- old.onsuccess=()=>{if(!old.result)live.onsuccess=()=>{if(live.result)s.put({at:Date.now(),data:live.result},'start24')}};
+ const m=s.get('settings'),old=s.get('start25'),live=s.get('all');
+ old.onsuccess=()=>{if(!old.result)live.onsuccess=()=>{if(live.result)s.put({at:Date.now(),data:live.result},'start25')}};
  tx.oncomplete=()=>{
  settings={...settings,...m.result};toolsReady=true;
  $('bell').disabled=false;refreshTools();
@@ -54,20 +54,20 @@ function paintDays(){
 function refreshTools(){
  if(!toolsReady)return;
  const seq=++pending,s=db.transaction('data').objectStore('data');
- const keys=['undo','start24','start23',...Array.from({length:5},(_,i)=>'previous'+i)];
+ const keys=['undo','start25','start24','start23',...Array.from({length:5},(_,i)=>'previous'+i)];
  const requests=keys.map(k=>s.get(k));
  s.transaction.oncomplete=()=>{
  if(seq!==pending)return;
- const [undo,initial,previous,...list]=requests.map(r=>r.result);
+ const [undo,initial,previous,legacy,...list]=requests.map(r=>r.result);
  undoRow=undo;
  const entries=list.filter(Boolean).sort((a,b)=>b.at-a.at);
  $('interval').value=settings.interval;
  $('info').textContent='Ostatnia kopia lokalna – '+localTime(entries[0]?.at||initial?.at)+'. Ostatni eksport – '+localTime(settings.exported)+'. Potwierdzony zapis pliku – '+localTime(settings.confirmed)+'.';
  $('history').replaceChildren();
- if(initial)entries.push(initial);if(previous)entries.push(previous);
+ if(initial)entries.push(initial);if(previous)entries.push(previous);if(legacy)entries.push(legacy);
  for(const entry of entries){
  const b=document.createElement('button');
- b.textContent=(entry===initial?'Start 2.4':entry===previous?'Start 2.3':'Przywróć')+' · '+localTime(entry.at)+' · wpisy '+entry.data.rows.length;
+ b.textContent=(entry===initial?'Start 2.5':entry===previous?'Start 2.4':entry===legacy?'Start 2.3':'Przywróć')+' · '+localTime(entry.at)+' · wpisy '+entry.data.rows.length;
  b.onclick=()=>{if(confirm('Zastąpić bieżącą historię i wygląd stanem z '+localTime(entry.at)+'?')){
  const {rows,look,rate}=entry.data;save({rows,look,rate},$('tools'),rows.map(r=>r.day).sort().pop()||selected,'restore')
  }};

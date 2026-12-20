@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Moja Praca</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="180.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Moja Praca</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="180.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="style.css">
 <body><main>
 <header><img src="180.png" width="36" alt=""><b>Moja Praca</b><button id="bell" disabled aria-label="Przypomnienia, kopie i widżet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM10 21h4"/></svg></button><button id="options" aria-label="Ustawienia"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></header>
-<p id="alert" role="alert" hidden></p>
+<button id="syncLabel" disabled>Otwieram dane…</button><p id="alert" role="alert" hidden></p>
 <div id="notices" role="status"></div><nav><button id="prev" aria-label="Poprzedni miesiąc">‹</button><button id="month"></button><button id="next" aria-label="Następny miesiąc">›</button></nav>
 <section id="hero"><div class="art" aria-hidden="true"></div><small>NA RĘKĘ · BEZ NAPIWKÓW</small><strong id="total"></strong><div id="metrics"></div></section>
 <section><div class="row"><b>Kalendarz</b><button id="today">Dzisiaj</button></div><div id="grid"></div></section>
@@ -27,9 +27,9 @@
 <div class="pair"><label>Wzór tła<select id="pattern"><option>Gładki</option><option>Siatka</option><option>Linie</option><option>Kropki</option><option>Pasy ukośne</option><option>Karbon</option><option>Romby</option><option>Szachownica</option><option>Pionowe linie</option><option>Konfetti</option><option>Fale</option><option>Plaster miodu</option><option>Gwiazdy</option><option>Tartan</option><option>Poświata</option></select></label>
 <label>Zaokrąglenia<select id="radius"><option>Małe</option><option>Średnie</option><option>Duże</option></select></label></div>
 <button id="apply" class="primary">Zapisz wygląd</button>
-<h3>Kopia zapasowa</h3><p>Dane są tylko na tym urządzeniu. Regularnie zapisuj kopię w Plikach lub iCloud Drive.</p>
-<button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><input type="file" id="file" hidden accept=".json,application/json"><p id="offline">Sprawdzam dostęp offline…</p><small>Moja Praca · 2.4</small></dialog>
-<dialog id="tools"><div class="row"><b>Moja Praca · 2.4</b><button class="close" aria-label="Zamknij">×</button></div>
+<h3>Kopia zapasowa</h3><p>Kopie JSON zapisujesz samodzielnie. Regularnie zapisuj kopię w Plikach lub iCloud Drive.</p>
+<button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><input type="file" id="file" hidden accept=".json,application/json"><p id="offline">Sprawdzam dostęp offline…</p><small>Moja Praca · 2.5.1</small></dialog>
+<dialog id="tools"><div class="row"><b>Moja Praca · 2.5.1</b><button class="close" aria-label="Zamknij">×</button></div>
 <details id="alarmPanel" open><summary>Przypomnienie o godzinach</summary>
 <label>O której godzinie?<input type="time" value="21:00" id="when"></label>
 <div id="week"></div>
@@ -52,4 +52,22 @@
 <p>Odświeżanie ręczne. Skopiuj dane, uruchom skrypt w Scriptable i wybierz „Wklej podsumowanie”. iOS sam ustala moment odświeżenia widżetu.</p>
 <details><summary>Pierwsza instalacja</summary><p>Skopiuj kod, otwórz Scriptable, wybierz +, wklej kod i zapisz jako Moja Praca. Dodaj widżet Scriptable na ekranie i w edycji widżetu wybierz ten skrypt. Następnie skopiuj dane miesiąca jak wyżej.</p><button id="copyScript">Kopiuj kod widżetu</button><p id="scriptStatus" role="status"></p></details></details>
 </dialog>
-<script src="extras.js"></script><script src="app.js"></script></body></html>
+<dialog id="account"><div class="row"><b>Konto i chmura</b><button class="close" aria-label="Zamknij">×</button></div>
+<p id="who"></p><p id="syncInfo" role="status"></p>
+<div id="sign" hidden>
+<p>Po zalogowaniu Supabase przechowa Twoje godziny, stawki, napiwki i wygląd. Zdjęcie i przypomnienia zostaną na urządzeniu. Korzystaj z tego samego konta na każdym urządzeniu.</p>
+<button id="google" hidden>Kontynuuj z Google</button>
+<button id="apple" hidden>Kontynuuj z Apple</button>
+<details id="otp" hidden><summary>Kod na e-mail</summary>
+<label>Adres e-mail<input id="mail" type="email" autocomplete="email"></label><button id="sendOtp">Wyślij kod</button>
+<label>Jednorazowy kod<input id="pin" inputmode="numeric" autocomplete="one-time-code"></label><button id="verifyOtp">Zaloguj</button></details>
+<p>Historia lokalna jest oddzielna. Po zalogowaniu możesz ją skopiować na konto. Na wspólnym urządzeniu wyloguj się po pracy.</p></div>
+<div id="signed" hidden>
+<div id="clash" hidden><h3>Dwie różne wersje</h3><p id="counts"></p><p>Pobierz obie kopie przed wyborem. Wybrana wersja zastąpi drugą w całości.</p>
+<button id="downloadHere">Pobierz z telefonu</button><button id="downloadThere">Pobierz z chmury</button>
+<button id="useThere">Zachowaj wersję z chmury</button><button id="useHere">Zachowaj wersję z telefonu</button></div>
+<button id="fromGuest" hidden>Kopiuj lokalne wpisy na konto</button>
+<button id="synchronize">Synchronizuj teraz</button><button id="logout">Wyloguj się</button>
+<p>Wylogowanie wraca do osobnego trybu lokalnego. Na tym urządzeniu pozostaje pamięć konta do pracy offline. Chmura nie zastępuje niezależnej kopii JSON.</p>
+</div></dialog>
+<script src="config.js"></script><script src="sdk.js"></script><script src="cloud.js"></script><script src="extras.js"></script><script src="app.js"></script></body></html>
