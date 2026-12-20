@@ -1,0 +1,146 @@
+'use strict';
+let favorites33=[],filter33=0,studioScroll33=0,priorMotion33='1';
+const L33=loc312;
+function button33(t,fn,id){
+ const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;if(id)b.id=id;return b
+}
+function classicArt33(i){
+ if(!i)return '';
+ if(i>=18)return landscape(i-18).replaceAll('sun','peak'+(++uid32)).replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" class="scene" ');
+ if(i===9)return '<div class="pic33 own33"></div>';
+ const image=i===1?'kitty':i===2?'black':i>=10?'scene'+i:'sheet'+Math.ceil(i/4);
+ return '<div class="pic33" style="background-image:url('+image+'.webp);'+(i>=3&&i<=8?'background-size:100% 404%;background-position:center '+(i-1)%4*100/3+'%;':'')+'"></div>'
+}
+const artList33=Array.from($('art').options).map(o=>[+o.value,o.text]);
+const titles33=Object.fromEntries(artList33);
+themes.forEach(([n],i)=>{titles33[i+26]=n+(artList33.some(([,t])=>t===n)?' · Live':'')});
+const order33=Object.keys(titles33).map(Number).filter(i=>i&&i!==9).sort((a,b)=>titles33[a].localeCompare(titles33[b],appLang312));
+for(const i of order33)$('paper').add(new Option(titles33[i],i<26?'a'+i:String(i-26)),$('paper').options.length-1);
+const chosen33=()=>classic?+$('art').value:theme+26;
+function compose33(){return {...look(),fx32:read32(),wall32:photoURL||undefined,fav33:[...favorites33]}}
+function refresh33(){appearance(compose33())}
+function select33(i){
+ classic=i<26;
+ if(classic){
+ $('art').value=i;
+ if(i!==9&&i!==0){const prev=compose33();$('prefs').oninput({target:$('art')});apply32(prev)}
+ }else{
+ theme=i-26;
+ $('color').value=themes[theme][1];
+ }
+ refresh33()
+}
+function drawGallery33(){
+ const gallery=$('tiles');gallery.replaceChildren();
+ for(const id of order33){
+ if(filter33===1&&id<38||filter33===2&&id>=26||filter33===3&&!favorites33.includes(id))continue;
+ const wrap=document.createElement('div');wrap.className='tile33';
+ const b=button33('',()=>select33(id));b.dataset.id=id;b.className='choose33';
+ const frame=document.createElement('div');frame.className='thumb33';frame.innerHTML=id<26?classicArt33(id):scene(id-26);
+ const title=document.createElement('span');title.textContent=titles33[id];b.append(frame,title);
+ const fav=favorites33.includes(id);
+ const heart=button33(fav?'♥':'♡',null);
+ heart.onclick=()=>{const had=favorites33.includes(id);favorites33=had?favorites33.filter(n=>n!==id):favorites33.concat(id);if(filter33===3){drawGallery33();preview33()}else{heart.textContent=had?'♡':'♥';heart.setAttribute('aria-pressed',String(!had))}};
+ heart.className='heart33';heart.setAttribute('aria-pressed',String(fav));heart.setAttribute('aria-label',L33('Ulubione','Favorites','Обране')+' · '+titles33[id]);wrap.append(b,heart);gallery.append(wrap)
+ }
+ if(!gallery.childElementCount)gallery.textContent=L33('Dotknij serca na motywie, aby dodać go do ulubionych.','Tap a heart to add a favorite.','Торкнися серця, щоб додати тему до обраного.');
+ [...$('filters33').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(filter33===i)))
+}
+function preview33(){
+ const i=chosen33();
+ $('none33').setAttribute('aria-pressed',String(i===0));$('stop33').setAttribute('aria-pressed',String($('motion').value==='0'));
+ for(const b of $('tiles').querySelectorAll('[data-id]'))b.setAttribute('aria-pressed',String(+b.dataset.id===i));
+ $('myPhoto33').setAttribute('aria-pressed',String(i===9));
+ const paper=!$('walls').hidden;
+ $('sample32').classList.toggle('paper33',paper);
+ const art=paper?'<div class="paperArt33">'+$('wall').innerHTML+'</div>':i<26?classicArt33(i):scene(i-26);
+ $('sample32').innerHTML=art+'<div class="txt33"><span></span><strong></strong><small></small></div>';
+ if(paper)$('sample32').firstElementChild.style.backgroundImage=$('wall').style.backgroundImage;
+ const el=$('sample32').lastChild;
+ el.children[0].textContent=paper?$('paper').selectedOptions[0].text:titles33[i];
+ el.children[1].textContent=money(336000);
+ el.children[2].textContent=L33('Czas pracy','Hours','Час роботи')+' · '+duration(5760);
+ $('studio').style.setProperty('--swatch33',$('color').value);
+}
+function init33(){
+ $('studioBtn').textContent=L33('Wygląd · motywy, tapeta i tekst','Appearance · themes, wallpaper and text','Вигляд · теми, шпалери й текст');
+ $('studioBtn').classList.add('primary');
+ for(const id of ['sample','apply','classic32'])$(id).hidden=true;
+ $('art').closest('label').hidden=true;
+ $('colors33').append($('theme').closest('label'),$('color').closest('label'),$('pattern').closest('.pair'));
+ $('text33').append($('font').closest('label'),$('size32').closest('label'));
+ $('themes').append($('custom'),$('sizing'));
+ document.querySelector('[data-pane="colors33"]').textContent=L33('Kolory','Colors','Кольори');
+ document.querySelector('[data-pane="text33"]').textContent=L33('Tekst','Text','Текст');
+ for(const el of document.querySelectorAll('[data-pane]'))el.addEventListener('click',preview33);
+ const top=document.createElement('div');top.id='top33';$('studio').prepend(top);
+ top.append($('studio').querySelector('.row'),$('sample32'),$('studio').querySelector('.seg26'));
+ top.querySelector('.row b').after($('full33'));
+ $('full33').textContent=L33('⤢ Pełny ekran','⤢ Full screen','⤢ На весь екран');
+ $('studio').append(button33(L33('← Wróć do wyglądu','← Back to appearance','← До налаштувань'),()=>toggle33(false),'back33'));
+ $('full33').onclick=()=>toggle33(true);
+ $('studio').oncancel=e=>{if($('studio').classList.contains('wide33')){e.preventDefault();toggle33(false)}};
+ $('tog33').append(button33(titles33[0],()=>select33(0),'none33'),button33(L33('Bez animacji','No animation','Без анімації'),()=>{
+ const m=$('motion');if(m.value==='0')m.value=priorMotion33;else{priorMotion33=m.value;m.value='0'}refresh33()
+ },'stop33'));
+ const names=L33('Wszystkie|Nowe|Klasyczne|Ulubione','All|New|Classic|Favorites','Усі|Нові|Класичні|Обране').split('|');
+ names.forEach((v,i)=>$('filters33').append(button33(v,()=>{filter33=i;drawGallery33();preview33();$('studio').scrollTop=0})));
+ $('myPhoto33').textContent='＋ '+titles33[9];$('myPhoto33').onclick=()=>photo?select33(9):$('photo').click();
+ $('effects').prepend($('try32'));
+ $('studioFoot').prepend(button33(L33('Anuluj','Cancel','Скасувати'),()=>$('studio').close(),'cancel33'));
+ $('studioBtn').onclick=()=>{
+ classicDraft=false;const l=state.look;
+ for(const id of ['theme','pattern','radius','art','font'])$(id).value=l[id]??0;
+ resetPicture(l);photo=l.photo||'';$('color').value=l.color;
+ favorites33=[...new Set(l.fav33||[])];filter33=0;
+ drawGallery33();pane32('themes');$('studio').showModal();appearance(l);$('studio').scrollTop=0
+ };
+ $('studio').oninput=e=>{
+ if(e.target.type==='file')return;
+ if(e.target.id==='theme')$('color').value=palette[+$('theme').value];
+ refresh33()
+ };
+ $('paper').onchange=()=>{if($('paper').value==='own'&&!photoURL)$('upload').click();refresh33()};
+ $('done32').onclick=()=>{
+ if($('paper').value==='own'&&!photoURL)return $('upload').click();
+ if(+$('art').value===9&&!photo)return $('photo').click();
+ save({look:compose33()},$('studio'))
+ };
+ $('studio').onclose=()=>{toggle33(false);classicDraft=false;appearance(state.look)};
+ $('resetPic').onclick=()=>{resetPicture();refresh33()};
+ $('reset32').onclick=()=>{
+ for(const [k,v] of Object.entries({theme:2,art:18,color:'#ffac73',pattern:0,radius:1,font:5}))$(k).value=v;
+ resetPicture();appearance({...look(),fx32:default32,wall32:photoURL||undefined})
+ };
+}
+function toggle33(on){
+ if(on){studioScroll33=$('studio').scrollTop;window.scrollTo(0,0)}
+ $('studio').classList.toggle('wide33',on);$('prefs').classList.toggle('behind33',on);
+ if(!on)$('studio').scrollTop=studioScroll33
+}
+init33();
+let today33=iso(new Date()),midnight33;
+function updatePulse33(){
+ const today=iso(new Date());
+ if(today!==today33&&selected===today33&&!$('edit').open)selected=today;
+ today33=today;
+ const worked=state.rows.some(r=>r.day===today||r.b<r.a&&r.b>0&&move(r.day,1)===today);
+ $('add').classList.toggle('pulse33',!worked&&!state.look.marks32?.[today]);
+ clearTimeout(midnight33);const next=new Date();next.setHours(24,0,0,100);
+ midnight33=setTimeout(()=>{if(!document.querySelector('dialog[open]'))render();else updatePulse33()},next-Date.now())
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today33!==iso(new Date())){if(document.querySelector('dialog[open]'))updatePulse33();else render()}});
+const hintKey33='fajranto:hint33:'+localName;
+const hint33=$('tip33');
+hint33.firstElementChild.textContent=L33('Tutaj dodasz przepracowane godziny.','Tap here to log your hours.','Тут можна додати відпрацьовані години.');
+hint33.lastElementChild.textContent=L33('Rozumiem','Got it','Зрозуміло');
+function hideHint33(){hint33.hidden=true;try{localStorage.setItem(hintKey33,'1')}catch{}}
+hint33.lastElementChild.onclick=hideHint33;
+$('add').addEventListener('click',hideHint33);
+function offerHint33(){
+ try{if(localStorage.getItem(hintKey33))return}catch{}
+ if(document.querySelector('dialog[open]')||document.body.classList.contains('guarded')||$('add').disabled)return;
+ hint33.hidden=false
+}
+document.addEventListener('close',()=>setTimeout(offerHint33,350),true);
+setTimeout(offerHint33,1500);
