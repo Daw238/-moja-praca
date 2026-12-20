@@ -1,14 +1,14 @@
-# Moja Praca 2.5.1
+# Moja Praca 2.6
 
-## Aktualizacja z 2.1, 2.2, 2.3 lub 2.4
+## Aktualizacja z 2.1, 2.2, 2.3, 2.4 lub 2.5.1
 
-Najpierw pobierz kopię zapasową w starej aplikacji i zachowaj ją w Plikach. Wgraj wszystkie rozpakowane pliki do tego samego katalogu co dotychczasowy index.html, na tej samej gałęzi. Zachowaj adres i ikonę aplikacji. Nie przesyłaj kopii JSON do repozytorium. Po publikacji uruchom aplikację z internetem, poczekaj na pobranie nowych plików, zamknij ją i otwórz ponownie. Po dotknięciu dzwonka sprawdź numer 2.5.1. Jeśli nadal widzisz starszą wersję, ponów otwarcie po zakończeniu publikacji. Nie czyść danych witryny.
+Najpierw pobierz kopię zapasową w starej aplikacji i zachowaj ją w Plikach. Wgraj wszystkie rozpakowane pliki do tego samego katalogu co dotychczasowy index.html, na tej samej gałęzi. Zachowaj adres i ikonę aplikacji. Nie przesyłaj kopii JSON do repozytorium. Po publikacji uruchom aplikację z internetem, poczekaj na pobranie nowych plików, zamknij ją i otwórz ponownie. Po dotknięciu dzwonka sprawdź numer 2.6. Jeśli nadal widzisz starszą wersję, ponów otwarcie po zakończeniu publikacji. Nie czyść danych witryny.
 
 ## Dzwonek → Kopie i odzyskiwanie
 
 - Zachowana jest baza z 2.1, 2.2 i 2.3. Przy pierwszym odczycie istniejących danych aplikacja tworzy punkt przywracania „Start 2.5”. Przed każdą zmianą wpisów lub wyglądu zapisuje poprzedni stan. Pamięta pięć takich stanów. Cofnięcie ostatniego usunięcia przywraca tylko ten wpis. Przywracanie pełnego stanu i import z pliku zastępują historię i wygląd.
 - Lokalne kopie dzielą pamięć aplikacji. Jeśli iPhone ją usunie, znikną razem z historią. Wybierz Pobierz kopię JSON, zapisz plik w iCloud Drive i dopiero po sprawdzeniu pliku potwierdź zapis w aplikacji. Baner przypomni o kolejnym zapisie domyślnie po tygodniu. Aplikacja nie ma dostępu do zawartości iCloud. Eksport obejmuje wpisy, stawkę i wygląd wraz ze zdjęciem, bez poprzednich stanów i ustawień przypomnień.
-- W ustawieniach wyglądu wybierz Wczytaj kopię, aby zaimportować plik z wersji 2.1, 2.2, 2.3 lub 2.4.
+- W ustawieniach wyglądu wybierz Wczytaj kopię, aby zaimportować plik z wersji 2.1, 2.2, 2.3, 2.4 lub 2.5.1.
 
 ## Dzwonek → Przypomnienie o godzinach
 
@@ -51,3 +51,11 @@ Czcionka systemowa i 15 dołączonych czcionek działają offline. Licencje w pl
 ## Bezpieczeństwo danych
 
 W trybie lokalnym zapis działa w IndexedDB. Konto z aktywną chmurą synchronizuje wpisy i wygląd bez własnego zdjęcia. Nie usuwaj aplikacji przed potwierdzeniem zapisu. Safari i aplikacja z ikony mogą używać osobnych magazynów. Zmiana adresu, wyczyszczenie danych, usunięcie aplikacji albo zwolnienie pamięci przez system może spowodować utratę dostępu do wpisów. Regularnie pobieraj kopię JSON do iCloud Drive, zwłaszcza przed aktualizacją. Wczytanie kopii v2.1, v2.2, v2.3, v2.4 lub v2.5 zastępuje całą historię oraz wygląd po potwierdzeniu. Zachowaj najpierw aktualną kopię. Plik zawiera zarobki w postaci jawnej.
+
+## Zmiany w 2.6
+
+- Statystyki → Rok prezentuje czas, wypłatę bez napiwków, liczbę dat z pracą i oddzielne napiwki. Wykres zmienisz listą w prawym rogu. Wybierz słupek i przejdź do porównania. Różnica to drugi miesiąc minus pierwszy. Wliczane są wszystkie wpisy, także w niepełnych miesiącach i przyszłe. Średnia miesięczna obejmuje tylko miesiące z wpisami. Stawka efektywna jest ważona czasem.
+- Kłódka otwiera ustawienia PIN i informację o danych. Zrób kopię przed ustawieniem kodu. PIN osłania interfejs w tej instalacji. Nie szyfruje historii i nie zastępuje systemowej blokady ekranu. Nie istnieje funkcja odzyskiwania PIN. W razie zapomnienia możesz zalogować się na innym urządzeniu po wcześniej zsynchronizowane dane.
+- W panelu konta przed wylogowaniem opcjonalnie zaznacz usunięcie pamięci offline. Utracisz lokalne kopie poprzednich stanów tego konta, zdjęcie i preferencje przypomnień. Eksporty, dane trybu lokalnego, inne instalacje, Kalendarz i widżet pozostaną. Wyloguj się i usuń dane osobno na każdym urządzeniu.
+- Usuwanie konta wymaga jednokrotnego uruchomienia przez właściciela osobnego skryptu Usuwanie-konta-2.6.sql w Supabase SQL Editor. Wykonanie skryptu tylko instaluje funkcję. Przycisk wymaga zalogowania w ciągu ostatnich 5 minut. Usuwa konto Supabase i powiązany wiersz mp25 przez istniejący klucz obcy ON DELETE CASCADE. Nie używaj w projekcie współdzielonym przez inne aplikacje. Sprawdź najpierw na pustym koncie testowym. Błąd usuwania może oznaczać brak uprawnień, funkcji lub zależności w bazie. Bez skryptu pozostałe funkcje działają.
+- Przed udostępnieniem publicznym uzupełnij informację o prywatności o dane administratora, kontakt i zasady retencji. Włącz 2FA dla swoich kont Google, GitHub i Supabase. Ustawienia te należą do właściciela kont, aplikacja ich nie zmienia.
