@@ -74,7 +74,31 @@
 body{isolation:isolate}
 body.guarded #wall{display:none}
 body[data-wall="1"] main section:not(#hero){background:color-mix(in srgb,var(--panel) var(--glass),transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-body[data-wall="1"] main>header,body[data-wall="1"] #calendar26 nav{background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:16px}
+main>header :is(b,button),#calendar26 nav button,main #syncLabel,main #syncLabel[data-ok=true]{
+ background:transparent!important;color:inherit;box-shadow:none
+}
+main>header b{padding-inline:0}
+main #syncLabel{margin:2px auto;font-size:calc(12px * var(--sz,1));font-weight:500}
+main #syncLabel[data-ok=true]::before{color:inherit}
+#calendar26 nav{margin:0 0 7px}
+#calendar26 nav #month{font-size:clamp(16px,calc(17px * var(--sz,1)),21px);font-weight:600}
+#calendar26 nav :is(#prev,#next){opacity:.86}
+body[data-wall="1"] #wall:before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(13,9,24,.62),rgba(13,9,24,.53) calc(147px + env(safe-area-inset-top)),transparent calc(245px + env(safe-area-inset-top)))}
+body[data-wall="1"] main :is(header,#syncLabel,#calendar26 nav){color:#fff;text-shadow:0 1px 5px #0e081d}
+body[data-wall="1"] main :is(header,#calendar26 nav) button{text-shadow:inherit}
+body[data-wall="1"] header svg{filter:drop-shadow(0 1px 2px #0d081c99)}
+body[data-wall="1"] #bell.hasActions:after{border-color:#261930;box-shadow:none}
+body.light :is(#grid,#legend) [data-k="5"]{--dot:#007851}
+#calendarCard #grid button{min-height:max(40px,calc(34px * var(--sz,1)));padding-bottom:6px}
+#calendarCard #grid .worked:after,#legend span[data-k="5"]:before{
+ width:8px;height:8px;background:var(--dot);box-shadow:0 0 0 1px #073a2a,0 0 0 2px #fff9
+}
+#calendarCard #grid .worked:after{bottom:4px;left:calc(50% - 4px)}
+#calendarCard #grid .selected{color:var(--on)}
+#calendarCard #grid .worked.selected:after{box-shadow:0 0 0 1.5px #053528,0 0 0 2.5px white}
+#legend span[data-k]:before{width:8px;height:8px;margin-right:5px}
+#legend{gap:7px;padding-top:10px}
+
 #banner{display:none}
 body[data-fx="1"] #hero{position:relative;isolation:isolate;overflow:hidden;background:var(--base);color:white;padding:16px}
 body[data-fx="1"] #hero .art{display:none}
