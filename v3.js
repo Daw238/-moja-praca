@@ -62,26 +62,82 @@ function valid3(l){
 function saveUI(u,dialog){save({look:{...state.look,ui:u}},dialog)}
 $('eye').onclick=()=>saveUI({...ui3(),mask:!masked});
 let draft;
-$('personal').onclick=()=>{draft=structuredClone(ui3());buildControls();$('arrange').showModal()};
-function buildControls(){
- const box=$('controls');
- box.innerHTML=loc312("<label>Układ<select id=\"preset\">","<label>Layout<select id=\"preset\">","<label>Макет<select id=\"preset\">")+[...Object.keys(presets),loc312("Własny","Custom","Власний")].map(k=>'<option value="'+k+'">'+(presetNames312[k]||k)+'</option>').join('')+loc312("</select></label><div id=\"toggles\"></div><label>Dzień wypłaty<input id=\"payDay\" type=\"number\" min=\"1\" max=\"31\" value=\"","</select></label><div id=\"toggles\"></div><label>Payday<input id=\"payDay\" type=\"number\" min=\"1\" max=\"31\" value=\"","</select></label><div id=\"toggles\"></div><label>День виплати<input id=\"payDay\" type=\"number\" min=\"1\" max=\"31\" value=\"")+draft.day+loc312("\"></label><h3>Kolejność kafelków</h3><p>Przeciągnij uchwyt lub użyj strzałek.</p><div id=\"sort3\"></div><button id=\"restoreUI\">Przywróć standardowy układ</button>","\"></label><h3>Card order</h3><p>Drag a handle or use the arrows.</p><div id=\"sort3\"></div><button id=\"restoreUI\">Restore default layout</button>","\"></label><h3>Порядок карток</h3><p>Перетягніть картку за маркер або використайте стрілки.</p><div id=\"sort3\"></div><button id=\"restoreUI\">Відновити типовий макет</button>");
- $('preset').value=Object.keys(presets).find(k=>Object.keys(labels).filter(t=>!['stats','math','goals'].includes(t)).every(t=>draft.on.includes(t)===presets[k].includes(t)))||loc312("Własny","Custom","Власний");
- $('preset').onchange=e=>{const a=presets[e.target.value];if(a){draft.on=[...new Set([...a,...draft.on.filter(t=>['stats','math','goals'].includes(t))])];buildControls()}};
- $('payDay').oninput=e=>draft.day=Number(e.target.value);
- $('restoreUI').onclick=()=>{draft={...defaults3(),mask:masked};buildControls()};
- R19.toggles(draft);
- for(const [k,t] of Object.entries(labels)){
- if(k==='stats')$('toggles').insertAdjacentHTML('beforeend',loc312("<h3>Dolny pasek</h3>","<h3>Bottom bar</h3>","<h3>Нижня панель</h3>"));
- const label=document.createElement('label');label.className='row';label.innerHTML=t+'<input type="checkbox">';
- const c=label.lastChild;c.checked=draft.on.includes(k);c.onchange=()=>{draft.on=c.checked?[...draft.on,k]:draft.on.filter(x=>x!==k);$('preset').value=loc312("Własny","Custom","Власний")};
- $('toggles').append(label)
+let tab21=0,timerDraft21;
+const tr21=s=>loc312(...s.split('|')),make21=(tag,cls='',text='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=text;return el};
+const symbols21={pay:'zł',minutes:'◷',count:'▦',tips:'＋',goal:'◎',hours:'◴',latest:'☷',forecast:'↗',average:'≈',payday:'◫',delta:'⇄',chart:'▥',stats:'▥',goals:'◎',math:'±',showCalendar19:'▦',showLeave19:'☀',timer21:'🚽',driver:'🚚'};
+const titles21={...labels,showCalendar19:tr21('Kalendarz|Calendar|Календар'),showLeave19:tr21('Licznik urlopu|Vacation balance|Лічильник відпустки'),timer21:tr21('Posiedzenie|Toilet timer|Засідання'),driver:tr21('Kierowca|Driver|Водій')};
+const enabled21=k=>k==='timer21'?timerDraft21:k==='driver'?state.look.driver15?.on:k.startsWith('show')?draft[k]!==false:draft.on.includes(k)&&(!['goal','hours'].includes(k)||draft.on.includes('goals'));
+$('personal').onclick=()=>{draft=structuredClone(ui3());timerDraft21=Timer21.visible();tab21=0;buildControls();$('arrange').showModal();$('arrange').scrollTop=0};
+function preview21(last){
+ const root=$('preview21'),list=make21('div','ribbon21');
+ root.replaceChildren();
+ const map={pay:'1 280 zł',minutes:'40 h',count:tr21('5 dni|5 days|5 днів'),tips:labels.tips+' 30 zł'};
+ const keys=draft.order.flatMap(k=>k==='calendar'?['showCalendar19','driver','showLeave19']:k==='summary'?Object.keys(map):[k]);
+ for(const k of [...keys,'timer21','stats','goals','math'].filter(enabled21)){
+ const b=make21('span',last===k?'focus21':'',(k==='pay'?'':symbols21[k]+' ')+(map[k]||titles21[k]));
+ b.dataset.key=k;list.append(b)
  }
- sort3()
+ if(!list.children.length)list.append(make21('span','','＋ '+tr21('Dodaj godziny|Add hours|Додати години')));
+ const art=make21('div','scene21'),l=state.look,id=l.fx32?.theme>=0?l.fx32.theme+26:l.art||0;
+ if(id!==9)art.innerHTML=id<26?classicArt33(id):scene(id-26);
+ root.append(art,make21('small','',tr21('Podgląd · przykładowe dane|Preview · sample data|Приклад екрана')),list);
+ const focus=list.querySelector('.focus21');if(focus)list.scrollLeft=focus.offsetLeft-4;
+ const current=Object.keys(presets).find(k=>Object.keys(labels).filter(t=>!['stats','math','goals'].includes(t)).every(t=>draft.on.includes(t)===presets[k].includes(t)));
+ for(const b of document.querySelectorAll('#preset button'))b.setAttribute('aria-pressed',String(b.value===current))
 }
+function buildControls(){
+ const box=$('controls'),top=make21('div','top21'),mini=make21('div'),tabs=make21('div','tabs21'),area=make21('div','area21');
+ mini.id='preview21';top.append(mini,tabs);box.replaceChildren(top,area);
+ [tr21('Ekran|Home|Екран'),tr21('Pasek|Bar|Панель'),tr21('Kolejność|Order|Порядок'),tr21('Inne|Other|Інше')].forEach((s,i)=>{
+ const b=button33(s,()=>{tab21=i;buildControls()});b.setAttribute('aria-pressed',String(tab21===i));tabs.append(b)
+ });
+ const group=s=>area.append(make21('h3','',tr21(s)));
+ function option(k,hint){
+ const row=make21('label','option21'),text=make21('span','',titles21[k]),check=make21('input');
+ if(hint)text.append(make21('small','',tr21(hint)));
+ check.type='checkbox';check.id=k.startsWith('show')?k:'home_'+k;check.checked=enabled21(k);
+ check.onchange=()=>{
+ if(k==='timer21')timerDraft21=check.checked;
+ else if(k.startsWith('show'))draft[k]=check.checked;
+ else draft.on=check.checked?[...draft.on,k]:draft.on.filter(t=>t!==k);
+ if(k==='payday'){$('payDay').parentElement.hidden=!check.checked;if(!check.checked&&(!integer(draft.day,31)||!draft.day))$('payDay').value=draft.day=ui3().day}
+ preview21(k)
+ };
+ row.append(make21('i','',symbols21[k]),text,check);area.append(row)
+ }
+ if(tab21===0){
+ const presetsBox=make21('div');presetsBox.id='preset';
+ Object.keys(presets).forEach((k,i)=>{
+ const b=button33('',()=>{draft.on=[...new Set([...presets[k],...draft.on.filter(t=>['stats','math','goals'].includes(t))])];buildControls()});b.value=k;
+ const pic=make21('div','sample21');for(let j=0;j<2+i*2;j++)pic.append(make21('i'));b.append(pic,presetNames312[k]);presetsBox.append(b)
+ });
+ area.append(presetsBox);
+ group('Organizacja dnia|Daily tools|Організація дня');
+ option('showCalendar19','Wpisy i dni wolne|Entries and days off|Записи й вихідні');option('showLeave19','Wykorzystane i pozostałe dni|Days taken and left|Використані й доступні дні');
+ group('Karta wypłaty|Pay card|Картка виплати');
+ for(const k of ['pay','minutes','count','tips'])option(k,k==='tips'?'Osobno od wynagrodzenia|Separate from pay|Окремо від зарплати':'');
+ group('Dodatkowe kafelki|Extra cards|Додаткові картки');
+ if(enabled21('goals')){option('goal');option('hours')}
+ else area.append(make21('small','',tr21('Aby pokazać cele, włącz je w zakładce Pasek.|Enable Goals in Bar to show goal cards.|Увімкніть цілі на вкладці Панель.')));
+ for(const k of ['latest','forecast','average','delta','chart','payday'])option(k);
+ const label=make21('label','',tr21('Dzień wypłaty|Payday|День виплати')),day=make21('input');day.type='number';day.min=1;day.max=31;day.value=draft.day;day.id='payDay';day.oninput=()=>draft.day=Number(day.value);label.append(day);label.hidden=!enabled21('payday');area.append(label)
+ }else if(tab21===1){
+ group('Dolny pasek|Bottom bar|Нижня панель');
+ option('stats','Porównuj miesiące|Compare months|Порівнюйте місяці');option('goals','Cele finansowe i godzinowe|Pay and hours goals|Цілі доходу й часу');option('math','Oblicz zarobki|Estimate earnings|Обчислюйте заробіток')
+ }else if(tab21===2){
+ group('Kolejność kafelków|Card order|Порядок карток');
+ area.append(make21('small','',tr21('Przeciągnij nazwę lub użyj strzałek. Przygaszone kafelki są wyłączone.|Drag names or use arrows. Dimmed cards are off.|Перетягуйте назви або використовуйте стрілки. Приглушені картки вимкнені.')));
+ const list=make21('div');list.id='sort3';area.append(list);sort3()
+ }else{
+ group('Na tym urządzeniu|On this device|На цьому пристрої');option('timer21','Licznik dla zabawy. Nie zmienia godzin ani wypłaty.|For fun only. No effect on hours or pay.|Для розваги. Не змінює години чи зарплату.');
+ area.append(button33(tr21('Przywróć standardowy układ|Restore default layout|Відновити типовий макет'),()=>{draft={...draft,...defaults3(),mask:masked,showCalendar19:true,showLeave19:true};tab21=0;buildControls()},'restoreUI'))
+ }
+ preview21();box.scrollTop=0
+}
+
 function sort3(){
  const box=$('sort3');box.replaceChildren();
- const moveCard=(a,b)=>{if(b<0||b>=draft.order.length||a===b)return;draft.order.splice(b,0,draft.order.splice(a,1)[0]);sort3()};
+ const moveCard=(a,b)=>{if(b<0||b>=draft.order.length||a===b)return;draft.order.splice(b,0,draft.order.splice(a,1)[0]);sort3();preview21()};
  draft.order.forEach((k,i)=>{
  const r=document.createElement('div');r.className='row';r.innerHTML='<span>⠿ '+(labels[k]|| (k==='summary'?loc312("Podsumowanie","Summary","Підсумок"):loc312("Kalendarz","Calendar","Календар")))+loc312("</span><button aria-label=\"W górę\">↑</button><button aria-label=\"W dół\">↓</button>","</span><button aria-label=\"Move up\">↑</button><button aria-label=\"Move down\">↓</button>","</span><button aria-label=\"Вгору\">↑</button><button aria-label=\"Вниз\">↓</button>");
  r.children[1].onclick=()=>moveCard(i,i-1);r.children[2].onclick=()=>moveCard(i,i+1);
@@ -89,10 +145,13 @@ function sort3(){
  h.onpointerdown=e=>{startY=e.clientY;h.setPointerCapture(e.pointerId);r.classList.add('drag')};
  h.onpointermove=e=>{if(h.hasPointerCapture(e.pointerId))r.style.transform='translateY('+(e.clientY-startY)+'px)'};
  h.onpointerup=e=>{r.style.transform='';r.classList.remove('drag');moveCard(i,Math.max(0,Math.min(draft.order.length-1,Math.floor((e.clientY-box.getBoundingClientRect().top)/r.offsetHeight))))};
- h.onpointercancel=sort3;box.append(r)
+ h.onpointercancel=sort3;
+ const active=k==='calendar'?enabled21('showCalendar19')||enabled21('showLeave19')||enabled21('driver'):k==='summary'?['pay','minutes','count','tips'].some(enabled21):enabled21(k);
+ r.style.opacity=active?'1':'.55';r.children[1].disabled=!i;r.children[2].disabled=i===draft.order.length-1;
+ box.append(r)
  })
 }
-$('saveUI').onclick=()=>{if(!integer(draft.day,31)||!draft.day)return alert(loc312("Wybierz dzień od 1 do 31.","Choose a day from 1 to 31.","Виберіть день від 1 до 31."));saveUI(draft,$('arrange'))};
+$('saveUI').onclick=()=>{if(!integer(draft.day,31)||!draft.day){tab21=0;draft.on=[...new Set([...draft.on,'payday'])];buildControls();$('payDay').focus();return alert(loc312("Wybierz dzień od 1 do 31.","Choose a day from 1 to 31.","Виберіть день від 1 до 31."))}saveUI(draft,$('arrange'))};
 let page3='calendar',yearly=false;
 function switch3(k){
  page3=k;home26();

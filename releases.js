@@ -1,5 +1,21 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.2.1 Beta',added:[
+loc312('Kreator z wersji 0.2.0 jest w tej aktualizacji. Otworzysz go w „Wygląd i dane”.','The 0.2.0 setup wizard is included. Find it in Appearance and data.','Майстер з версії 0.2.0 доступний у розділі «Вигляд і дані».'),
+loc312('Motywy mają cztery zakładki — Galeria, Fajranto, Nagrody i Ulubione.','Themes now have Gallery, Fajranto, Rewards and Favorites tabs.','Теми мають вкладки Галерея, Fajranto, Нагороди й Обране.')],
+changed:[
+loc312('Osiągnięcia otworzysz pucharem na górnym pasku.','Open achievements with the trophy in the top bar.','Натисніть кубок угорі, щоб відкрити досягнення.'),
+loc312('W „Dostosuj ekran główny” zobaczysz podgląd układu. Posiedzenie włączysz w zakładce Inne.','Preview the layout in Customize home. Find the toilet timer under Other.','Переглядайте зміни головного екрана. Засідання доступне на вкладці Інше.'),
+loc312('Tytuły powiadomień wskazują temat wiadomości.','Notification titles show the topic.','Заголовки сповіщень показують тему.')],
+removed:[
+loc312('Wrapped, „Mam dość!” i stare przypomnienie o godzinach w aplikacji. Powiadomienia na telefon pozostają pod dzwonkiem.','Wrapped, “I’ve had it!” and the old in-app hours reminder. Phone notifications remain under the bell.','Wrapped, «З мене досить!» і старе нагадування про години. Сповіщення доступні під дзвіночком.')]},
+
+{version:'0.2.0 Beta',added:[
+loc312('Przy pierwszym uruchomieniu wybierzesz podstawowe funkcje, dodatki i motyw.','Choose essentials, extras and a theme on first launch.','Під час першого запуску виберіть основні функції, додатки й тему.'),
+loc312('Podgląd pokazuje wybrane elementy na przykładowych danych.','Preview your choices with sample data.','Переглядайте зміни на прикладі умовних даних.'),
+loc312('Kreator możesz otworzyć w dowolnym momencie w sekcji „Wygląd i dane”.','Reopen the setup wizard anytime in Appearance and data.','Майстер налаштування завжди доступний у розділі «Вигляд і дані».')
+]},
+
 {version:'0.1.9 Beta',added:[
 loc312('W dzwonku ustaw osobne dni i godziny przypomnień kierowcy o początku dnia, końcu dnia i niepełnym wpisie.','Set separate days and times for driver start, end and incomplete records under the bell.','Налаштуйте окремі дні та час нагадувань водія про початок, кінець дня й неповний запис.'),
 loc312('Kalendarz i licznik urlopu możesz włączać niezależnie w ustawieniach ekranu głównego.','Show the calendar and vacation balance independently in home settings.','Окремо вмикайте календар і лічильник відпустки в налаштуваннях екрана.')],changed:[

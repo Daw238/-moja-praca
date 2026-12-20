@@ -97,11 +97,25 @@ $('today').onclick=$('month').onclick=()=>{selected=iso(new Date());render()};
 function warning(t){$('alert').textContent=t;$('alert').hidden=false}
 function read(){
  const req=db.transaction('data').objectStore('data').get('all');
- req.onsuccess=()=>{if(req.result)state=req.result;masked=!!state.look.ui?.mask;setupTools();startSync();render();showNews();B01.start();$('add').disabled=$('options').disabled=false};
+ req.onsuccess=()=>{if(req.result)state=req.result;masked=!!state.look.ui?.mask;setupTools();startSync();render();if(!window.Setup20?.boot(!!req.result))showNews();B01.start();$('add').disabled=$('options').disabled=false};
  req.onerror=()=>warning(loc312("Nie udało się odczytać danych. Odśwież stronę.","Could not read data. Refresh the page.","Не вдалося прочитати дані. Оновіть сторінку."));
 }
 $('add').disabled=$('options').disabled=true;
-function init(){
+async function init(){
+ // An older cached document can still be open while the new worker takes over.
+ $('alarmPanel')?.remove();
+ for(const href of ['setup20.css','home21.css']){
+ if(!document.querySelector('link[href="'+href+'"]')){
+ const link=document.createElement('link');link.rel='stylesheet';link.href=href;document.head.append(link)
+ }
+ }
+ if(!window.Setup20){
+ await new Promise(resolve=>{
+ const js=document.createElement('script');js.src='setup20.js';js.onload=js.onerror=resolve;
+ document.head.append(js);setTimeout(resolve,3000)
+ })
+ }
+
  const req=indexedDB.open(localName+accountSuffix(),1);
  req.onupgradeneeded=()=>req.result.createObjectStore('data');
  req.onsuccess=()=>{db=req.result;db.onversionchange=()=>{db.close();document.body.classList.add('guarded');location.reload()};read()};
@@ -133,7 +147,7 @@ function save(change,dialog,day=selected,mode='',syncBase=null){
  store.put(next,'all');
  };
  tx.onabort=()=>{busy=false;alert(conflict?loc312("Dane zmieniły się w innej karcie. Odśwież stronę przed zapisem.","Data changed in another tab. Refresh before saving.","Дані змінено в іншій вкладці. Оновіть перед збереженням."):loc312("Nie zapisano. Sprawdź wolne miejsce na urządzeniu.","Save failed. Check free space on the device.","Не вдалося зберегти. Перевірте вільне місце на пристрої."))};
- tx.oncomplete=()=>{busy=false;state=next;masked=!!state.look.ui?.mask;selected=day;if(dialog===$('edit'))switch3('calendar');if(dialog===$('studio'))window.Intro13?.commit();dialog?.close();if(dialog===$('studio'))$('prefs').close();if(dialog===$('arrange'))$('prefs').close();render();afterLocal(mode);B01.notify(earned01,mode);if(added&&!document.body.classList.contains("guarded"))finish32(false)};
+ tx.oncomplete=()=>{busy=false;state=next;masked=!!state.look.ui?.mask;selected=day;if(dialog===$('edit'))switch3('calendar');if(dialog===$('studio'))window.Intro13?.commit();dialog?.close();if(dialog===$('studio'))$('prefs').close();if(dialog===$('arrange')){Timer21.apply(timerDraft21);$('prefs').close()}render();afterLocal(mode);B01.notify(earned01,mode);if(added&&!document.body.classList.contains("guarded"))finish32(false)};
  }catch(e){busy=false;alert(e.message)}
 }
 const amount=id=>{

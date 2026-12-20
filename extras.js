@@ -1,5 +1,4 @@
-let settings={interval:7},undoRow,toolsReady=false,daysChosen=[],pending=0;
-const weekdays=['SU','MO','TU','WE','TH','FR','SA'];
+let settings={interval:7},undoRow,toolsReady=false,pending=0;
 const localTime=n=>n?new Date(n).toLocaleString(loc312("pl-PL","en-GB","uk-UA"),{dateStyle:'short',timeStyle:'short'}):loc312("brak","none","немає");
 function setupTools(){
  const tx=db.transaction('data','readwrite'),s=tx.objectStore('data');
@@ -11,10 +10,6 @@ function setupTools(){
  };
  tx.onabort=()=>warning(loc312("Nie udało się utworzyć punktu przywracania. Pobierz kopię na dysk.","Could not create a restore point. Download a JSON backup.","Не вдалося створити точку відновлення. Завантажте копію JSON."));
  $('bell').onclick=()=>panel('push31');
- $('when').value='21:00';
- $('schedule').onclick=()=>schedule(false);
- $('ics').onclick=()=>schedule(true);
- $('off').onclick=()=>meta({alarm:null},()=>{$('schedStatus').textContent=loc312("Wyłączono w aplikacji. Usuń też serię w Kalendarzu.","Disabled in app. Also remove the series from Calendar.","Вимкнено в застосунку. Видаліть також серію подій у Календарі.")});
  $('export2').onclick=()=>$('backup').click();
  $('interval').onchange=()=>meta({interval:Number($('interval').value)});
  $('verified').onclick=()=>{
@@ -36,20 +31,8 @@ function meta(patch,done){
 }
 function panel(id){
  for(const el of $('tools').querySelectorAll(':scope > details'))el.open=el.id===id;
- daysChosen=settings.alarm?.days.slice()||[1,2,3,4,5];
- $('when').value=settings.alarm?.time||'21:00';
- $('schedStatus').textContent=settings.alarm?loc312("Przypomnienie w aplikacji jest aktywne.","In-app reminder enabled.","Нагадування в застосунку ввімкнено."):loc312("Przypomnienie w aplikacji jest wyłączone.","In-app reminder disabled.","Нагадування в застосунку вимкнено.");
  $('copyStatus').textContent=$('scriptStatus').textContent='';
- paintDays();refreshTools();previewWidget();$('tools').showModal();$('tools').scrollTop=0;
-}
-function paintDays(){
- $('week').replaceChildren();
- [loc312("Pn","Mo","Пн"),loc312("Wt","Tu","Вт"),loc312("Śr","We","Ср"),loc312("Cz","Th","Чт"),loc312("Pt","Fr","Пт"),loc312("So","Sa","Сб"),loc312("Nd","Su","Нд")].forEach((label,i)=>{
- const n=(i+1)%7,b=document.createElement('button');b.textContent=label;
- b.setAttribute('aria-pressed',daysChosen.includes(n));
- b.onclick=()=>{daysChosen=daysChosen.includes(n)?daysChosen.filter(d=>d!==n):[...daysChosen,n];paintDays()};
- $('week').append(b);
- });
+ refreshTools();previewWidget();$('tools').showModal();$('tools').scrollTop=0;
 }
 function refreshTools(){
  if(!toolsReady)return;
@@ -79,39 +62,19 @@ function refreshTools(){
 function notices(){
  if(!toolsReady)return;
  const n=$('notices');n.replaceChildren();
- function add(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;n.append(b)}
- const now=new Date(),today=iso(now),a=settings.alarm;
  const undo=$('undo261'),copy=$('copy261'),bell=$('bell');
  undo.hidden=!undoRow;
  undo.textContent=undoRow?loc312("Cofnij usunięcie · ","Undo deletion · ","Скасувати видалення · ")+undoRow.day+' · '+clock(undoRow.a):'';
  undo.onclick=()=>{if(undoRow)save({rows:[...state.rows,undoRow]},$('tools'),undoRow.day,'undo')};
  copy.hidden=!(state.rows.length&&settings.interval&&Date.now()-(settings.confirmed||0)>=settings.interval*86400000);
  copy.onclick=()=>{
- $('alarmPanel').open=false;$('safe').open=true;
+ $('safe').open=true;
  $('safe').scrollIntoView({block:'start'});$('export2').focus({preventScroll:true});
  };
  const pendingActions=!undo.hidden||!copy.hidden;
  bell.classList.toggle('hasActions',pendingActions);
  bell.setAttribute('aria-label',loc312("Przypomnienia, kopie i widżet","Reminders, backups and widget","Нагадування, копії та віджет")+(pendingActions?loc312(" · dostępne działania"," · actions available"," · є доступні дії"):''));
- if(a&&a.days.includes(now.getDay())&&clock(now.getHours()*60+now.getMinutes())>=a.time&&!state.rows.some(r=>r.day===today))
- add(loc312("Wpisz dzisiejsze godziny pracy","Log today’s hours","Запишіть години за сьогодні"),()=>{selected=today;render();openEdit()});
 
-}
-function schedule(download){
- const time=$('when').value;
- if(!time||!daysChosen.length)return alert(loc312("Wybierz godzinę i przynajmniej jeden dzień.","Choose a time and at least one day.","Виберіть час і хоча б один день."));
- const alarm={days:daysChosen.slice(),time};
- if(download)calendarFile(alarm);
- meta({alarm},()=>{$('schedStatus').textContent=download?loc312("Otwórz plik .ics i zatwierdź wydarzenie w Kalendarzu.","Open the .ics file and confirm the event in Calendar.","Відкрийте файл .ics та підтвердьте подію в Календарі."):loc312("Zapisano w aplikacji. Aby otrzymywać alerty po jej zamknięciu, dodaj plik do Kalendarza.","Saved in app. For alerts while closed, add the file to Calendar.","Збережено в застосунку. Для нагадувань після закриття додайте файл у Календар.")});
-}
-function calendarFile(a){
- const now=new Date(),d=new Date(now),[h,m]=a.time.split(':').map(Number);
- d.setHours(h,m,0,0);
- while(d<=now||!a.days.includes(d.getDay()))d.setDate(d.getDate()+1);
- const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fajranto//PL','BEGIN:VEVENT','UID:mp-'+crypto.randomUUID()+'@moja-praca.local','DTSTAMP:'+now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+iso(d).replaceAll('-','')+'T'+pad(h)+pad(m)+'00','DURATION:PT5M','RRULE:FREQ=WEEKLY;BYDAY='+a.days.map(n=>weekdays[n]).join(','),loc312("SUMMARY:Fajranto – wpisz godziny","SUMMARY:Fajranto – log hours","SUMMARY:Fajranto – запишіть години"),loc312("DESCRIPTION:Otwórz aplikację Fajranto i zapisz zmianę.","DESCRIPTION:Open Fajranto and log your shift.","DESCRIPTION:Відкрийте Fajranto та запишіть зміну."),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0S',loc312("DESCRIPTION:Wpisz godziny pracy","DESCRIPTION:Log your hours","DESCRIPTION:Запишіть робочі години"),'END:VALARM','END:VEVENT','END:VCALENDAR',''];
- const link=document.createElement('a');link.download='Fajranto.ics';
- link.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
- document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
 }
 function summaryData(){
  const parts=Object.values(days).flat();

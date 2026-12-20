@@ -5,13 +5,11 @@
  const btn=(text,id,fn)=>{const x=el('button',text,id);x.type='button';x.onclick=fn;return x};
  const strip=el('div','','fun14'),key='fajranto:fun14:'+localName;
  const toilet=T('🚽 Posiedzenie','🚽 Toilet timer','🚽 Засідання');
- const wc=btn(toilet,'wc14',openTimer),enough=btn(T('💥 Mam dość!','💥 I’ve had it!','💥 З мене досить!'),'enough14',explode);
- strip.append(wc,enough);$('cards').after(strip);
- const toggle=el('label','','funToggle14'),check=el('input');check.type='checkbox';
+ const wc=btn(toilet,'wc14',openTimer);strip.append(wc);$('cards').after(strip);
+ const check=el('input');check.type='checkbox';
  try{strip.hidden=localStorage.getItem(key)==='off'}catch{}
  check.checked=!strip.hidden;
- toggle.append(check,T('Pokaż „Posiedzenie” i „Mam dość!”','Show toilet timer and “I’ve had it!”','Показувати «Засідання» та «З мене досить!»'));
- $('personal').after(toggle);
+ window.Timer21={visible:()=>!strip.hidden,apply(v){if(v===!strip.hidden)return;check.checked=v;check.onchange()}};
  check.onchange=()=>{strip.hidden=!check.checked;if(strip.hidden)reset();try{localStorage.setItem(key,strip.hidden?'off':'on')}catch{}};
  const box=el('dialog','','timer14'),head=el('div'),title=el('b',T('Posiedzenie zarządu','Board meeting','Засідання правління'));
  head.className='row';const close=btn('×','close14',()=>box.close());close.setAttribute('aria-label',T('Zamknij','Close','Закрити'));title.id='title14';box.setAttribute('aria-labelledby',title.id);head.append(title,close);
@@ -63,29 +61,4 @@
  }
  box.addEventListener('close',refresh);
  document.addEventListener('visibilitychange',refresh);
- let cleanup=null,previous=-1;
- function explode(){
-  if(cleanup)return;
-  const messages=T('Szef chwilowo poza zasięgiem.|Trwa przywracanie cierpliwości…|Nadgodziny uciekły!|Błąd 404. Motywacji nie znaleziono.','Boss temporarily unavailable.|Restoring patience…|Overtime escaped!|Error 404. Motivation not found.','Керівник тимчасово недоступний.|Відновлюємо терпіння…|Понаднормові втекли!|Помилка 404. Мотивацію не знайдено.').split('|');
-  previous=(previous+1+Math.floor(Math.random()*(messages.length-1)))%messages.length;
-  const splash=el('div','','boom14'),word=el('b',messages[previous]);splash.setAttribute('role','status');splash.append(word);document.body.append(splash);
-  const moves=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches||!word.animate;
-  const main=document.querySelector('main');const was=main.inert;main.inert=true;
-  const finish=()=>{moves.forEach(a=>a.cancel());splash.remove();main.inert=was;cleanup=null};
-  cleanup=finish;
-  const timeout=setTimeout(()=>{if(cleanup===finish)finish()},still?1300:1850);
-  splash.onclick=()=>{clearTimeout(timeout);finish()};
-  if(still)return;
-  const pieces=document.querySelectorAll('main>header>*,main>#syncLabel,#cloudInvite,#calendar26 nav>*,#cards>section:not(#calendarCard),#cards>.hub01>*,#calendarCard>.row,#grid>*,#legend,#mark,.days01,#items>*,#fun14>*,.tabs26>*,#day,#daily,#dailyPay');
-  let i=0;
-  for(const item of pieces){
-   const b=item.getBoundingClientRect();if(!b.width||b.bottom<0||b.top>innerHeight)continue;
-   const a=i++*2.4,r=80+Math.random()*160,dx=Math.round(Math.cos(a)*r),dy=Math.round(Math.sin(a)*r+60);
-   const base=getComputedStyle(item).transform,home=base==='none'?'translate(0,0)':base;
-   const away='translate('+dx+'px,'+dy+'px) rotate('+Math.round(Math.cos(a)*88)+'deg) scale(.64) '+home;
-   moves.push(item.animate([{transform:home,opacity:1},{transform:away,opacity:.18,offset:.29},{transform:away,opacity:.18,offset:.67},{transform:home,opacity:1}],{duration:1680,delay:i%6*15,easing:'ease-in-out'}))
-  }
-  moves.push(word.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1.05) rotate(-4deg)',opacity:1,offset:.22},{transform:'scale(1) rotate(-2deg)',opacity:1,offset:.76},{transform:'scale(.8)',opacity:0}],{duration:1800,fill:'both'}))
- }
- document.addEventListener('visibilitychange',()=>{if(document.hidden)cleanup?.()});
 })();
