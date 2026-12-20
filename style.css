@@ -1578,3 +1578,10 @@ header{gap:5px}header b{font-size:clamp(16px,5vw,21px)}
 #hero small{letter-spacing:.8px}
 #prefs,#tools,#edit{overflow-wrap:anywhere}
 @media(max-width:365px){#hero{padding:14px}#hero .art{margin:-14px -14px 12px}#metrics b{font-size:13px}#metrics{font-size:11px}nav button{flex-shrink:0}#month{font-size:16px}}
+#syncLabel{display:block;width:100%;margin:7px auto;font-size:14px;min-height:36px;border-radius:20px;background:var(--panel);color:var(--ink)}
+#syncLabel[data-ok="true"]{background:var(--a);color:var(--on)}
+#account button:not(.close){width:100%;margin:5px 0}
+#account p{font-size:15px;overflow-wrap:anywhere}
+#account #syncInfo{color:var(--ink);font-weight:650}
+#clash{padding:10px;border:1px solid var(--sub);border-radius:16px}
+#account summary{cursor:pointer}

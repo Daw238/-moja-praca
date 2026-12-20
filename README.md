@@ -1,12 +1,12 @@
-# Moja Praca 2.4
+# Moja Praca 2.5.1
 
-## Aktualizacja z 2.1, 2.2 lub 2.3
+## Aktualizacja z 2.1, 2.2, 2.3 lub 2.4
 
-Najpierw pobierz kopię zapasową w starej aplikacji i zachowaj ją w Plikach. Wgraj wszystkie rozpakowane pliki do tego samego katalogu co dotychczasowy index.html, na tej samej gałęzi. Zachowaj adres i ikonę aplikacji. Nie przesyłaj kopii JSON do repozytorium. Po publikacji uruchom aplikację z internetem, poczekaj na pobranie nowych plików, zamknij ją i otwórz ponownie. Po dotknięciu dzwonka sprawdź numer 2.4. Jeśli nadal widzisz starszą wersję, ponów otwarcie po zakończeniu publikacji. Nie czyść danych witryny.
+Najpierw pobierz kopię zapasową w starej aplikacji i zachowaj ją w Plikach. Wgraj wszystkie rozpakowane pliki do tego samego katalogu co dotychczasowy index.html, na tej samej gałęzi. Zachowaj adres i ikonę aplikacji. Nie przesyłaj kopii JSON do repozytorium. Po publikacji uruchom aplikację z internetem, poczekaj na pobranie nowych plików, zamknij ją i otwórz ponownie. Po dotknięciu dzwonka sprawdź numer 2.5.1. Jeśli nadal widzisz starszą wersję, ponów otwarcie po zakończeniu publikacji. Nie czyść danych witryny.
 
 ## Dzwonek → Kopie i odzyskiwanie
 
-- Zachowana jest baza z 2.1, 2.2 i 2.3. Przy pierwszym odczycie istniejących danych aplikacja tworzy punkt przywracania „Start 2.4”. Przed każdą zmianą wpisów lub wyglądu zapisuje poprzedni stan. Pamięta pięć takich stanów. Cofnięcie ostatniego usunięcia przywraca tylko ten wpis. Przywracanie pełnego stanu i import z pliku zastępują historię i wygląd.
+- Zachowana jest baza z 2.1, 2.2 i 2.3. Przy pierwszym odczycie istniejących danych aplikacja tworzy punkt przywracania „Start 2.5”. Przed każdą zmianą wpisów lub wyglądu zapisuje poprzedni stan. Pamięta pięć takich stanów. Cofnięcie ostatniego usunięcia przywraca tylko ten wpis. Przywracanie pełnego stanu i import z pliku zastępują historię i wygląd.
 - Lokalne kopie dzielą pamięć aplikacji. Jeśli iPhone ją usunie, znikną razem z historią. Wybierz Pobierz kopię JSON, zapisz plik w iCloud Drive i dopiero po sprawdzeniu pliku potwierdź zapis w aplikacji. Baner przypomni o kolejnym zapisie domyślnie po tygodniu. Aplikacja nie ma dostępu do zawartości iCloud. Eksport obejmuje wpisy, stawkę i wygląd wraz ze zdjęciem, bez poprzednich stanów i ustawień przypomnień.
 - W ustawieniach wyglądu wybierz Wczytaj kopię, aby zaimportować plik z wersji 2.1, 2.2, 2.3 lub 2.4.
 
@@ -50,4 +50,4 @@ Czcionka systemowa i 15 dołączonych czcionek działają offline. Licencje w pl
 
 ## Bezpieczeństwo danych
 
-Zapis jest lokalny w IndexedDB. Brak konta i synchronizacji. Safari i aplikacja z ikony mogą używać osobnych magazynów. Zmiana adresu, wyczyszczenie danych, usunięcie aplikacji albo zwolnienie pamięci przez system może spowodować utratę dostępu do wpisów. Regularnie pobieraj kopię JSON do iCloud Drive, zwłaszcza przed aktualizacją. Wczytanie kopii v2.1, v2.2, v2.3 lub v2.4 zastępuje całą historię oraz wygląd po potwierdzeniu. Zachowaj najpierw aktualną kopię. Plik zawiera zarobki w postaci jawnej.
+W trybie lokalnym zapis działa w IndexedDB. Konto z aktywną chmurą synchronizuje wpisy i wygląd bez własnego zdjęcia. Nie usuwaj aplikacji przed potwierdzeniem zapisu. Safari i aplikacja z ikony mogą używać osobnych magazynów. Zmiana adresu, wyczyszczenie danych, usunięcie aplikacji albo zwolnienie pamięci przez system może spowodować utratę dostępu do wpisów. Regularnie pobieraj kopię JSON do iCloud Drive, zwłaszcza przed aktualizacją. Wczytanie kopii v2.1, v2.2, v2.3, v2.4 lub v2.5 zastępuje całą historię oraz wygląd po potwierdzeniu. Zachowaj najpierw aktualną kopię. Plik zawiera zarobki w postaci jawnej.
