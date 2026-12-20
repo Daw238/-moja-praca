@@ -1,5 +1,10 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.2.2 Beta',added:[
+loc312('W czwartym kroku kreatora wybierzesz tematy powiadomień, godziny i dni tygodnia.','Choose notification topics, times and weekdays in step four.','На четвертому кроці виберіть теми, час і дні сповіщень.'),
+loc312('W trybie kierowcy ustawisz też przypomnienia o przebiegu i zleceniach.','Driver mode adds mileage and job reminders.','У режимі водія можна налаштувати нагадування про пробіг і замовлення.')],
+fixed:[loc312('Wyśrodkowano przycisk kreatora i dodano odstęp pod wyborem języka.','Centered the setup button and added space below languages.','Кнопку майстра відцентровано й додано відступ під вибором мови.')]},
+
 {version:'0.2.1 Beta',added:[
 loc312('Kreator z wersji 0.2.0 jest w tej aktualizacji. Otworzysz go w „Wygląd i dane”.','The 0.2.0 setup wizard is included. Find it in Appearance and data.','Майстер з версії 0.2.0 доступний у розділі «Вигляд і дані».'),
 loc312('Motywy mają cztery zakładki — Galeria, Fajranto, Nagrody i Ulubione.','Themes now have Gallery, Fajranto, Rewards and Favorites tabs.','Теми мають вкладки Галерея, Fajranto, Нагороди й Обране.')],

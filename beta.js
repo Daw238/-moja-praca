@@ -271,5 +271,5 @@ function start(){
 document.addEventListener('close',()=>setTimeout(announce,3100),true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){check();announce()}});
 new MutationObserver(()=>{if($('thanks').hidden)announce()}).observe($('thanks'),{attributes:true,attributeFilter:['hidden']});
-return {valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
+return {alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
 })();
