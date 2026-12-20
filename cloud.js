@@ -26,11 +26,11 @@ async function bootCloud(){
  if(query.has('code')){
  history.replaceState(null,'',here);
  try{const r=await api.auth.exchangeCodeForSession(query.get('code'));if(r.error)throw r.error}
- catch{warning('Nie udało się dokończyć logowania. Użyj tej samej przeglądarki lub kodu e-mail.')}
+ catch{warning(loc312("Nie udało się dokończyć logowania. Użyj tej samej przeglądarki lub kodu e-mail.","Sign-in could not finish. Use the same browser or an email code.","Не вдалося завершити вхід. Скористайтеся тим самим браузером або кодом із пошти."))}
  }
- if(failed){history.replaceState(null,'',here);warning('Logowanie anulowane lub niedostępne.')}
+ if(failed){history.replaceState(null,'',here);warning(loc312("Logowanie anulowane lub niedostępne.","Sign-in canceled or unavailable.","Вхід скасовано або він недоступний."))}
  const {data,error}=await api.auth.getSession();
- if(error)warning('Sprawdź połączenie i zaloguj się ponownie. Otwieram tryb lokalny.');
+ if(error)warning(loc312("Sprawdź połączenie i zaloguj się ponownie. Otwieram tryb lokalny.","Check your connection and sign in again. Opening local mode.","Перевірте з’єднання й увійдіть знову. Відкриваємо локальний режим."));
  ownerId=data?.session?.user.id||'';email=data?.session?.user.email||'';
  api.auth.onAuthStateChange((event,session)=>{
  if((session?.user.id||'')!==ownerId&&!stopped)identityChanged();
@@ -41,7 +41,7 @@ function startSync(){
  if(started)return;started=true;
  $('syncLabel').disabled=false;
  $('syncLabel').onclick=()=>$('account').showModal();
- $('who').textContent=ownerId?'Konto · '+(email||ownerId):'Tryb lokalny';
+ $('who').textContent=ownerId?loc312("Konto · ","Account · ","Обліковий запис · ")+(email||ownerId):loc312("Tryb lokalny","Local mode","Локальний режим");
  $('signed').hidden=!ownerId;$('sign').hidden=!!ownerId||!api;
  for(const provider of ['google','apple']){
  $(provider).hidden=!cfg[provider];
@@ -49,7 +49,7 @@ function startSync(){
  try{
  const {error}=await api.auth.signInWithOAuth({provider,options:{redirectTo:new URL('.',location.href).href}});
  if(error)throw error;
- }catch{statusCloud('Tryb lokalny','Nie udało się uruchomić logowania. Sprawdź połączenie i konfigurację.')}
+ }catch{statusCloud(loc312("Tryb lokalny","Local mode","Локальний режим"),loc312("Nie udało się uruchomić logowania. Sprawdź połączenie i konfigurację.","Could not start sign-in. Check your connection and settings.","Не вдалося розпочати вхід. Перевірте з’єднання та налаштування."))}
  };
  }
  $('otp').hidden=!cfg.email;
@@ -58,42 +58,42 @@ function startSync(){
  $('sendOtp').disabled=true;
  try{
  const {error}=await api.auth.signInWithOtp({email:$('mail').value.trim()});if(error)throw error;
- $('syncInfo').textContent='Sprawdź pocztę i wpisz kod w tym oknie.';
- }catch{$('syncInfo').textContent='Nie można wysłać kodu. Spróbuj później.'}
+ $('syncInfo').textContent=loc312("Sprawdź pocztę i wpisz kod w tym oknie.","Check your inbox and enter the code.","Перевірте пошту та введіть код.");
+ }catch{$('syncInfo').textContent=loc312("Nie można wysłać kodu. Spróbuj później.","Could not send code. Check your email and try again.","Не вдалося надіслати код. Перевірте адресу й повторіть спробу.")}
  finally{$('sendOtp').disabled=false}
  };
  $('verifyOtp').onclick=async()=>{
  try{const {error}=await api.auth.verifyOtp({email:$('mail').value.trim(),token:$('pin').value.trim(),type:'email'});if(error)throw error}
- catch{$('syncInfo').textContent='Sprawdź kod, adres e-mail i połączenie.'}
+ catch{$('syncInfo').textContent=loc312("Sprawdź kod, adres e-mail i połączenie.","Check the code, email address and connection.","Перевірте код, адресу та з’єднання.")}
  };
  if(!ownerId){
- statusCloud(api?'Tylko na urządzeniu · Zaloguj się':'Tylko na urządzeniu · Chmura nieaktywna',
- api?'Zaloguj się, aby otworzyć historię konta.':'Właściciel strony musi najpierw skonfigurować Supabase. Przed usunięciem aplikacji pobierz kopię JSON.');
+ statusCloud(api?loc312("Tylko na urządzeniu · Zaloguj się","On device only · Sign in","Лише на пристрої · Увійти"):loc312("Tylko na urządzeniu · Chmura nieaktywna","On device only · Cloud inactive","Лише на пристрої · Хмару вимкнено"),
+ api?loc312("Zaloguj się, aby otworzyć historię konta.","Sign in to see your account history.","Увійдіть, щоб побачити історію облікового запису."):loc312("Właściciel strony musi najpierw skonfigurować Supabase. Przed usunięciem aplikacji pobierz kopię JSON.","The site owner needs to configure Supabase first.","Власник сайту має спочатку налаштувати Supabase."));
  return;
  }
  $('logout').onclick=()=>exit26();
  $('synchronize').onclick=syncNow;
  $('fromGuest').onclick=()=>{
  if(!known||!guestData||busy||syncing||conflictRow||state.rows.length)return;
- if(confirm('Skopiować '+guestData.rows.length+' lokalnych wpisów do chmury konta '+(email||ownerId)+'? Kopia lokalna zostanie na urządzeniu.'))
+ if(confirm(loc312("Skopiować ","Copy ","Скопіювати ")+guestData.rows.length+loc312(" lokalnych wpisów do chmury konta "," local entries to the cloud account "," локальних записів у хмарний обліковий запис ")+(email||ownerId)+loc312("? Kopia lokalna zostanie na urządzeniu.","? The local copy will stay on this device.","? Локальна копія залишиться на пристрої.")))
  save(pack(guestData),$('account'),guestData.rows.map(x=>x.day).sort().pop(),'restore');
  };
  $('downloadHere').onclick=()=>$('backup').click();
  $('downloadThere').onclick=()=>{
  if(!conflictRow)return;
- const a=document.createElement('a');a.download='Chmura-'+iso(new Date())+'.json';
+ const a=document.createElement('a');a.download=loc312("Chmura-","Cloud-","Хмара-")+iso(new Date())+'.json';
  a.href=URL.createObjectURL(new Blob([JSON.stringify(conflictRow.payload)],{type:'application/json'}));document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
  };
  for(const id of ['useHere','useThere'])$(id).onclick=()=>{
  if(!conflictRow||syncing||busy)return;
  const useCloud=id==='useThere';
- if(!confirm(useCloud?'Zastąpić dane na telefonie wersją z chmury?':'Zastąpić dane w chmurze wersją z telefonu?'))return;
+ if(!confirm(useCloud?loc312("Zastąpić dane na telefonie wersją z chmury?","Replace phone data with the cloud version?","Замінити дані на телефоні версією з хмари?"):loc312("Zastąpić dane w chmurze wersją z telefonu?","Replace cloud data with the phone version?","Замінити дані в хмарі версією з телефона?")))return;
  const row=conflictRow;
  if(useCloud)receive(row,$('account'));else save({},$('account'),selected,'restore',row.token);
  };
  readGuest();
  window.addEventListener('online',syncNow);
- window.addEventListener('offline',()=>statusCloud('Offline · zapisy lokalne','Otwórz aplikację po powrocie internetu, aby sprawdzić synchronizację.'));
+ window.addEventListener('offline',()=>statusCloud(loc312("Offline · zapisy lokalne","Offline · Saved locally","Без мережі · Збережено локально"),loc312("Otwórz aplikację po powrocie internetu, aby sprawdzić synchronizację.","Reopen the app when online to check sync.","Відкрийте застосунок після відновлення мережі для перевірки синхронізації.")));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
  document.querySelectorAll('dialog').forEach(el=>el.addEventListener('close',()=>{if(again)setTimeout(syncNow,150)}));
@@ -115,8 +115,8 @@ function showImport(){
 function afterLocal(mode){
  if(!ownerId)return;
  conflictRow=null;$('clash').hidden=true;showImport();
- if(mode==='remote')statusCloud('Zapisano w chmurze','Pobrano historię konta.',true);
- else statusCloud('Oczekuje na zapis','Zmiany są na urządzeniu. Zaczekaj na potwierdzenie chmury.');
+ if(mode==='remote')statusCloud(loc312("Zapisano w chmurze","Saved to cloud","Збережено в хмарі"),loc312("Pobrano historię konta.","Account history downloaded.","Історію облікового запису завантажено."),true);
+ else statusCloud(loc312("Oczekuje na zapis","Waiting to sync","Очікуємо синхронізації"),loc312("Zmiany są na urządzeniu. Zaczekaj na potwierdzenie chmury.","Changes are on this device. Wait for cloud confirmation.","Зміни збережено на пристрої. Зачекайте на підтвердження з хмари."));
  syncNow();
 }
 function receive(row,dialog){
@@ -142,11 +142,11 @@ function acknowledge(sent){
 async function syncNow(){
  if(!ownerId||stopped)return;
  if(syncing||busy){again=true;return}
- if(!navigator.onLine){statusCloud('Offline · zapisy lokalne','Zostaw aplikację otwartą po odzyskaniu połączenia.');return}
+ if(!navigator.onLine){statusCloud(loc312("Offline · zapisy lokalne","Offline · Saved locally","Без мережі · Збережено локально"),loc312("Zostaw aplikację otwartą po odzyskaniu połączenia.","Keep the app open when you reconnect.","Після відновлення мережі залиште застосунок відкритим."));return}
  syncing=true;again=false;
  const sent=state,dirty=sent.token!==sent.base;
  const table=()=>api.from('mp25');
- statusCloud('Sprawdzam chmurę…','Trwa sprawdzanie historii konta.');
+ statusCloud(loc312("Sprawdzam chmurę…","Checking cloud…","Перевіряємо хмару…"),loc312("Trwa sprawdzanie historii konta.","Checking account history.","Перевіряємо історію облікового запису."));
  try{
  const {data:row,error}=await table().select('token,payload').eq('owner',ownerId).maybeSingle();
  if(error||stopped)throw Error();
@@ -157,14 +157,14 @@ async function syncNow(){
  if(row.token===sent.token){
  if(dirty)await acknowledge(sent);
  }else if(!dirty){
- if(document.querySelector('dialog[open]:not(#account)')){again=true;statusCloud('Nowe dane w chmurze','Zamknij formularz, aby pobrać zmiany.');return}
+ if(document.querySelector('dialog[open]:not(#account)')){again=true;statusCloud(loc312("Nowe dane w chmurze","New cloud data","Нові дані в хмарі"),loc312("Zamknij formularz, aby pobrać zmiany.","Close the form to download changes.","Закрийте форму, щоб завантажити зміни."));return}
  receive(row);return;
  }else if(row.token!==sent.base){
  conflictRow=row;$('clash').hidden=false;showImport();
- $('counts').textContent='Wpisy na telefonie · '+state.rows.length+' / w chmurze · '+row.payload.rows.length;
- statusCloud('Wybierz wersję danych','Wstrzymano zapis, bo zmiany są na dwóch urządzeniach.');return;
+ $('counts').textContent=loc312("Wpisy na telefonie · ","Phone entries · ","Записи на телефоні · ")+state.rows.length+loc312(" / w chmurze · "," / cloud · "," / у хмарі · ")+row.payload.rows.length;
+ statusCloud(loc312("Wybierz wersję danych","Choose data version","Виберіть версію даних"),loc312("Wstrzymano zapis, bo zmiany są na dwóch urządzeniach.","Sync paused because two devices have changes.","Синхронізацію призупинено через зміни на двох пристроях."));return;
  }
- }else if(sent.base){statusCloud('Zapis wstrzymany','Brak poprzedniej wersji w chmurze. Pobierz kopię JSON.');return}
+ }else if(sent.base){statusCloud(loc312("Zapis wstrzymany","Sync paused","Синхронізацію призупинено"),loc312("Brak poprzedniej wersji w chmurze. Pobierz kopię JSON.","Previous cloud version missing. Download a JSON backup.","У хмарі немає попередньої версії. Завантажте копію JSON."));return}
  if(dirty&&row?.token!==sent.token){
  const body={token:sent.token,payload:pack(sent)};
  const q=row?table().update(body).eq('owner',ownerId).eq('token',sent.base):table().insert({...body,owner:ownerId});
@@ -174,9 +174,9 @@ async function syncNow(){
  }
  if(state.token!==state.base){again=true;return}
  conflictRow=null;$('clash').hidden=true;
- statusCloud(row||dirty?'Zapisano w chmurze':'Konto aktywne · brak wpisów',
- row||dirty?'Ostatnie sprawdzenie · '+localTime(Date.now()):'Dodaj zmianę lub przenieś dane lokalne. Możesz też wczytać kopię JSON w ustawieniach.',!!row||dirty);
+ statusCloud(row||dirty?loc312("Zapisano w chmurze","Saved to cloud","Збережено в хмарі"):loc312("Konto aktywne · brak wpisów","Account active · No entries","Обліковий запис активний · Немає записів"),
+ row||dirty?loc312("Ostatnie sprawdzenie · ","Last checked · ","Остання перевірка · ")+localTime(Date.now()):loc312("Dodaj zmianę lub przenieś dane lokalne. Możesz też wczytać kopię JSON w ustawieniach.","Add a shift, copy local data or restore a JSON backup in settings.","Додайте зміну, скопіюйте локальні дані або відновіть копію JSON у налаштуваннях."),!!row||dirty);
  }catch(e){
- statusCloud('Brak potwierdzenia zapisu',e.message==='stale'?'Odśwież aplikację.':'Sprawdź połączenie i konto. Zachowaj kopię JSON. Aplikacja ponowi próbę.');
+ statusCloud(loc312("Brak potwierdzenia zapisu","Save unconfirmed","Збереження не підтверджено"),e.message==='stale'?loc312("Odśwież aplikację.","Refresh the app.","Оновіть застосунок."):loc312("Sprawdź połączenie i konto. Zachowaj kopię JSON. Aplikacja ponowi próbę.","Check your connection and account. Keep a JSON backup. The app will retry.","Перевірте з’єднання й обліковий запис. Збережіть копію JSON. Застосунок повторить спробу."));
  }finally{syncing=false;if(again&&!document.querySelector('dialog[open]:not(#account)'))setTimeout(syncNow,700)}
 }
