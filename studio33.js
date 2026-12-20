@@ -33,7 +33,6 @@ function select33(i){
 function drawGallery33(){
  const gallery=$('tiles');gallery.replaceChildren();
  for(const id of B01.order(order33)){
- if(filter33===1&&id<50||filter33===2&&id>=26||filter33===3&&!favorites33.includes(id))continue;
  const wrap=document.createElement('div');wrap.className='tile33';
  const b=button33('',()=>select33(id));b.dataset.id=id;b.className='choose33';
  const frame=document.createElement('div');frame.className='thumb33';frame.innerHTML=id<26?classicArt33(id):scene(id-26);
@@ -43,7 +42,7 @@ function drawGallery33(){
  heart.onclick=()=>{const had=favorites33.includes(id);favorites33=had?favorites33.filter(n=>n!==id):favorites33.concat(id);if(filter33===3){drawGallery33();preview33()}else{heart.textContent=had?'♡':'♥';heart.setAttribute('aria-pressed',String(!had))}};
  heart.className='heart33';heart.setAttribute('aria-pressed',String(fav));heart.setAttribute('aria-label',L33('Ulubione','Favorites','Обране')+' · '+titles33[id]);wrap.append(b,heart);gallery.append(wrap)
  }
- if(!gallery.childElementCount)gallery.textContent=L33('Dotknij serca na motywie, aby dodać go do ulubionych.','Tap a heart to add a favorite.','Торкнися серця, щоб додати тему до обраного.');
+ if(!gallery.childElementCount)gallery.textContent=filter33===3&&!favorites33.length?L33('Dotknij serca na motywie, aby dodać go do ulubionych.','Tap a heart to add a favorite.','Торкнися серця, щоб додати тему до обраного.'):L33('Brak pasujących motywów w tej zakładce.','No matches in this tab.','У цій вкладці немає збігів.');
  [...$('filters33').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(filter33===i)))
 }
 function preview33(){
@@ -84,8 +83,8 @@ function init33(){
  $('tog33').append(button33(titles33[0],()=>select33(0),'none33'),button33(L33('Bez animacji','No animation','Без анімації'),()=>{
  const m=$('motion');if(m.value==='0')m.value=priorMotion33;else{priorMotion33=m.value;m.value='0'}refresh33()
  },'stop33'));
- const names=L33('Wszystkie|Nowe|Klasyczne|Ulubione','All|New|Classic|Favorites','Усі|Нові|Класичні|Обране').split('|');
- names.forEach((v,i)=>$('filters33').append(button33(v,()=>{filter33=i;drawGallery33();preview33();$('studio').scrollTop=0})));
+ const names=L33('Galeria|Fajranto|Nagrody|Ulubione','Gallery|Fajranto|Rewards|Favorites','Галерея|Fajranto|Нагороди|Обране').split('|');
+ names.forEach((v,i)=>$('filters33').append(button33(v,()=>{filter33=i;$('category01').value='-1';$('search01').value='';drawGallery33();preview33();$('studio').scrollTop=0})));
  $('myPhoto33').textContent='＋ '+titles33[9];$('myPhoto33').onclick=()=>photo?select33(9):$('photo').click();
  $('effects').prepend($('try32'));
  $('studioFoot').prepend(button33(L33('Anuluj','Cancel','Скасувати'),()=>$('studio').close(),'cancel33'));
