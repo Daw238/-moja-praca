@@ -49,7 +49,7 @@ function appearance(l){
  }
  paint3(l);b.dataset.pattern=l.pattern;
  if(a!==9)b.style.setProperty('--pos',((a-1)%4)*100/3+'%');
- b.className=[l.theme===4?'light':'',['','grid','lines'][l.pattern]].join(' ');
+ b.className=[b.classList.contains('guarded')?'guarded':'',l.theme===4?'light':'',['','grid','lines'][l.pattern]].join(' ');
  const lum=l.color.slice(1).match(/../g).reduce((sum,h,i)=>{
  let c=parseInt(h,16)/255;return sum+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)},0);
  b.style.setProperty('--a',l.color);b.style.setProperty('--on',lum>.179?'#000':'#fff');

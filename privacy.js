@@ -6,19 +6,19 @@ function refreshLock(){
  $('pinStatus').textContent=lockRecord?'PIN włączony na tym urządzeniu':'PIN wyłączony';
  $('removePin').hidden=$('nowLock').hidden=!lockRecord;
  $('setPin').hidden=!!lockRecord;
- $('danger26').hidden=!ownerId;
+ $('danger26').hidden=!ownerId;update31();
 }
 function gate(mode){
- lockMode=mode;
+ gateId31++;lockMode=mode;update31();
  const required=mode==='unlock';
  document.body.classList.toggle('guarded',required);
  $('cancel26').hidden=required;$('pinError').textContent='';$('code26').value='';
- $('pinAsk').textContent={unlock:'Wpisz 6-cyfrowy PIN',new:'Wybierz 6-cyfrowy PIN',confirm:'Powtórz nowy PIN',remove:'Wpisz PIN, aby wyłączyć blokadę'}[mode];
+ $('pinAsk').textContent={enableBio:'Potwierdź PIN i utwórz klucz',disableBio:'Potwierdź PIN, aby odłączyć klucz',unlock:'Wpisz 6-cyfrowy PIN',new:'Wybierz 6-cyfrowy PIN',confirm:'Powtórz nowy PIN',remove:'Wpisz PIN, aby wyłączyć blokadę'}[mode];
  if(!$('gate26').open)$('gate26').showModal();
- $('code26').focus();
+ if($('unlock31').hidden)$('code26').focus();else $('unlock31').focus();
 }
 function dismissGate(){
- lockMode='';firstCode='';$('code26').value='';$('gate26').close();document.body.classList.remove('guarded');
+ gateId31++;lockMode='';firstCode='';$('code26').value='';$('gate26').close();document.body.classList.remove('guarded');
  if(opening){opening();opening=null}
 }
 async function derive26(pin,salt){
@@ -28,7 +28,7 @@ async function derive26(pin,salt){
 $('gate26').oncancel=e=>{e.preventDefault();if(lockMode!=='unlock'&&!verifying)dismissGate()};
 $('cancel26').onclick=()=>{if(!verifying&&lockMode!=='unlock')dismissGate()};
 $('gateForm').onsubmit=async e=>{
- e.preventDefault();if(verifying)return;
+ e.preventDefault();if(verifying||active31)return;
  const code=$('code26').value,mode=lockMode;$('code26').value='';
  if(!/^\d{6}$/.test(code))return;
  verifying=true;
@@ -51,7 +51,9 @@ $('gateForm').onsubmit=async e=>{
  rec.fails++;rec.until=rec.fails>=5?Date.now()+60000:0;
  localStorage.setItem(lockStore,JSON.stringify(rec));$('pinError').textContent=rec.until?'Odczekaj minutę.':'Błędny PIN.';return;
  }
- if(mode==='remove')localStorage.removeItem(lockStore);
+ if(mode==='enableBio'){await enroll31({...rec,fails:0,until:0});return}
+ if(mode==='disableBio')store31(rec,{bio:null,fails:0,until:0});
+ else if(mode==='remove')localStorage.removeItem(lockStore);
  else if(rec.fails)localStorage.setItem(lockStore,JSON.stringify({...rec,fails:0,until:0}));
  }
  refreshLock();dismissGate();
@@ -66,9 +68,6 @@ function checkGate(){
  refreshLock();
  if(lockRecord&&lockMode!=='unlock')gate('unlock');
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!exiting)checkGate()});
-window.addEventListener('pagehide',()=>{if(!exiting&&lockRecord)document.body.classList.add('guarded')});
-window.addEventListener('pageshow',e=>{if(e.persisted&&!exiting)checkGate()});
 window.addEventListener('storage',e=>{if(e.key===lockStore&&e.newValue&&!exiting)checkGate()});
 function start26(){
  return new Promise(resolve=>{refreshLock();if(!lockRecord)return resolve();opening=resolve;gate('unlock')});
@@ -91,6 +90,7 @@ async function exit26(remove=false){
  if(error||data!==true){alert('Nie potwierdzono usunięcia. Sprawdź połączenie, aktywację funkcji SQL i zaloguj się ponownie w ciągu 5 minut przed próbą.');return}
  deleted=true;
  }
+ await stopExit31();
  const result=await api.auth.signOut({scope:'local'});
  if(result.error&&!deleted)throw result.error;
  if(erase){

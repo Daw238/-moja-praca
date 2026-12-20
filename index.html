@@ -38,7 +38,7 @@
 <button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><input type="file" id="file" hidden accept=".json,application/json"><p id="offline">Sprawdzam dostęp offline…</p><small>Fajranto · <span data-version></span></small></dialog>
 <dialog id="tools"><div class="row"><b>Fajranto · <span data-version></span></b><button class="close" aria-label="Zamknij">×</button></div>
 <button id="newsHistory">Historia aktualizacji</button><div id="bellActions"><button id="undo261" hidden></button><button id="copy261" hidden>Zapisz kopię w iCloud Drive</button></div>
-<details id="alarmPanel" open><summary>Przypomnienie o godzinach</summary>
+<details id="push31"><summary>Powiadomienia na telefon</summary><p id="pushStatus" role="status"></p><div id="pushOptions"></div></details><details id="alarmPanel" open><summary>Przypomnienie o godzinach</summary>
 <label>O której godzinie?<input type="time" value="21:00" id="when"></label>
 <div id="week"></div>
 <p>Po wybranej godzinie w aplikacji pojawi się przypomnienie, jeśli nie masz wpisu na dziś.</p>
@@ -81,17 +81,17 @@
 <dialog id="privacy26"><div class="row"><b>Prywatność</b><button class="close" aria-label="Zamknij">×</button></div>
 <p id="pinStatus"></p>
 <button id="setPin">Ustaw PIN</button> <button id="nowLock">Zablokuj teraz</button> <button id="removePin">Wyłącz PIN</button>
-<p>Blokada osłania widok po otwarciu lub powrocie do aplikacji na tym urządzeniu. Nie szyfruje bazy ani plików. Nie obejmuje widżetu. Zapisz kopię JSON przed ustawieniem kodu. Nie da się go odzyskać w aplikacji.</p>
+<div id="device31" hidden><label>Blokuj po wyjściu<select id="delay31"><option value="0">Natychmiast</option><option value="30">Po 30 sekundach</option><option value="60">Po minucie</option><option value="300">Po 5 minutach</option><option value="900">Po 15 minutach</option></select></label><p id="bioState"></p><button id="bio31"></button></div><p>Najpierw ustaw PIN, aby włączyć odblokowanie urządzeniem. Wyłączenie funkcji nie usuwa klucza z menedżera haseł.</p><p>Blokada osłania widok po otwarciu lub powrocie do aplikacji na tym urządzeniu. Nie szyfruje bazy ani plików. Nie obejmuje widżetu. Zapisz kopię JSON przed ustawieniem kodu. Nie da się go odzyskać w aplikacji.</p>
 <details><summary>Jak aplikacja przetwarza dane?</summary>
 <p>Bez logowania historia zostaje w tej przeglądarce. Po zalogowaniu Google potwierdza tożsamość. Supabase obsługuje konto, e-mail i synchronizację dat, godzin, stawek, napiwków oraz ustawień wyglądu. Służą do obliczeń i odzyskania historii. Administrator projektu ma dostęp do danych. Nie ma szyfrowania od końca do końca.</p>
 <p>Na urządzeniu pozostają też kopie zmian, własne zdjęcie i przypomnienia. Wylogowanie z czyszczeniem usuwa lokalną bazę danego konta tutaj. Oddzielny tryb lokalny, inne urządzenia, widżet, kalendarz i wyeksportowane pliki wymagają osobnego usunięcia. Plik JSON zawiera jawne dane.</p>
 <p>Możesz edytować i eksportować wpisy. Konto i bieżąca historia pozostają w chmurze do usunięcia. Kopie usługodawcy mogą mieć osobny okres przechowywania. W sprawie danych skontaktuj się z osobą, która udostępniła aplikację.</p></details>
 <div id="danger26" hidden><button id="delete26">Usuń konto i historię w chmurze</button><p>Wymaga aktywacji funkcji przez administratora oraz świeżego logowania. Nie usuwa konta Google.</p></div></dialog>
-<dialog id="gate26"><form id="gateForm"><h2 id="pinTitle">Fajranto</h2><label id="pinAsk" for="code26"></label><input id="code26" inputmode="numeric" type="password" maxlength="6" autocomplete="off" required pattern="[0-9]{6}"><p id="pinError" role="status"></p><button class="primary">Dalej</button><button type="button" id="cancel26">Anuluj</button></form></dialog>
+<dialog id="gate26"><form id="gateForm"><h2 id="pinTitle">Fajranto</h2><button type="button" class="primary" id="unlock31" hidden>Odblokuj urządzeniem</button><label id="pinAsk" for="code26"></label><input id="code26" inputmode="numeric" type="password" maxlength="6" autocomplete="off" required pattern="[0-9]{6}"><p id="pinError" role="status"></p><button class="primary">Dalej</button><button type="button" id="cancel26">Anuluj</button></form></dialog>
 <script src="config.js"></script><script src="sdk.js"></script><script src="cloud.js"></script><script src="extras.js"></script><script src="app.js"></script><script src="stats.js"></script><dialog id="newsDialog" aria-labelledby="newsTitle">
 <div class="newsHead"><img width="48" height="48" alt="" src="fajranto-180.png"><small id="latestLabel">WERSJA <span data-version></span></small><select hidden id="newsVersion" aria-label="Wybierz wersję"></select></div>
 <h2 id="newsTitle">Co nowego w Fajranto?</h2>
 <div id="newsContent"></div>
 <button class="primary" id="newsOk" autofocus>OK</button></dialog>
 <div id="thanks" hidden role="status">Dziękuję, że z nami jesteś! 🧡</div>
-<script src="releases.js"></script><script src="news.js"></script><script src="v3.js"></script><script src="privacy.js"></script></body></html>
+<script src="releases.js"></script><script src="news.js"></script><script src="v3.js"></script><script src="verify31.js"></script><script src="lock31.js"></script><script src="push31.js"></script><script src="privacy.js"></script></body></html>

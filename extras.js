@@ -10,7 +10,7 @@ function setupTools(){
  $('bell').disabled=false;refreshTools();
  };
  tx.onabort=()=>warning('Nie udało się utworzyć punktu przywracania. Pobierz kopię na dysk.');
- $('bell').onclick=()=>panel('alarmPanel');
+ $('bell').onclick=()=>panel('push31');
  $('when').value='21:00';
  $('schedule').onclick=()=>schedule(false);
  $('ics').onclick=()=>schedule(true);

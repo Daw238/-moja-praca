@@ -49,3 +49,10 @@ progress::-moz-progress-bar{background:var(--a)}
 body[data-scene=yes] #total{letter-spacing:-.7px}
 body[data-scene=yes] #hero .art{mask-image:linear-gradient(to right,#0007 0%,#0009 42%,black 73%)}
 #eye[aria-label="Pokaż kwoty"]{outline:1px solid var(--a)}
+#week31{display:flex;gap:3px}#week31 button{padding:0;flex:1;font-size:13px}
+#week31 [aria-pressed=true]{background:var(--a);color:var(--on)}
+#pushOptions input[type=checkbox]{width:24px;min-height:24px;height:24px;accent-color:var(--a);flex-shrink:0;margin:0}
+#pushOptions .row{min-height:34px;gap:10px;color:var(--ink)}
+#pushOptions button,#bio31,#off31{margin:5px 0}
+#unlock31{margin-bottom:15px}
+body.guarded #thanks{display:none!important}
