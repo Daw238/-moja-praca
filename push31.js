@@ -19,7 +19,7 @@ $('push31').ontoggle=()=>{if($('push31').open)loadPush31()};
 async function loadPush31(){
  const box=$('pushOptions');box.replaceChildren();
  if(ios31()&&!appMode31())return report31(loc312("Dodaj Fajranto do ekranu początkowego w Safari i otwórz z ikony. Wymagany iOS 16.4 lub nowszy.","In Safari, add Fajranto to your Home Screen and open it from the icon. Requires iOS 16.4 or later.","Додайте Fajranto на початковий екран у Safari та відкрийте зі значка. Потрібна iOS 16.4 або новіша."));
- if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window))return report31(loc312("Brak obsługi Web Push. Użyj przypomnienia w Kalendarzu poniżej.","Web Push unavailable. Use the calendar reminder below.","Web Push недоступний. Скористайтеся нагадуванням Календаря нижче."));
+ if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window))return report31(loc312("To urządzenie nie obsługuje Web Push.","Web Push unavailable.","Web Push недоступний. Скористайтеся нагадуванням Календаря нижче."));
  if(!ownerId)return report31(loc312("Zaloguj się do chmury, aby ustawić powiadomienia na tym urządzeniu.","Sign in to the cloud to set notifications on this device.","Увійдіть у хмару, щоб налаштувати сповіщення на цьому пристрої."));
  report31(loc312("Sprawdzam dostępność…","Checking availability…","Перевіряємо доступність…"));
  try{
@@ -28,9 +28,11 @@ async function loadPush31(){
  let sub=await reg.pushManager.getSubscription();
  const {data,error}=await api.rpc('f31_options',{ep:sub?.endpoint||''});
  if(error||!data?.key)return report31(loc312("Serwer powiadomień jeszcze nie jest gotowy. Sprawdź konfigurację Supabase i połączenie.","Notification server is not ready yet. Check Supabase and your connection.","Сервер сповіщень ще не готовий. Перевірте Supabase та з’єднання."));
- const p=data.prefs||{daily:true,missing:true,monthly:true,goal:true,updates:true,time:settings.alarm?.time||'21:00',days:settings.alarm?.days||[1,2,3,4,5]};
+ const pending22=draftPush22(!!data.prefs);
+ const p=pending22?.prefs||data.prefs||{daily:true,missing:true,monthly:true,goal:true,updates:true,time:settings.alarm?.time||'21:00',days:settings.alarm?.days||[1,2,3,4,5]};
  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Warsaw';
  report31(!data.alive?loc312("Serwer nie potwierdził pracy w ciągu 10 minut.","No server confirmation in the last 10 minutes.","Сервер не відповідав протягом останніх 10 хвилин."):data.prefs?loc312("Powiadomienia na tym urządzeniu są włączone.","Notifications enabled on this device.","Сповіщення на цьому пристрої ввімкнено."):loc312("Powiadomienia na tym urządzeniu są wyłączone.","Notifications disabled on this device.","Сповіщення на цьому пристрої вимкнено."));
+ if(pending22)report31(loc312("Wybór z kreatora. Potwierdź ustawienia poniżej.","Choices from setup. Confirm below.","Вибір із майстра. Підтвердьте нижче."));
  box.innerHTML=loc312("<label>Godzina przypomnień i podsumowań<input id=\"time31\" type=\"time\"></label><div id=\"week31\"></div>","<label>Reminder and summary time<input id=\"time31\" type=\"time\"></label><div id=\"week31\"></div>","<label>Час нагадувань і підсумків<input id=\"time31\" type=\"time\"></label><div id=\"week31\"></div>")+Object.entries(fields31).map(([k,t])=>'<label class="row">'+t+'<input type="checkbox" id="opt31'+k+'"></label>').join('')+loc312("<p id=\"zone31\"></p><p>Górny wybór dni dotyczy godzin pracy. Serwer sprawdza wpisy zapisane w chmurze. Na ekranie blokady nie pokazujemy kwot. Włączenie zapisze w Supabase adres subskrypcji, klucze odbiorcy i wybrane opcje. Wyłączysz je tutaj.</p><button class=\"primary\" id=\"on31\"></button><button id=\"off31\">Wyłącz na tym urządzeniu</button><p id=\"result31\" role=\"status\"></p>","<p id=\"zone31\"></p><p>The first weekday selector applies to work hours. The server checks cloud entries. No amounts appear on the lock screen. Enabling notifications stores the subscription address, recipient keys and preferences in Supabase. You can disable them here.</p><button class=\"primary\" id=\"on31\"></button><button id=\"off31\">Disable on this device</button><p id=\"result31\" role=\"status\"></p>","<p id=\"zone31\"></p><p>Перший вибір днів стосується робочих годин. Сервер перевіряє записи в хмарі. На екрані блокування суми не показуються. Після ввімкнення Supabase зберігає адресу підписки, ключі одержувача та налаштування. Вимкнути сповіщення можна тут.</p><button class=\"primary\" id=\"on31\"></button><button id=\"off31\">Вимкнути на цьому пристрої</button><p id=\"result31\" role=\"status\"></p>");
  $('zone31').textContent=loc312("Strefa po zapisaniu · ","Time zone when saved · ","Часовий пояс після збереження · ")+zone;
  $('time31').value=p.time;
@@ -41,7 +43,7 @@ async function loadPush31(){
  b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
  $('week31').append(b)
  });
- const driverPrefs=R19.schedule(p);
+ const driverPrefs=R19.schedule(p,!!state.look.driver15?.on||!!(pending22&&Object.keys(p.driver||{}).length));
  const on=$('on31'),off=$('off31'),result=$('result31');
  on.textContent=data.prefs?loc312("Zapisz ustawienia","Save settings","Зберегти налаштування"):loc312("Włącz powiadomienia","Enable notifications","Увімкнути сповіщення");off.hidden=!sub;
  on.onclick=async()=>{
@@ -55,7 +57,7 @@ async function loadPush31(){
  if(permission!=='granted'){result.textContent=loc312("Brak zgody. Zezwól na powiadomienia Fajranto w ustawieniach urządzenia.","Permission missing. Allow Fajranto notifications in device settings.","Немає дозволу. Дозвольте сповіщення Fajranto у налаштуваннях пристрою.");return}
  if(sub&&sub.options?.applicationServerKey&&enc31(sub.options.applicationServerKey)!==data.key){await register31(sub,null);await sub.unsubscribe();sub=null}
  sub??=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:dec31(data.key)});
- await register31(sub,prefs);R19.dismiss(false);off.hidden=false;on.textContent=loc312("Zapisz ustawienia","Save settings","Зберегти налаштування");
+ await register31(sub,prefs);clearPush22(pending22);R19.dismiss(false);off.hidden=false;on.textContent=loc312("Zapisz ustawienia","Save settings","Зберегти налаштування");
  result.textContent=data.prefs?loc312("Zapisano ustawienia.","Settings saved.","Налаштування збережено."):loc312("Zapisano. Przy nowej subskrypcji serwer wyśle powiadomienie próbne, zwykle w ciągu 1–2 minut.","Saved. For a new subscription, expect a test notification in 1–2 minutes.","Збережено. Для нової підписки тестове сповіщення зазвичай надійде за 1–2 хвилини.");
  report31(data.alive?loc312("Włączono na tym urządzeniu.","Enabled on this device.","Увімкнено на цьому пристрої."):loc312("Zapisano, ale sprawdź pracę serwera.","Saved. Check server status.","Збережено. Перевірте стан сервера."));
  data.prefs=prefs;
@@ -64,9 +66,24 @@ async function loadPush31(){
  };
  off.onclick=async()=>{
  on.disabled=off.disabled=true;
- try{await register31(sub,null);await sub.unsubscribe();R19.dismiss(true);await loadPush31()}
+ try{await register31(sub,null);await sub.unsubscribe();clearPush22(pending22);R19.dismiss(true);await loadPush31()}
  catch{result.textContent=loc312("Nie potwierdzono wyłączenia. Ponów próbę lub zablokuj powiadomienia w systemie.","Could not confirm deactivation. Retry or block notifications in system settings.","Вимкнення не підтверджено. Повторіть спробу або заблокуйте сповіщення в системі.")}
  finally{on.disabled=off.disabled=false}
  }
  }catch{report31(loc312("Nie udało się sprawdzić subskrypcji. Spróbuj ponownie.","Could not check subscription. Try again.","Не вдалося перевірити підписку. Спробуйте ще раз."))}
+}
+
+function pushKey22(guest=false){return localName+(guest?'':accountSuffix())+':push22'}
+function draftPush22(existing){
+ try{
+ for(const key of new Set([pushKey22(),...(!existing?[pushKey22(true)]:[])])){
+ const raw=localStorage.getItem(key);if(!raw)continue;
+ const prefs=JSON.parse(raw);
+ if(prefs&&Array.isArray(prefs.days)&&typeof prefs.time==='string')return {key,raw,prefs}
+ }
+ }catch{}
+ return null
+}
+function clearPush22(draft){
+ try{if(draft&&localStorage.getItem(draft.key)===draft.raw)localStorage.removeItem(draft.key)}catch{}
 }

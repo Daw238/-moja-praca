@@ -44,9 +44,8 @@ const R19=(()=>{
  const names=['drvStart','drvEnd','drvMissing'];
  const titles=[T('Początek dnia','Start of day','Початок дня'),T('Koniec dnia','End of day','Кінець дня'),T('Niepełny wpis','Incomplete entry','Неповний запис')];
  const info=[T('Gdy brakuje przebiegu początkowego.','When the starting mileage is missing.','Якщо немає початкового пробігу.'),T('Gdy brakuje przebiegu końcowego. Sprawdź też zlecenia.','When final mileage is missing. Check job counts too.','Якщо немає кінцевого пробігу. Перевірте замовлення.'),T('Gdy są zlecenia bez końcowego przebiegu.','When jobs have no closing mileage.','Якщо є замовлення без кінцевого пробігу.')];
- function schedule(p){
- const x=state.look.driver15;
- if(!x?.on)return ()=>p.driver;
+ function schedule(p,enabled=state.look.driver15?.on){
+ if(!enabled)return ()=>p.driver;
  const group=el('div');group.id='driverPush19';$('zone31').before(group);
  group.append(el('h3','🚚 '+T('Kierowca','Driver','Водій')),el('small',T('Dni i godziny ustawiasz osobno. Sprawdzamy dane zapisane w chmurze.','Separate days and times. We check cloud records.','Окремі дні й час. Перевіряємо записи в хмарі.')));
  const readers=names.map((k,j)=>{
