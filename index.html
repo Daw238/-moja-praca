@@ -2,19 +2,19 @@
 <html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="apple-mobile-web-app-title" content="Fajranto"><link rel="icon" href="fajranto-192.png"><title>Fajranto</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="fajranto-180.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="layout.css">
-<link rel="stylesheet" href="v3.css"><body><main>
+<link rel="stylesheet" href="v3.css"><link rel="stylesheet" href="fx32.css"><body><div id="wall" aria-hidden="true"></div><main>
 <header><img src="fajranto-180.png" width="36" alt=""><b>Fajranto</b><button id="eye" aria-label="Ukryj kwoty"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M2 2L22 22"/></svg></button><button id="privacyBtn" aria-label="Prywatność"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg></button><button id="bell" disabled aria-label="Przypomnienia, kopie i widżet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM10 21h4"/></svg></button><button id="options" aria-label="Ustawienia"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></header>
 <button id="syncLabel" disabled>Otwieram dane…</button><p id="alert" role="alert" hidden></p>
 <div class="tabs26">
 <button id="calendarBtn" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="16" height="14" rx="3"/><path d="M2 9H18M6 1V6M14 1V6"/></svg>Kalendarz</button>
 <button id="statsBtn" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M4 16V10M10 16V4M16 16V7"/></svg>Statystyki</button>
-<button id="add" aria-label="Dodaj zmianę">＋</button>
+<button id="add" aria-label="Dodaj zmianę"><span id="orb" aria-hidden="true"></span><span id="word32"></span></button>
 <button id="goalsBtn"><svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="5"/><path d="M11 13L22 2m-5 0v5h5"/></svg>Cele</button>
 <button id="mathBtn"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M7 7h10M7 12h2m2 0h2m2 0h2M7 17h2m2 0h2m2 0h2"/></svg>Kalkulator</button>
 </div>
 <div id="goals3" hidden></div><div id="math3" hidden></div><div id="stats26" hidden></div><div id="calendar26"><div id="notices" role="status"></div><nav><button id="prev" aria-label="Poprzedni miesiąc">‹</button><button id="month"></button><button id="next" aria-label="Następny miesiąc">›</button></nav>
-<div id="cards"><section id="hero"><div class="art" aria-hidden="true"></div><small>NA RĘKĘ · BEZ NAPIWKÓW</small><strong id="total"></strong><div id="metrics"></div></section>
-</div><section id="calendarCard"><div class="row"><b>Kalendarz</b><button id="today">Dzisiaj</button></div><div id="grid"></div></section>
+<div id="cards"><section id="hero"><div id="banner" aria-hidden="true"></div><div class="art" aria-hidden="true"></div><small>NA RĘKĘ · BEZ NAPIWKÓW</small><strong id="total"></strong><div id="metrics"></div></section>
+</div><section id="calendarCard"><div class="row"><b>Kalendarz</b><button id="today">Dzisiaj</button></div><div id="grid"></div><div id="legend"></div><button id="mark"></button></section>
 <div class="row"><b id="day"></b><span id="daily"></span></div>
 <div id="dailyPay" hidden></div><div id="items"></div>
 </div>
@@ -25,7 +25,7 @@
 <div class="pair"><label>Stawka netto (zł/h)<input inputmode="decimal" id="rate" required placeholder="0,00"></label><label>Napiwki (zł)<input inputmode="decimal" id="tip" placeholder="0,00"></label></div>
 <p id="calc"></p><button class="primary">Zapisz zmianę</button><button type="button" id="remove">Usuń zmianę</button></form></dialog>
 <dialog id="prefs"><div class="row"><b>Wygląd i dane</b><button class="close" aria-label="Zamknij">×</button></div>
-<div id="languages312"></div><button id="personal">Dostosuj ekran główny</button><label>Motyw graficzny<select id="art"><option>Bez ilustracji</option><option>Hello Kitty</option><option>Alfa 159 Ti · Black Edition</option><option>Anime · Tokio</option><option>Pokémon · Poké Balle</option><option>Night Drive</option><option>Zorza polarna</option><option>Wielka fala</option><option>Saturn</option><option>Własne zdjęcie</option><option>Wilk</option><option>Karpie koi</option><option>Tropikalna plaża</option><option>Sakura</option><option>Neon Racing</option><option>Dolomity</option><option>Spadające gwiazdy</option><option>Alfa 159 Ti · Noc w deszczu</option></select></label>
+<div id="languages312"></div><button id="studioBtn">Animacje, tapeta i rozmiar tekstu</button><button id="personal">Dostosuj ekran główny</button><label>Motyw graficzny<select id="art"><option>Bez ilustracji</option><option>Hello Kitty</option><option>Alfa 159 Ti · Black Edition</option><option>Anime · Tokio</option><option>Pokémon · Poké Balle</option><option>Night Drive</option><option>Zorza polarna</option><option>Wielka fala</option><option>Saturn</option><option>Własne zdjęcie</option><option>Wilk</option><option>Karpie koi</option><option>Tropikalna plaża</option><option>Sakura</option><option>Neon Racing</option><option>Dolomity</option><option>Spadające gwiazdy</option><option>Alfa 159 Ti · Noc w deszczu</option></select></label>
 <div id="custom" hidden><button id="pick">Wybierz zdjęcie</button><input id="photo" type="file" accept="image/*" hidden><label>Góra i dół<input id="crop" type="range" min="0" max="100" value="50"></label></div>
 <div id="sizing" hidden></div><div id="sample"><div class="art" aria-hidden="true"></div><b>Za pracę · 1 245,50 zł</b></div>
 <label>Czcionka<select id="font"><option>Systemowa</option><option>Nunito</option><option>Montserrat</option><option>Lora</option><option>Roboto Condensed</option><option>Inter</option><option>Oswald</option><option>Quicksand</option><option>Raleway</option><option>Rubik</option><option>Comfortaa</option><option>Manrope</option><option>Playfair Display</option><option>JetBrains Mono</option><option>Merriweather</option><option>Exo 2</option></select></label>
@@ -94,4 +94,24 @@
 <div id="newsContent"></div>
 <button class="primary" id="newsOk" autofocus>OK</button></dialog>
 <div id="thanks" hidden role="status">Dziękuję, że z nami jesteś! 🧡</div>
-<script src="languages.js"></script><script src="config.js"></script><script src="sdk.js"></script><script src="cloud.js"></script><script src="extras.js"></script><script src="app.js"></script><script src="stats.js"></script><script src="releases.js"></script><script src="news.js"></script><script src="v3.js"></script><script src="verify31.js"></script><script src="lock31.js"></script><script src="push31.js"></script><script src="privacy.js"></script></body></html>
+<dialog id="studio">
+<div class="row"><b>Personalizacja</b><button class="close" aria-label="Zamknij">×</button></div>
+<div id="sample32"></div>
+<div class="seg26"><button data-pane="themes">Motyw</button><button data-pane="walls">Tapeta</button><button data-pane="effects">Efekty</button></div>
+<div id="themes"><div class="gallery" id="tiles"></div><button id="classic32">Użyj dotychczasowej grafiki</button></div>
+<div id="walls" hidden><label>Tapeta całej aplikacji<select id="paper"></select></label><input id="upload" type="file" accept="image/*" hidden><button id="uploadBtn">Wybierz zdjęcie na tym urządzeniu</button>
+<label>Przyciemnienie <output></output><input id="dim" type="range" min="0" max="90" value="34"></label>
+<label>Rozmycie <output></output><input id="blur" type="range" min="0" max="16" value="0"></label>
+<label>Krycie kafelków <output></output><input id="glass" type="range" min="58" max="100" value="82"></label></div>
+<div id="effects" hidden>
+<label>Rozmiar tekstu <output></output><input id="size32" type="range" min="85" max="130" step="5" value="100"></label>
+<label>Ruch w tle i na kafelku<select id="motion"><option value="0">Wyłączony</option><option value="1" selected>Delikatny</option><option value="2">Wyraźny</option></select></label>
+<label>Po zapisaniu nowej zmiany<select id="ending"><option value="full">Pełna animacja</option><option value="simple">Tylko podsumowanie</option><option value="off">Bez podsumowania</option></select></label>
+<label>Czas wyświetlania<select id="seconds"><option value="3">3 s</option><option selected value="5">5 s</option><option value="10">10 s</option><option value="0">Do kliknięcia OK</option></select></label><p>Jeśli w systemie ograniczysz ruch, animacje zostaną wyłączone.</p>
+<button id="reset32">Przywróć domyślny wygląd</button></div>
+<div id="studioFoot"><button id="try32">Podgląd Fajrantu</button><button id="done32" class="primary">Zapisz wygląd</button></div></dialog>
+<dialog id="absence"><div class="row"><b>Oznacz dni</b><button class="close" aria-label="Zamknij">×</button></div>
+<form id="absenceForm"><div class="pair"><label>Od<input type="date" id="dFrom" required min="1900-01-01" max="2099-12-31"></label><label>Do<input type="date" id="dTo" required min="1900-01-01" max="2099-12-31"></label></div>
+<div id="choices"></div><p id="balance"></p><label>Roczny limit urlopu (dni)<input id="quota" type="number" min="0" max="366" required value="26"></label><p>Liczymy każdą zaznaczoną datę. Oznaczenia nie zmieniają wypłaty ani godzin. Dni z pracą zostaną pominięte.</p><button class="primary">Zapisz oznaczenie</button></form></dialog>
+<dialog id="finish" aria-label="Podsumowanie dnia"><div id="finalArt"></div><div id="finalBody"></div></dialog>
+<script src="languages.js"></script><script src="config.js"></script><script src="sdk.js"></script><script src="cloud.js"></script><script src="extras.js"></script><script src="app.js"></script><script src="stats.js"></script><script src="releases.js"></script><script src="news.js"></script><script src="v3.js"></script><script src="fx32.js"></script><script src="verify31.js"></script><script src="lock31.js"></script><script src="push31.js"></script><script src="privacy.js"></script></body></html>

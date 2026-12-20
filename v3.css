@@ -7,7 +7,7 @@ body[data-scene=yes] #hero .art{bottom:68px}
 body[data-scene=yes] #hero:has(#metrics[hidden]) .art{bottom:0}
 body[data-scene=yes] #metrics{background:var(--night);margin:0 -20px -20px;padding:12px 18px;min-height:69px}
 body[data-scene=yes] #hero{padding:20px}
-body[data-scene=yes] #hero small{font-size:10px;letter-spacing:1px;color:#ffefdd;text-shadow:0 1px 5px #160812}
+body[data-scene=yes] #hero small{font-size:calc(10px * var(--sz,1));letter-spacing:1px;color:#ffefdd;text-shadow:0 1px 5px #160812}
 body[data-scene=yes] #total{font-size:clamp(23px,7vw,32px);width:71%;margin:7px 0 23px;text-shadow:0 2px 6px #160812}
 body[data-scene=yes] #sample{min-height:110px}
 body[data-scene=yes] #sample b{max-width:68%;text-shadow:0 1px 5px black}
@@ -18,8 +18,8 @@ body[data-art="9"] #sample{position:sticky;top:0;z-index:2}
 #sizing output{float:right}input[type=range]{accent-color:var(--a);height:30px}
 #personal,#restoreUI{width:100%;margin:15px 0}
 #toggles input{width:23px;height:23px;accent-color:var(--a);margin:0;flex-shrink:0}
-#toggles label{gap:10px;min-height:36px;font-size:15px;margin:6px 0;color:var(--ink)}
-#sort3 .row{height:54px;gap:4px;border-bottom:1px solid var(--line);font-size:13px;background:var(--panel)}
+#toggles label{gap:10px;min-height:36px;font-size:calc(15px * var(--sz,1));margin:6px 0;color:var(--ink)}
+#sort3 .row{height:54px;gap:4px;border-bottom:1px solid var(--line);font-size:calc(13px * var(--sz,1));background:var(--panel)}
 #sort3 span{flex:1;touch-action:none;padding:8px 0;cursor:grab;user-select:none;-webkit-user-select:none}
 #sort3 button{width:38px;flex-shrink:0}
 .drag{position:relative;z-index:3;box-shadow:0 4px 16px #0005;color:var(--a)}
@@ -30,16 +30,16 @@ body[data-art="9"] #sample{position:sticky;top:0;z-index:2}
 .tabs26 [aria-pressed=true]{color:var(--a);border:0}
 .light .tabs26 [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2px var(--a)}
 #add{background:var(--a);color:var(--on);border-radius:20px;flex:0 0 55px;height:55px;box-shadow:0 0 0 5px var(--bg);font:32px system-ui;margin:-13px 5px 0}
-#syncLabel,#syncLabel[data-ok=true]{background:var(--panel);color:var(--ink);font-size:12px;min-height:30px;padding:5px}
+#syncLabel,#syncLabel[data-ok=true]{background:var(--panel);color:var(--ink);font-size:calc(12px * var(--sz,1));min-height:30px;padding:5px}
 #syncLabel[data-ok=true]::before{content:'✓  ';color:var(--a)}
 #calendar26 nav{margin:4px 0 9px}
 #calendarCard{padding:12px}#grid{margin-top:5px}#grid button{min-height:37px}
-.extra3,.extra3 button{font-size:14px}.extra3 .row{gap:8px;flex-wrap:wrap}
+.extra3,.extra3 button{font-size:calc(14px * var(--sz,1))}.extra3 .row{gap:8px;flex-wrap:wrap}
 .extra3 button.row{width:100%;margin-top:7px}
 progress{display:block;width:100%;height:8px;accent-color:var(--a);margin:12px 0}
-#goals3,#math3,.extra3{overflow-wrap:anywhere}#goals3 h2,#math3 h2{font-size:20px}#answer strong{font-size:28px}
-@media(max-width:370px){header b{font-size:16px}body[data-scene=yes] #hero small{letter-spacing:.3px;font-size:9px}#add{flex-basis:46px;height:46px;margin-inline:2px}.tabs26 button{font-size:9px}}
-.setGoal3{width:100%;background:var(--line);font-size:15px}
+#goals3,#math3,.extra3{overflow-wrap:anywhere}#goals3 h2,#math3 h2{font-size:calc(20px * var(--sz,1))}#answer strong{font-size:calc(28px * var(--sz,1))}
+@media(max-width:370px){header b{font-size:calc(16px * var(--sz,1))}body[data-scene=yes] #hero small{letter-spacing:.3px;font-size:calc(9px * var(--sz,1))}#add{flex-basis:46px;height:46px;margin-inline:2px}.tabs26 button{font-size:calc(9px * var(--sz,1))}}
+.setGoal3{width:100%;background:var(--line);font-size:calc(15px * var(--sz,1))}
 .extra3:has(.setGoal3){padding:4px}
 progress{-webkit-appearance:none;appearance:none;border:0;border-radius:6px;overflow:hidden;background:var(--line)}
 progress::-webkit-progress-bar{background:var(--line)}
@@ -49,7 +49,7 @@ progress::-moz-progress-bar{background:var(--a)}
 body[data-scene=yes] #total{letter-spacing:-.7px}
 body[data-scene=yes] #hero .art{mask-image:linear-gradient(to right,#0007 0%,#0009 42%,black 73%)}
 #eye[aria-label="Pokaż kwoty"]{outline:1px solid var(--a)}
-#week31{display:flex;gap:3px}#week31 button{padding:0;flex:1;font-size:13px}
+#week31{display:flex;gap:3px}#week31 button{padding:0;flex:1;font-size:calc(13px * var(--sz,1))}
 #week31 [aria-pressed=true]{background:var(--a);color:var(--on)}
 #pushOptions input[type=checkbox]{width:24px;min-height:24px;height:24px;accent-color:var(--a);flex-shrink:0;margin:0}
 #pushOptions .row{min-height:34px;gap:10px;color:var(--ink)}
@@ -57,17 +57,17 @@ body[data-scene=yes] #hero .art{mask-image:linear-gradient(to right,#0007 0%,#00
 #unlock31{margin-bottom:15px}
 body.guarded #thanks{display:none!important}
 #languages312{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0 0}
-#languages312 span{grid-column:1/-1;color:var(--sub);font-size:14px}
+#languages312 span{grid-column:1/-1;color:var(--sub);font-size:calc(14px * var(--sz,1))}
 #languages312 button{font:600 clamp(12px,3.55vw,14px) system-ui;display:grid;justify-items:center;gap:6px;padding:10px 0;border:1.5px solid transparent}
 #languages312 svg{width:30px;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
 #languages312 [aria-pressed=true]{border-color:var(--a);background:color-mix(in srgb,var(--a) 14%,var(--panel))}
 html[lang=uk] .tabs26 button:not(#add){font-size:clamp(8px,2.4vw,11px);letter-spacing:-.15px}
 html[lang=uk] .tabs26 #mathBtn{flex:1.24}
 html[lang=uk] .tabs26 #goalsBtn{flex:.8}
-html[lang=uk] #hero small{font-size:9px;letter-spacing:.3px}
+html[lang=uk] #hero small{font-size:calc(9px * var(--sz,1));letter-spacing:.3px}
 html:not([lang=pl]) dialog{overflow-wrap:anywhere}
 html:not([lang=pl]) #metrics b{font-size:clamp(12px,3.45vw,15px)}
-html:not([lang=pl]) #metrics{font-size:11px}
+html:not([lang=pl]) #metrics{font-size:calc(11px * var(--sz,1))}
 html:not([lang=pl]) .row>*{min-width:0}
 html:not([lang=pl]) #sort3 button{flex-shrink:0}
 html:not([lang=pl]) #week button{padding-inline:3px}
