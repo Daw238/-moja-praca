@@ -1,5 +1,11 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.1.2 Beta',changed:[
+loc312('Do odznak zaliczamy dziennie do 1 200 zł zarobków i 150 zł napiwków.','Daily badge limits are now PLN 1,200 in pay and PLN 150 in tips.','Денні ліміти для відзнак зросли до 1 200 зл заробітку та 150 зл чайових.'),
+loc312('Akceptujemy stawki do 600 zł/h i pojedyncze napiwki do 1 500 zł.','Rates up to PLN 600/h and individual tips up to PLN 1,500 now qualify.','Враховуємо ставки до 600 зл/год і окремі чайові до 1 500 зл.')]},
+
+{version:'0.1.1 Beta',added:[loc312('Logowanie Google i informacja o zapisie w chmurze na ekranie głównym.','Google sign-in and cloud storage information on the home screen.','Вхід через Google та інформація про хмару на головному екрані.')],changed:[loc312('Do osiągnięć liczą się zakończone zmiany. Limity kwot znajdziesz w Osiągnięciach.','Only completed shifts count. See Achievements for daily limits.','Враховуємо завершені зміни. Ліміти в розділі досягнень.')],fixed:[loc312('Zawyżona stawka nie odblokuje odznak za zarobki. Zachowujesz wcześniejsze nagrody.','Excessive rates no longer unlock earnings badges. Past rewards are kept.','Завищена ставка більше не відкриває відзнаки за заробіток. Попередні нагороди залишаються.')]},
+
 {version:'0.1 Beta',
 added:[
 loc312('46 osiągnięć i 13 motywów do odblokowania.','46 achievements and 13 unlockable themes.','46 досягнень і 13 тем для розблокування.'),

@@ -49,7 +49,7 @@ function startSync(){
  try{
  const {error}=await api.auth.signInWithOAuth({provider,options:{redirectTo:new URL('.',location.href).href}});
  if(error)throw error;
- }catch{statusCloud(loc312("Tryb lokalny","Local mode","Локальний режим"),loc312("Nie udało się uruchomić logowania. Sprawdź połączenie i konfigurację.","Could not start sign-in. Check your connection and settings.","Не вдалося розпочати вхід. Перевірте з’єднання та налаштування."))}
+ }catch{if(!$("account").open)$("account").showModal();statusCloud(loc312("Tryb lokalny","Local mode","Локальний режим"),loc312("Nie udało się uruchomić logowania. Sprawdź połączenie i konfigurację.","Could not start sign-in. Check your connection and settings.","Не вдалося розпочати вхід. Перевірте з’єднання та налаштування."))}
  };
  }
  $('otp').hidden=!cfg.email;
@@ -67,7 +67,16 @@ function startSync(){
  catch{$('syncInfo').textContent=loc312("Sprawdź kod, adres e-mail i połączenie.","Check the code, email address and connection.","Перевірте код, адресу та з’єднання.")}
  };
  if(!ownerId){
- statusCloud(api?loc312("Tylko na urządzeniu · Zaloguj się","On device only · Sign in","Лише на пристрої · Увійти"):loc312("Tylko na urządzeniu · Chmura nieaktywna","On device only · Cloud inactive","Лише на пристрої · Хмару вимкнено"),
+ if(api&&cfg.google){
+ const panel=document.createElement('section'),message=document.createElement('div'),action=document.createElement('button');
+ panel.id='cloudInvite';
+ message.textContent=loc312('Historia jest tylko na tym urządzeniu. Zaloguj się, by zapisywać godziny i zarobki w chmurze.','History is only on this device. Sign in to save hours and pay to the cloud.','Історія лише на цьому пристрої. Увійдіть, щоб зберігати години й заробіток у хмарі.');
+ action.type='button';action.textContent=loc312('Zaloguj się przez Google','Sign in with Google','Увійти через Google');
+ action.onclick=()=>$('google').click();
+ panel.append(message,action);$('syncLabel').before(panel);
+ $('sign').querySelector('p').textContent+=' '+loc312('Na pustym koncie wybierz „Kopiuj lokalne wpisy na konto”, aby przenieść wcześniejsze wpisy.','On an empty account, choose the local entry import to copy previous entries.','На порожньому обліковому записі скористайтесь імпортом локальних записів.');
+ }
+ statusCloud(api&&cfg.google?loc312("Konto i chmura · Jak przenieść wpisy?","Account and cloud · How to transfer entries","Обліковий запис і хмара · Як перенести записи?"):api?loc312("Tylko na urządzeniu · Zaloguj się","On device only · Sign in","Лише на пристрої · Увійти"):loc312("Tylko na urządzeniu · Chmura nieaktywna","On device only · Cloud inactive","Лише на пристрої · Хмару вимкнено"),
  api?loc312("Zaloguj się, aby otworzyć historię konta.","Sign in to see your account history.","Увійдіть, щоб побачити історію облікового запису."):loc312("Właściciel strony musi najpierw skonfigurować Supabase. Przed usunięciem aplikacji pobierz kopię JSON.","The site owner needs to configure Supabase first.","Власник сайту має спочатку налаштувати Supabase."));
  return;
  }
