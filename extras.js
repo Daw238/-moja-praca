@@ -81,11 +81,21 @@ function notices(){
  const n=$('notices');n.replaceChildren();
  function add(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;n.append(b)}
  const now=new Date(),today=iso(now),a=settings.alarm;
- if(undoRow)add('Cofnij usunięcie · '+undoRow.day+' · '+clock(undoRow.a),()=>save({rows:[...state.rows,undoRow]},null,undoRow.day,'undo'));
+ const undo=$('undo261'),copy=$('copy261'),bell=$('bell');
+ undo.hidden=!undoRow;
+ undo.textContent=undoRow?'Cofnij usunięcie · '+undoRow.day+' · '+clock(undoRow.a):'';
+ undo.onclick=()=>{if(undoRow)save({rows:[...state.rows,undoRow]},$('tools'),undoRow.day,'undo')};
+ copy.hidden=!(state.rows.length&&settings.interval&&Date.now()-(settings.confirmed||0)>=settings.interval*86400000);
+ copy.onclick=()=>{
+ $('alarmPanel').open=false;$('safe').open=true;
+ $('safe').scrollIntoView({block:'start'});$('export2').focus({preventScroll:true});
+ };
+ const pendingActions=!undo.hidden||!copy.hidden;
+ bell.classList.toggle('hasActions',pendingActions);
+ bell.setAttribute('aria-label','Przypomnienia, kopie i widżet'+(pendingActions?' · dostępne działania':''));
  if(a&&a.days.includes(now.getDay())&&clock(now.getHours()*60+now.getMinutes())>=a.time&&!state.rows.some(r=>r.day===today))
  add('Wpisz dzisiejsze godziny pracy',()=>{selected=today;render();openEdit()});
- if(state.rows.length&&settings.interval&&Date.now()-(settings.confirmed||0)>=settings.interval*86400000)
- add('Zapisz kopię w iCloud Drive',()=>panel('safe'));
+
 }
 function schedule(download){
  const time=$('when').value;
@@ -98,8 +108,8 @@ function calendarFile(a){
  const now=new Date(),d=new Date(now),[h,m]=a.time.split(':').map(Number);
  d.setHours(h,m,0,0);
  while(d<=now||!a.days.includes(d.getDay()))d.setDate(d.getDate()+1);
- const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Moja Praca//PL','BEGIN:VEVENT','UID:mp-'+crypto.randomUUID()+'@moja-praca.local','DTSTAMP:'+now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+iso(d).replaceAll('-','')+'T'+pad(h)+pad(m)+'00','DURATION:PT5M','RRULE:FREQ=WEEKLY;BYDAY='+a.days.map(n=>weekdays[n]).join(','),'SUMMARY:Moja Praca – wpisz godziny','DESCRIPTION:Otwórz aplikację Moja Praca i zapisz zmianę.','TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0S','DESCRIPTION:Wpisz godziny pracy','END:VALARM','END:VEVENT','END:VCALENDAR',''];
- const link=document.createElement('a');link.download='Moja-Praca.ics';
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fajranto//PL','BEGIN:VEVENT','UID:mp-'+crypto.randomUUID()+'@moja-praca.local','DTSTAMP:'+now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+iso(d).replaceAll('-','')+'T'+pad(h)+pad(m)+'00','DURATION:PT5M','RRULE:FREQ=WEEKLY;BYDAY='+a.days.map(n=>weekdays[n]).join(','),'SUMMARY:Fajranto – wpisz godziny','DESCRIPTION:Otwórz aplikację Fajranto i zapisz zmianę.','TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0S','DESCRIPTION:Wpisz godziny pracy','END:VALARM','END:VEVENT','END:VCALENDAR',''];
+ const link=document.createElement('a');link.download='Fajranto.ics';
  link.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
 }
@@ -118,7 +128,7 @@ async function widgetProgram(){
  const fm=FileManager.local(),path=fm.joinPath(fm.documentsDirectory(),'mojapraca23.json');
  let x=fm.fileExists(path)?JSON.parse(fm.readString(path)):null;
  if(!config.runsInWidget){
- const a=new Alert();a.title='Moja Praca';a.message='Skopiuj dane miesiąca w aplikacji Moja Praca, a następnie wklej je tutaj.';
+ const a=new Alert();a.title='Fajranto';a.message='Skopiuj dane miesiąca w aplikacji Fajranto, a następnie wklej je tutaj.';
  a.addAction('Wklej podsumowanie');a.addCancelAction('Anuluj');
  if(await a.presentAlert()===0){
  try{
@@ -134,7 +144,7 @@ async function widgetProgram(){
  }
  const w=new ListWidget();w.backgroundColor=new Color('#111e25');w.setPadding(13,13,13,13);
  function line(t,n,color){const z=w.addText(t);z.font=Font.boldSystemFont(n);z.textColor=new Color(color);z.lineLimit=1;z.minimumScaleFactor=0.55}
- line('MOJA PRACA',11,'#76efbc');w.addSpacer();
+ line('FAJRANTO',11,'#76efbc');w.addSpacer();
  if(x){line(x.month,14,'#e1e9ee');line(x.hours,23,'#ffffff');if(x.pay)line(x.pay,17,'#76efbc');w.addSpacer();line(x.stamp,11,'#bccad3')}
  else line('Wklej dane w Scriptable',13,'#ffffff');
  if(config.runsInWidget)Script.setWidget(w);else await w.presentSmall();

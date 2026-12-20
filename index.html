@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Moja Praca</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="180.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="apple-mobile-web-app-title" content="Fajranto"><link rel="icon" href="fajranto-192.png"><title>Fajranto</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="fajranto-180.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="layout.css">
 <body><main>
-<header><img src="180.png" width="36" alt=""><b>Moja Praca</b><button id="privacyBtn" aria-label="Prywatność"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg></button><button id="bell" disabled aria-label="Przypomnienia, kopie i widżet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM10 21h4"/></svg></button><button id="options" aria-label="Ustawienia"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></header>
+<header><img src="fajranto-180.png" width="36" alt=""><b>Fajranto</b><button id="privacyBtn" aria-label="Prywatność"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg></button><button id="bell" disabled aria-label="Przypomnienia, kopie i widżet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM10 21h4"/></svg></button><button id="options" aria-label="Ustawienia"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></header>
 <button id="syncLabel" disabled>Otwieram dane…</button><p id="alert" role="alert" hidden></p>
 <div class="tabs26">
 <button id="calendarBtn" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="16" height="14" rx="3"/><path d="M2 9H18M6 1V6M14 1V6"/></svg>Kalendarz</button>
@@ -32,8 +32,9 @@
 <label>Zaokrąglenia<select id="radius"><option>Małe</option><option>Średnie</option><option>Duże</option></select></label></div>
 <button id="apply" class="primary">Zapisz wygląd</button>
 <h3>Kopia zapasowa</h3><p>Kopie JSON zapisujesz samodzielnie. Regularnie zapisuj kopię w Plikach lub iCloud Drive.</p>
-<button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><input type="file" id="file" hidden accept=".json,application/json"><p id="offline">Sprawdzam dostęp offline…</p><small>Moja Praca · 2.6</small></dialog>
-<dialog id="tools"><div class="row"><b>Moja Praca · 2.6</b><button class="close" aria-label="Zamknij">×</button></div>
+<button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><input type="file" id="file" hidden accept=".json,application/json"><p id="offline">Sprawdzam dostęp offline…</p><small>Fajranto · <span data-version></span></small></dialog>
+<dialog id="tools"><div class="row"><b>Fajranto · <span data-version></span></b><button class="close" aria-label="Zamknij">×</button></div>
+<button id="newsHistory">Historia aktualizacji</button><div id="bellActions"><button id="undo261" hidden></button><button id="copy261" hidden>Zapisz kopię w iCloud Drive</button></div>
 <details id="alarmPanel" open><summary>Przypomnienie o godzinach</summary>
 <label>O której godzinie?<input type="time" value="21:00" id="when"></label>
 <div id="week"></div>
@@ -54,7 +55,7 @@
 <label><input type="checkbox" id="withPay"> Pokaż wypłatę bez napiwków</label>
 <button id="copyStats" class="primary">Kopiuj dane miesiąca</button><p id="copyStatus" role="status"></p>
 <p>Odświeżanie ręczne. Skopiuj dane, uruchom skrypt w Scriptable i wybierz „Wklej podsumowanie”. iOS sam ustala moment odświeżenia widżetu.</p>
-<details><summary>Pierwsza instalacja</summary><p>Skopiuj kod, otwórz Scriptable, wybierz +, wklej kod i zapisz jako Moja Praca. Dodaj widżet Scriptable na ekranie i w edycji widżetu wybierz ten skrypt. Następnie skopiuj dane miesiąca jak wyżej.</p><button id="copyScript">Kopiuj kod widżetu</button><p id="scriptStatus" role="status"></p></details></details>
+<details><summary>Pierwsza instalacja</summary><p>Skopiuj kod, otwórz Scriptable, wybierz +, wklej kod i zapisz jako Fajranto. Dodaj widżet Scriptable na ekranie i w edycji widżetu wybierz ten skrypt. Następnie skopiuj dane miesiąca jak wyżej.</p><button id="copyScript">Kopiuj kod widżetu</button><p id="scriptStatus" role="status"></p></details></details>
 </dialog>
 <dialog id="account"><div class="row"><b>Konto i chmura</b><button class="close" aria-label="Zamknij">×</button></div>
 <p id="who"></p><p id="syncInfo" role="status"></p>
@@ -83,5 +84,11 @@
 <p>Na urządzeniu pozostają też kopie zmian, własne zdjęcie i przypomnienia. Wylogowanie z czyszczeniem usuwa lokalną bazę danego konta tutaj. Oddzielny tryb lokalny, inne urządzenia, widżet, kalendarz i wyeksportowane pliki wymagają osobnego usunięcia. Plik JSON zawiera jawne dane.</p>
 <p>Możesz edytować i eksportować wpisy. Konto i bieżąca historia pozostają w chmurze do usunięcia. Kopie usługodawcy mogą mieć osobny okres przechowywania. W sprawie danych skontaktuj się z osobą, która udostępniła aplikację.</p></details>
 <div id="danger26" hidden><button id="delete26">Usuń konto i historię w chmurze</button><p>Wymaga aktywacji funkcji przez administratora oraz świeżego logowania. Nie usuwa konta Google.</p></div></dialog>
-<dialog id="gate26"><form id="gateForm"><h2 id="pinTitle">Moja Praca</h2><label id="pinAsk" for="code26"></label><input id="code26" inputmode="numeric" type="password" maxlength="6" autocomplete="off" required pattern="[0-9]{6}"><p id="pinError" role="status"></p><button class="primary">Dalej</button><button type="button" id="cancel26">Anuluj</button></form></dialog>
-<script src="config.js"></script><script src="sdk.js"></script><script src="cloud.js"></script><script src="extras.js"></script><script src="app.js"></script><script src="stats.js"></script><script src="privacy.js"></script></body></html>
+<dialog id="gate26"><form id="gateForm"><h2 id="pinTitle">Fajranto</h2><label id="pinAsk" for="code26"></label><input id="code26" inputmode="numeric" type="password" maxlength="6" autocomplete="off" required pattern="[0-9]{6}"><p id="pinError" role="status"></p><button class="primary">Dalej</button><button type="button" id="cancel26">Anuluj</button></form></dialog>
+<script src="config.js"></script><script src="sdk.js"></script><script src="cloud.js"></script><script src="extras.js"></script><script src="app.js"></script><script src="stats.js"></script><dialog id="newsDialog" aria-labelledby="newsTitle">
+<div class="newsHead"><img width="48" height="48" alt="" src="fajranto-180.png"><small id="latestLabel">WERSJA <span data-version></span></small><select hidden id="newsVersion" aria-label="Wybierz wersję"></select></div>
+<h2 id="newsTitle">Co nowego w Fajranto?</h2>
+<div id="newsContent"></div>
+<button class="primary" id="newsOk" autofocus>OK</button></dialog>
+<div id="thanks" hidden role="status">Dziękuję, że z nami jesteś! 🧡</div>
+<script src="releases.js"></script><script src="news.js"></script><script src="privacy.js"></script></body></html>

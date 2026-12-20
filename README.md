@@ -1,8 +1,8 @@
-# Moja Praca 2.6
+# Fajranto 2.6.3
 
 ## Aktualizacja z 2.1, 2.2, 2.3, 2.4 lub 2.5.1
 
-Najpierw pobierz kopię zapasową w starej aplikacji i zachowaj ją w Plikach. Wgraj wszystkie rozpakowane pliki do tego samego katalogu co dotychczasowy index.html, na tej samej gałęzi. Zachowaj adres i ikonę aplikacji. Nie przesyłaj kopii JSON do repozytorium. Po publikacji uruchom aplikację z internetem, poczekaj na pobranie nowych plików, zamknij ją i otwórz ponownie. Po dotknięciu dzwonka sprawdź numer 2.6. Jeśli nadal widzisz starszą wersję, ponów otwarcie po zakończeniu publikacji. Nie czyść danych witryny.
+Najpierw pobierz kopię zapasową w starej aplikacji i zachowaj ją w Plikach. Wgraj wszystkie rozpakowane pliki do tego samego katalogu co dotychczasowy index.html, na tej samej gałęzi. Zachowaj adres i ikonę aplikacji. Nie przesyłaj kopii JSON do repozytorium. Po publikacji uruchom aplikację z internetem, poczekaj na pobranie nowych plików, zamknij ją i otwórz ponownie. Po dotknięciu dzwonka sprawdź numer 2.6.3.1. Jeśli nadal widzisz starszą wersję, ponów otwarcie po zakończeniu publikacji. Nie czyść danych witryny.
 
 ## Dzwonek → Kopie i odzyskiwanie
 
@@ -20,8 +20,8 @@ Najpierw pobierz kopię zapasową w starej aplikacji i zachowaj ją w Plikach. W
 
 Możesz użyć systemowego widżetu Kalendarza do nadchodzących wydarzeń. Opcjonalny widżet podsumowania wymaga aplikacji Scriptable na iPhonie.
 
-1. W sekcji Pierwsza instalacja skopiuj kod. W Scriptable utwórz nowy skrypt przyciskiem +, wklej kod, nazwij go Moja Praca i zapisz.
-2. W Mojej Pracy wybierz miesiąc. Otwórz ponownie panel widżetu i skopiuj dane. Domyślnie zarobki są ukryte. Zawartość schowka obejmuje tylko miesiąc, godziny, datę odświeżenia i opcjonalną kwotę.
+1. W sekcji Pierwsza instalacja skopiuj kod. W Scriptable utwórz nowy skrypt przyciskiem +, wklej kod, nazwij go Fajranto i zapisz.
+2. W Fajranto wybierz miesiąc. Otwórz ponownie panel widżetu i skopiuj dane. Domyślnie zarobki są ukryte. Zawartość schowka obejmuje tylko miesiąc, godziny, datę odświeżenia i opcjonalną kwotę.
 3. Uruchom skrypt w Scriptable i wybierz Wklej podsumowanie. Jeśli pojawi się pytanie, zezwól na wklejenie. Podsumowanie jest zapisywane lokalnie w Scriptable.
 4. Na ekranie początkowym dodaj mały widżet Scriptable. Przytrzymaj go, wybierz edycję i wskaż zapisany skrypt. Aby uaktualnić dane lub ukryć poprzednio wyświetlaną kwotę, powtórz kroki 2–3. System sam ustala moment odświeżenia. Sprawdzaj datę na dole widżetu.
 
@@ -59,3 +59,13 @@ W trybie lokalnym zapis działa w IndexedDB. Konto z aktywną chmurą synchroniz
 - W panelu konta przed wylogowaniem opcjonalnie zaznacz usunięcie pamięci offline. Utracisz lokalne kopie poprzednich stanów tego konta, zdjęcie i preferencje przypomnień. Eksporty, dane trybu lokalnego, inne instalacje, Kalendarz i widżet pozostaną. Wyloguj się i usuń dane osobno na każdym urządzeniu.
 - Usuwanie konta wymaga jednokrotnego uruchomienia przez właściciela osobnego skryptu Usuwanie-konta-2.6.sql w Supabase SQL Editor. Wykonanie skryptu tylko instaluje funkcję. Przycisk wymaga zalogowania w ciągu ostatnich 5 minut. Usuwa konto Supabase i powiązany wiersz mp25 przez istniejący klucz obcy ON DELETE CASCADE. Nie używaj w projekcie współdzielonym przez inne aplikacje. Sprawdź najpierw na pustym koncie testowym. Błąd usuwania może oznaczać brak uprawnień, funkcji lub zależności w bazie. Bez skryptu pozostałe funkcje działają.
 - Przed udostępnieniem publicznym uzupełnij informację o prywatności o dane administratora, kontakt i zasady retencji. Włącz 2FA dla swoich kont Google, GitHub i Supabase. Ustawienia te należą do właściciela kont, aplikacja ich nie zmienia.
+W wersji 2.6.1 cofanie usunięcia i przypomnienie o kopii znajdziesz po dotknięciu dzwonka obok kłódki. Kropka oznacza dostępne działania.
+
+## Fajranto 2.6.2
+
+Nowa nazwa aplikacji i ikona zachodu słońca. Zachowaj nazwę repozytorium i adres strony. Nazwa na ekranie logowania u Google zależy od konfiguracji Google Auth Platform. Istniejące przypomnienia w Kalendarzu i skrypt w Scriptable nie aktualizują się automatycznie.
+
+## Aktualizacje 2.6.3 i nowsze
+
+Po załadowaniu nowej wersji pojawia się okno zmian. OK zapamiętuje potwierdzenie w tej instalacji. Dzwonek → Historia aktualizacji otwiera też starsze wpisy. Po ponownej instalacji lub wyczyszczeniu pamięci komunikat może wrócić.
+Przy wydawaniu kolejnej wersji dopisz na początku releases.js obiekt z nowym numerem i trzema listami zmian oraz podnieś numer pamięci podręcznej w sw.js. Opisy zmian przygotowuje autor aktualizacji.

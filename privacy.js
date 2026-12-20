@@ -79,7 +79,7 @@ async function exit26(remove=false){
  const erase=remove||$('wipe26').checked;
  if(erase&&(!known||state.token!==state.base||conflictRow))return alert('Najpierw potwierdź synchronizację. Zachowaj kopię JSON.');
  if(remove){
- if(!confirm('Usuniesz konto Moja Praca i jego historię ze wszystkich synchronizowanych urządzeń. Eksportuj dane przed usunięciem. Kontynuować?'))return;
+ if(!confirm('Usuniesz konto Fajranto i jego historię ze wszystkich synchronizowanych urządzeń. Eksportuj dane przed usunięciem. Kontynuować?'))return;
  if(prompt('Wpisz USUŃ, aby trwale usunąć konto i historię z chmury.')!=='USUŃ')return;
  }else if(erase&&!confirm('Usunąć z tego urządzenia pamięć konta, jego kopie lokalne, zdjęcie i przypomnienia? Chmura i osobny tryb lokalny pozostaną.'))return;
  else if(!erase&&state.token!==state.base&&!confirm('Masz niewysłane dane na tym urządzeniu. Wylogować?'))return;
