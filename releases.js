@@ -1,5 +1,11 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.1.9 Beta',added:[
+loc312('W dzwonku ustaw osobne dni i godziny przypomnień kierowcy o początku dnia, końcu dnia i niepełnym wpisie.','Set separate days and times for driver start, end and incomplete records under the bell.','Налаштуйте окремі дні та час нагадувань водія про початок, кінець дня й неповний запис.'),
+loc312('Kalendarz i licznik urlopu możesz włączać niezależnie w ustawieniach ekranu głównego.','Show the calendar and vacation balance independently in home settings.','Окремо вмикайте календар і лічильник відпустки в налаштуваннях екрана.')],changed:[
+loc312('Kalendarz pokazuje miesiąc i rok nad panelem kierowcy.','The calendar shows the month and year above the driver panel.','Календар над панеллю водія показує місяць і рік.'),
+loc312('Propozycję włączenia powiadomień możesz odłożyć o 4 dni lub wyłączyć.','Snooze notification suggestions for four days or dismiss them permanently.','Відкладіть пропозицію сповіщень на 4 дні або вимкніть її.')]},
+
 {version:'0.1.8 Beta',added:[
 loc312('Panel kierowcy przejmuje ilustrację i efekty wybranego motywu.','The driver panel follows your theme and its effects.','Панель водія використовує ілюстрацію та ефекти вибраної теми.')],changed:[
 loc312('Zdjęcie pojazdu pozostaje obok nazwy. Liczniki i kwoty mają osobne tło.','Vehicle photos stay beside the name. Counters and amounts have a separate background.','Фото залишається біля назви авто. Лічильники та суми мають окремий фон.')]},

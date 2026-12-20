@@ -1,0 +1,14 @@
+#calendarCard[hidden],#leave19[hidden],#offer19[hidden],#driverPush19 [hidden]{display:none!important}
+#month19{display:block;color:var(--ink);font-weight:550;font-size:calc(15px * var(--sz,1));margin-top:3px}
+#calendarCard>.row>b{min-width:0;overflow-wrap:anywhere}
+#leave19{padding:10px 12px}
+#leave19 #days01{font-size:calc(14px * var(--sz,1));margin:0;background:transparent;color:var(--ink);line-height:1.6}
+#offer19{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#offer19 b,#offer19 button.primary{width:100%}
+#offer19 button{font-size:14px;flex:auto;padding:10px 6px}
+#driverPush19{border-block:1px solid var(--line);padding-bottom:10px;margin-top:12px}
+#driverPush19 label{font-weight:650}
+#driverPush19 small{display:block;color:var(--sub);margin:7px 0;line-height:1.35}
+.week19{display:flex;gap:3px;margin:7px 0 16px}
+#tools .week19 button{flex:1;min-width:0;padding:0;min-height:40px;font-size:13px;width:auto}
+.week19 [aria-pressed=true]{background:var(--a);color:var(--on)}

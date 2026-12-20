@@ -70,6 +70,7 @@ function buildControls(){
  $('preset').onchange=e=>{const a=presets[e.target.value];if(a){draft.on=[...new Set([...a,...draft.on.filter(t=>['stats','math','goals'].includes(t))])];buildControls()}};
  $('payDay').oninput=e=>draft.day=Number(e.target.value);
  $('restoreUI').onclick=()=>{draft={...defaults3(),mask:masked};buildControls()};
+ R19.toggles(draft);
  for(const [k,t] of Object.entries(labels)){
  if(k==='stats')$('toggles').insertAdjacentHTML('beforeend',loc312("<h3>Dolny pasek</h3>","<h3>Bottom bar</h3>","<h3>Нижня панель</h3>"));
  const label=document.createElement('label');label.className='row';label.innerHTML=t+'<input type="checkbox">';
