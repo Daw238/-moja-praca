@@ -14,7 +14,7 @@ function classicArt33(i){
 const artList33=Array.from($('art').options).map(o=>[+o.value,o.text]);
 const titles33=Object.fromEntries(artList33);
 themes.forEach(([n],i)=>{titles33[i+26]=n+(artList33.some(([,t])=>t===n)?' · Live':'')});
-const order33=Object.keys(titles33).map(Number).filter(i=>i&&i!==9).sort((a,b)=>titles33[a].localeCompare(titles33[b],appLang312));
+rename01(titles33);const order33=Object.keys(titles33).map(Number).filter(i=>i&&i!==9).sort((a,b)=>titles33[a].localeCompare(titles33[b],appLang312));
 for(const i of order33)$('paper').add(new Option(titles33[i],i<26?'a'+i:String(i-26)),$('paper').options.length-1);
 const chosen33=()=>classic?+$('art').value:theme+26;
 function compose33(){return {...look(),fx32:read32(),wall32:photoURL||undefined,fav33:[...favorites33]}}
@@ -32,12 +32,12 @@ function select33(i){
 }
 function drawGallery33(){
  const gallery=$('tiles');gallery.replaceChildren();
- for(const id of order33){
- if(filter33===1&&id<38||filter33===2&&id>=26||filter33===3&&!favorites33.includes(id))continue;
+ for(const id of B01.order(order33)){
+ if(filter33===1&&id<50||filter33===2&&id>=26||filter33===3&&!favorites33.includes(id))continue;
  const wrap=document.createElement('div');wrap.className='tile33';
  const b=button33('',()=>select33(id));b.dataset.id=id;b.className='choose33';
  const frame=document.createElement('div');frame.className='thumb33';frame.innerHTML=id<26?classicArt33(id):scene(id-26);
- const title=document.createElement('span');title.textContent=titles33[id];b.append(frame,title);
+ const title=document.createElement('span');title.textContent=(B01.locked(id)?'🔒 ':'')+titles33[id];b.append(frame,title);
  const fav=favorites33.includes(id);
  const heart=button33(fav?'♥':'♡',null);
  heart.onclick=()=>{const had=favorites33.includes(id);favorites33=had?favorites33.filter(n=>n!==id):favorites33.concat(id);if(filter33===3){drawGallery33();preview33()}else{heart.textContent=had?'♡':'♥';heart.setAttribute('aria-pressed',String(!had))}};
@@ -47,7 +47,7 @@ function drawGallery33(){
  [...$('filters33').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(filter33===i)))
 }
 function preview33(){
- const i=chosen33();
+ const i=chosen33();B01.lockInfo(i);
  $('none33').setAttribute('aria-pressed',String(i===0));$('stop33').setAttribute('aria-pressed',String($('motion').value==='0'));
  for(const b of $('tiles').querySelectorAll('[data-id]'))b.setAttribute('aria-pressed',String(+b.dataset.id===i));
  $('myPhoto33').setAttribute('aria-pressed',String(i===9));
@@ -59,7 +59,7 @@ function preview33(){
  const el=$('sample32').lastChild;
  el.children[0].textContent=paper?$('paper').selectedOptions[0].text:titles33[i];
  el.children[1].textContent=money(336000);
- el.children[2].textContent=L33('Czas pracy','Hours','Час роботи')+' · '+duration(5760);
+ sampleEffects01(i,paper);el.children[2].textContent=L33('Czas pracy','Hours','Час роботи')+' · '+duration(5760);
  $('studio').style.setProperty('--swatch33',$('color').value);
 }
 function init33(){
@@ -102,7 +102,7 @@ function init33(){
  };
  $('paper').onchange=()=>{if($('paper').value==='own'&&!photoURL)$('upload').click();refresh33()};
  $('done32').onclick=()=>{
- if($('paper').value==='own'&&!photoURL)return $('upload').click();
+ if(!B01.canSave())return;if($('paper').value==='own'&&!photoURL)return $('upload').click();
  if(+$('art').value===9&&!photo)return $('photo').click();
  save({look:compose33()},$('studio'))
  };
