@@ -6,7 +6,7 @@ const accountSuffix=()=>ownerId?'|'+cfg.url+'|'+ownerId:'';
 const exportState=({version,look,rows,rate})=>({version,look,rows,rate});
 function pack(x){
  const {theme,color,pattern,radius,art,font,ui,goals,marks32,quota32,fx32,fav33,beta01}=x.look;
- return {version:21,rate:x.rate,look:{theme,color,pattern,radius,...(marks32?{marks32}:{}),...(quota32!==undefined?{quota32}:{}),...(fx32?{fx32}:{}),...(fav33?{fav33}:{}),...(beta01?{beta01}:{}),...(ui?{ui}:{}),...(goals?{goals}:{}),art:art===9?0:art||0,font:font||0},
+ return {version:21,rate:x.rate,look:{...(x.look.driver15?{driver15:x.look.driver15}:{}),theme,color,pattern,radius,...(marks32?{marks32}:{}),...(quota32!==undefined?{quota32}:{}),...(fx32?{fx32}:{}),...(fav33?{fav33}:{}),...(beta01?{beta01}:{}),...(ui?{ui}:{}),...(goals?{goals}:{}),art:art===9?0:art||0,font:font||0},
  rows:x.rows.map(({id,day,a,b,rate,tip})=>({id,day,a,b,rate,tip}))};
 }
 function statusCloud(label,msg,ok=false){
@@ -83,9 +83,9 @@ function startSync(){
  $('logout').onclick=()=>exit26();
  $('synchronize').onclick=syncNow;
  $('fromGuest').onclick=()=>{
- if(!known||!guestData||busy||syncing||conflictRow||state.rows.length)return;
+ if(!known||!guestData||busy||syncing||conflictRow||state.rows.length||state.look.driver15)return;
  if(confirm(loc312("Skopiować ","Copy ","Скопіювати ")+guestData.rows.length+loc312(" lokalnych wpisów do chmury konta "," local entries to the cloud account "," локальних записів у хмарний обліковий запис ")+(email||ownerId)+loc312("? Kopia lokalna zostanie na urządzeniu.","? The local copy will stay on this device.","? Локальна копія залишиться на пристрої.")))
- save(pack(guestData),$('account'),guestData.rows.map(x=>x.day).sort().pop(),'restore');
+ save({...pack(guestData),look:{...pack(guestData).look,truckPics15:guestData.look.truckPics15}},$('account'),guestData.rows.map(x=>x.day).sort().pop()||selected,'restore');
  };
  $('downloadHere').onclick=()=>$('backup').click();
  $('downloadThere').onclick=()=>{
@@ -115,11 +115,11 @@ function readGuest(){
  req.onupgradeneeded=()=>req.result.createObjectStore('data');
  req.onsuccess=()=>{
  const g=req.result,read=g.transaction('data').objectStore('data').get('all');
- read.onsuccess=()=>{g.close();if(read.result?.rows.length){guestData=read.result;showImport()}};
+ read.onsuccess=()=>{g.close();if(read.result?.rows.length||read.result?.look?.driver15){guestData=read.result;showImport()}};
  };
 }
 function showImport(){
- $('fromGuest').hidden=!guestData||!known||!!state.rows.length||!!conflictRow;
+ $('fromGuest').hidden=!guestData||!known||!!state.rows.length||!!state.look.driver15||!!conflictRow;
 }
 function afterLocal(mode){
  if(!ownerId)return;
@@ -130,6 +130,7 @@ function afterLocal(mode){
 }
 function receive(row,dialog){
  const x=pack(row.payload);
+ if(state.look.truckPics15)x.look.truckPics15=state.look.truckPics15;
  if(state.look.wall32)x.look.wall32=state.look.wall32;
  if(state.look.photo){
  for(const k of ['zoom','stretchX','stretchY','pan'])x.look[k]=state.look[k];x.look.photo=state.look.photo;x.look.crop=state.look.crop??50;
