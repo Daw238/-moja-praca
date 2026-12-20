@@ -1,0 +1,29 @@
+#driverCard,#driverModal{overflow-wrap:anywhere;line-height:1.35}
+#driverCard{margin:12px 0}
+#driverModal>div>button,#driverModal>div>div>button:not(.drvCount button,.drvPicture button,.pair button),#drvMonth,#drvDay{width:100%;margin-top:9px}
+#driverModal>.row button{width:auto;margin:0}
+#driverModal input,#driverModal select,#driverCard select{min-width:0;width:100%}
+#driverModal .pair>*{min-width:0}
+.drvPicture,.drvCount,.drvStats{display:flex;align-items:center;gap:8px;margin:9px 0}
+.drvPicture div,.drvCount span{flex:1;font-weight:650}
+.drvPicture small,.drvStats b,.drvResult{display:block}
+.truckPic{width:84px;height:60px;object-fit:cover;border-radius:14px;font-size:34px;background:var(--line);display:grid;place-items:center}
+.drvCount b{text-align:center;min-width:35px;font-size:21px}
+.drvCount button{font:600 24px system-ui;min-width:48px;min-height:48px;padding:3px}
+.drvCount button:last-child{background:var(--a);color:var(--on)}
+.drvStats{display:grid;grid-template-columns:repeat(2,1fr);font-size:13px;color:var(--sub)}
+.drvStats div{background:var(--line);padding:10px;border-radius:13px}
+.drvStats b{font-size:17px;color:var(--ink)}
+.drvResult,.drvTotal{padding:10px 0;font-weight:700;text-align:center;border-top:1px solid var(--line);margin-top:10px}
+#driverModal small{display:block;color:var(--sub);margin:10px 0}
+#driverModal details{padding:10px;background:var(--line);border-radius:12px}
+#driverModal button{white-space:normal;overflow-wrap:anywhere}
+
+.drvSum16,.drvBreak16 div{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.drvSum16{margin-top:14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--sub)}
+.drvSum16 b{color:var(--ink);font-size:18px}
+.drvBreak16{font-size:14px;margin:10px 0;line-height:1.75}
+.drvCount button:disabled{opacity:.42}
+#driverModal .drvCount button,#driverCard .drvCount button{width:44px;min-width:44px;min-height:44px;margin:0}
+.drvCount span{font-size:calc(14px * var(--sz,1))}
+@media(max-width:360px){.drvCount{gap:4px}.drvCount b{min-width:26px;font-size:17px}.drvCount span{font-size:13px}}
