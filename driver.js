@@ -238,5 +238,5 @@ function home(){
  const month=btn('',history,'drvMonth');month.textContent=monthLabel(d.slice(0,7))+' · '+all+' ›';card.append(month);if(fixed)payPanel(card,s,fixed);stats(card,s,fixed);
  if(!fixed)card.append(el('div',tr('Razem z godzinówką, bez napiwków|With hourly pay, excluding tips|З погодинною оплатою без чайових')+' · '+money(s.pay+s.hour),'drvTotal'))
 }
-return {fixedDay,salary,valid,home,totals,amount,skin}
+return {fixedDay,salary,valid,home,totals,amount,skin,edit}
 })();
