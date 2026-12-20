@@ -13,14 +13,28 @@ const labels=T(
 'First step|Warm-up|A hundred|Half a thousand|A thousand|Diamond tenure|Fajranto legend|Infinity|First 50|Five hundred|First five thousand|On track|Golden savings|Big step|Empire|Half a million|Kind gesture|It adds up|Customer favorite|Golden hands|Generous customer|Tip master|Welcome to Fajranto|New month|First quarter|Half a year|First birthday|Veteran|Old guard|Stylist|Chameleon|Collector|My way|Traveler|Planner|Goal achieved|Time off|Safe harbor|Recap|Night owl|Lucky seven|Perfect hour|Back in time|Explorer|New Year’s Eve|Mystery guest',
 'Перший крок|Розминка|Сотня|Пів тисячі|Тисяча|Діамантовий стаж|Легенда Fajranto|Нескінченність|Перші 50|П’ятсот|Перші 5 тисяч|Гарний напрямок|Золота скарбничка|Великий крок|Імперія|Пів мільйона|Приємний жест|Дрібниці накопичуються|Улюбленець клієнтів|Золоті руки|Щедрий клієнт|Майстер чайових|Вітаємо у Fajranto|Новий місяць|Перший квартал|Пів року разом|Перший день народження|Ветеран|Стара гвардія|Стиліст|Хамелеон|Колекціонер|По-своєму|Мандрівник|Планувальник|Мету досягнуто|Час відпочинку|Безпечна гавань|Підсумок|Нічна сова|Щаслива сімка|Ідеальна година|Назад у минуле|Дослідник|Новорічна зміна|Таємничий гість').split('|');
 const bonus=[2,3,4,5,6,7,10,13,36,26,30,-5,-30];
+function finished02(r,now=new Date()){
+ const end=new Date(r.day+'T00:00:00');
+ end.setMinutes(r.b+(r.b<r.a?1440:0));
+ return end<=now
+}
 function stats(s,year){
+ const daily=new Map(),clock02=new Date();
+
  let pay=0,tip=0,n=0,max=0,mid=false,perfect=false,lucky=false,retro=false,nye=false;
  const months={},dates=new Set(),now=today();
  for(const r of s.rows){
+ if(!year&&!finished02(r,clock02))continue;
  const ps=parts(r);
- for(const p of ps){
+ for(const part of ps){
+ let p=part;
+ if(!year){
+ const day=daily.get(p.d)||{pay:0,tip:0};
+ p={...part,pay:r.rate<=60000?Math.min(part.pay,120000-day.pay):0,tip:r.tip<=150000?Math.min(part.tip,15000-day.tip):0};
+ day.pay+=p.pay;day.tip+=p.tip;daily.set(p.d,day);
+ }
  if(year&&p.d.slice(0,4)!==year)continue;
- dates.add(p.d);n+=p.n;pay+=p.pay;tip+=p.tip;max=Math.max(max,p.tip);
+ dates.add(p.d);n+=p.n;pay+=p.pay;tip+=p.tip;max=Math.max(max,year?p.tip:r.tip<=150000?r.tip:0);
  const m=months[p.d.slice(0,7)]??={pay:0,n:0};m.pay+=p.pay;m.n+=p.n
  }
  mid||=r.b<r.a;perfect||=(r.b-r.a+1440)%1440===720;lucky||=r.tip===700;
@@ -35,7 +49,7 @@ function tally(s,z){
  const now=today(),start=z.start||now,elapsed=Math.max(0,12*(+now.slice(0,4)- +start.slice(0,4))+(+now.slice(5,7)- +start.slice(5,7))-Number(now.slice(8)<start.slice(8)));
  const rows=[],units=T('mies.','mo.','міс.'),net=T('Na rękę bez napiwków','Take-home pay excluding tips','На руки без чайових'),tips=T('Napiwki','Tips','Чайові');
  function add(v,g=1,h='',u=''){rows.push({v:+v,g,h,u})}
- add(s.rows.length,1,T('Zapisz zmianę','Log a shift','Запиши зміну'));
+ add(t.dates.size,1,T('Zapisz zmianę','Log a shift','Запиши зміну'));
  for(const h of [10,100,500,1000,2500,5000,10000])add(t.n/60,h,T('Czas pracy','Hours worked','Час роботи'),'h');
  for(const v of [50,500,5000,12500,25000,50000,125000,500000])add(t.pay/100,v,net,'PLN');
  add(t.tip>0,1,T('Pierwszy napiwek','First tip','Перші чайові'));
@@ -181,6 +195,9 @@ function draw(){
  summary.append(node('h2','',n+' / 46 · '+Math.floor(n/46*100)+'%'),bar,node('div','','🎁 '+bonus.filter((_,j)=>condition(j)).length+' / 13 · Exclusive'));
  if(get('level')==='1')summary.append(node('p','',rank+' · '+level+'/50 · '+100*n+' XP'));
  body.append(summary);
+ const rules=node('details','rules02');
+ rules.append(node('summary','',T('Jak liczymy osiągnięcia?','How do achievements work?','Як враховуємо досягнення?')),node('p','',T('Liczą się zakończone zmiany. Z każdego dnia do odznak zaliczamy do 1200 zł wynagrodzenia i 150 zł napiwków. Stawka powyżej 600 zł/h wyklucza zarobek z tej zmiany, a napiwek powyżej 1500 zł pomijamy. Dotyczy też odznaki za cel. W historii i podsumowaniach zostają pełne kwoty.','Only completed shifts count. Badges count up to PLN 1200 pay and PLN 150 tips per day. Pay at rates over PLN 600/h and individual tips over PLN 1500 are excluded. This includes the goal badge. Reports keep full amounts.','Враховуємо завершені зміни. Для відзнак зараховуємо до 1200 зл заробітку та 150 зл чайових на день. Заробіток за ставкою понад 600 зл/год і окремі чайові понад 1500 зл не враховуємо. Це стосується й відзнаки за ціль. У звітах залишаються повні суми.')));
+ body.append(rules);
  const gallery=btn('🎁 '+T('Zobacz nagrody','See rewards','Переглянути нагороди'),()=>{album.close();if(!$('prefs').open)$('options').click();$('studioBtn').click();category.value='8';search.value='';drawGallery33();preview33()});
  const group=node('div','group01');
  [all,T('Zdobyte','Earned','Здобуті'),T('W toku','In progress','У процесі'),T('Ukryte','Hidden','Приховані')].forEach((t,i)=>{const a=btn(t,()=>{filter=i;draw()});a.setAttribute('aria-pressed',String(filter===i));group.append(a)});

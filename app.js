@@ -149,6 +149,7 @@ function current(){
 function preview(){
  try{const r=current(),ps=parts(r);
  $('calc').textContent=duration(ps.reduce((n,p)=>n+p.n,0))+loc312(" · Za pracę "," · Pay "," · За роботу ")+money(ps.reduce((n,p)=>n+p.pay,0))+loc312(" · Napiwki "," · Tips "," · Чайові ")+money(r.tip)+(r.b<r.a?loc312(" · Koniec następnego dnia. Napiwki liczymy w dniu rozpoczęcia."," · Ends the next day. Tips count toward the start date."," · Завершення наступного дня. Чайові враховуються в день початку."):'');
+ if(r.rate>60000||r.tip>150000)$('calc').textContent+=loc312(' ⚠ Sprawdź kwoty. Stawki powyżej 600 zł/h lub napiwki powyżej 1500 zł nie liczą się do odpowiednich odznak.',' ⚠ Check amounts. Rates over PLN 600/h or tips over PLN 1500 do not count toward their badges.',' ⚠ Перевірте суми. Ставки понад 600 зл/год або чайові понад 1500 зл не враховуються для відповідних відзнак.');
  }catch(e){$('calc').textContent=e.message}
 }
 function openEdit(r){
