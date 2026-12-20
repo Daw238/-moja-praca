@@ -63,6 +63,7 @@ function preview33(){
  $('studio').style.setProperty('--swatch33',$('color').value);
 }
 function init33(){
+ window.Intro13?.mount();
  $('studioBtn').textContent=L33('Wygląd · motywy, tapeta i tekst','Appearance · themes, wallpaper and text','Вигляд · теми, шпалери й текст');
  $('studioBtn').classList.add('primary');
  for(const id of ['sample','apply','classic32'])$(id).hidden=true;

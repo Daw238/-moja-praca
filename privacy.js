@@ -108,4 +108,9 @@ async function exit26(remove=false){
  finally{if(!document.body.style.visibility){exiting=false;stopped=false}}
 }
 $('delete26').onclick=()=>exit26(true);
-start26().then(bootCloud).then(init).catch(()=>warning(loc312("Nie można otworzyć pamięci lub sesji. Sprawdź ustawienia przeglądarki.","Cannot open storage or session. Check browser settings.","Не вдається відкрити сховище чи сеанс. Перевірте налаштування браузера.")));
+(async()=>{
+ if(localStorage.getItem(lockStore)&&window.Intro13)await window.Intro13.ready;
+ const gateReady=start26();
+ delete document.body.dataset.wait13;
+ await gateReady
+})().then(bootCloud).then(init).catch(()=>warning(loc312("Nie można otworzyć pamięci lub sesji. Sprawdź ustawienia przeglądarki.","Cannot open storage or session. Check browser settings.","Не вдається відкрити сховище чи сеанс. Перевірте налаштування браузера.")));
