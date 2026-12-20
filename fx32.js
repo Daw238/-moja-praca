@@ -14,7 +14,7 @@ const themes=[
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let uid32=0;
 function scene(i,format='card'){
- if(i>=12)return art33(i-12);
+ if(i>=24)return sky01(i-24,format);if(i>=12)return art33(i-12);
  const [name,a,dark,sky,sun,land]=themes[i],id='im'+(++uid32),small=format==='card',wide=format==='wall';
  let seed=3187+i*952;
  function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -134,10 +134,10 @@ const kinds=loc312('Bez oznaczenia|Wolne|Urlop|L4|Święto','Clear|Day off|Vacat
 const byMonth=k=>state.rows.flatMap(parts).filter(p=>p.d.startsWith(k));
 function valid32(l){
  const f=l.fx32,m=l.marks32;
- return (l.fav33===undefined||(Array.isArray(l.fav33)&&l.fav33.length<=50&&l.fav33.every(i=>integer(i,49))))&& (l.wall32===undefined||(typeof l.wall32==='string'&&l.wall32.length<2000000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(l.wall32)))&&
+ return (l.fav33===undefined||(Array.isArray(l.fav33)&&l.fav33.length<=76&&l.fav33.every(i=>integer(i,75))))&& (l.wall32===undefined||(typeof l.wall32==='string'&&l.wall32.length<2000000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(l.wall32)))&&
  (m===undefined||(m&&typeof m==='object'&&!Array.isArray(m)&&Object.entries(m).every(([d,v])=>validDate(d)&&[1,2,3,4].includes(v))))&&
  (l.quota32===undefined||integer(l.quota32,366))&&
- (f===undefined||(f&&Object.keys(f).every(k=>Object.hasOwn(default32,k))&&(f.theme===-1||integer(f.theme,23))&&integer(f.size32,130)&&f.size32>=85&&integer(f.dim,90)&&integer(f.glass,100)&&f.glass>=58&&integer(f.blur,16)&&['0','1','2'].includes(f.motion)&&['auto','off','own',...Array.from({length:26},(_,j)=>'a'+j),...themes.map((_,i)=>String(i))].includes(f.paper)&&['full','simple','off'].includes(f.ending)&&['0','3','5','10'].includes(f.seconds)))
+ (f===undefined||(f&&Object.keys(f).every(k=>Object.hasOwn(default32,k))&&(f.theme===-1||integer(f.theme,49))&&integer(f.size32,130)&&f.size32>=85&&integer(f.dim,90)&&integer(f.glass,100)&&f.glass>=58&&integer(f.blur,16)&&['0','1','2'].includes(f.motion)&&['auto','off','own',...Array.from({length:26},(_,j)=>'a'+j),...themes.map((_,i)=>String(i))].includes(f.paper)&&['full','simple','off'].includes(f.ending)&&['0','3','5','10'].includes(f.seconds)))
 }
 function apply32(l){
  const f=l.fx32||default32;
@@ -181,7 +181,7 @@ function drawChoices(){
  $('choices').innerHTML=[1,2,3,4,0].map(k=>'<button type="button" aria-pressed="'+(kind===k)+'" data-k="'+k+'">'+kinds[k]+'</button>').join('');
  for(const b of $('choices').children)b.onclick=()=>{kind=+b.dataset.k;drawChoices()};
  const yr=$('dFrom').value.slice(0,4);const n=Object.keys(marks).filter(d=>d.startsWith(yr)&&marks[d]===2).length;
- $('balance').textContent=kinds[2]+' · '+yr+' · '+n+' / '+Number($('quota').value);
+ $('balance').textContent=B01.leave(yr,+$('quota').value);
 }
 $('dFrom').onchange=()=>{if($('dFrom').value>$('dTo').value)$('dTo').value=$('dFrom').value;drawChoices()};
 $('quota').oninput=drawChoices;
@@ -231,7 +231,7 @@ function paint32(){
  $('orb').innerHTML='<svg viewBox="0 0 42 36"><circle cx="21" cy="17" r="13" fill="'+sun+'"/><path d="M12 11l9 7 9-8" fill="none" stroke="'+land+'" stroke-width="2.6" stroke-linecap="round"/><path d="M0 25L9 19L22 26L32 20L42 25V36H0Z" fill="'+sky+'"/><path d="M0 29L15 25L24 30L36 24L42 29V36H0Z" fill="'+land+'"/></svg>';
  $('sample32').innerHTML=scene(theme,'card')+'<b>'+name+'</b>';
  
- wallpaper();adjust32();if($('studio').open)preview33()
+ wallpaper();adjust32();effects01();if($('studio').open)preview33()
 }
 function pane32(k){
  for(const b of document.querySelectorAll('[data-pane]')){
@@ -254,7 +254,7 @@ function finish32(sample){
  dialog.className=full?'animated':'still';
  $('finalArt').innerHTML=classic?classicArt33(+document.body.dataset.art):scene(theme,'finish');$('finalArt').hidden=classic&&document.body.dataset.art==='0';
  $('finalBody').innerHTML='<div class="overline">'+(sample?loc312('PODGLĄD  ·  ','PREVIEW  ·  ','ПЕРЕГЛЯД  ·  '):'')+dateLabel(selected)+'</div><h1>'+title32+'</h1><div class="receipt"><span>'+loc312('Na rękę bez napiwków','Take-home pay excluding tips','На руки без чайових')+'</span><strong id="earned"></strong><div class="row"><span>'+loc312('Czas pracy','Hours','Час роботи')+'</span><b>'+duration(m)+'</b></div><div class="row"><span>'+loc312('Napiwki','Tips','Чайові')+'</span><b>'+money(tips)+'</b></div>'+(goal&&active3('goal')&&active3('goals')&&!masked?'<div class="row"><span>'+loc312('Cel miesięczny','Monthly goal','Місячна ціль')+'</span><b>'+pct+'%</b></div><div class="trail"><i style="width:'+Math.min(100,pct)+'%"></i></div>':'')+'</div><button class="primary">OK</button>';
- dialog.showModal();dialog.scrollTop=0;
+ finishArt01();dialog.showModal();dialog.scrollTop=0;
  const t0=performance.now();
  function step(t){
  const ratio=full&&!masked?Math.min(1,Math.max(0,(t-t0)/1300)):1;

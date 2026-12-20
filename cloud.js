@@ -5,8 +5,8 @@ let api,ownerId='',email='',syncing=false,again=false,conflictRow=null,guestData
 const accountSuffix=()=>ownerId?'|'+cfg.url+'|'+ownerId:'';
 const exportState=({version,look,rows,rate})=>({version,look,rows,rate});
 function pack(x){
- const {theme,color,pattern,radius,art,font,ui,goals,marks32,quota32,fx32,fav33}=x.look;
- return {version:21,rate:x.rate,look:{theme,color,pattern,radius,...(marks32?{marks32}:{}),...(quota32!==undefined?{quota32}:{}),...(fx32?{fx32}:{}),...(fav33?{fav33}:{}),...(ui?{ui}:{}),...(goals?{goals}:{}),art:art===9?0:art||0,font:font||0},
+ const {theme,color,pattern,radius,art,font,ui,goals,marks32,quota32,fx32,fav33,beta01}=x.look;
+ return {version:21,rate:x.rate,look:{theme,color,pattern,radius,...(marks32?{marks32}:{}),...(quota32!==undefined?{quota32}:{}),...(fx32?{fx32}:{}),...(fav33?{fav33}:{}),...(beta01?{beta01}:{}),...(ui?{ui}:{}),...(goals?{goals}:{}),art:art===9?0:art||0,font:font||0},
  rows:x.rows.map(({id,day,a,b,rate,tip})=>({id,day,a,b,rate,tip}))};
 }
 function statusCloud(label,msg,ok=false){
@@ -174,7 +174,7 @@ async function syncNow(){
  await acknowledge(sent);
  }
  if(state.token!==state.base){again=true;return}
- conflictRow=null;$('clash').hidden=true;
+ conflictRow=null;$('clash').hidden=true;B01.ready();
  statusCloud(row||dirty?loc312("Zapisano w chmurze","Saved to cloud","Збережено в хмарі"):loc312("Konto aktywne · brak wpisów","Account active · No entries","Обліковий запис активний · Немає записів"),
  row||dirty?loc312("Ostatnie sprawdzenie · ","Last checked · ","Остання перевірка · ")+localTime(Date.now()):loc312("Dodaj zmianę lub przenieś dane lokalne. Możesz też wczytać kopię JSON w ustawieniach.","Add a shift, copy local data or restore a JSON backup in settings.","Додайте зміну, скопіюйте локальні дані або відновіть копію JSON у налаштуваннях."),!!row||dirty);
  }catch(e){
