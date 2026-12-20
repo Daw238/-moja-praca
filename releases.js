@@ -1,5 +1,10 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.1.4 Beta',added:[
+loc312('„Posiedzenie zarządu” liczy czas i kwotę dla zabawy, bez zmian w historii, wypłacie i odznakach.','The toilet timer estimates pay for fun without changing history, pay or badges.','Таймер для розваги рахує час і суму без змін в історії, зарплаті чи відзнаках.'),
+loc312('„Mam dość!” rozrzuca elementy ekranu i składa je z powrotem.','“I’ve had it!” scatters the screen and puts it back together.','«З мене досить!» розкидає елементи екрана і збирає їх назад.'),
+loc312('Oba przyciski znajdziesz pod kalendarzem. Możesz je ukryć w ustawieniach.','Both buttons are below the calendar. Hide them in settings.','Обидві кнопки розміщені під календарем. Їх можна приховати в налаштуваннях.')]},
+
 {version:'0.1.3 Beta',added:[
 loc312('Animacja przy uruchomieniu zmienia się zależnie od pory dnia.','The opening animation follows the time of day.','Анімація запуску змінюється залежно від часу доби.'),
 loc312('W zakładce Efekty możesz obejrzeć podgląd, wybrać porę dnia lub wyłączyć animację na tym urządzeniu.','In Effects, preview the animation, choose a time of day or turn it off on this device.','У розділі ефектів можна переглянути анімацію, вибрати час доби або вимкнути її на цьому пристрої.')]},
