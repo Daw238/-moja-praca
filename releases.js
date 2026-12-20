@@ -1,5 +1,14 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.1.6 Beta',changed:[
+loc312('Osobne liczniki zleceń dla usprawnień, holowania i wynajmu w widoku dnia i podsumowaniu miesiąca.','Separate roadside repair, towing and rental counts for each day and month.','Окремі лічильники ремонту, буксирування й оренди за день та місяць.'),
+loc312('Starsze zlecenia zachowują wartość. Możesz je przypisać do kategorii we wpisie dnia.','Older jobs retain their value. Assign categories in the daily entry.','Попередні замовлення зберігають вартість. Категорії можна змінити в записі дня.')]},
+
+{version:'0.1.5 Beta',added:[
+loc312('Włącz tryb kierowcy w ustawieniach. Dodawaj pojazdy i zdjęcia zapisane na tym urządzeniu.','Enable driver mode in settings. Add vehicles and device-local photos.','Увімкніть режим водія в налаштуваннях. Додавайте авто й локальні фото.'),
+loc312('Zapisuj przebieg i zlecenia. Rozliczaj płatne kilometry, dniówkę, prowizję i dodatki.','Track mileage and jobs. Combine paid distance, daily rates, commission and extras.','Записуйте пробіг і замовлення. Поєднуйте кілометраж, денну ставку, комісію та доплати.'),
+loc312('W panelu kierowcy sprawdzisz wynik miesiąca razem z godzinówką, bez napiwków.','The driver panel shows monthly earnings including hourly pay without tips.','Панель водія показує місячний дохід з погодинною оплатою без чайових.')]},
+
 {version:'0.1.4 Beta',added:[
 loc312('„Posiedzenie zarządu” liczy czas i kwotę dla zabawy, bez zmian w historii, wypłacie i odznakach.','The toilet timer estimates pay for fun without changing history, pay or badges.','Таймер для розваги рахує час і суму без змін в історії, зарплаті чи відзнаках.'),
 loc312('„Mam dość!” rozrzuca elementy ekranu i składa je z powrotem.','“I’ve had it!” scatters the screen and puts it back together.','«З мене досить!» розкидає елементи екрана і збирає їх назад.'),
