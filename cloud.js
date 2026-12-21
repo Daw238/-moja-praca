@@ -6,7 +6,7 @@ const accountSuffix=()=>ownerId?'|'+cfg.url+'|'+ownerId:'';
 const exportState=({version,look,rows,rate})=>({version,look,rows,rate});
 function pack(x){
  const {theme,color,pattern,radius,art,font,ui,goals,marks32,quota32,fx32,fav33,beta01}=x.look;
- return {version:21,rate:x.rate,look:{...(x.look.work30?{work30:x.look.work30}:{}),...(x.look.driver15?{driver15:x.look.driver15}:{}),theme,color,pattern,radius,...(marks32?{marks32}:{}),...(quota32!==undefined?{quota32}:{}),...(fx32?{fx32}:{}),...(fav33?{fav33}:{}),...(beta01?{beta01}:{}),...(ui?{ui}:{}),...(goals?{goals}:{}),art:art===9?0:art||0,font:font||0},
+ return {version:21,rate:x.rate,look:{...(x.look.frames032?{frames032:x.look.frames032}:{}),...(x.look.work30?{work30:x.look.work30}:{}),...(x.look.driver15?{driver15:x.look.driver15}:{}),theme,color,pattern,radius,...(marks32?{marks32}:{}),...(quota32!==undefined?{quota32}:{}),...(fx32?{fx32}:{}),...(fav33?{fav33}:{}),...(beta01?{beta01}:{}),...(ui?{ui}:{}),...(goals?{goals}:{}),art:art===9?0:art||0,font:font||0},
  rows:x.rows.map(({id,day,a,b,rate,tip})=>({id,day,a,b,rate,tip}))};
 }
 function statusCloud(label,msg,ok=false){

@@ -216,7 +216,7 @@ function skin(){
  if(!i)return;
  const layer=el('div','','driverArt18');layer.setAttribute('aria-hidden','true');
  layer.innerHTML=classic?classicArt33(i):scene(theme,'card');
- accent01(layer,i);line.prepend(layer)
+ accent01(layer,i);Fit032.apply(layer.firstElementChild,Fit032.canonical(i));line.prepend(layer)
 }
 function home(){
  const x=data(),car=find(x);$('hero').querySelector('small').textContent=x.on?tr('Z GODZIN · BEZ NAPIWKÓW|HOURLY PAY · NO TIPS|ПОГОДИННО · БЕЗ ЧАЙОВИХ'):heroText;card.hidden=!x.on;card.replaceChildren();if(!x.on||!car)return;

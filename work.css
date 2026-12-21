@@ -62,3 +62,20 @@
 @keyframes wave31{0%,100%{opacity:0;transform:translateX(-20%)}50%{opacity:.6;transform:translateX(15%)}}
 @keyframes speed31{0%{transform:translateX(120%);opacity:0}40%{opacity:.65}85%,100%{transform:translateX(-120%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.air31{display:none!important}}
+.fit032{margin:10px 0;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--a) 7%,transparent);text-align:left}
+.fit032[hidden]{display:none!important}
+.fit032 summary{font:600 14px/1.35 system-ui;padding:13px 0;cursor:pointer}
+.fit032 label{display:grid!important;grid-template-columns:1fr auto;align-items:center;font:14px/1.3 system-ui;gap:3px;margin:6px 0}
+.fit032 input[type=range]{grid-column:1/-1;width:100%;margin:0;min-height:32px;padding:0;accent-color:var(--a)}
+.fit032 button{width:100%;margin:4px 0 12px}
+#hero .art.cut032{background-image:none!important;overflow:hidden}
+.copy032{background-repeat:no-repeat}
+#banner,#wall{overflow:hidden}
+body .framed032{position:absolute!important;inset:auto!important;left:var(--f32left)!important;top:var(--f32top)!important;width:var(--f32wide)!important;height:var(--f32tall)!important;max-width:none!important;max-height:none!important;transform-origin:center;transform:translate(var(--f32dx),var(--f32dy)) scale(var(--f32scale))!important}
+.print032{position:absolute;inset:0;opacity:.44;pointer-events:none}
+#wall:has(.framed032),.paperArt33:has(.framed032),.wbg:has(.framed032),#sample32:has(.framed032){background-color:var(--base)}
+#pick032{width:100%;min-height:44px;margin:0 0 6px}
+
+.soft032{mask-image:linear-gradient(to right,transparent,#000 10%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
+#wall:has(.soft032){background:linear-gradient(155deg,var(--hue),var(--base))}
+#hero #banner:has(.soft032),#sample32:has(.soft032),.wbg:has(.soft032){background:linear-gradient(105deg,var(--base),color-mix(in srgb,var(--hue) 65%,var(--base)),var(--base))}
