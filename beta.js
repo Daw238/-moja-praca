@@ -276,5 +276,13 @@ function start(){
 document.addEventListener('close',()=>setTimeout(announce,3100),true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){check();announce()}});
 new MutationObserver(()=>{if($('thanks').hidden)announce()}).observe($('thanks'),{attributes:true,attributeFilter:['hidden']});
-return {alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
+function progress40(){
+ const z=read(),won=z.won||{},rows=tally(state,z);
+ const last=Object.keys(won).map(Number).filter(i=>i!==38).sort((a,b)=>won[b].localeCompare(won[a])||b-a)[0];
+ const next=rows.map(({v,g},i)=>({i,r:Math.min(1,v/g)||0})).filter(x=>x.i<38&&!won[x.i]).sort((a,b)=>b.r-a.r)[0];
+ const n=bonus.filter((_,i)=>condition(i)).length;
+ const near=bonus.map((b,j)=>({j,b,r:b>=0?rows[b].v/rows[b].g:b===-5?Object.keys(won).filter(k=>+k>=39).length/5:count()/30})).filter(o=>!condition(o.j)).sort((a,b)=>b.r-a.r)[0];
+ return {last:last==null?'':labels[last],date:won[last],next:next?labels[next.i]:'',pct:Math.floor((next?.r??1)*100),n,gift:near?rewards01[near.j]:'',percent:Math.min(100,Math.floor((near?.r??1)*100))}
+}
+return {progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
 })();

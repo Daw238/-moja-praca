@@ -62,7 +62,7 @@ function nav(fn){
 const choose=(k,cb,sub='')=>bullet(k,name(k),()=>cb(),sub,'go30'+k);
 function home(){
  screen('config');group('Profil|Profile|Профіль');choose('jobs',jobs,work().name);
- const t=P.term(work(),selected);choose('rules',rules,modes[t?.mode||'hour']);choose('features',features);
+ const t=P.term(work(),selected);choose('rules',rules,modes[t?.mode||'hour']);choose('features',()=>{dlg.close();Desk40.edit('quick')});
  group('Miesiąc|Month|Місяць');choose('report',()=>report(home),monthLabel(M()));choose('list',()=>entries(home));
  if(on('plan'))choose('plan',()=>plan(home));if(on('history'))choose('history',history);if(on('tax'))choose('tax',()=>calculator(home))
 }
@@ -84,14 +84,15 @@ function quick(){
  if(on('plan'))choose('plan',()=>plan(quick));
  if(on('absence'))choose('absence',close(()=>openMark()));
  if(on('driver')&&state.look.driver15?.on)choose('driver',close(()=>Driver15.edit()));
- group('Wynagrodzenie|Pay|Зарплата');
  const model=P.term(work(),selected)?.mode;
  const common=['bonus','minus','advance','paid'];
  if(['sales','piece'].includes(model))common.unshift(model);
- for(const k of common)if(on(k))choose(k,()=>item(k,-1,quick));
- group('Pozostałe wpisy|More entries|Інші записи');
- for(const k of ['piece','sales'])if(k!==model&&on(k))choose(k,()=>item(k,-1,quick));
- if(on('report'))choose('report',()=>report(quick));choose('config',home)
+ if(common.some(on))group('Wynagrodzenie|Pay|Зарплата');for(const k of common)if(on(k))choose(k,()=>item(k,-1,quick));
+ if(['piece','sales','correct'].some(k=>k!==model&&on(k)))group('Pozostałe wpisy|More entries|Інші записи');
+ for(const k of ['piece','sales','correct'])if(k!==model&&on(k))choose(k,()=>item(k,-1,quick));
+ if(on('report'))choose('report',()=>report(quick));
+ if(ui3().desk40){if(on('history'))choose('history',history);if(on('tax'))choose('tax',()=>calculator(quick));if(on('pdf'))choose('pdf',()=>pdf(summary()))}
+ choose('config',home)
 }
 function jobs(){
  screen('jobs',home);const w=structuredClone(work());
@@ -386,5 +387,34 @@ function dayMenu(){
  if(list.length)group('Zapisane zmiany|Saved shifts|Збережені зміни');
  for(const p of list)bullet('shift',clock(p.a)+' – '+clock(p.b),close(()=>openEdit(p.r)),duration(p.n))
 }
-return {dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+function card40(k){
+ guard(()=>{
+ if(k==='shifts'||['free','sick','holiday'].includes(k)){
+ const back=()=>card40(k);screen(k==='shifts'?'shift':'absence');nav(back);
+ if(k==='shifts'){
+ choose('shift',()=>{dlg.close();openEdit()});
+ for(const p of summary().pieces.slice().reverse())bullet('shift',dateLabel(p.d),()=>{dlg.close();openEdit(p.r)},clock(p.a)+' – '+clock(p.b)+' · '+duration(p.n))
+ }else{
+ const kind={free:1,sick:3,holiday:4}[k];h.textContent=kinds[kind];choose('absence',()=>{dlg.close();openMark()});
+ for(const [d,n] of Object.entries(state.look.marks32||{}).sort())if(n===kind&&d.startsWith(M()))bullet('absence',dateLabel(d),()=>{selected=d;dlg.close();render();openMark()})
+ }
+ return
+ }
+ if(k==='next'){
+ const x=work().plans.map((p,i)=>({...p,i})).filter(p=>p.day>day()||p.day===day()&&p.a>new Date().getHours()*60+new Date().getMinutes()).sort((a,b)=>a.day.localeCompare(b.day)||a.a-b.a)[0];
+ if(x)return planEdit(x.i,()=>plan(home))
+ }
+ if(k==='plan'||k==='next')return plan(home);
+ if(k==='history')return history();
+ if(k==='tax')return calculator(home);
+ if(k==='pdf')return pdf(summary());
+ if(['bonus','advance','minus','paid','piece','sales','correct'].includes(k)){
+ const back=()=>card40(k);screen(k);nav(back);const z=summary();
+ choose(k,()=>item(k,-1,back),T('Dodaj wpis|Add entry|Додати запис'));
+ itemRows({...z,items:z.items.filter(x=>x.kind===k)},back);return
+ }
+ report()
+ })
+}
+return {card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();
