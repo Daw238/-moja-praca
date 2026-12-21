@@ -1,0 +1,29 @@
+#food50,#delDialog50{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#food50{padding:14px 16px}
+#delDialog50{max-height:85dvh;overflow:auto;width:min(94vw,450px)}
+#delDialog50 .row50,#food50 .row50{gap:7px;margin:6px 0;flex-wrap:wrap}
+#delDialog50 .row50{padding:5px 0;border-bottom:1px solid var(--line)}
+#food50 .row50>span{margin-right:auto}
+#food50 .row50>b{text-align:center;min-width:2.1em}
+#food50 button,#delDialog50 button{min-width:42px}
+#food50 .row50 button{font-size:21px}
+#food50 .row50:last-child button{flex:1;font-size:14px}
+#food50 .date50,.note50,#food50 p,.opts50 p{color:var(--sub);font-size:13px;margin:5px 0}
+#food50 h4{font-size:14px;margin:14px 0 7px}
+#food50 .actions50{display:flex;gap:6px;margin:6px 0 13px}
+#food50 .actions50 button{flex:1;padding:2px;min-width:0;font-size:14px}
+#food50 h4+.actions50 button,#delDialog50>button{background:var(--a);color:var(--on);font-weight:700}
+#delDialog50>button{width:100%;margin:12px 0}
+#delDialog50 progress{accent-color:var(--a);max-width:52%}
+#food50 button:disabled{opacity:.42}
+.opts50{padding:10px 0}.opts50 summary{cursor:pointer;font-weight:600}
+#form .pair[hidden],.opts50 label[hidden],.note50:empty{display:none!important}
+#delDialog50 .check40 input[type="checkbox"]{width:24px;min-height:24px;height:24px;accent-color:var(--a)}
+#delDialog50>div.row50:first-child{position:sticky;top:0;background:var(--panel);z-index:2}
+#delDialog50 .row50>button{flex-shrink:0}
+#delDialog50 .row50>span{flex:1}
+#food50 .row50:last-child{margin-bottom:0}
+#food50 .row50:last-child button{min-width:100px}
+#delDialog50>button,#food50 button{touch-action:manipulation}
+#food50 .actions50 button:active{transform:scale(.97)}
+#food50 #chooseDay50{background:transparent;color:var(--sub);padding:0;text-align:left;font-size:14px;min-height:36px}
