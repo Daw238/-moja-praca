@@ -80,7 +80,7 @@ function render(){
  if(days[s])b.classList.add('worked');
  b.setAttribute('aria-label',s+(days[s]?loc312(" — praca"," — work"," — робота"):''));
  b.setAttribute('aria-pressed',s===selected);
- b.onclick=()=>{if(selected===s)return openMark();selected=s;render()};g.append(b);
+ b.onclick=()=>{selected=s;render();Work30.dayMenu()};g.append(b);
  }
  dashboard(mins,pay,tips);decorate();B01.home();Driver15.home();R19.layout();const entries=(days[selected]||[]).sort((a,b)=>a.a-b.a);
  $('day').textContent=date(selected).toLocaleDateString(loc312("pl-PL","en-GB","uk-UA"),{day:'numeric',month:'long'});

@@ -14,6 +14,7 @@ for(const [title,group] of [[T('Galeria','Gallery','Галерея'),-1],['Fajra
  for(const option of [...paper21.children]){
  if(option.tagName!=='OPTION'||!/^a?\d+$/.test(option.value))continue;
  const id=option.value.startsWith('a')?+option.value.slice(1):+option.value+26;
+ if(!G31.active(id)&&!match(id,0)&&!match(id,8)){option.hidden=true;continue}
  if((match(id,8)?8:match(id,0)?0:-1)===group)area.append(option)
  }
  paper21.insertBefore(area,paper21.querySelector('[value="own"]'))
@@ -70,12 +71,12 @@ function tally(s,z){
  for(const n of [6,12,24,36])add(elapsed,n,T('Staż od pierwszego uruchomienia wersji Beta','Time since first Beta launch','З першого запуску бета-версії'),units);
  const h=T('Zapisz inny motyw|Różne zapisane motywy|Ulubione motywy|Ustaw własne zdjęcie|Wypróbuj kategorie podstawowe|Ustaw cel|Zrealizuj cel miesięczny|Oznacz urlop|Pobierz kopię|Otwórz Wrapped|Zmiana przez północ|Napiwek 7 zł|Zmiana dokładnie 12 h|Wpis sprzed co najmniej roku|Dotknij logo 7 razy|Koniec zmiany 31 grudnia|Otwórz 29 lutego','Save a different theme|Distinct saved themes|Favorite themes|Use your own photo|Try all basic categories|Set a goal|Reach a monthly goal|Mark vacation|Download a backup|Open Wrapped|Overnight shift|7 PLN tip|Exactly 12 hours|Entry at least a year old|Tap the logo 7 times|Finish a shift on December 31|Open on February 29','Збережи іншу тему|Різні збережені теми|Улюблені теми|Додай власне фото|Спробуй основні категорії|Установи ціль|Виконай місячну ціль|Познач відпустку|Завантаж копію|Відкрий Wrapped|Нічна зміна|Чайові 7 злотих|Зміна рівно 12 год|Запис річної давнини|Торкнися логотипа 7 разів|Кінець зміни 31 грудня|Відкрий 29 лютого').split('|');
  const events=z.events||[],ids=z.ids||[];
- [events.includes('style'),ids.length,l.fav33?.length||0,!!(l.photo||l.wall32),cats.slice(0,8).filter((c,i)=>ids.some(n=>match(n,i))).length,goals.some(([,v])=>v.pay||v.n),!!goal,Object.values(l.marks32||{}).includes(2),events.includes('copy')||!!settings.exported,events.includes('wrapped'),t.mid,t.lucky,t.perfect,t.retro,events.includes('logo'),t.nye,now.endsWith('02-29')].forEach((v,i)=>add(v,({1:10,2:10,4:8})[i]||1,h[i]));
+ [events.includes('style'),ids.length,l.fav33?.length||0,!!(l.photo||l.wall32),new Set(ids.filter(G31.active).map(G31.group)).size,goals.some(([,v])=>v.pay||v.n),!!goal,Object.values(l.marks32||{}).includes(2),events.includes('copy')||!!settings.exported,events.includes('wrapped'),t.mid,t.lucky,t.perfect,t.retro,events.includes('logo'),t.nye,now.endsWith('02-29')].forEach((v,i)=>add(v,({1:10,2:10,4:8})[i]||1,h[i]));
  return rows
 }
 const idOf=l=>l.fx32?.theme>=0?l.fx32.theme+26:l.art||0;
 function valid(z){
- return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&Array.isArray(z.ids)&&z.ids.length<=76&&z.ids.every(i=>integer(i,75))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,45)&&validDate(d)))
+ return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&Array.isArray(z.ids)&&z.ids.length<=113&&z.ids.every(i=>integer(i,112))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,45)&&validDate(d)))
 }
 function collect(s,prev={}){
  const b=s.look.beta01||{},id=idOf(s.look),now=today();
@@ -109,7 +110,7 @@ function condition(j){
  const won=read().won||{},b=bonus[j];
  return b>=0?!!won[b]:b===-5?Object.keys(won).filter(i=>+i>=39).length>=5:count()>=30
 }
-const locked=i=>i>=63&&!condition(i-63);
+const locked=i=>i>=63&&i<=75&&!condition(i-63);
 const localKey=k=>localName+accountSuffix()+':beta:'+k;
 function get(k){try{return localStorage.getItem(localKey(k))}catch{return null}}
 function put(k,v){try{localStorage.setItem(localKey(k),v)}catch{}}
@@ -232,16 +233,20 @@ function draw(){
 }
 const category=node('select'),search=node('input'),sort=node('select'),locknote=node('div','lock01');
 category.id='category01';category.add(new Option(T('Kategorie','Categories','Категорії'),'-1'));
-cats.forEach(([s],i)=>i>0&&i<8&&category.add(new Option(T(...s.split('|')),i)));
+G31.categories.forEach(([s],i)=>category.add(new Option(s,i)));
 search.type='search';search.id='search01';search.placeholder=T('Szukaj motywu…','Search themes…','Знайти тему…');search.setAttribute('aria-label',search.placeholder);
 ['A–Z','Z–A',T('Najnowsze','Newest','Найновіші'),T('Ostatnie','Recent','Останні')].forEach((s,i)=>sort.add(new Option(s,i)));
+sort.id='sort31';sort.add(new Option(T('Kategoriami','By category','За категоріями'),'4'),0);sort.value='4';
 const selectRow=node('div','group01');selectRow.append(category,sort);$('tiles').before(search,selectRow);$('studioFoot').before(locknote);
 for(const el of [sort,category,search])el.oninput=e=>{e.stopPropagation();drawGallery33();preview33()};
 function order(src){
  category.hidden=filter33!==0;
+ sort.options[0].hidden=filter33!==0;
+ if(filter33!==0&&sort.value==='4'){sort.dataset.restore='yes';sort.value='0'}
+ else if(!filter33&&sort.dataset.restore){sort.value='4';delete sort.dataset.restore}
  const q=search.value.trim().toLocaleLowerCase(appLang312),c=+category.value;
- let list=src.filter(i=>(filter33===1?match(i,0):filter33===2?match(i,8):filter33===3?favorites33.includes(i):!match(i,0)&&!match(i,8)&&(c<0||match(i,c)))&&titles33[i].toLocaleLowerCase(appLang312).includes(q));
- if(sort.value==='1')list.reverse();if(sort.value==='2')list.sort((a,b)=>b-a);
+ let list=src.filter(i=>(filter33===1?match(i,0):filter33===2?match(i,8):filter33===3?favorites33.includes(i)&&(G31.active(i)||match(i,0)||match(i,8)):G31.active(i)&&(c<0||G31.group(i)===c))&&titles33[i].toLocaleLowerCase(appLang312).includes(q));
+ if(sort.value==='4')list.sort((a,b)=>G31.group(a)-G31.group(b));if(sort.value==='1')list.reverse();if(sort.value==='2')list.sort((a,b)=>b-a);
  if(sort.value==='3'){const ids=read().ids||[];list.sort((a,b)=>ids.lastIndexOf(b)-ids.lastIndexOf(a))}
  return list
 }

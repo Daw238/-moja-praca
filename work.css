@@ -27,3 +27,38 @@
 #payNav30 button{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;min-height:42px}
 #hero{cursor:pointer}
 #grid button.planned30{box-shadow:inset 0 0 0 1.8px var(--a)}
+#work30[open]:has(.day31){height:auto;max-height:85dvh}
+#work30 .day31{border:1.5px solid var(--a);background:color-mix(in srgb,var(--a) 14%,transparent)}
+#studio #tiles .section31{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.25;text-align:left;margin:7px 0 0}
+#tiles .section31:after{content:'';flex:1;height:1px;background:var(--line)}
+#hero #banner:has(.still31):after{background:linear-gradient(95deg,var(--base) 0%,transparent 80%),linear-gradient(0deg,var(--base),transparent 25%)}
+#work30[open]:has(.day31){height:fit-content!important;min-height:0!important}
+#work30:has(.day31) .wb30{flex:0 1 auto}
+.still31{position:relative}
+.air31{display:block;position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.air31 i{display:block;position:absolute;width:var(--sz31);height:var(--sz31);border-radius:100%;background:#fff;box-shadow:0 0 6px #fff9;animation:glow31 var(--d) ease-in-out infinite alternate}
+.air31.snow i,.air31.rain i,.air31.leaf i,.air31.petal i{animation:drift31 var(--d) linear infinite}
+.air31.petal i,.air31.leaf i{border-radius:90% 15%;background:#ffd6e5;width:8px;height:5px}
+.air31.leaf i{background:#b4ed80}
+.air31.rain i{width:1px;height:17px;background:#a4dfff91;animation:rain31 1.65s linear infinite}
+.air31.bubbles i,.air31.ember i,.air31.pollen i,.air31.firefly i{animation:float31 var(--d) ease-in-out infinite;background:#fff3aa;box-shadow:0 0 7px 2px #ffc14a9c}
+.air31.bubbles i{background:none;border:1px solid #c2faff;box-shadow:0 0 4px #81eaff}
+.air31.ember i{background:#ffbb5c;box-shadow:0 0 8px #f62}
+.air31.waves i,.air31.speed i{width:14%;height:1px;background:linear-gradient(90deg,transparent,#fff,transparent);animation:wave31 var(--d) ease infinite}
+.air31.speed i{animation:speed31 2.4s ease-in infinite}
+.air31.sparkle i{background:#ffdd91;box-shadow:0 0 9px 3px #ffd276;animation-duration:1.75s}
+.air31:is(.beacon,.haze,.neon,.electric,.beam) i{inset:0!important;width:100%;height:100%;border-radius:0;box-shadow:none;background:linear-gradient(110deg,transparent 35%,#fff5,transparent 65%);animation:speed31 6s ease infinite}
+.air31.beacon i{background:conic-gradient(from 254deg at 81% 24%,transparent,#ffe7a47a 12deg,transparent 21deg);animation:glow31 3.2s ease-in-out infinite alternate}
+.air31.haze i{background:linear-gradient(10deg,#dceaff52,transparent 50%);animation:wave31 7s infinite}
+.air31.neon i,.air31.electric i{background:radial-gradient(ellipse at 70% 50%,#f0a3f94a,transparent 60%);animation:glow31 2.3s infinite alternate}
+.air31.electric i{background:linear-gradient(130deg,transparent,#6fdaff55,transparent)}
+.air31[class] i{animation-delay:var(--lag)}
+#tiles .air31,body[data-motion="0"] .air31{display:none!important}
+#finish.animated:has(.still31[style*='spider31']),#finish.animated:has(.pic33[style*="kitty"]){animation:none}
+@keyframes glow31{0%,12%{opacity:.04}76%,100%{opacity:.95}}
+@keyframes drift31{0%{opacity:0;transform:translate(25px,-80px)}30%,70%{opacity:.85}100%{opacity:0;transform:translate(-28px,80px) rotate(250deg)}}
+@keyframes rain31{0%{opacity:0;transform:translate(24px,-115px) rotate(12deg)}50%{opacity:.8}100%{opacity:0;transform:translate(-24px,115px) rotate(12deg)}}
+@keyframes float31{0%{opacity:0;transform:translate(-14px,60px)}50%{opacity:.95;transform:translate(13px,0)}100%{opacity:0;transform:translate(-10px,-70px)}}
+@keyframes wave31{0%,100%{opacity:0;transform:translateX(-20%)}50%{opacity:.6;transform:translateX(15%)}}
+@keyframes speed31{0%{transform:translateX(120%);opacity:0}40%{opacity:.65}85%,100%{transform:translateX(-120%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.air31{display:none!important}}

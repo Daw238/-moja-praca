@@ -375,5 +375,16 @@ function stats(map){
  for(const k of ks){const z=summary(k);if(z.net||map.has(k)||z.items.length)map.set(k,{pay:z.net,n:z.minutes,tips:z.tips,days:z.days})}
 }
 function math(){if(on('tax'))$('math3').prepend(btn(name('tax'),()=>guard(()=>calculator(null)),'taxShortcut30','primary'))}
-return {summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+function dayMenu(){
+ screen('shift');h.textContent=dateLabel(selected);
+ const close=fn=>()=>{dlg.close();fn()};
+ bullet('shift',T('Dodaj godziny|Add hours|Додати години'),close(()=>openEdit()),work().name,'go30shift').classList.add('day31');
+ if(!masked&&on('plan'))choose('plan',()=>planEdit(-1,dayMenu));
+ choose('absence',close(()=>openMark()));
+ if(!masked&&on('driver')&&state.look.driver15?.on)choose('driver',close(()=>Driver15.edit(selected)));
+ const list=days[selected]||[];
+ if(list.length)group('Zapisane zmiany|Saved shifts|Збережені зміни');
+ for(const p of list)bullet('shift',clock(p.a)+' – '+clock(p.b),close(()=>openEdit(p.r)),duration(p.n))
+}
+return {dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();
