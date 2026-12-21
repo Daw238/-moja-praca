@@ -1,5 +1,6 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.4.2 Beta',changed:[loc312('Kafelki, formularze i dolny pasek dopasowują się do kolorów motywu.','Cards, forms and navigation match your theme.','Картки, форми й навігація відповідають темі.')],fixed:[loc312('Czytelne kwoty w podsumowaniu roku i porównaniu miesięcy.','Improved contrast for yearly totals and comparisons.','Кращий контраст підсумків року й порівнянь.')]}, 
 {version:'0.4.1 Beta',added:[
 loc312('Cztery tryby ruchu w ustawieniach efektów.','Four motion modes in Effects.','Чотири режими руху в ефектах.'),
 loc312('Lokalne kopie dzienne w historii kopii.','Local daily backups in backup history.','Щоденні локальні копії в історії.')],

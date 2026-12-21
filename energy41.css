@@ -7,3 +7,51 @@ body[data-power41="eco"] :is(main,#wall,#sample32,.wbg) .air31.snow i:nth-child(
 body[data-power41="eco"] :is(main,#wall,#sample32,.wbg) .air31.petal i:nth-child(n+7),
 body[data-power41="eco"] :is(main,#wall,#sample32,.wbg) .air31.firefly i:nth-child(n+6){display:none!important}
 body[data-power41="eco"] :is(main,#wall,#sample32,.wbg) :is(.air31 i,.spark,.fx01 *){filter:none!important;box-shadow:none!important}
+
+/* 0.4.2 — keep the artwork, surfaces and type on one palette. */
+body main{
+ --tone42:var(--base,#271338);
+ --shade42:color-mix(in srgb,var(--tone42) 82%,#0d0a14);
+ --panel:color-mix(in srgb,var(--shade42) 92%,var(--a));
+ --field42:color-mix(in srgb,var(--shade42) 85%,black);
+ --ink:#fffafd;--sub:#e1dbe5;--line:#ffffff20;
+ --shine42:color-mix(in srgb,var(--a) 18%,transparent);
+ --title42:color-mix(in srgb,var(--a) 42%,white);
+ --glass42:100%;
+ --fill42:linear-gradient(125deg,color-mix(in srgb,var(--panel) var(--glass42),transparent),color-mix(in srgb,var(--shade42) var(--glass42),transparent));
+ color:var(--ink)
+}
+body[data-fx="0"] main{--tone42:color-mix(in srgb,var(--a) 18%,#16131e)}
+body[data-fx="0"][data-scene=yes] main{--tone42:var(--night)}
+body.light main{
+ --shade42:color-mix(in srgb,var(--tone42) 7%,white);
+ --panel:color-mix(in srgb,var(--a) 9%,white);
+ --field42:color-mix(in srgb,var(--tone42) 11%,white);
+ --ink:#1d1926;--sub:#494252;--line:#20132b21;
+ --title42:color-mix(in srgb,var(--tone42) 68%,#110f1b);
+}
+body[data-wall="1"] main{--glass42:calc(56% + var(--glass,88%) * .44)}
+body[data-wall="1"].light main{--glass42:calc(68% + var(--glass,92%) * .32)}
+body main section:not(#hero):not(#driverCard):not(.sum26),body main #cards.grid40 .tile40,
+body main .seg26,body main .item{
+ background:var(--fill42)!important;
+ border:1px solid var(--line);box-shadow:inset 0 1px 0 #ffffff09;
+}
+body main .seg26{border-radius:var(--r)}
+body main .seg26 button{border-radius:max(6px,calc(var(--r) - 5px))}
+body main .tabs26{background:color-mix(in srgb,var(--shade42) 95%,var(--a));border-top:1px solid var(--line)}
+body:not(.light) main .tabs26 [aria-pressed=true]{color:var(--title42)}
+body main :is(#goals3,#stats26,#math3) :is(input:not([type=checkbox],[type=radio],[type=range]),select){
+ background:var(--field42);color:var(--ink);border:1px solid var(--line)
+}
+body main #stats26 .period26{background:transparent;color:var(--ink);padding:0 2px}
+body main #stats26 .period26 button{background:transparent;color:inherit}
+body[data-wall="1"] main #stats26 .period26,
+body[data-wall="1"] main :is(#goals3,#math3)>h2{color:white;text-shadow:0 1px 5px #140b19}
+body main #stats26 section.sum26{
+ color:var(--ink);background:radial-gradient(ellipse at 100% 0%,var(--shine42),transparent 65%),var(--panel)!important;
+ border-color:color-mix(in srgb,var(--a) 26%,var(--panel));
+}
+body main #stats26 .sum26 small{color:var(--title42)}
+body main #stats26 .sum26 strong,body main #stats26 .metrics26 b{color:var(--ink)}
+body main #stats26 .metrics26{color:var(--sub)}
