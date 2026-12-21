@@ -1,8 +1,30 @@
-const root=self.registration.scope,cache=root+'v0.4.0-beta';
-self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./','index.html','intro13.js','setup20.js','setup20.css','desk40.js','desk40.css','work.css','payroll.js','work.js','home21.css','reminders19.js','reminders19.css','driver.js','driver.css','fun14.js','fun14.css','v3.js','v3.css','languages.js','fx32.js','gallery31.js','spider31.svg',...Array.from({length:36},(_,j)=>'g'+(76+j)+'.webp'),'studio33.js','beta.js','beta.css','art01.js','studio33.css','fx32.css','app.js','extras.js','config.js','cloud.js','sdk.js','style.css','layout.css','stats.js','privacy.js','verify31.js','lock31.js','push31.js','releases.js','news.js','manifest.webmanifest','fajranto-180.png','fajranto-192.png','fajranto-512.png','sheet1.webp','sheet2.webp','black.webp','kitty.webp','scene10.webp','scene11.webp','scene12.webp','scene13.webp','scene14.webp','scene15.webp','scene16.webp','scene17.webp'].map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
+const root=self.registration.scope,cache=root+'v0.4.1-beta';
+const core41=['./','index.html','intro13.js','setup20.js','setup20.css','desk40.js','desk40.css','work.css','payroll.js','work.js','home21.css','reminders19.js','reminders19.css','driver.js','driver.css','fun14.js','fun14.css','v3.js','v3.css','languages.js','fx32.js','gallery31.js','spider31.svg','energy41.js','energy41.css','studio33.js','beta.js','beta.css','art01.js','studio33.css','fx32.css','app.js','extras.js','config.js','cloud.js','sdk.js','style.css','layout.css','stats.js','privacy.js','verify31.js','lock31.js','push31.js','releases.js','news.js','manifest.webmanifest','fajranto-180.png','fajranto-192.png','fajranto-512.png','sheet1.webp','sheet2.webp','black.webp','kitty.webp','scene10.webp','scene11.webp','scene12.webp','scene13.webp','scene14.webp','scene15.webp','scene16.webp','scene17.webp'];
+const gallery41=Array.from({length:36},(_,j)=>'g'+(76+j)+'.webp');
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const c=await caches.open(cache),keys=await caches.keys(),previous=root+'v0.4.0-beta';
+ const old=keys.includes(previous)?await caches.open(previous):null;
+ const dynamic=core41.filter(x=>!x.endsWith('.webp'));
+ await c.addAll(dynamic.map(url=>new Request(url,{cache:'reload'})));
+ await Promise.all([...core41.filter(x=>x.endsWith('.webp')),...gallery41].map(async url=>{
+ const saved=old&&await old.match(url);
+ if(saved)await c.put(url,saved);
+ else if(!gallery41.includes(url))await c.add(url)
+ }));
+ await self.skipWaiting()
+})()));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(root+'v')&&k!==cache).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  if(e.request.url===root+'config.js'){e.respondWith(fetch(e.request,{cache:'no-store'}).then(async r=>{if(r.ok)await (await caches.open(cache)).put(e.request,r.clone());return r}).catch(()=>caches.match(e.request)));return}
+ if(e.request.method==='GET'&&gallery41.includes(e.request.url.slice(root.length))&&e.request.url.startsWith(root)){
+ e.respondWith((async()=>{
+ const c=await caches.open(cache),hit=await c.match(e.request);
+ if(hit)return hit;
+ try{const r=await fetch(e.request);
+ if(r.ok&&r.headers.get('content-type')?.startsWith('image/'))await c.put(e.request,r.clone()).catch(()=>{});
+ return r}catch{return Response.error()}
+ })());return
+ }
  if(e.request.method==='GET'&&e.request.url.startsWith(root))e.respondWith(caches.open(cache).then(async c=>await c.match(e.request,{ignoreSearch:true})||fetch(e.request)));
 });
 

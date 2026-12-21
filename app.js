@@ -134,6 +134,7 @@ async function init(){
 function save(change,dialog,day=selected,mode='',syncBase=null){
  if(busy||exiting)return;
  try{
+ const before41=state;if(ownerId)remember41(state);
  const next={...state,...change,rev:state.rev+1};const added=dialog===$('edit')&&!editing&&change.rows&&mode==='';
  if(dialog===$('edit')&&change.rows&&mode===''&&next.look.marks32){
  const m={...next.look.marks32};for(const p of parts(next.rows.at(-1)))delete m[p.d];
@@ -142,7 +143,7 @@ function save(change,dialog,day=selected,mode='',syncBase=null){
  validate(next);
  const earned01=mode==="remote"?[]:B01.award(next,dialog,mode);
  if(ownerId){
- next.token=mode==='remote'?syncBase:crypto.randomUUID();
+ next.token=mode==='remote'?syncBase:!syncBase&&mode===''&&JSON.stringify(pack(next))===JSON.stringify(pack(state))?state.token:crypto.randomUUID();
  next.base=syncBase||state.base||null;
  }
  const tx=db.transaction('data','readwrite'),store=tx.objectStore('data'),req=store.get('all');
@@ -156,7 +157,7 @@ function save(change,dialog,day=selected,mode='',syncBase=null){
  store.put(next,'all');
  };
  tx.onabort=()=>{busy=false;alert(conflict?loc312("Dane zmieniły się w innej karcie. Odśwież stronę przed zapisem.","Data changed in another tab. Refresh before saving.","Дані змінено в іншій вкладці. Оновіть перед збереженням."):loc312("Nie zapisano. Sprawdź wolne miejsce na urządzeniu.","Save failed. Check free space on the device.","Не вдалося зберегти. Перевірте вільне місце на пристрої."))};
- tx.oncomplete=()=>{busy=false;state=next;masked=!!state.look.ui?.mask;selected=day;if(dialog===$('edit'))switch3('calendar');if(dialog===$('studio'))window.Intro13?.commit();if(dialog?.id==='desk40')dialog.returnValue='saved';dialog?.close();if(dialog===$('studio'))$('prefs').close();if(dialog===$('arrange')){Timer21.apply(timerDraft21);$('prefs').close()}render();afterLocal(mode);B01.notify(earned01,mode);if(added&&!document.body.classList.contains("guarded"))finish32(false)};
+ tx.oncomplete=()=>{busy=false;state=next;daily41(before41);masked=!!state.look.ui?.mask;selected=day;if(dialog===$('edit'))switch3('calendar');if(dialog===$('studio')){window.Intro13?.commit();window.Energy41?.commit()}if(dialog?.id==='desk40')dialog.returnValue='saved';dialog?.close();if(dialog===$('studio'))$('prefs').close();if(dialog===$('arrange')){Timer21.apply(timerDraft21);$('prefs').close()}render();if(mode==='remote'||before41.token!==next.token||next.token!==next.base)afterLocal(mode);B01.notify(earned01,mode);if(added&&!document.body.classList.contains("guarded"))finish32(false)};
  }catch(e){busy=false;alert(e.message)}
 }
 const amount=id=>{

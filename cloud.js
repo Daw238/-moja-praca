@@ -106,9 +106,9 @@ function startSync(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
  document.querySelectorAll('dialog').forEach(el=>el.addEventListener('close',()=>{if(again)setTimeout(syncNow,150)}));
- setInterval(()=>{if(!document.hidden)syncNow()},60000);
+ setInterval(()=>{if(!document.hidden&&!conflictRow&&Date.now()-last41>=(live41?295000:55000))syncNow()},60000);
  syncNow();
- api.channel('mp25-'+ownerId).on('postgres_changes',{event:'*',schema:'public',table:'mp25',filter:'owner=eq.'+ownerId},()=>syncNow()).subscribe(s=>{if(s==='SUBSCRIBED')syncNow()});
+ api.channel('mp25-'+ownerId).on('postgres_changes',{event:'*',schema:'public',table:'mp25',filter:'owner=eq.'+ownerId},e=>{if(e.new?.token===state.token)return;hint41=e.new;syncNow()}).subscribe(s=>{live41=s==='SUBSCRIBED';if(live41)syncNow()});
 }
 function readGuest(){
  const req=indexedDB.open(localName,1);
@@ -126,7 +126,7 @@ function afterLocal(mode){
  conflictRow=null;$('clash').hidden=true;showImport();
  if(mode==='remote')statusCloud(loc312("Zapisano w chmurze","Saved to cloud","Збережено в хмарі"),loc312("Pobrano historię konta.","Account history downloaded.","Історію облікового запису завантажено."),true);
  else statusCloud(loc312("Oczekuje na zapis","Waiting to sync","Очікуємо синхронізації"),loc312("Zmiany są na urządzeniu. Zaczekaj na potwierdzenie chmury.","Changes are on this device. Wait for cloud confirmation.","Зміни збережено на пристрої. Зачекайте на підтвердження з хмари."));
- syncNow();
+ if(mode!=='remote'||again)syncNow();else B01.ready();
 }
 function receive(row,dialog){
  const x=pack(row.payload);
@@ -154,17 +154,17 @@ async function syncNow(){
  if(!ownerId||stopped)return;
  if(syncing||busy){again=true;return}
  if(!navigator.onLine){statusCloud(loc312("Offline · zapisy lokalne","Offline · Saved locally","Без мережі · Збережено локально"),loc312("Zostaw aplikację otwartą po odzyskaniu połączenia.","Keep the app open when you reconnect.","Після відновлення мережі залиште застосунок відкритим."));return}
- syncing=true;again=false;
+ clearTimeout(retry41);last41=Date.now();syncing=true;again=false;
  const sent=state,dirty=sent.token!==sent.base;
  const table=()=>api.from('mp25');
  statusCloud(loc312("Sprawdzam chmurę…","Checking cloud…","Перевіряємо хмару…"),loc312("Trwa sprawdzanie historii konta.","Checking account history.","Перевіряємо історію облікового запису."));
  try{
- const {data:row,error}=await table().select('token,payload').eq('owner',ownerId).maybeSingle();
+ const {data:row,error}=await read41(table,sent);
  if(error||stopped)throw Error();
  if(busy||state.rev!==sent.rev){again=true;return}
  known=true;showImport();
  if(row){
- validate(row.payload);
+ if(row.payload)validate(row.payload);
  if(row.token===sent.token){
  if(dirty)await acknowledge(sent);
  }else if(!dirty){
@@ -178,16 +178,57 @@ async function syncNow(){
  }else if(sent.base){statusCloud(loc312("Zapis wstrzymany","Sync paused","Синхронізацію призупинено"),loc312("Brak poprzedniej wersji w chmurze. Pobierz kopię JSON.","Previous cloud version missing. Download a JSON backup.","У хмарі немає попередньої версії. Завантажте копію JSON."));return}
  if(dirty&&row?.token!==sent.token){
  const body={token:sent.token,payload:pack(sent)};
- const q=row?table().update(body).eq('owner',ownerId).eq('token',sent.base):table().insert({...body,owner:ownerId});
- const result=await q.select('token').maybeSingle();
+ validate(body.payload);
+ const result=await send41(table,row,body,sent);
  if(result.error||!result.data){if(result.error?.code==='23505'||!result.error)again=true;throw Error()}
  await acknowledge(sent);
  }
  if(state.token!==state.base){again=true;return}
- conflictRow=null;$('clash').hidden=true;B01.ready();
+ fail41=0;remember41(state);conflictRow=null;$('clash').hidden=true;B01.ready();
  statusCloud(row||dirty?loc312("Zapisano w chmurze","Saved to cloud","Збережено в хмарі"):loc312("Konto aktywne · brak wpisów","Account active · No entries","Обліковий запис активний · Немає записів"),
  row||dirty?loc312("Ostatnie sprawdzenie · ","Last checked · ","Остання перевірка · ")+localTime(Date.now()):loc312("Dodaj zmianę lub przenieś dane lokalne. Możesz też wczytać kopię JSON w ustawieniach.","Add a shift, copy local data or restore a JSON backup in settings.","Додайте зміну, скопіюйте локальні дані або відновіть копію JSON у налаштуваннях."),!!row||dirty);
  }catch(e){
+ if(!again&&!stopped&&e.message!=='stale')retry41=setTimeout(()=>{if(!document.hidden)syncNow()},Math.min(300000,5000*2**Math.min(fail41++,6)));
  statusCloud(loc312("Brak potwierdzenia zapisu","Save unconfirmed","Збереження не підтверджено"),e.message==='stale'?loc312("Odśwież aplikację.","Refresh the app.","Оновіть застосунок."):loc312("Sprawdź połączenie i konto. Zachowaj kopię JSON. Aplikacja ponowi próbę.","Check your connection and account. Keep a JSON backup. The app will retry.","Перевірте з’єднання й обліковий запис. Збережіть копію JSON. Застосунок повторить спробу."));
  }finally{syncing=false;if(again&&!document.querySelector('dialog[open]:not(#account)'))setTimeout(syncNow,700)}
+}
+
+let live41=false,last41=0,base41=null,snapshot41=null,noPatch41=false,retry41,fail41=0,hint41;
+function remember41(x){
+ if(x.token&&x.base===x.token&&x.token!==base41){
+ snapshot41=structuredClone(pack(x));base41=x.token
+ }
+}
+function patch41(sent,next){
+ if(!sent.base||sent.base!==base41||!snapshot41||noPatch41)return;
+ const old=snapshot41.rows,rows=next.rows,same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ let i=0,k=0,min=Math.min(old.length,rows.length);
+ while(i<min&&same(old[i],rows[i]))i++;
+ while(k<min-i&&same(old.at(-1-k),rows.at(-1-k)))k++;
+ const meta={};
+ for(const field of ['look','version','rate'])if(!same(snapshot41[field],next[field]))meta[field]=next[field];
+ const args={p_base:sent.base,p_next:sent.token,p_size:old.length,p_start:i,p_drop:old.length-k-i,p_rows:rows.slice(i,rows.length-k),p_meta:meta};
+ if(JSON.stringify(args).length<JSON.stringify(next).length*.85)return args
+}
+async function send41(table,row,body,sent){
+ const patch=row&&patch41(sent,body.payload);
+ if(patch){
+ const r=await api.rpc('f41_patch',patch);
+ if(!r.error&&r.data===sent.token)return {data:{token:r.data}};
+ if(['PGRST202','42883'].includes(r.error?.code))noPatch41=true;
+ else if(r.error)return r;
+ else {noPatch41=true;return {data:null}}
+ }
+ const q=row?table().update(body).eq('owner',ownerId).eq('token',sent.base):table().insert({...body,owner:ownerId});
+ return q.select('token').maybeSingle()
+}
+async function read41(table,sent){
+ const get=fields=>table().select(fields).eq('owner',ownerId).maybeSingle();
+ const r=await get('token');
+ if(r.error||!r.data||r.data.token===sent.token||r.data.token===sent.base)return r;
+ if(hint41?.token===r.data.token&&hint41.payload?.rows&&hint41.owner===ownerId){
+ const data=hint41;hint41=null;
+ try{validate(data.payload);return {data}}catch{}
+ }
+ return get('token,payload')
 }

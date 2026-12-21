@@ -33,6 +33,7 @@ function select33(i){
  refresh33()
 }
 function drawGallery33(){
+ window.Energy41?.reset();
  const gallery=$('tiles');gallery.replaceChildren();
  let last=-1;
  for(const id of B01.order(order33)){
@@ -41,7 +42,9 @@ function drawGallery33(){
  }
  const wrap=document.createElement('div');wrap.className='tile33';
  const b=button33('',()=>select33(id));b.dataset.id=id;b.className='choose33';
- const frame=document.createElement('div');frame.className='thumb33';frame.innerHTML=id<26?classicArt33(id):scene(id-26);
+ const frame=document.createElement('div');frame.className='thumb33';frame.innerHTML=id<26?classicArt33(id):scene(id-26,'thumb');
+ frame.querySelectorAll('.air31,.fx01').forEach(el=>el.remove());
+ if(frame.firstElementChild)window.Energy41?.thumb(frame.firstElementChild,id);
  const title=document.createElement('span');title.textContent=(B01.locked(id)?'🔒 ':'')+titles33[id];b.append(frame,title);
  const fav=favorites33.includes(id);
  const heart=button33(fav?'♥':'♡',null);

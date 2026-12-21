@@ -171,6 +171,7 @@ window.Setup20=(()=>{
  sample.replaceChildren();
  const hero=el('div','whero'),bg=el('div','wbg'),caption=el('div','wcaption',T('Podgląd · przykład|Preview · example|Приклад екрана'));
  bg.innerHTML=art<26?classicArt33(art):scene(art-26);
+ window.Energy41?.queue();
  if(art===9&&state.look.photo)bg.firstChild.style.backgroundImage='url("'+state.look.photo+'")';
  Fit032.apply(bg.firstElementChild,Fit032.canonical(art),frames);hero.append(bg,caption);
  const metrics=['minutes','count','tips'].filter(active);
