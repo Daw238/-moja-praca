@@ -1,5 +1,11 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.3.2 Beta',added:[
+loc312('Dopasuj kadr osobno dla każdego motywu w wyglądzie lub kreatorze.','Adjust framing per theme in Appearance or the wizard.','Налаштуйте кадр кожної теми в оформленні або майстрі.'),
+loc312('Tapetę możesz powiększyć i przesunąć niezależnie od ilustracji.','Zoom and move the wallpaper separately.','Масштабуйте та переміщуйте шпалери окремо.')],
+changed:[loc312('Wybór motywu ustawia pasującą tapetę i wzór.','Selecting a theme sets a matching wallpaper and pattern.','Вибір теми встановлює відповідні шпалери та візерунок.')],
+fixed:[loc312('Wróciła Sakura z bramą torii nad wodą.','Restored Sakura with the lakeside torii gate.','Повернули Сакуру з воротами торії біля води.')]},
+
 {version:'0.3.1 Beta',added:[
 loc312('Dotknij dnia w kalendarzu i wybierz „Dodaj godziny”.','Tap a calendar date and choose “Add hours”.','Торкнися дати в календарі й вибери «Додати години».'),
 loc312('Galeria ma 15 kategorii po 3 motywy.','The gallery has 15 categories with 3 themes each.','У галереї 15 категорій по 3 теми.')],

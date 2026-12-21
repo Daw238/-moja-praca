@@ -5,7 +5,7 @@ const date=s=>new Date(s+'T12:00:00'), move=(s,n)=>{let d=date(s);d.setDate(d.ge
 let masked=false;const money=n=>masked?loc312("•••• zł","•••• PLN","•••• зл"):(n/100).toLocaleString(loc312("pl-PL","en-GB","uk-UA"),{minimumFractionDigits:2,maximumFractionDigits:2})+loc312(" zł"," PLN"," зл");
 const duration=n=>Math.floor(n/60)+loc312(" h "," h "," год ")+pad(n%60)+loc312(" min"," min"," хв");
 const palette=['#76efbc','#81c4ff','#c6a9ff','#ffc467','#175cc5'];
-let state={version:21,rev:0,rows:[],look:{theme:2,art:18,color:"#ffac73",font:5,pattern:0,radius:1},rate:0};
+let state={version:21,rev:0,rows:[],look:{theme:2,art:18,color:"#ffac73",font:5,pattern:14,radius:1},rate:0};
 let photo='';
 let selected=iso(new Date()),db,editing,days,busy=false;
 const validDate=s=>typeof s==='string'&&/^(19|20)\d\d-\d\d-\d\d$/.test(s)&&iso(date(s))===s;
