@@ -29,11 +29,11 @@ const G31=(()=>{
  const effects='snow firefly rain stars stars pollen pollen haze firefly snow snow beacon waves bubbles beam speed rain ember stars firefly beam beam speed neon neon neon snow ember sparkle petal leaf sparkle electric petal electric petal'.split(' ');
  function art(id,format){
  const kind=id===27?"petal":effects[id-76];
- const fx=!kind?'':'<div class="air31 '+kind+'">'+Array.from({length:['beacon','beam','neon','haze','electric'].includes(kind)?1:kind==='waves'?7:14},(_,j)=>{
+ const fx=!kind||format==='thumb'?'':'<div class="air31 '+kind+'">'+Array.from({length:['beacon','beam','neon','haze','electric'].includes(kind)?1:kind==='waves'?7:14},(_,j)=>{
  const x=(j*37+id*13)%100,y=(j*47+id*7)%95;
  return '<i style="left:'+x+'%;top:'+(kind==='waves'?65+y*.35:y)+'%;--lag:-'+((j+id)*.71%6).toFixed(2)+'s;--d:'+(3+(j%6)*.67)+'s;--sz31:'+(2+j%4)+'px"></i>'
  }).join('')+'</div>';
- const src=id===27?'scene13.webp':id===112?'spider31.svg':'g'+id+'.webp';
+ const src=format==="thumb"&&id>=76&&id<=111?"":id===27?'scene13.webp':id===112?'spider31.svg':'g'+id+'.webp';
  return '<div class="scene still31" style="background:center / cover no-repeat url('+src+');background-position:'+(format==='wall'?(id===27?'50%':'78%'):'62%')+' 44%">'+fx+'</div>'
  }
  return {group,categories,active:i=>group(i)>=0,art}

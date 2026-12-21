@@ -37,7 +37,7 @@ function panel(id){
 function refreshTools(){
  if(!toolsReady)return;
  const seq=++pending,s=db.transaction('data').objectStore('data');
- const keys=['undo','start25','start24','start23',...Array.from({length:5},(_,i)=>'previous'+i)];
+ const keys=['undo','start25','start24','start23',...Array.from({length:5},(_,i)=>'previous'+i),...Array.from({length:7},(_,i)=>'daily41-'+i)];
  const requests=keys.map(k=>s.get(k));
  s.transaction.oncomplete=()=>{
  if(seq!==pending)return;
@@ -50,7 +50,7 @@ function refreshTools(){
  if(initial)entries.push(initial);if(previous)entries.push(previous);if(legacy)entries.push(legacy);
  for(const entry of entries){
  const b=document.createElement('button');
- b.textContent=(entry===initial?'Start 2.5':entry===previous?'Start 2.4':entry===legacy?'Start 2.3':loc312("Przywróć","Restore","Відновити"))+' · '+localTime(entry.at)+loc312(" · wpisy "," · entries "," · записів ")+entry.data.rows.length;
+ b.textContent=(entry.daily?loc312('Dzienna','Daily','Денна'):entry===initial?'Start 2.5':entry===previous?'Start 2.4':entry===legacy?'Start 2.3':loc312("Przywróć","Restore","Відновити"))+' · '+localTime(entry.at)+loc312(" · wpisy "," · entries "," · записів ")+entry.data.rows.length;
  b.onclick=()=>{if(confirm(loc312("Zastąpić bieżącą historię i wygląd stanem z ","Replace your current history and appearance with the version from ","Замінити поточну історію й вигляд версією від ")+localTime(entry.at)+'?')){
  const {rows,look,rate}=entry.data;save({rows,look,rate},$('tools'),rows.map(r=>r.day).sort().pop()||selected,'restore')
  }};
@@ -112,4 +112,15 @@ async function widgetProgram(){
  else line(loc312("Wklej dane w Scriptable","Paste data into Scriptable","Вставте дані у Scriptable"),13,'#ffffff');
  if(config.runsInWidget)Script.setWidget(w);else await w.presentSmall();
  Script.complete();
+}
+
+let backed41='';
+function daily41(previous){
+ try{
+ const now=new Date(),date=iso(now);
+ if(backed41===date||!previous.rows.length&&!previous.look.driver15&&!previous.look.work30&&!previous.look.marks32)return;
+ const key='daily41-'+now.getDay(),tx=db.transaction('data','readwrite'),store=tx.objectStore('data'),req=store.get(key);
+ req.onsuccess=()=>{if(req.result?.daily!==date)store.put({daily:date,at:+now,data:previous},key)};
+ tx.oncomplete=()=>{backed41=date}
+ }catch{}
 }

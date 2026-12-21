@@ -1,0 +1,9 @@
+body.hidden41 *,body.hidden41 *::before,body.hidden41 *::after,
+body .pause41,body .pause41 *,body .pause41 *::before,body .pause41 *::after,body .pause41::before,body .pause41::after{animation-play-state:paused!important}
+body #tiles .thumb33 *,body #tiles .thumb33 *::before,body #tiles .thumb33 *::after,body .quiet41{animation:none!important}
+body[data-power41="1"] :is(main,#wall,#sample32,.wbg) .air31 i:nth-child(n+10),
+body[data-power41="eco"] :is(main,#wall,#sample32,.wbg) .air31 i:nth-child(n+9),
+body[data-power41="eco"] :is(main,#wall,#sample32,.wbg) .air31.snow i:nth-child(n+8),
+body[data-power41="eco"] :is(main,#wall,#sample32,.wbg) .air31.petal i:nth-child(n+7),
+body[data-power41="eco"] :is(main,#wall,#sample32,.wbg) .air31.firefly i:nth-child(n+6){display:none!important}
+body[data-power41="eco"] :is(main,#wall,#sample32,.wbg) :is(.air31 i,.spark,.fx01 *){filter:none!important;box-shadow:none!important}

@@ -150,6 +150,7 @@ function apply32(l){
 function read32(){
  const f={theme:classic?-1:theme};
  for(const [key,v] of Object.entries(default32))if(key!=='theme')f[key]=typeof v==='number'?+$(key).value:$(key).value;
+ if(f.motion==='eco')f.motion='1';
  return f
 }
 $('upload').onchange=async e=>{
@@ -220,6 +221,7 @@ function adjust32(){
  }
  set('--sz',$('size32').value/100);set('--dim',$('dim').value/100);set('--glass',$('glass').value+'%');set('--blur',$('blur').value+'px');
  document.body.dataset.motion=$('motion').value;
+ window.Energy41?.refresh();
  $('seconds').disabled=$('ending').value==='off'
 }
 function paint32(){
@@ -230,7 +232,6 @@ function paint32(){
  for(const [k,v] of Object.entries({'--base':land,'--hue':sky,'--sky32':dark,'--hot':sun}))st.setProperty(k,v);
  $('banner').innerHTML=classic?'':scene(theme,'card');
  $('orb').innerHTML='<svg viewBox="0 0 42 36"><circle cx="21" cy="17" r="13" fill="'+sun+'"/><path d="M12 11l9 7 9-8" fill="none" stroke="'+land+'" stroke-width="2.6" stroke-linecap="round"/><path d="M0 25L9 19L22 26L32 20L42 25V36H0Z" fill="'+sky+'"/><path d="M0 29L15 25L24 30L36 24L42 29V36H0Z" fill="'+land+'"/></svg>';
- $('sample32').innerHTML=scene(theme,'card')+'<b>'+name+'</b>';
  
  wallpaper();adjust32();effects01();Fit032.main();if(typeof Driver15!=='undefined')Driver15.skin();if($('studio').open)preview33()
 }

@@ -216,6 +216,7 @@ function skin(){
  if(!i)return;
  const layer=el('div','','driverArt18');layer.setAttribute('aria-hidden','true');
  layer.innerHTML=classic?classicArt33(i):scene(theme,'card');
+ window.Energy41?.queue();
  accent01(layer,i);Fit032.apply(layer.firstElementChild,Fit032.canonical(i));line.prepend(layer)
 }
 function home(){

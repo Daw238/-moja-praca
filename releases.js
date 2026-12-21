@@ -1,5 +1,12 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.4.1 Beta',added:[
+loc312('Cztery tryby ruchu w ustawieniach efektów.','Four motion modes in Effects.','Чотири режими руху в ефектах.'),
+loc312('Lokalne kopie dzienne w historii kopii.','Local daily backups in backup history.','Щоденні локальні копії в історії.')],
+changed:[loc312('Animacje zwalniają po 15 s i zatrzymują się po 30 s bezczynności.','Animations slow after 15 s and pause after 30 s of inactivity.','Анімації сповільнюються через 15 с і зупиняються через 30 с бездіяльності.'),
+loc312('Galeria ładuje zdjęcia przy przewijaniu.','Gallery photos load as you scroll.','Фото завантажуються під час прокручування.'),
+loc312('Chmura najpierw sprawdza wersję danych.','Cloud sync checks the data version first.','Спочатку перевіряється версія даних у хмарі.')]},
+
 {version:'0.4.0 Beta',added:[
 loc312('Sześć układów startowych i podgląd ekranu.','Six starter layouts and a preview.','Шість варіантів і попередній перегляд.'),
 loc312('Kafelki wypłaty, grafiku, kierowcy i osiągnięć.','Pay, schedule, driver and achievement cards.','Картки виплат, графіка, водія та досягнень.'),
