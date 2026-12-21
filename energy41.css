@@ -23,7 +23,7 @@ body main{
 }
 body[data-fx="0"] main{--tone42:color-mix(in srgb,var(--a) 18%,#16131e)}
 body[data-fx="0"][data-scene=yes] main{--tone42:var(--night)}
-body.light main{
+body main[data-cards43="light"]{
  --shade42:color-mix(in srgb,var(--tone42) 7%,white);
  --panel:color-mix(in srgb,var(--a) 9%,white);
  --field42:color-mix(in srgb,var(--tone42) 11%,white);
@@ -31,7 +31,7 @@ body.light main{
  --title42:color-mix(in srgb,var(--tone42) 68%,#110f1b);
 }
 body[data-wall="1"] main{--glass42:calc(56% + var(--glass,88%) * .44)}
-body[data-wall="1"].light main{--glass42:calc(68% + var(--glass,92%) * .32)}
+body[data-wall="1"] main[data-cards43="light"]{--glass42:calc(68% + var(--glass,92%) * .32)}
 body main section:not(#hero):not(#driverCard):not(.sum26),body main #cards.grid40 .tile40,
 body main .seg26,body main .item{
  background:var(--fill42)!important;
@@ -40,7 +40,7 @@ body main .seg26,body main .item{
 body main .seg26{border-radius:var(--r)}
 body main .seg26 button{border-radius:max(6px,calc(var(--r) - 5px))}
 body main .tabs26{background:color-mix(in srgb,var(--shade42) 95%,var(--a));border-top:1px solid var(--line)}
-body:not(.light) main .tabs26 [aria-pressed=true]{color:var(--title42)}
+body main[data-cards43="dark"] .tabs26 [aria-pressed=true]{color:var(--title42)}
 body main :is(#goals3,#stats26,#math3) :is(input:not([type=checkbox],[type=radio],[type=range]),select){
  background:var(--field42);color:var(--ink);border:1px solid var(--line)
 }
@@ -55,3 +55,15 @@ body main #stats26 section.sum26{
 body main #stats26 .sum26 small{color:var(--title42)}
 body main #stats26 .sum26 strong,body main #stats26 .metrics26 b{color:var(--ink)}
 body main #stats26 .metrics26{color:var(--sub)}
+main[data-cards43="light"] #cards43 svg>g,main[data-cards43="dark"] #cards43 svg>path{display:none}
+main[data-cards43]{--bg:var(--field42);color-scheme:dark}
+main[data-cards43="light"]{color-scheme:light}
+main[data-cards43="light"] .tabs26 [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2px var(--a)}
+main[data-cards43="light"] :is(#grid,#legend) [data-k="5"]{--dot:#007851}
+main[data-cards43="light"] #grid button[data-k]:not([data-k="0"]):not(.worked):not(.selected){color:color-mix(in srgb,var(--dot) 50%,black);background:color-mix(in srgb,var(--dot) 30%,white)}
+body main[data-cards43="dark"] #grid button[data-k]:not([data-k="0"]):not(.worked):not(.selected){color:color-mix(in srgb,var(--dot) 68%,white);background:color-mix(in srgb,var(--dot) 15%,transparent)}
+body:not([data-wall="1"]) main[data-cards43] :is(header,#syncLabel,#calendar26 nav,.period26,#goals3>h2,#math3>h2){color:#fffafd}
+body.light:not([data-wall="1"]) main[data-cards43] :is(header,#syncLabel,#calendar26 nav,.period26,#goals3>h2,#math3>h2){color:#1d1926}
+body main>header>b{font-size:clamp(15px,4.5vw,21px)!important}
+@media(max-width:385px){body main>header{gap:1px!important}body main>header>button{flex-basis:35px;width:35px!important}}
+@media(max-width:346px){body main>header>b{display:none}body main>header>img{width:29px;margin-right:auto}}
