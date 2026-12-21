@@ -14,7 +14,7 @@ const themes=[
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let uid32=0;
 function scene(i,format='card'){
- if(i>=24)return sky01(i-24,format);if(i>=12)return art33(i-12);
+ if(i>=50)return G31.art(i+26,format);if(i>=24)return sky01(i-24,format);if(i>=12)return art33(i-12);
  const [name,a,dark,sky,sun,land]=themes[i],id='im'+(++uid32),small=format==='card',wide=format==='wall';
  let seed=3187+i*952;
  function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -134,13 +134,13 @@ const kinds=loc312('Bez oznaczenia|Wolne|Urlop|L4|Święto','Clear|Day off|Vacat
 const byMonth=k=>state.rows.flatMap(parts).filter(p=>p.d.startsWith(k));
 function valid32(l){
  const f=l.fx32,m=l.marks32;
- return (l.fav33===undefined||(Array.isArray(l.fav33)&&l.fav33.length<=76&&l.fav33.every(i=>integer(i,75))))&& (l.wall32===undefined||(typeof l.wall32==='string'&&l.wall32.length<2000000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(l.wall32)))&&
+ return (l.fav33===undefined||(Array.isArray(l.fav33)&&l.fav33.length<=113&&l.fav33.every(i=>integer(i,112))))&& (l.wall32===undefined||(typeof l.wall32==='string'&&l.wall32.length<2000000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(l.wall32)))&&
  (m===undefined||(m&&typeof m==='object'&&!Array.isArray(m)&&Object.entries(m).every(([d,v])=>validDate(d)&&[1,2,3,4].includes(v))))&&
  (l.quota32===undefined||integer(l.quota32,366))&&
- (f===undefined||(f&&Object.keys(f).every(k=>Object.hasOwn(default32,k))&&(f.theme===-1||integer(f.theme,49))&&integer(f.size32,130)&&f.size32>=85&&integer(f.dim,90)&&integer(f.glass,100)&&f.glass>=58&&integer(f.blur,16)&&['0','1','2'].includes(f.motion)&&['auto','off','own',...Array.from({length:26},(_,j)=>'a'+j),...themes.map((_,i)=>String(i))].includes(f.paper)&&['full','simple','off'].includes(f.ending)&&['0','3','5','10'].includes(f.seconds)))
+ (f===undefined||(f&&Object.keys(f).every(k=>Object.hasOwn(default32,k))&&(f.theme===-1||integer(f.theme,86))&&integer(f.size32,130)&&f.size32>=85&&integer(f.dim,90)&&integer(f.glass,100)&&f.glass>=58&&integer(f.blur,16)&&['0','1','2'].includes(f.motion)&&['auto','off','own',...Array.from({length:26},(_,j)=>'a'+j),...themes.map((_,i)=>String(i))].includes(f.paper)&&['full','simple','off'].includes(f.ending)&&['0','3','5','10'].includes(f.seconds)))
 }
 function apply32(l){
- const f=l.fx32||default32;
+ const f={...default32,...l.fx32};
  classic=f.theme===-1;theme=classic?([0,1,3,9,10,1,7,10,6,0,4,8,7,1,6,8,2,9,0,9,8,5,4,7,6,2][l.art]||0):f.theme;
  marks={...l.marks32};cap=l.quota32??26;photoURL=l.wall32||'';
  for(const key of Object.keys(default32))if(key!=='theme')$(key).value=f[key];
@@ -244,7 +244,7 @@ $('studio').oninput=adjust32;
 $('paper').onchange=()=>{wallpaper();if($('paper').value==='own'&&!photoURL)$('upload').click()};
 $('uploadBtn').onclick=()=>$('upload').click();
 function finish32(sample){
- const mode=$('ending').value;
+ const mode=$('ending').value||default32.ending;
  if(mode==='off'&&!sample)return;
  const dialog=$('finish'),full=mode==='full'&&!reduced.matches&&$('motion').value!=='0';
  const entries=days[selected]||[],fallback=sample&&!entries.length;
@@ -268,7 +268,7 @@ function finish32(sample){
  $('earned').textContent=money(Math.round(pay*(1-(1-ratio)**3)));
  if(ratio<1)raf32=requestAnimationFrame(step);
  }
- step(t0);const delay=parseInt($('seconds').value);
+ step(t0);const delay=parseInt($('seconds').value||default32.seconds);
  if(delay)timer32=setTimeout(()=>dialog.close(),delay*1000)
 }
 $('finish').onclick=()=>$('finish').close();

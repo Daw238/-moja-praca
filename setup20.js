@@ -42,8 +42,8 @@ window.Setup20=(()=>{
  l.driver15=l.driver15?{...l.driver15,on:driver}:{on:true,active:id,logs:{},cars:[{id,name:T('Mój pojazd|My vehicle|Мій автомобіль'),rates:{km:0,job:0,base:0,pct:0}}]}
  }
  if(art!==initial){
- l.fx32={...default32,...l.fx32,theme:art===0?-1:art-26};
- if(art===0)l.art=0;else l.color=themes[art-26][1]
+ l.fx32={...default32,...l.fx32,theme:art<26?-1:art-26};
+ if(art<26)l.art=art;else l.color=themes[art-26][1]
  }
  confirmed=selection22();if(!confirmed)return;
  save({look:l},d)
@@ -213,8 +213,8 @@ window.Setup20=(()=>{
  }else if(step===2){
  const grid=el('div','wgrid');
  let section='';
- for(const i of new Set([0,...(initial>=63?[initial]:[]),...[initial,18,26,50].filter(n=>n>=18&&n<=21||n===26||n>=50&&n<63),...[initial,27,28,29,30,31].filter(n=>n>0&&n<50&&n!==26&&(n<18||n>21))])){
- const current=i===0?'':i>=63?T('Nagrody|Rewards|Нагороди'):i>=18&&i<=21||i===26||i>=50?'Fajranto':T('Galeria|Gallery|Галерея');
+ for(const i of new Set([0,...(initial>=63&&initial<=75?[initial]:[]),...[initial,18,26,50].filter(n=>n>=18&&n<=21||n===26||n>=50&&n<63),...[initial,27,38,42,76,97,112].filter(n=>G31.active(n)||n===initial&&n>0&&n<18)])){
+ const current=i===0?'':i>=63&&i<=75?T('Nagrody|Rewards|Нагороди'):i>=18&&i<=21||i===26||i>=50&&i<=62?'Fajranto':T('Galeria|Gallery|Галерея');
  if(current!==section){grid.append(el('h3','group21',current));section=current}
  if(i!==initial&&B01.locked(i))continue;
  const b=button33(titles33[i],()=>{art=i;for(const x of grid.querySelectorAll("button"))x.setAttribute('aria-pressed',String(x===b));preview()},'wart'+i);

@@ -1,5 +1,11 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.3.1 Beta',added:[
+loc312('Dotknij dnia w kalendarzu i wybierz „Dodaj godziny”.','Tap a calendar date and choose “Add hours”.','Торкнися дати в календарі й вибери «Додати години».'),
+loc312('Galeria ma 15 kategorii po 3 motywy.','The gallery has 15 categories with 3 themes each.','У галереї 15 категорій по 3 теми.')],
+changed:[loc312('Domyślne podsumowanie zmiany to pełna animacja przez 5 sekund.','The default shift summary is a 5-second animation.','Типово підсумок зміни показується з анімацією 5 секунд.')],
+removed:[loc312('Wycofane motywy zniknęły z galerii. Zapisany wygląd pozostaje.','Retired themes are hidden. Your saved appearance stays.','Вилучені теми приховано. Збережене оформлення залишається.')]},
+
 {version:'0.3.0 Beta',added:[
 loc312('W ustawieniach znajdziesz „Praca i wynagrodzenie”, osobne miejsca pracy i historię stawek.','Work and pay, separate workplaces and rate history in settings.','Робота й зарплата, місця роботи та історія ставок у налаштуваннях.'),
 loc312('Dotknij wypłaty, aby porównać przelewy z rozliczeniem i pobrać PDF.','Tap pay to check transfers and download a PDF.','Торкніться суми для перевірки переказів і завантаження PDF.'),

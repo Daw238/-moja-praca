@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 504 333" width="504" height="333">
+<defs>
+<linearGradient id="sky" x2=".2" y2="1"><stop stop-color="#081332"/><stop offset=".7" stop-color="#3554ac"/><stop offset="1" stop-color="#d75974"/></linearGradient>
+<linearGradient id="red" x2="1" y2=".3"><stop stop-color="#ff8661"/><stop offset=".15" stop-color="#ff3036"/><stop offset=".65" stop-color="#c30728"/><stop offset=".92" stop-color="#580b32"/><stop offset="1" stop-color="#b73561"/></linearGradient>
+<pattern id="win" width="16" height="19" patternUnits="userSpaceOnUse"><rect width="16" height="19" fill="#12173b"/><path d="M3 2h3v7H3zM10 2h3v7h-3z" fill="#4a5692"/></pattern>
+<path id="face" d="M-82-32C-83-88-46-111 0-111S83-82 82-32Q83 14 64 44L28 91Q0 118-29 91L-64 44Q-83 12-82-32Z"/>
+<clipPath id="mask"><use href="#face"/></clipPath>
+<g id="lens"><path fill="#090d21" d="M7 17Q48-5 75-53Q81 29 39 40Q15 45 7 17"/><path fill="#f3faff" d="M17 20Q50 1 69-30Q64 25 37 31Q23 34 17 20"/><path fill="#a9d8fa" d="M20 24Q52 31 68-26Q64 25 37 31Q26 33 20 24"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h504v333H0z"/><circle cx="267" cy="127" r="80" fill="#ffddbb"/>
+<path fill="url(#win)" d="M0 333V94h48v104h21v-52h37v88h19v-92h12v-28h10l4-60 5 60h8v28h11v60h32v-26h34v43h170V157h39V93h54v240Z"/>
+<g stroke="#c8eaff" opacity=".65"><path d="M0 63l254 143M59 0l210 196M494 0L379 189M504 37L315 225"/><path d="M0 5l258 192M504 4L366 200" stroke-width="4"/></g>
+<g transform="translate(373 156) rotate(12)" stroke="#090f29" stroke-width="5">
+<path fill="url(#red)" d="M-278 280Q-191 136-117 124L-57 96L-52 13H52L59 96L154 127Q209 144 247 225Z"/>
+<path fill="#123779" d="M-230 238L-139 138L-91 242M125 124L80 221H210Z"/>
+<path fill="none" stroke-width="2" d="M-59 95Q0 141 59 95M-92 115Q0 169 89 107M-125 133Q0 206 130 122M-51 88L-155 188M52 91L145 174M-29 92L-59 213M29 91L58 204M0 82V214"/>
+<use href="#face" fill="url(#red)"/>
+<g clip-path="url(#mask)" fill="none" stroke-width="2.2" stroke="#270e27">
+<path d="M0-120V115M-65-110L0 10L45 115M65-110L0 10L-45 115M-94-48L0 10L98 72M94-48L0 10L-98 72M-100 10H100"/>
+<path d="M-87-93Q-72-75-45-72Q-20-64 0-81Q21-63 45-72Q65-76 90-93M-84-64Q-66-43-32-49Q-16-37 0-51Q14-38 32-49Q64-43 84-64M-88-43Q-55-15-39-15Q-27-12-17-21Q-9-13 0-22Q9-13 17-21Q27-12 39-15Q54-15 88-43M-86 39Q-54 32-41 37Q-22 35-13 41Q-5 36 0 41Q6 36 13 41Q21 35 41 37Q57 33 86 39M-72 60Q-44 51-22 61Q-10 54 0 62Q10 54 22 61Q45 50 72 60M-58 87Q-47 73-31 81Q-14 74 0 83Q14 74 31 81Q50 75 58 87"/>
+</g><g stroke="none"><use href="#lens"/><use href="#lens" transform="scale(-1 1)"/></g></g></svg>

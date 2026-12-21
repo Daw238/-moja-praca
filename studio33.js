@@ -14,7 +14,7 @@ function classicArt33(i){
 const artList33=Array.from($('art').options).map(o=>[+o.value,o.text]);
 const titles33=Object.fromEntries(artList33);
 themes.forEach(([n],i)=>{titles33[i+26]=n+(artList33.some(([,t])=>t===n)?' · Live':'')});
-rename01(titles33);const order33=Object.keys(titles33).map(Number).filter(i=>i&&i!==9).sort((a,b)=>titles33[a].localeCompare(titles33[b],appLang312));
+rename01(titles33);titles33[27]=L33('Sakura','Sakura','Сакура');const order33=Object.keys(titles33).map(Number).filter(i=>i&&i!==9).sort((a,b)=>titles33[a].localeCompare(titles33[b],appLang312));
 for(const i of order33)$('paper').add(new Option(titles33[i],i<26?'a'+i:String(i-26)),$('paper').options.length-1);
 const chosen33=()=>classic?+$('art').value:theme+26;
 function compose33(){return {...look(),fx32:read32(),wall32:photoURL||undefined,fav33:[...favorites33]}}
@@ -32,7 +32,11 @@ function select33(i){
 }
 function drawGallery33(){
  const gallery=$('tiles');gallery.replaceChildren();
+ let last=-1;
  for(const id of B01.order(order33)){
+ if(!filter33&&$('sort31').value==='4'&&G31.group(id)!==last){
+ last=G31.group(id);const heading=document.createElement('h3');heading.className='section31';heading.textContent=G31.categories[last][0];gallery.append(heading)
+ }
  const wrap=document.createElement('div');wrap.className='tile33';
  const b=button33('',()=>select33(id));b.dataset.id=id;b.className='choose33';
  const frame=document.createElement('div');frame.className='thumb33';frame.innerHTML=id<26?classicArt33(id):scene(id-26);
