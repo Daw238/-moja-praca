@@ -61,3 +61,27 @@ window.Energy41=(()=>{
  thumb(el,id){if(id>=76&&id<=111){el.dataset.src41='g'+id+'.webp';el.style.backgroundImage='none';lazy.observe(el)}},
  reset(){lazy.disconnect()}}
 })();
+
+/* Device-only choice. Until the first tap follow the selected appearance. */
+(()=>{
+ const main=document.querySelector('main'),button=document.createElement('button');
+ const key=localName+':cards43';
+ let choice;
+ try{choice=localStorage.getItem(key)}catch{}
+ button.id='cards43';button.type='button';
+ button.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path d="M20.8 14.2A9.2 9.2 0 0 1 9.8 3.2a9.1 9.1 0 1 0 11 11Z"/></svg>';
+ $('eye').before(button);
+ function apply(){
+ const light=choice==='light'||(choice!=='dark'&&document.body.classList.contains('light'));
+ main.dataset.cards43=light?'light':'dark';
+ button.title=light?loc312('Włącz ciemne kafelki','Use dark cards','Увімкнути темні картки'):loc312('Włącz jasne kafelki','Use light cards','Увімкнути світлі картки');
+ button.setAttribute('aria-label',button.title)
+ }
+ button.onclick=()=>{
+ choice=main.dataset.cards43==='light'?'dark':'light';
+ try{localStorage.setItem(key,choice)}catch{}
+ apply()
+ };
+ new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class']});
+ apply()
+})();
