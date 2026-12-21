@@ -1,0 +1,29 @@
+#work30[open]{display:flex;flex-direction:column;box-sizing:border-box;width:min(96vw,510px);max-width:96vw;height:min(860px,92dvh);max-height:92dvh;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:0;overflow:hidden;text-align:left;font:15px/1.35 system-ui}
+#work30 [hidden],#payNav30[hidden]{display:none!important}
+#work30::backdrop{background:#140d20bc;backdrop-filter:blur(7px)}
+#work30 .wh30,#work30 .line30,#work30 .check30,#work30 .month30{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#work30 .wh30{padding:10px 14px;border-bottom:1px solid var(--line)}
+.wh30 b{font-size:18px;flex:1}
+#work30 .wb30{flex:1;overflow:auto;overscroll-behavior:contain;padding:8px 16px 30px}
+#work30 button,#paySettings30,#taxShortcut30{min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+#work30 .wh30 button,#work30 .month30 button{flex:none;width:44px;padding:0;margin:0;font:500 26px system-ui}
+#work30 h3{margin:19px 0 7px;font:700 12px system-ui;text-transform:uppercase;letter-spacing:1.1px;color:var(--sub)}
+#work30 .entry30,#work30 .primary,#work30 .soft30,#work30 .danger30,#paySettings30,#taxShortcut30{width:100%;margin:7px 0;padding:13px;border-radius:15px}
+#work30 .entry30{display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:10px 12px}
+.entry30 i{display:grid;place-items:center;flex:none;width:36px;height:36px;background:var(--panel);border-radius:12px;font:650 18px system-ui}
+.entry30 span{flex:1;font:600 15px system-ui}
+.entry30 b{font-size:20px}
+#work30 p,#work30 small{display:block;color:var(--sub);font:13px/1.5 system-ui;margin:4px 0}
+#work30 .line30,#work30 .check30{border-bottom:1px solid var(--line);min-height:44px;padding:8px 0;color:inherit;margin:0}
+#work30 .line30 b{text-align:right}
+#work30 .strong30{font-weight:700;font-size:16px}
+#work30 .check30 input{width:23px;height:23px;flex:none;accent-color:var(--a);margin:0}
+#work30 .field30{display:block;font:550 14px/1.45 system-ui;color:var(--ink);margin:12px 0}
+#work30 .field30 :is(input,select){display:block;box-sizing:border-box;min-width:0;width:100%;max-width:100%;padding:11px 12px;margin:5px 0;background:var(--bg);color:var(--ink);font:500 16px system-ui;border:1px solid var(--line);border-radius:13px;min-height:46px}
+#work30 .danger30{color:#fff;background:#a12c49}
+.money30{display:grid;gap:5px;background:linear-gradient(115deg,#231637,#5d274c 75%,#a24c54);border-radius:20px;padding:18px;color:white;margin:10px 0;font-size:13px}
+.money30 strong{font:750 clamp(21px,7vw,34px) system-ui;overflow-wrap:anywhere}
+#payNav30{display:flex;gap:6px;margin:0 0 10px}
+#payNav30 button{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;min-height:42px}
+#hero{cursor:pointer}
+#grid button.planned30{box-shadow:inset 0 0 0 1.8px var(--a)}

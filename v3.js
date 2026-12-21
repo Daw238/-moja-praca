@@ -207,14 +207,16 @@ function dashboard(mins,pay,tips){
  if(k==='payday'){if(key!==cur)continue;value(due===today?loc312("Dzisiaj","Today","Сьогодні"):(offset(due)-offset(today))/1440+loc312(" dni · "," days · "," дн. · ")+due.slice(8)+'.'+due.slice(5,7))}
  if(k==='average')value(num?money(Math.round(pay/num)):'—');
  if(k==='forecast'){
+ if(state.look.work30||Driver15.fixedDay(selected)){value(money(Work30.forecast().net));s.append(make21('p','',tr21('Z wpisów i grafiku|From entries and schedule|За записами й графіком')))}else{
  if(key!==cur)continue;
  const earned=Object.entries(days).filter(([d])=>d<=today).flatMap(([,a])=>a).reduce((sum,p)=>sum+p.pay,0);
  value(money(Math.round(earned/now.getDate()*last(now.getFullYear(),now.getMonth()))));s.innerHTML+=loc312("<p>Na podstawie średniej za dzień kalendarzowy do dziś.</p>","<p>Based on the average per calendar day so far.</p>","<p>На основі середнього заробітку за календарний день до сьогодні.</p>")
  }
+ }
  if(k==='latest'){
  const dates=Object.keys(days).sort().reverse().slice(0,3);if(!dates.length)continue;
  s.innerHTML=loc312("<b>Ostatnie wpisy</b>","<b>Recent entries</b>","<b>Останні записи</b>");for(const d of dates){
- const btn=document.createElement('button');btn.className='row';btn.innerHTML='<span>'+Number(d.slice(8))+' '+date(d).toLocaleString(loc312("pl","en","uk"),{month:'short'})+' · '+fmt26(days[d].reduce((n,p)=>n+p.n,0),1)+'</span><b>'+money(days[d].reduce((n,p)=>n+p.pay,0))+'</b>';
+ const btn=document.createElement('button');btn.className='row';btn.innerHTML='<span>'+Number(d.slice(8))+' '+date(d).toLocaleString(loc312("pl","en","uk"),{month:'short'})+' · '+fmt26(days[d].reduce((n,p)=>n+p.n,0),1)+'</span><b>'+Work30.dayValue(d)+'</b>';
  btn.onclick=()=>{selected=d;render();$('day').scrollIntoView({block:'center'})};s.append(btn)
  }}
  if(k==='delta'){
@@ -231,6 +233,7 @@ function dashboard(mins,pay,tips){
 function drawGoals(){
  const k=yearly?selected.slice(0,4):period3(),g=state.look.goals?.[k]||{pay:0,n:0};
  let pay=0,n=0;for(const p of state.rows.flatMap(parts))if(p.d.startsWith(k)){pay+=p.pay;n+=p.n}
+ pay=yearly?Array.from({length:12},(_,i)=>Work30.summary(k+'-'+pad(i+1)).net).reduce((a,b)=>a+b,0):Work30.summary(k).net;
  const box=$('goals3');
  box.innerHTML=loc312("<h2>Cele · ","<h2>Goals · ","<h2>Цілі · ")+(yearly?k:monthLabel(k))+'</h2><div class="seg26"><button aria-pressed="'+!yearly+loc312("\">Miesiąc</button><button aria-pressed=\"","\">Month</button><button aria-pressed=\"","\">Місяць</button><button aria-pressed=\"")+yearly+loc312("\">Rok</button></div><section>","\">Year</button></div><section>","\">Рік</button></div><section>")+progress3(loc312("Na rękę bez napiwków","Net pay excluding tips","На руки без чайових"),pay,g.pay,money)+(g.pay?'<p>'+(pay>=g.pay?loc312("Cel osiągnięty!","Goal reached!","Цілі досягнуто!"):loc312("Brakuje ","Remaining ","Залишилося ")+money(g.pay-pay)+(state.rate&&!masked?' · '+duration(Math.ceil((g.pay-pay)*60/state.rate))+loc312(" przy "," at "," за ставкою ")+money(state.rate)+loc312("/h","/h","/год"):''))+'</p>':'')+'</section><section>'+progress3(loc312("Godziny","Hours","Години"),n,g.n,duration)+(g.n?'<p>'+(n>=g.n?loc312("Cel osiągnięty!","Goal reached!","Цілі досягнуто!"):loc312("Brakuje ","Remaining ","Залишилося ")+duration(g.n-n))+'</p>':'')+loc312("</section><section><p>Okres wybierzesz w kalendarzu. Pozostaw pole puste, aby wyłączyć dany cel.</p>","</section><section><p>Choose the period in Calendar. Leave a field blank to turn off that goal.</p>","</section><section><p>Виберіть період у календарі. Залиште поле порожнім, щоб вимкнути ціль.</p>")+(masked?loc312("Odkryj kwoty ikoną oka, aby edytować cele.","Tap the eye to show amounts and edit goals.","Натисніть значок ока, щоб показати суми й редагувати цілі."):loc312("<form><label>Cel na rękę (zł)<input id=\"gpay\" type=\"number\" step=\".01\" min=\"0\" max=\"9999999\" value=\"","<form><label>Net pay goal (PLN)<input id=\"gpay\" type=\"number\" step=\".01\" min=\"0\" max=\"9999999\" value=\"","<form><label>Ціль на руки (зл)<input id=\"gpay\" type=\"number\" step=\".01\" min=\"0\" max=\"9999999\" value=\"")+(g.pay/100||'')+loc312("\"></label><label>Godziny<input id=\"ghours\" type=\"number\" step=\".01\" min=\"0\" max=\"","\"></label><label>Hours<input id=\"ghours\" type=\"number\" step=\".01\" min=\"0\" max=\"","\"></label><label>Години<input id=\"ghours\" type=\"number\" step=\".01\" min=\"0\" max=\"")+(yearly?8784:744)+'" value="'+(Number((g.n/60).toFixed(2))||'')+loc312("\"></label><button class=\"primary\">Zapisz cele</button></form>","\"></label><button class=\"primary\">Save goals</button></form>","\"></label><button class=\"primary\">Зберегти цілі</button></form>"))+'</section>';
  box.querySelectorAll('.seg26 button').forEach((b,i)=>b.onclick=()=>{yearly=!!i;drawGoals()});
@@ -240,7 +243,7 @@ let mode3=0;
 function calculator(){
  const box=$('math3');
  box.innerHTML=loc312("<h2>Kalkulator zarobków</h2><section><select id=\"mode3\" aria-label=\"Tryb kalkulatora\"><option>Ile zarobię?</option><option>Ile muszę pracować?</option><option>Co jeśli zmienię stawkę?</option></select>","<h2>Pay calculator</h2><section><select id=\"mode3\" aria-label=\"Calculator mode\"><option>How much will I earn?</option><option>How long do I need to work?</option><option>What if my rate changes?</option></select>","<h2>Калькулятор зарплати</h2><section><select id=\"mode3\" aria-label=\"Режим калькулятора\"><option>Скільки я зароблю?</option><option>Скільки часу треба працювати?</option><option>Що буде, якщо зміниться ставка?</option></select>")+[loc312("Stawka netto (zł/h)","Net rate (PLN/h)","Ставка на руки (зл/год)"),loc312("Godziny dziennie","Hours per day","Годин на день"),loc312("Dni pracy w miesiącu","Workdays per month","Робочих днів на місяць"),loc312("Premia (zł)","Bonus (PLN)","Премія (зл)"),loc312("Cel (zł)","Goal (PLN)","Ціль (зл)"),loc312("Nowa stawka (zł/h)","New rate (PLN/h)","Нова ставка (зл/год)")].map((t,i)=>'<label>'+t+'<input type="number" min="'+(i===3?0:i===2?1:0.01)+'" step="'+(i===2?1:0.01)+'" max="'+[99999,24,31,999999,999999,99999][i]+'" value="'+[(masked?0:state.rate/100)||35,8,22,0,6000,40][i]+'"></label>').join('')+loc312("</section><section id=\"answer\"></section><p>Symulacja bez napiwków. Nie zmienia zapisanych godzin ani stawek.</p>","</section><section id=\"answer\"></section><p>Estimate excluding tips. Saved hours and rates stay unchanged.</p>","</section><section id=\"answer\"></section><p>Розрахунок без чайових. Збережені години й ставки не зміняться.</p>");
- $('mode3').selectedIndex=mode3;box.oninput=recalc3;recalc3()
+ $('mode3').selectedIndex=mode3;box.oninput=recalc3;recalc3();Work30.math()
 }
 function recalc3(){
  if(!$('mode3'))return;

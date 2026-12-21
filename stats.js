@@ -12,7 +12,7 @@ function totals26(rows){
  if(!map.has(k))map.set(k,{pay:0,n:0,days:new Set(),tips:0});
  const m=map.get(k);m.pay+=p.pay;m.n+=p.n;m.tips+=p.tip;m.days.add(p.d);
  }
- return map;
+ if(rows===state.rows)Work30.stats(map);return map;
 }
 function values26(k){
  const m=ledger26.get(k);
