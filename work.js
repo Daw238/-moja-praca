@@ -1,0 +1,379 @@
+'use strict';
+window.Work30=(()=>{
+const P=Payroll,T=s=>loc312(...s.split('|')),M=()=>selected.slice(0,7),day=()=>iso(new Date()),empty=()=>P.blank(T('Moja praca|My job|Моя робота')),work=()=>state.look.work30||empty(),on=k=>!work().hidden.includes(k);
+const el=(tag,cls='',txt='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
+const btn=(text,action,id,cls='')=>{const b=button33(text,action,id);b.className=cls;return b};
+const titles={shift:'Dodaj godziny|Log hours|Записати години',bonus:'Premia lub dodatek|Bonus or allowance|Премія або доплата',minus:'Potrącenie|Deduction|Утримання',advance:'Zaliczka|Advance|Аванс',plan:'Grafik|Schedule|Графік',paid:'Otrzymana wypłata|Pay received|Отримана виплата',piece:'Zlecenia|Jobs|Замовлення',sales:'Prowizja|Commission|Комісія',correct:'Korekta netto|Net adjustment|Корекція нетто',absence:'Nieobecność|Absence|Відсутність',driver:'Wpis kierowcy|Driver entry|Запис водія',report:'Rozliczenie|Pay statement|Розрахунок',config:'Praca i wynagrodzenie|Work and pay|Робота й зарплата',history:'Historia wypłat|Pay history|Історія виплат',tax:'Netto ↔ brutto|Net ↔ gross|Нетто ↔ брутто',pdf:'Raport PDF|PDF report|Звіт PDF',rules:'Stawki i umowa|Rates and contract|Ставки й договір',jobs:'Miejsca pracy|Workplaces|Місця роботи',list:'Wpisy finansowe|Pay entries|Фінансові записи',features:'Widoczne funkcje|Visible features|Видимі функції'};
+const icon={shift:'◷',bonus:'＋',minus:'−',advance:'↙',plan:'▦',paid:'✓',piece:'№',sales:'%',correct:'±',absence:'☀',driver:'↗',report:'≡',config:'⚙',history:'↺',tax:'⇄',pdf:'↓',rules:'zł',jobs:'⌂',list:'☷',features:'◉'};
+const name=k=>T(titles[k]),modes={hour:T('Godzinowa|Hourly|Погодинна'),fixed:T('Pensja miesięczna|Monthly salary|Місячна зарплата'),day:T('Dniówka|Daily rate|Денна ставка'),piece:T('Za zlecenie|Per job|За замовлення'),sales:T('Podstawa + prowizja|Base + commission|Ставка + комісія')};
+const types={bonus:['Uznaniowa|Discretionary|Заохочення','Frekwencja|Attendance|Відвідуваність','Wyniki|Performance|Результати','Dodatek nocny|Night premium|Нічні','Święto|Holiday|Святкові','Nadgodziny|Overtime|Понаднормові','Prowizja|Commission|Комісія','Inny dodatek|Other allowance|Інша доплата'],minus:['Ubezpieczenie|Insurance|Страхування','Pakiet medyczny|Healthcare|Медичний пакет','Karta sportowa|Sport pass|Спорт','PPK','Inne|Other|Інше']};
+const titleOf=x=>types[x.kind]?.[x.type]?T(types[x.kind][x.type]):name(x.kind);
+const dlg=el('dialog');dlg.id='work30';dlg.setAttribute('aria-labelledby','heading30');document.body.append(dlg);
+const head=el('div','wh30'),h=el('b'),body=el('div','wb30'),prev=btn('‹',()=>parentView?.(),'prev30'),exit=btn('×',()=>dlg.close(),'exit30');
+h.id='heading30';prev.setAttribute('aria-label',T('Wstecz|Back|Назад'));exit.setAttribute('aria-label',T('Zamknij|Close|Закрити'));head.append(prev,h,exit);dlg.append(head,body);
+let parentView,rev,cache,source;
+const book=()=>{if(source!==state){source=state;cache=P.book(work(),state.rows,state.look.driver15)}return cache};
+const summary=(k=M())=>book().get(k),forecast=()=>P.forecast(work(),state.rows,state.look.driver15,M());
+function screen(key,parent=null){
+ if(!dlg.open){rev=state.rev;dlg.showModal()}
+ h.textContent=name(key);parentView=parent;prev.hidden=!parent;body.replaceChildren();body.scrollTop=0
+}
+function bullet(k,text,fn,sub='',id=''){
+ const b=btn('',fn,id,'entry30');b.append(el('i','',icon[k]||'•'));const col=el('span','',text);
+ if(sub)col.append(el('small','',sub));b.append(col,el('b','','›'));body.append(b);return b
+}
+const group=t=>body.append(el('h3','',T(t))),note=t=>body.append(el('p','',T(t)));
+function pair(k,v,cls=''){const r=el('div','line30 '+cls);r.append(el('span','',k),el('b','',v));body.append(r)}
+function toggle(label,value,fn,id){
+ const l=el('label','check30',label),i=el('input');i.type='checkbox';i.checked=!!value;i.onchange=()=>fn(i.checked);if(id)i.id=id;l.append(i);body.append(l);return i
+}
+function field(key,label,val,kind='text'){
+ const l=el('label','field30',T(label)),i=el(typeof kind==='object'?'select':'input');i.id='p30'+key;
+ if(typeof kind==='object'){for(const [v,t] of Object.entries(kind))i.add(new Option(t,v))}
+ else{if(kind==='cash'){i.inputMode='decimal';i.type='text'}else i.type=kind;i.maxLength=160;if(kind==='date'||kind==='month'){i.min=kind==='date'?'1900-01-01':'1900-01';i.max=kind==='date'?'2099-12-31':'2099-12'}}
+ i.value=val??'';l.append(i);body.append(l);return i
+}
+function num(i,max=999999999,mult=100){
+ const s=i.value.trim().replace(',','.'),v=Math.round(+s*mult);
+ if(!(mult===1?/^\d+$/:/^\d+([.]\d{1,2})?$/).test(s)||!integer(v,max)){i.focus();throw Error(T('Sprawdź wartość pola.|Check the value.|Перевірте значення.'))}
+ return v
+}
+const check=(v)=>{if(!v)throw Error(T('Sprawdź daty, kwoty i zakres godzin.|Check dates, amounts and hours.|Перевірте дати, суми й години.'))};
+function action(text,fn,id='submit30',cls='primary'){
+ const b=btn(T(text),()=>{try{fn()}catch(e){alert(e.message)}},id,cls);body.append(b);return b
+}
+function persist(w,patch={},d=selected,mode=''){
+ if(rev!==state.rev)throw Error(T('Dane się zmieniły. Otwórz ponownie.|Data changed. Reopen this panel.|Дані змінилися. Відкрийте знову.'));
+ save({...patch,look:{...state.look,...patch.look,work30:w}},dlg,d,mode)
+}
+function update(bucket,idx,x,d=selected){
+ const w=structuredClone(work());
+ if(idx<0)w[bucket].push(x);else if(!x)w[bucket].splice(idx,1);else w[bucket][idx]=x;
+ persist(w,{},d)
+}
+function remove(bucket,idx){
+ if(idx>=0)action('Usuń wpis|Delete entry|Видалити запис',()=>{if(confirm(T('Usunąć ten wpis wraz z jego powtórzeniami?|Delete this entry and its repetitions?|Видалити запис і повтори?')))update(bucket,idx,null)},'delete30','danger30')
+}
+function nav(fn){
+ const line=el('div','month30');
+ const jump=n=>{const d=date(M()+'-01');d.setMonth(d.getMonth()+n);if(validDate(iso(d))){selected=iso(d);render();fn()}};
+ line.append(btn('‹',()=>jump(-1),'minusMonth30'),el('b','',monthLabel(M())),btn('›',()=>jump(1),'plusMonth30'));body.append(line)
+}
+const choose=(k,cb,sub='')=>bullet(k,name(k),()=>cb(),sub,'go30'+k);
+function home(){
+ screen('config');group('Profil|Profile|Профіль');choose('jobs',jobs,work().name);
+ const t=P.term(work(),selected);choose('rules',rules,modes[t?.mode||'hour']);choose('features',features);
+ group('Miesiąc|Month|Місяць');choose('report',()=>report(home),monthLabel(M()));choose('list',()=>entries(home));
+ if(on('plan'))choose('plan',()=>plan(home));if(on('history'))choose('history',history);if(on('tax'))choose('tax',()=>calculator(home))
+}
+function features(){
+ screen('features',home);const w=structuredClone(work());
+ group('Menu Fajrant!|Quick menu|Швидке меню');
+ for(const k of ['bonus','minus','advance','piece','sales','absence','driver','plan','paid','history','tax','pdf','report']){
+ if(k==='history')group('Pozostałe skróty|More shortcuts|Інші ярлики');
+ toggle(name(k),on(k),v=>{w.hidden=w.hidden.filter(x=>x!==k);if(!v)w.hidden.push(k)},'vis30'+k)
+ }
+ note('Ukrycie skrótu zachowuje wpisy i wyliczenia.|Hiding shortcuts keeps entries and totals.|Приховування зберігає записи й підсумки.');
+ action('Zapisz|Save|Зберегти',()=>persist(w))
+}
+function quick(){
+ screen('shift');h.textContent=$('add').textContent.trim().replace(/^[+]/,'')||'Fajrant!';
+ body.append(el('h3','',work().name+' · '+selected));
+ const close=fn=>()=>{dlg.close();fn()};
+ choose('shift',close(()=>openEdit()));
+ if(on('plan'))choose('plan',()=>plan(quick));
+ if(on('absence'))choose('absence',close(()=>openMark()));
+ if(on('driver')&&state.look.driver15?.on)choose('driver',close(()=>Driver15.edit()));
+ group('Wynagrodzenie|Pay|Зарплата');
+ const model=P.term(work(),selected)?.mode;
+ const common=['bonus','minus','advance','paid'];
+ if(['sales','piece'].includes(model))common.unshift(model);
+ for(const k of common)if(on(k))choose(k,()=>item(k,-1,quick));
+ group('Pozostałe wpisy|More entries|Інші записи');
+ for(const k of ['piece','sales'])if(k!==model&&on(k))choose(k,()=>item(k,-1,quick));
+ if(on('report'))choose('report',()=>report(quick));choose('config',home)
+}
+function jobs(){
+ screen('jobs',home);const w=structuredClone(work());
+ const title=field('work','Aktywne miejsce pracy|Active workplace|Активне місце роботи',w.name);
+ action('Zmień nazwę|Rename|Перейменувати',()=>{check(title.value.trim());w.name=title.value.trim();persist(w)},'rename30','soft30');
+ group('Przełącz miejsce pracy|Switch workplace|Змінити місце роботи');
+ note('Każde miejsce ma własny kalendarz, godziny, dodatki i rozliczenia. Powiadomienia z chmury dotyczą aktywnego miejsca. Zdjęcia pojazdów pozostają lokalne.|Each workplace has its own calendar, hours, extras and pay. Cloud reminders use the active workplace. Photos stay local.|Кожне місце має окремі календар, години, доплати й розрахунки. Нагадування стосуються активного місця. Фото залишаються локально.');
+ function swap(o,i){
+ const old={w:{...w,others:[]},rows:state.rows,rate:state.rate,marks32:state.look.marks32||{},quota32:state.look.quota32??26,goals:state.look.goals||{},driver15:state.look.driver15};
+ const others=w.others.filter((_,j)=>i!==j).concat(old);
+ persist({...o.w,others},{rows:o.rows,rate:o.rate,look:{marks32:o.marks32||{},quota32:o.quota32??26,goals:o.goals||{},driver15:o.driver15}},selected,'restore')
+ }
+ w.others.forEach((o,i)=>bullet('jobs',o.w.name,()=>swap(o,i),o.rows.length+' × '+T('zmiana|shift|зміна')));
+ const n=field('new','Nowe miejsce pracy|New workplace|Нове місце роботи','');
+ action('Dodaj i przełącz|Add and switch|Додати й перейти',()=>{const v=n.value.trim();check(v&&v!==w.name&&!w.others.some(o=>o.w.name===v));swap({w:P.blank(v),rows:[],rate:0},-1)})
+}
+function taxFields(t){
+ const contract=field('contract','Umowa|Contract|Договір',t.contract,{job:T('Umowa o pracę|Employment|Трудовий'),civil:T('Umowa zlecenie|Mandate|Доручення'),task:T('Umowa o dzieło|Specific work|Підряду')});
+ const pit=field('pit','PIT-2 · zł / mies.|PIT-2 · PLN / month|PIT-2 · зл / міс.',t.pit,{0:'0',100:'100',150:'150',300:'300'});
+ const opts={};
+ for(const [k,s] of Object.entries({young:'Ulga do 26 lat|Under-26 relief|Пільга до 26 років',student:'Uczeń lub student do 26 lat|Student under 26|Студент до 26 років',sick:'Dobrowolne chorobowe|Optional sickness insurance|Добровільне страхування',ppk:'PPK · 2% + 1,5%|PPK · 2% + 1.5%|PPK · 2% + 1,5%'}))opts[k]=toggle(T(s),t[k],()=>{},'tax'+k);
+ function redraw(){
+ const c=contract.value;
+ for(const k in opts)opts[k].parentElement.hidden=c==='task'||['student','sick'].includes(k)&&c!=='civil'||['ppk','sick'].includes(k)&&c==='civil'&&opts.student.checked
+ }
+ opts.student.onchange=contract.onchange=redraw;redraw();
+ return ()=>({contract:contract.value,pit:+pit.value,...Object.fromEntries(Object.entries(opts).map(([k,b])=>[k,!b.parentElement.hidden&&b.checked]))})
+}
+function disclaimer(){
+ note('Szacunek PL 2026 dla jednej umowy. KUP 250 zł lub 20%, próg 120 tys. zł, ulga do 85 528 zł. Bez zbiegu umów, szczególnych kosztów, ryczałtu do 200 zł i rozliczenia rocznego. PPK pracodawcy liczone w tym samym miesiącu. Sprawdź z paskiem płac.|Polish 2026 estimate for one contract. Standard costs, same-month PPK. No concurrent contracts, special costs, small-contract flat tax or annual settlement. Check your payslip.|Оцінка для Польщі 2026 за одним договором. Стандартні витрати, PPK за цей місяць. Без суміщення, спеціальних витрат і річного перерахунку. Звірте з розрахунковим листом.')
+}
+function breakdown(y){
+ for(const [k,s] of Object.entries({gross:'Brutto|Gross|Брутто',zus:'ZUS',health:'Zdrowotna|Health insurance|Медичне страхування',pit:'PIT',ppk:'PPK',net:'Netto|Net|Нетто'}))pair(T(s),money(y[k]),k==='net'?'strong30':'')
+}
+function calculator(parent){
+ screen('tax',parent);const amt=field('cash','Kwota miesięczna (zł)|Monthly amount (PLN)|Сума на місяць (зл)',6000,'cash');
+ const dir=field('dir','Przelicz|Convert|Перерахунок','gross',{gross:'Brutto → netto',net:'Netto → brutto'});
+ const read=taxFields(P.term(work(),selected)||P.defaults);
+ const prior=field('prior','Dochód opodatkowany od stycznia przed tym miesiącem (zł)|Taxable income before this month (PLN)|Оподаткований дохід до цього місяця (зл)',0,'cash');
+ const zusBase=field('zusBase','Podstawa składek emerytalnych od stycznia przed tym miesiącem (zł)|Prior pension contribution base (PLN)|База пенсійних внесків з початку року до цього місяця (зл)',0,'cash');
+ const used=field('used','Wykorzystana ulga dla młodych (zł)|Youth relief already used (PLN)|Використана пільга (зл)',0,'cash');
+ disclaimer();
+ function run(){body.querySelectorAll('.line30').forEach(e=>e.remove());const r=(dir.value==='gross'?P.tax:P.inverse)(num(amt),read(),{base:Math.round(num(prior)/100),z:num(zusBase),free:num(used)});breakdown(r);body.scrollTop=body.scrollHeight}
+ action('Oblicz szacunkowo|Estimate|Обчислити',run)
+}
+function rules(idx=-1){
+ screen('rules',home);const w=work(),t=w.terms[idx]||P.term(w,selected)||{...P.defaults,rate:state.rate};
+ const mode=field('mode','Sposób rozliczenia|Pay model|Вид оплати',t.mode,modes);
+ const from=field('from','Obowiązuje od|Effective from|Діє з',idx>=0?t.day:selected,'date');
+ const value=field('rate','Stawka lub podstawa (zł)|Rate or base (PLN)|Ставка або оклад (зл)',t.rate/100,'cash');
+ const tax=field('unit','Rodzaj kwoty|Amount type|Тип суми',+t.gross,{0:'Netto',1:'Brutto'});
+ const pct=field('pct','Prowizja od sprzedaży (%)|Sales commission (%)|Комісія (%)',t.pct/100,'cash');
+ const norm=field('norm','Godziny w miesiącu do obliczeń|Monthly hours for calculations|Години на місяць',t.norm,'cash');
+ function change(){
+ const fixed=['fixed','sales'].includes(mode.value);pct.parentElement.hidden=mode.value!=='sales';norm.parentElement.hidden=!fixed;
+ if(fixed)from.value=from.value.slice(0,7)+'-01'
+ }
+ mode.onchange=change;change();
+ note('Pensja i podstawa z prowizją obowiązują od pierwszego dnia miesiąca. Stała pensja kierowcy ma pierwszeństwo. Zlecenia i sprzedaż wpisuj przez Fajrant!|Salary and base plus commission start on the first of a month. Fixed driver pay takes priority. Enter jobs and sales via Fajrant!|Оклад діє з першого дня місяця. Оклад водія має пріоритет. Замовлення й продажі додавайте через Fajrant!');
+ group('Dodatki automatyczne|Automatic premiums|Автоматичні доплати');
+ note('0 wyłącza dodatek. Progi dotyczą dnia kalendarzowego. Przy dniówce przyjmujemy 8 h. Wpisz tylko dodatki, których nie uwzględnia już stawka.|0 disables an extra. Calendar-day thresholds, 8 h for daily pay. Avoid premiums already included in the rate.|0 вимикає доплату. Поріг за календарну добу, для денної ставки 8 год. Не дублюйте доплати.');
+ note('Przy godzinówce doliczamy samą nadwyżkę ponad 100%, przy pensji i dniówce pełny mnożnik. Za zlecenia nie naliczamy nadgodzin.|Hourly pay adds only the premium. Salary and day pay add the full multiplier. No per-job overtime.|До погодинної оплати додається надбавка, до окладу та денної ставки повний множник. Для замовлень немає понаднормових.');
+ const ot=field('ot','Nadgodziny po (h)|Overtime after (h)|Понаднормові після (год)',+(t.ot/60).toFixed(2),'cash');
+ const mult=field('mult','Łącznie za nadgodzinę (%)|Total overtime rate (%)|Загальна ставка (%)',t.mult,'cash');
+ const night=field('night','Dodatek nocny (zł/h)|Night bonus (PLN/h)|Нічна доплата (зл/год)',t.night/100,'cash');
+ const start=field('start','Noc od|Night starts|Ніч від',clock(t.start),'time'),end=field('end','Do|Until|До',clock(t.end),'time');
+ group('Podatki dla kwot brutto|Tax on gross amounts|Податки для брутто');const read=taxFields(t);disclaimer();
+ note('Nowa godzinówka nie zmieni stawek zapisanych w zmianach. Zmiana modelu lub netto/brutto przeliczy okres od wskazanej daty.|Saved hourly rates stay fixed. Pay model or gross/net changes recalculate from the selected date.|Збережені ставки не зміняться. Зміна типу оплати або нетто/брутто перерахує період від вказаної дати.');
+ action('Zapisz warunki|Save terms|Зберегти умови',()=>{
+ const x={...read(),day:from.value,mode:mode.value,rate:num(value,mode.value==='hour'?9999999:999999999),gross:!!+tax.value,pct:num(pct,10000),norm:num(norm,744,1),ot:Math.round(num(ot,2400)*.6),mult:num(mult,1000,1),night:num(night),start:minutes(start.id),end:minutes(end.id)};
+ check(validDate(x.day)&&x.norm&&x.mult>=100&&(!x.night||x.start!==x.end));
+ const old=P.term(w,move(x.day,-1));
+ if(([old?.mode,x.mode].some(m=>['sales','fixed'].includes(m)))&&!x.day.endsWith('-01'))throw Error(T('Przy zmianie pensji wybierz pierwszy dzień miesiąca.|Choose the first of the month for salary changes.|Для зміни окладу виберіть перше число.'));
+ const i=w.terms.findIndex(r=>r.day===x.day);check(i<0||idx<0||idx===i);
+ if(i>=0&&idx<0&&!confirm(T('Zastąpić warunki z tej daty?|Replace terms for this date?|Замінити умови на цю дату?')))return;
+ update('terms',idx<0?i:idx,x,x.day)
+ });
+ remove('terms',idx);
+ if(w.terms.length)group('Historia stawek|Rate history|Історія ставок');
+ [...w.terms].sort((a,b)=>b.day.localeCompare(a.day)).forEach(x=>bullet('rules',x.day+' · '+modes[x.mode],()=>rules(w.terms.indexOf(x)),money(x.rate)+(x.gross?' brutto':' netto')))
+}
+function item(k,i=-1,parent=()=>report(home)){
+ screen(k,parent);const w=work(),x=w.items[i],target=M(),t=P.term(w,selected)||P.defaults;
+ const opts=types[k],positive=['piece','sales','bonus'].includes(k);
+ const kind=opts&&field('kind','Kategoria|Category|Категорія',x?.type||0,opts.map(T));
+ const d=field('day','Data|Date|Дата',x?.day||(['paid','advance'].includes(k)?day():selected),'date');
+ const m=field('month','Miesiąc rozliczenia|Pay month|Місяць розрахунку',x?.month||target,'month');
+ const a=field('amount',k==='piece'?'Liczba zleceń|Number of jobs|Кількість замовлень':k==='sales'?'Sprzedaż (zł)|Sales (PLN)|Продажі (зл)':'Kwota (zł)|Amount (PLN)|Сума (зл)',k==='piece'?x?.qty??1:k==='sales'?x?x.sales/100:'':x?x.amount/100:'','cash');
+ const r=k==='piece'?field('price','Za zlecenie (zł)|Per job (PLN)|За замовлення (зл)',(x?.price??(t.mode==='piece'?t.rate:0))/100,'cash'):k==='sales'?field('price','Prowizja (%)|Commission (%)|Комісія (%)',(x?.price??t.pct)/100,'cash'):null;
+ if(r){const result=el('b');body.append(result);a.oninput=r.oninput=()=>{const v=+a.value.replace(',','.')*+r.value.replace(',','.');result.textContent=isFinite(v)?money(Math.round(v*(k==='piece'?100:1))):'—'};a.oninput()}
+ const tax=positive?field('unit','Kwota|Amount|Сума',+(x?.gross??t.gross),{0:'Netto',1:'Brutto'}):null;
+ const sign=k==='correct'&&field('sign','Znak|Sign|Знак',+!!x?.negative,{0:'＋',1:'−'});
+ const memo=field('note','Opis / za co?|Reason / note|Опис / за що?',x?.note||'');
+ let repeat,until,settled;
+ if(['bonus','minus'].includes(k)){
+ repeat=toggle(T('Co miesiąc|Monthly|Щомісяця'),x?.repeat,v=>until.parentElement.hidden=!v,'repeat30');
+ until=field('until','Do miesiąca (opcjonalnie)|Last month (optional)|До місяця (необов’язково)',x?.until||'','month');until.parentElement.hidden=!repeat.checked
+ }
+ if(positive){
+ settled=toggle(T('Już wypłacono osobno|Already paid separately|Вже виплачено окремо'),x?.settled.includes(target),()=>{},'settled30');
+ note('Zaznacz tylko wypłatę poza głównym przelewem. Przy serii status dotyczy wyłącznie otwartego miesiąca. Pozostałe zmiany dotyczą całej serii.|Mark only payments outside the main transfer. Status applies to the open month, other edits to the series.|Тільки виплати поза основним переказом. Статус діє на відкритий місяць, інші зміни на серію.')
+ }
+ if(k==='minus')note('Nie wpisuj drugi raz PPK odliczonego w kalkulatorze.|Do not duplicate automatic PPK.|Не дублюйте автоматичне відрахування PPK.');
+ if(k==='paid')note('Wpisz faktyczny przelew bez zaliczek i dodatków oznaczonych jako wypłacone osobno.|Enter the transfer excluding advances and separately paid extras.|Вкажіть переказ без авансів і окремо сплачених доплат.');
+ action('Zapisz wpis|Save entry|Зберегти запис',()=>{
+ const v={kind:k,type:+(kind?.value||0),day:d.value,month:m.value,amount:num(a),note:memo.value.trim(),repeat:!!repeat?.checked,until:repeat?.checked?until.value:'',gross:!!Number(tax?.value),negative:!!Number(sign?.value),settled:[]};
+ if(r){v.price=num(r,k==='sales'?10000:999999999);if(k==='piece'){v.qty=num(a,99999,1);v.amount=v.qty*v.price}else{v.sales=v.amount;v.amount=Math.round(v.amount*v.price/10000)}}
+ const month=v.repeat&&target>=v.month&&(!v.until||target<=v.until)?target:v.month;
+ if(positive){v.settled=v.repeat?(x?.settled||[]).filter(n=>n!==month):[];if(settled.checked)v.settled.push(month)}
+ check(validDate(v.day)&&validDate(v.month+'-01')&&v.amount>0&&integer(v.amount,999999999)&&(!v.until||v.until>=v.month));
+ update('items',i,v,month===target?selected:month+'-01')
+ });
+ remove('items',i)
+}
+function itemRows(z,back){
+ const w=work();
+ for(const x of z.items){
+ const paid=x.settled.includes(z.k);
+ const label=titleOf(x)+' · '+money(x.amount)+(x.gross?' brutto':' netto');
+ const status=['bonus','piece','sales'].includes(x.kind)?paid?T('Wypłacono osobno|Paid separately|Сплачено окремо'):z.balance<=0&&z.paid?T('Rozliczono|Settled|Сплачено'):T('Oczekująca w przelewie|Pending in pay|Очікує виплати'):'';
+ bullet(x.kind,label,()=>item(x.kind,w.items.indexOf(x),back),[x.day,x.note,x.repeat?'↻':'',status].filter(Boolean).join(' · '))
+ }
+}
+function entries(parent){
+ const back=()=>entries(parent);screen('list',parent);nav(back);itemRows(summary(),back);group('Dodaj|Add|Додати');
+ for(const k of ['bonus','minus','advance','piece','sales','paid','correct'])choose(k,()=>item(k,-1,back))
+}
+function plan(parent){
+ const back=()=>plan(parent);screen('plan',parent);nav(back);
+ const w=work(),z=summary(),pred=forecast(),plans=w.plans.filter(p=>p.day.startsWith(M())).sort((a,b)=>range(a)[0]-range(b)[0]);
+ const durationPlan=w.plans.flatMap(x=>parts({...x,rate:0,tip:0})).filter(p=>p.d.startsWith(M())).reduce((n,p)=>n+p.n,0);
+ pair(T('Zaplanowano|Planned|Заплановано'),duration(durationPlan));
+ pair(T('Przepracowano|Worked|Відпрацьовано'),duration(z.minutes));
+ const delta=z.minutes-durationPlan;pair(T('Różnica godzin|Hours difference|Різниця часу'),(delta>0?'+':delta<0?'−':'')+duration(Math.abs(delta)));
+ pair(T('Prognoza netto|Projected net|Прогноз нетто'),money(pred.net),'strong30');
+ note('Do wypłaty z wpisów dodajemy zaplanowane zmiany bez nakładających się godzin pracy. Plany nie zwiększają zarobków ani odznak.|Projection adds planned shifts that do not overlap logged work. Plans earn no pay or badges.|Прогноз додає зміни без перетину з записами. План не додає доходу чи нагород.');
+ bullet('shift',T('Zaplanuj zmianę|Plan shift|Запланувати зміну'),()=>planEdit(-1,back),'','go30shift');
+ for(const p of plans){
+ const [a,b]=range(p);const logged=state.rows.some(r=>{const [c,d]=range(r);return a<d&&b>c});
+ bullet('plan',p.day+' · '+clock(p.a)+' – '+clock(p.b),()=>planEdit(w.plans.indexOf(p),back),[p.note,logged?T('Pokrywa się z wpisem|Overlaps logged work|Є перетин із записом'):T('Plan|Planned|План')].filter(Boolean).join(' · '))
+ }
+}
+function planEdit(i,back){
+ screen('plan',back);const w=work(),p=w.plans[i]||{day:selected,a:480,b:960};
+ const d=field('day','Data|Date|Дата',p.day,'date'),a=field('a','Od|Start|Від',clock(p.a),'time'),b=field('b','Do|End|До',clock(p.b),'time'),n=field('note','Opis|Note|Опис',p.note);
+ function get(){
+ const x={day:d.value,a:minutes(a.id),b:minutes(b.id),note:n.value};check(validDate(x.day)&&x.a!==x.b&&a.value&&b.value);
+ const [s,e]=range(x);check(!w.plans.some((q,j)=>{const [l,r]=range(q);return i!==j&&l<e&&r>s}));return x
+ }
+ action('Zapisz plan|Save plan|Зберегти план',()=>{const x=get();update('plans',i,x,x.day)});
+ if(i>=0)action('Wpisz faktyczne godziny|Log actual hours|Записати фактичні години',()=>{const x=get();dlg.close();openEdit();$('date').value=x.day;$('start').value=clock(x.a);$('end').value=clock(x.b);setRate();preview()},'actual30','soft30');
+ remove('plans',i)
+}
+function rows(z){
+ return [
+ ['Podstawa|Base|База',z.base],['Nadgodziny|Overtime|Понаднормові',duration(z.ot)],['Godziny nocne|Night hours|Нічні години',duration(z.night)],
+ ['Dodatek za nadgodziny|Overtime premium|Доплата за понаднормові',z.overtimePay],['Dodatek nocny|Night premium|Нічна доплата',z.nightPay],['Premie i dodatki|Bonuses and extras|Премії й доплати',z.premium],['Zlecenia i prowizje|Jobs and commissions|Замовлення й комісії',z.commission],['Potrącenia|Deductions|Утримання',-z.minus],['Korekta|Adjustment|Корекція',z.correct],
+ ['Netto bez napiwków|Net excluding tips|Нетто без чайових',z.net,1],['Zaliczki|Advances|Аванси',-z.advance],['Wypłacono osobno|Paid separately|Виплачено окремо',-z.separate],['Oczekiwany przelew|Expected transfer|Очікуваний переказ',z.due],['Otrzymane przelewy|Transfers received|Отримані перекази',z.paid],
+ [z.balance<0?'Nadwyżka|Overpayment|Переплата':'Pozostało do wypłaty|Outstanding|Залишок',Math.abs(z.balance),1],['Napiwki osobno|Tips separately|Чайові окремо',z.tips],['Zarobek z napiwkami|Earnings with tips|Разом з чайовими',z.net+z.tips]
+ ].map(([s,v,strong])=>[T(s),typeof v==='string'?v:money(v||0),strong])
+}
+function report(parent=null){
+ screen('report',parent);const back=()=>report(parent);nav(back);const z=summary();
+ const top=el('div','money30');top.append(el('span','',work().name+' · '+duration(z.minutes)),el('strong','',(z.estimated?'≈ ':'')+money(z.net)),el('span','',T('Netto bez napiwków|Net excluding tips|Нетто без чайових')));body.append(top);
+ if(z.fixed)note('Podstawa ze stałej pensji kierowcy.|Base from fixed driver salary.|База з окладу водія.');
+ for(const [k,v,strong] of rows(z))pair(k,v,strong?'strong30':'');
+ if(on('paid'))choose('paid',()=>item('paid',-1,back));
+ choose('list',()=>entries(back),String(z.items.length));
+ if(on('pdf'))choose('pdf',()=>pdf(z));
+ if(on('plan'))choose('plan',()=>plan(back),T('Prognoza|Forecast|Прогноз')+' · '+money(forecast().net));
+ if(on('history'))choose('history',history);
+ if(z.estimated){group('Kwoty z przeliczenia brutto|Gross conversion|Перерахунок брутто');breakdown(z.tax);note('Kwoty netto podane ręcznie pozostają bez zmian. Przy mieszanych stawkach szacujemy brutto podstawy. Podatek według ostatnich warunków miesiąca.|Manual net amounts stay fixed. For mixed rates we estimate gross base. Last monthly terms apply.|Введені нетто зберігаються. Для змішаних ставок оцінюємо базу брутто за останніми умовами місяця.');disclaimer()}
+ group('Szczegóły|Details|Деталі');itemRows(z,back)
+}
+function history(){
+ screen('history',home);const w=work();
+ const keys=new Set([M(),...book().partsByMonth.keys(),...w.items.map(x=>x.month),...w.terms.map(t=>t.day.slice(0,7)),...Object.keys(state.look.driver15?.salaries||{})]);
+ const min=[...keys].sort()[0];
+ for(let k=day().slice(0,7),i=0;i<120&&k>=min;i++,k=move(k+'-01',-1).slice(0,7))keys.add(k);
+ for(const k of [...keys].sort().reverse()){
+ const z=summary(k);if(!z.net&&!z.paid&&!z.advance&&!z.items.length&&k!==M())continue;
+ bullet('history',monthLabel(k)+' · '+money(z.net),()=>{selected=k+'-01';render();report(history)},T('Przelew|Transfer|Переказ')+' '+money(z.paid)+' · '+(z.balance===0?T('Rozliczono|Settled|Розраховано'):T('Różnica|Difference|Різниця')+' '+money(z.balance)))
+ }
+}
+function pdf(z){
+ if(masked)return;
+ const lines=[[work().name,monthLabel(z.k),1],[T('Czas pracy|Hours|Години'),duration(z.minutes)],...rows(z),[name('list'),'',1]];
+ for(const x of z.items){
+ const text=x.day+'  '+titleOf(x)+(x.settled.includes(z.k)?' ✓':'')+' '+x.note;
+ lines.push([text.slice(0,55),money(x.amount)+(x.gross?' brutto':' netto')]);
+ for(let j=55;j<text.length;j+=55)lines.push([text.slice(j,j+55),''])
+ }
+ lines.push([T('Zmiany|Shifts|Зміни'),'',1]);
+ for(const x of z.pieces)lines.push([x.d+'    '+clock(x.a)+' – '+clock(x.b)+'    '+duration(x.n),money(x.value)+(x.gross?' brutto':' netto')]);
+ if(z.estimated)lines.push([T('Szacunek PL 2026|Polish estimate 2026|Оцінка PL 2026'),'',1]);
+ const pages=[];
+ for(let pos=0;pos<lines.length;pos+=31){
+ const c=el('canvas');c.width=1240;c.height=1754;const g=c.getContext('2d');
+ g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='#2e163c';g.fillRect(0,0,1240,148);g.fillStyle='#ffc197';g.font='bold 54px sans-serif';g.fillText('Fajranto',66,94);
+ g.textAlign='right';g.font='30px sans-serif';g.fillStyle='white';g.fillText(name('report')+'  /  '+z.k,1170,94);
+ lines.slice(pos,pos+31).forEach(([l,r,b],i)=>{
+ const y=188+48*i;
+ g.fillStyle=b?'#ffe9df':i%2?'#f7f5fa':'#fff';g.fillRect(52,y-31,1136,47);
+ g.fillStyle='#271836';g.font=(b?'bold ':'')+'25px sans-serif';g.textAlign='left';g.fillText(l,68,y,763);g.textAlign='right';g.fillText(r,1170,y,320)
+ });
+ g.fillStyle='#696177';g.font='23px sans-serif';g.fillText((pages.length+1)+' / '+Math.ceil(lines.length/31),1170,1710);
+ pages.push(Uint8Array.from(atob(c.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0)))
+ }
+ const chunks=[],offsets=[0];let size=0;
+ const write=x=>{const b=typeof x==='string'?new TextEncoder().encode(x):x;chunks.push(b);size+=b.length};
+ const obj=(n,t)=>{offsets[n]=size;write(n+' 0 obj\n'+t+'\n')};
+ write('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>\nendobj');
+ obj(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>\nendobj');
+ pages.forEach((b,i)=>{
+ const n=3+i*3,stream='q 595 0 0 842 0 0 cm /A Do Q\n';
+ obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /A '+(n+1)+' 0 R >> >> /Contents '+(n+2)+' 0 R >>\nendobj');
+ obj(n+1,'<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+b.length+' >>\nstream');write(b);write('\nendstream\nendobj\n');
+ obj(n+2,'<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream\nendobj')
+ });
+ const xref=size;write('xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+ const a=el('a');a.download='Fajranto-'+z.k+'.pdf';a.href=URL.createObjectURL(new Blob(chunks,{type:'application/pdf'}));document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function setRate(){
+ const t=P.term(work(),$('date').value);
+ if(!editing)$('rate').value=t?.mode==='hour'?t.rate/100:state.rate/100
+}
+function dayValue(d){
+ const z=summary(d.slice(0,7)),a=z.pieces.filter(p=>p.d===d);
+ if(z.fixed||!a.length||a.some(p=>p.mode==='fixed'||p.mode==='sales')||a.some(p=>p.gross!==a[0].gross))return '›';
+ return money(a.reduce((n,p)=>n+p.value,0))+(a[0].gross?' brutto':'')
+}
+function adjust(){
+ const t=P.term(work(),$('date').value)||P.defaults;
+ const hide=t.mode!=='hour'||Driver15.fixedDay($('date').value);
+ $('rate').closest('label').hidden=!!hide;$('rate').disabled=!!hide;
+ $('rate').closest('label').firstChild.textContent=T('Stawka|Rate|Ставка')+(t.gross?' brutto':' netto')+' (zł/h)';
+ return hide
+}
+function calcLabel(r){
+ const x=P.term(work(),r.day);if(!x||Driver15.fixedDay(r.day))return;
+ $('calc').textContent=duration((r.b-r.a+1440)%1440)+' · '+modes[x.mode]+(x.mode==='hour'?' · '+money(Math.round(r.rate*((r.b-r.a+1440)%1440)/60)):'')+(x.gross?' brutto':' netto')
+}
+function guard(fn){
+ if(masked){alert(T('Odkryj kwoty ikoną oka.|Show amounts with the eye icon.|Відкрийте суми значком ока.'));return}
+ fn()
+}
+const hub=btn(name('config'),()=>guard(()=>{$('prefs').close();home()}),'paySettings30','primary');
+$('personal').after(hub);
+$('add').onclick=()=>masked?openEdit():quick();
+$('date').addEventListener('input',setRate);
+const hero=$('hero');hero.tabIndex=0;hero.setAttribute('role','button');hero.setAttribute('aria-label',name('report'));
+hero.onclick=()=>guard(()=>report());hero.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hero.click()}};
+const strip=el('div');strip.id='payNav30';$('calendar26').querySelector('nav').after(strip);
+function refresh(){
+ const z=summary(),w=work();$('total').textContent=(z.estimated?'≈ ':'')+money(z.net);
+ if(w.terms.length||z.items.length||z.fixed)hero.querySelector('small').textContent=T('NETTO BEZ NAPIWKÓW|NET EXCL. TIPS|НЕТТО БЕЗ ЧАЙОВИХ')+'  ›';
+ strip.replaceChildren();if(w.others.length)strip.append(btn(w.name,()=>guard(jobs),'switchJob30'));
+ if(on('plan')&&w.plans.length){
+ const plans=w.plans.filter(x=>x.day.startsWith(M()));
+ for(const x of plans){const cell=$('grid').querySelectorAll('button')[+x.day.slice(8)-1];if(cell){cell.classList.add('planned30');cell.title=name('plan')}}
+ strip.append(btn(name('plan')+' · '+plans.length,()=>guard(()=>plan(home)),'planShort30'))
+ }
+ strip.hidden=!strip.children.length;
+ if(state.look.work30){
+ const lines=$('items').querySelectorAll('button.item'),pieces=z.pieces.filter(x=>x.d===selected);
+ pieces.forEach((p,i)=>{
+ if(!lines[i])return;
+ lines[i].replaceChildren(el('b','',clock(p.a)+' – '+clock(p.b)+' · '+duration(p.n)),el('span','',(p.value?money(p.value)+(p.gross?' brutto':' netto')+' · ':'')+labels.tips+' '+money(p.tip)));
+ });
+ const separate=pieces.some(p=>p.gross)&&pieces.some(p=>!p.gross);
+ $('dailyPay').hidden=separate||pieces.length<2||z.fixed>0;
+ if(!$('dailyPay').hidden)$('dailyPay').textContent=money(pieces.reduce((a,p)=>a+p.value,0))+(pieces[0].gross?' brutto':' netto')+' · '+labels.tips+' '+money(pieces.reduce((a,p)=>a+p.tip,0))
+ }
+}
+function stats(map){
+ if(!state.look.work30&&!state.look.driver15?.on)return;
+ const w=work(),keys=[...map.keys(),...w.terms.map(x=>x.day.slice(0,7)),...w.items.map(x=>x.month),...Object.keys(state.look.driver15?.salaries||{}),M(),day().slice(0,7)];
+ const lo=keys.sort()[0],hi=keys.at(-1);
+ const ks=new Set(keys);
+ for(let k=hi,i=0;k>=lo&&i<120;i++,k=move(k+'-01',-1).slice(0,7))ks.add(k);
+ for(const k of ks){const z=summary(k);if(z.net||map.has(k)||z.items.length)map.set(k,{pay:z.net,n:z.minutes,tips:z.tips,days:z.days})}
+}
+function math(){if(on('tax'))$('math3').prepend(btn(name('tax'),()=>guard(()=>calculator(null)),'taxShortcut30','primary'))}
+return {summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+})();

@@ -1,5 +1,12 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.3.0 Beta',added:[
+loc312('W ustawieniach znajdziesz „Praca i wynagrodzenie”, osobne miejsca pracy i historię stawek.','Work and pay, separate workplaces and rate history in settings.','Робота й зарплата, місця роботи та історія ставок у налаштуваннях.'),
+loc312('Dotknij wypłaty, aby porównać przelewy z rozliczeniem i pobrać PDF.','Tap pay to check transfers and download a PDF.','Торкніться суми для перевірки переказів і завантаження PDF.'),
+loc312('Grafik, prognoza, automatyczne dodatki nocne i nadgodziny.','Schedule, forecast, night and overtime pay.','Графік, прогноз, нічні й понаднормові доплати.'),
+loc312('Kalkulator netto i brutto z szacunkami dla Polski na 2026 rok.','Net and gross estimates for Poland in 2026.','Оцінки нетто й брутто для Польщі у 2026 році.')],
+changed:[loc312('Fajrant! otwiera menu godzin, premii, potrąceń, zaliczek i innych wpisów.','Fajrant! opens a menu for hours, bonuses, deductions, advances and more.','Меню годин, премій, утримань та авансів відкривається центральною кнопкою.')]},
+
 {version:'0.2.2 Beta',added:[
 loc312('W czwartym kroku kreatora wybierzesz tematy powiadomień, godziny i dni tygodnia.','Choose notification topics, times and weekdays in step four.','На четвертому кроці виберіть теми, час і дні сповіщень.'),
 loc312('W trybie kierowcy ustawisz też przypomnienia o przebiegu i zleceniach.','Driver mode adds mileage and job reminders.','У режимі водія можна налаштувати нагадування про пробіг і замовлення.')],

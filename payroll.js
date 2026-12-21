@@ -1,0 +1,113 @@
+'use strict';
+const Payroll=(()=>{
+const round=Math.round,mo=d=>d.slice(0,7),monthOK=k=>validDate(k+'-01'),same=(d,k)=>mo(d)===k;
+const defaults={mode:'hour',rate:0,gross:false,contract:'job',student:false,young:false,ppk:false,sick:false,pit:300,ot:0,mult:150,night:0,start:1320,end:360,norm:160,pct:0};
+const blank=name=>({name,terms:[],items:[],plans:[],hidden:[],others:[]});
+const term=(w,d)=>w.terms.filter(t=>t.day<=d).sort((a,b)=>b.day.localeCompare(a.day))[0];
+function valid(w,child=false){
+ const num=n=>integer(n,999999999),str=s=>typeof s==='string'&&s.length<=200;
+ return w&&str(w.name)&&['terms','items','plans','hidden','others'].every(k=>Array.isArray(w[k])&&w[k].length<=50000)
+ &&w.hidden.every(str)&&new Set(w.terms.map(x=>x.day)).size===w.terms.length&&w.terms.every(t=>validDate(t.day)&&['hour','fixed','day','piece','sales'].includes(t.mode)&&['job','civil','task'].includes(t.contract)&&num(t.rate)&&(t.mode!=='hour'||t.rate<=9999999)&&['student','young','ppk','sick','gross'].every(k=>typeof t[k]==='boolean')&&integer(t.ot,1440)&&integer(t.mult,1000)&&t.mult>=100&&num(t.night)&&integer(t.start,1439)&&integer(t.end,1439)&&integer(t.norm,744)&&t.norm>0&&integer(t.pct,10000)&&[0,100,150,300].includes(t.pit))
+ &&w.items.every(x=>['bonus','minus','advance','paid','piece','sales','correct'].includes(x.kind)&&num(x.amount)&&validDate(x.day)&&monthOK(x.month)&&(!x.until||monthOK(x.until))&&str(x.note)&&integer(x.type,20)&&['gross','negative','repeat'].every(k=>typeof x[k]==='boolean')&&Array.isArray(x.settled)&&x.settled.every(monthOK))
+ &&w.plans.every(x=>validDate(x.day)&&integer(x.a,1439)&&integer(x.b,1439)&&x.a!==x.b&&str(x.note))
+ &&(!child||!w.others.length)&&w.others.every(o=>valid(o.w,true)&&num(o.rate)&&Array.isArray(o.rows)&&o.rows.every(r=>validDate(r.day)&&integer(r.a,1439)&&integer(r.b,1439)&&r.a!==r.b&&num(r.rate)&&num(r.tip)&&integer(r.id,Number.MAX_SAFE_INTEGER)))
+}
+// Amounts in grosze. Polish monthly estimate using 2026 parameters.
+function tax(g,t,prior={}){
+ const civil=t.contract==='civil',task=t.contract==='task',insured=!(task||civil&&t.student);
+ const cap=Math.min(g,Math.max(0,28260000-(prior.z||0)));
+ const zus=insured?round(cap*.0976)+round(cap*.015)+(civil&&!t.sick?0:round(g*.0245)):0;
+ const health=insured?round((g-zus)*.09):0,ppk=insured&&t.ppk?round(g*.02):0,employer=insured&&t.ppk?round(g*.015):0;
+ const exempt=!task&&t.young?Math.min(g+employer,Math.max(0,8552800-(prior.free||0))):0;
+ const income=Math.max(0,g+employer-exempt-round(zus*(g?Math.max(0,g-exempt)/g:0)));
+ const base=Math.max(0,round((income-(civil||task?round(income*.2):25000))/100));
+ const low=Math.min(base,Math.max(0,120000-(prior.base||0)));
+ const pit=100*Math.max(0,round((low*12+(base-low)*32)/100-t.pit));
+ return {gross:g,zus,health,ppk,pit,net:g-zus-health-ppk-pit,base,free:exempt,z:insured?cap:0}
+}
+function inverse(n,t,prior){
+ if(!n)return tax(0,t,prior);
+ let a=0,b=n*4+10000;
+ while(b-a>1){const mid=Math.floor((b+a)/2);if(tax(mid,t,prior).net<n)a=mid;else b=mid}
+ let best=tax(b,t,prior);
+ for(let i=-6;i<=6;i++){const r=tax(Math.max(0,b+i),t,prior);if(Math.abs(r.net-n)<Math.abs(best.net-n))best=r}
+ return best
+}
+function entries(w,k){return w.items.filter(x=>x.month===k||x.repeat&&x.month<k&&(!x.until||x.until>=k))}
+const overlap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+function prep(rows,w){
+ const months=new Map();
+ for(const r of rows)for(const p of parts(r)){
+ const k=mo(p.d);if(!months.has(k))months.set(k,[]);months.get(k).push(p)
+ }
+ for(const v of months.values())v.sort((a,b)=>a.d.localeCompare(b.d)||a.a-b.a);
+ return months
+}
+function calc(k,w,list,driver,prior={}){
+ const fixed=driver?.on?Driver15.salary(driver,k):0;
+ const z={k,minutes:0,tips:0,ot:0,night:0,days:new Set(),base:0,overtimePay:0,nightPay:0,extra:0,premium:0,commission:0,minus:0,advance:0,paid:0,correct:0,separate:0,items:entries(w,k),pieces:[],fixed,byDay:{}};
+ const t=term(w,k+'-31')||defaults,first=term(w,k+'-01')||defaults;
+ const sums={base:[0,0],overtimePay:[0,0],nightPay:[0,0],premium:[0,0],commission:[0,0]};
+ const add=(key,value,gross=false)=>{sums[key][gross?1:0]+=value};
+ if(fixed)add('base',fixed);
+ else if(['fixed','sales'].includes(first.mode))add('base',first.rate,first.gross);
+ let last='',worked=0;
+ for(const p of list){
+ const s=term(w,p.d)||defaults,h=s.mode==='hour'?p.r.rate:s.mode==='day'?s.rate/8:['fixed','sales'].includes(s.mode)?s.rate/s.norm:0;
+ if(p.d!==last){last=p.d;worked=0}
+ const ot=s.ot?Math.max(0,worked+p.n-Math.max(worked,s.ot)):0;
+ const night=s.night?(s.start<s.end?overlap(p.a,p.b,s.start,s.end):overlap(p.a,p.b,s.start,1440)+overlap(p.a,p.b,0,s.end)):0;
+ const base=fixed?0:s.mode==='hour'?p.pay:s.mode==='day'&&!worked?s.rate:0;
+ const overtimePay=round(ot*(fixed?fixed/s.norm:h)*(s.mult/100-(s.mode==="hour"&&!fixed?1:0))/60),nightPay=round(night*s.night/60),extra=overtimePay+nightPay;
+ add('base',base,s.gross);add('overtimePay',overtimePay,!fixed&&s.gross);add('nightPay',nightPay,s.gross);
+ z.minutes+=p.n;z.tips+=p.tip;z.days.add(p.d);z.ot+=ot;z.night+=night;
+ z.pieces.push({...p,value:base+extra,gross:s.gross,mode:s.mode,ot,night});
+ worked+=p.n
+ }
+ let paidGross=0;
+ for(const x of z.items){
+ if(['bonus','piece','sales'].includes(x.kind)){
+ add(x.kind==='bonus'?'premium':'commission',x.amount,x.gross);
+ if(x.settled.includes(k)){if(x.gross)paidGross+=x.amount;else z.separate+=x.amount}
+ }else z[x.kind]+=x.amount*(x.negative?-1:1)
+ }
+ const gross=Object.values(sums).reduce((n,v)=>n+v[1],0),netBase=sums.base[0];
+ const anchor=gross&&netBase?inverse(netBase,t,prior).gross:0;
+ let g=anchor,prev=tax(g,t,prior);
+ for(const key of Object.keys(sums)){
+ const [n,b]=sums[key];g+=b;const next=tax(g,t,prior);
+ z[key]=n+next.net-prev.net;prev=next
+ }
+ z.extra=z.overtimePay+z.nightPay;z.tax=prev;z.separate+=prev.net-tax(g-paidGross,t,prior).net;
+ z.net=z.base+z.extra+z.premium+z.commission+z.correct-z.minus;
+ z.due=z.net-z.advance-z.separate;z.balance=z.due-z.paid;
+ z.estimated=!!gross;
+ return z
+}
+function book(w,rows,driver){
+ const partsByMonth=prep(rows,w),cache=new Map();
+ function get(k){
+ if(!cache.has(k)){
+ const prior={base:0,z:0,free:0};
+ for(let i=1;i<=Number(k.slice(5));i++){
+ const m=k.slice(0,5)+pad(i);
+ if(!cache.has(m))cache.set(m,calc(m,w,partsByMonth.get(m)||[],driver,prior));
+ const y=cache.get(m).tax;prior.base+=y.base;prior.z+=y.z;prior.free+=y.free
+ }
+ }
+ return cache.get(k)
+ }
+ return {get,partsByMonth}
+}
+function forecast(w,rows,driver,k){
+ const ranges=rows.map(range);
+ const future=[];
+ for(const p of w.plans){
+ const [a,b]=range(p);
+ if(ranges.some(([c,d])=>a<d&&b>c))continue;
+ future.push({...p,rate:term(w,p.day)?.rate??state.rate,tip:0})
+ }
+ return book(w,rows.concat(future),driver).get(k)
+}
+return {book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+})();
