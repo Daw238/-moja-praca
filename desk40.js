@@ -21,7 +21,8 @@ const profiles=[
  ['Etat|Employee|Працівник','summary cal plan leave bonus ot payday balance','shift plan absence bonus minus paid report','pay minutes count stats goals math','fixed'],
  ['Kierowca|Driver|Водій','summary cal driver km jobs perkm perhour','shift driver absence plan paid report','pay minutes count stats math','fixed'],
  ['Sprzedaż|Sales|Продажі','summary cal sales bonus goal balance','shift sales bonus advance paid report','pay minutes count stats goals math','sales'],
- ['Własny|Custom|Власний']
+ ['Własny|Custom|Власний'],
+ ['🍕 Dostawca jedzenia|🍕 Food delivery|🍕 Доставка їжі','summary cal latest goal','shift bonus absence plan report','pay minutes count tips stats goals math','hour']
 ];
 const driverKeys=groups[4][1],statsKeys=groups[3][1],badgeKeys=groups[5][1],isDriver=k=>driverKeys.includes(k);
 const own=(o,k)=>Object.hasOwn(o,k);
@@ -41,6 +42,7 @@ function start(u){
 }
 function preset(a,n){
  a.profile=n;if(n===5)return;
+ if(n===6||a.w.delivery50)a.w.delivery50={...Delivery50.defaults(),...a.w.delivery50,on:n===6};
  const [,show,q,b,mode]=profiles[n],v=a.v;
  v.on=show.split(' ');if(n!==3&&!state.look.driver15?.on)v.on.push('driver');
  v.custom=false;v.order=[...new Set([...v.on,...ids])];v.sizes={};v.fold=[];v.hide=false;
@@ -65,6 +67,7 @@ function driverPay(a,l){
 function patch(a,l){
  if(stamp()!==a.rev){alert(T('Dane się zmieniły. Otwórz ponownie.|Data changed. Reopen setup.|Дані змінилися. Відкрийте знову.'));return false}
  if(!integer(a.u.day,31)||!a.u.day){alert(T('Wybierz dzień wypłaty od 1 do 31.|Choose payday 1–31.|Оберіть день виплати 1–31.'));return false}
+ if(a.w.delivery50&&!Delivery50.valid(a.w.delivery50)){alert(T('Sprawdź stawki dostaw.|Check delivery rates.|Перевірте ставки доставки.'));return false}
  sync(a);
  if(a.dirty){
  const x=a.terms;
@@ -72,7 +75,7 @@ function patch(a,l){
  if((state.look.driver15?.on&&Driver15.salary(state.look.driver15,x.day)||a.w.terms.some(t=>t.day===x.day)||state.rows.some(r=>r.day>=x.day))&&!confirm(T('Zmienić zasady od |Change terms from |Змінити умови з ')+x.day+'?'))return false;
  a.w.terms=a.w.terms.filter(t=>t.day!==x.day).concat(x).sort((a,b)=>a.day.localeCompare(b.day))
  }
- l.ui=a.u;if(l.work30||a.w.terms.length||a.w.hidden.length)l.work30=a.w;return true
+ l.ui=a.u;if(a.w.delivery50||l.work30||a.w.terms.length||a.w.hidden.length)l.work30=a.w;return true
 }
 function values(){
  const z=W.summary(),w=W.work(),m=period3(),now=iso(new Date()),d=state.look.driver15,s=d?.on?Driver15.totals(d,m):{},r={},amt=money;
@@ -185,13 +188,14 @@ function summary(a,parent){
  const chip=E('span','',symbol(k)+' '+names[k]);
  if(k==='summary'){const parts=metrics.filter(m=>a.u.on.includes(m)).map(m=>({pay:'1 280 zł',minutes:'40 h',count:'5 ×',tips:'+ 30 zł'})[m]);chip.append(E('small','',parts.join('   ·   ')))}chip.dataset.s=size(a.v,k);parent.append(chip)
  }
+ if(a.w.delivery50?.on)parent.append(E('span','',Delivery50.title));
  if(!parent.children.length)parent.textContent=T('Wybierz kafelki|Pick cards|Виберіть картки')
 }
 function presets40(a,box,update){
  const list=E('div','profiles40');
  profiles.forEach(([s,v],i)=>{
  const b=B('',()=>{preset(a,i);update()},'profile40_'+i);
- b.append(E('b','',T(s)),E('small','',v?v.split(' ').slice(1,4).map(k=>names[k]).join(' · '):T('Wybierz samodzielnie|Choose yourself|Виберіть самі')));
+ b.append(E('b','',T(s)),E('small','',i===6?T('Wyjazdy · zamówienia · napiwki|Trips · orders · tips|Виїзди · замовлення · чайові'):v?v.split(' ').slice(1,4).map(k=>names[k]).join(' · '):T('Wybierz samodzielnie|Choose yourself|Виберіть самі')));
  b.setAttribute('aria-pressed',a.profile===i);list.append(b)
  });box.append(list)
 }
@@ -206,6 +210,7 @@ function quick(a,box,update){
  }
 }
 function home(a,box,update){
+ check(box,Delivery50.title,!!a.w.delivery50?.on,on=>{a.w.delivery50={...Delivery50.defaults(),...a.w.delivery50,on};update()},'foodToggle50');
  for(const [i,[title,ks]] of groups.entries()){
  if(i===4&&!a.driver){
  const ask=section(box,title);ask.append(E('p','hint40',T('Włącz tryb kierowcy w ustawieniach lub w pierwszym kroku kreatora.|Enable driver mode in Settings or setup step one.|Увімкніть режим водія у налаштуваннях або на першому кроці.')));continue
@@ -274,6 +279,7 @@ function reorder(a,box,update){
  draw()
 }
 function terms(a,box){
+ if(a.w.delivery50?.on)Delivery50.options(box,a.w.delivery50);
  if(masked){box.append(E('p','hint40',T('Kwoty są ukryte. Aby zmienić stawkę, pokaż kwoty ikoną oka i wróć do kreatora.|Amounts are hidden. Use the eye icon before editing pay.|Суми приховані. Відкрийте їх значком ока.')));return}
 
  const x=a.terms;

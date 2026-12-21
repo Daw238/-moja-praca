@@ -19,13 +19,15 @@ function validate(x){
  for(const o of l.work30.others)validate({...x,rows:o.rows,rate:o.rate,look:{...l,work30:undefined,driver15:o.driver15,goals:o.goals,marks32:o.marks32,quota32:o.quota32}})
  }
  if(!Driver15.valid(l.driver15)||l.truckPics15&&Object.entries(l.truckPics15).some(([id,img])=>!/^v[0-9]+$/.test(id)||typeof img!=='string'||img.length>2000000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(img))||!B01.valid(l.beta01)||!valid32(l)||x.version!==21||!integer(x.rate,9999999)||!integer(l.art??0,25)||!valid3(l)||!integer(l.crop??50,100)||(l.art===9&&!l.photo)||(l.photo!==undefined&&(typeof l.photo!=='string'||l.photo.length>3000000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(l.photo)))||!integer(l.font??0,15)||!integer(l.theme,4)||!integer(l.pattern,14)||!integer(l.radius,2)||typeof l.color!=='string'||!/^#[0-9a-f]{6}$/i.test(l.color)||!Array.isArray(x.rows)||x.rows.length>100000)throw Error(loc312("Nieprawidłowa kopia v2.1–3.2.","Invalid Fajranto backup.","Неправильна копія Fajranto."));
- const ids=new Set();
+ const ids=new Set(),used50=new Map();
  for(const r of x.rows){
  if(!validDate(r.day)||!integer(r.a,1439)||!integer(r.b,1439)||r.a===r.b||!integer(r.rate,9999999)||!integer(r.tip,9999999)||!integer(r.id,Number.MAX_SAFE_INTEGER)||ids.has(r.id)||!validDate(move(r.day,Number(r.b<r.a))))throw Error(loc312("Niepoprawna data, godziny lub kwota.","Invalid date, time or amount.","Неправильна дата, час або сума."));
+ if(r.only50!==undefined&&(r.only50!==true||r.a!==0))throw Error('Duration');
+ for(const p of parts(r)){const n=(used50.get(p.d)||0)+p.n;if(n>1440)throw Error(loc312('Ponad 24 h w jednym dniu.','Over 24 h in one day.','Понад 24 год за день.'));used50.set(p.d,n)}
  ids.add(r.id);
  }
  let last=-Infinity;
- for(const [a,b] of x.rows.map(range).sort((a,b)=>a[0]-b[0])){
+ for(const [a,b] of x.rows.filter(r=>!r.only50).map(range).sort((a,b)=>a[0]-b[0])){
  if(a<last)throw Error(loc312("Godziny nakładają się na inną zmianę.","This shift overlaps another shift.","Ця зміна перетинається з іншою."));
  last=b;
  }
@@ -69,7 +71,7 @@ function render(){
  for(const p of state.rows.flatMap(parts))if(p.d.startsWith(base)){
  (days[p.d]??=[]).push(p);mins+=p.n;pay+=p.pay;tips+=p.tip;
  }
- pay=Work30.summary().net;$('total').textContent=money(pay);
+ tips=Work30.summary().tips;pay=Work30.summary().net;$('total').textContent=money(pay);
  $('metrics').innerHTML=loc312("Czas pracy|Dni pracy|Napiwki","Hours|Days worked|Tips","Час|Робочі дні|Чайові").split('|').map((t,i)=>'<div>'+t+'<b>'+[duration(mins),Object.keys(days).length,money(tips)][i]+'</b></div>').join('');
  const g=$('grid');g.innerHTML=loc312("Pn Wt Śr Cz Pt So Nd","Mo Tu We Th Fr Sa Su","Пн Вт Ср Чт Пт Сб Нд").split(' ').map(t=>'<span>'+t+'</span>').join('');
  for(let i=1;i<=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();i++){
@@ -90,11 +92,11 @@ function render(){
  $('items').innerHTML=entries.length?'':loc312("<p>Brak zmian w tym dniu.</p>","<p>No shifts on this day.</p>","<p>Цього дня немає змін.</p>");
  for(const p of entries){
  const b=document.createElement('button');b.className='item';
- b.innerHTML='<div class="row">'+clock(p.a)+' – '+clock(p.b)+'<b>'+money(p.pay)+'</b></div><span>'+money(p.r.rate)+loc312("/h · napiwki ","/h · tips ","/год · чайові ")+money(p.tip)+(p.r.b<p.r.a?loc312(" · zmiana nocna"," · overnight shift"," · нічна зміна"):'')+'</span>';
- if(Driver15.fixedDay(selected))b.innerHTML='<div class="row">'+clock(p.a)+' – '+clock(p.b)+'<b>'+duration(p.n)+'</b></div><span>'+loc312('Napiwki','Tips','Чайові')+' · '+money(p.tip)+'</span>';
+ b.innerHTML='<div class="row">'+(p.r.only50?duration(p.n):clock(p.a)+' – '+clock(p.b))+'<b>'+money(p.pay)+'</b></div><span>'+money(p.r.rate)+loc312("/h · napiwki ","/h · tips ","/год · чайові ")+money(p.tip)+(p.r.b<p.r.a?loc312(" · zmiana nocna"," · overnight shift"," · нічна зміна"):'')+'</span>';
+ if(Driver15.fixedDay(selected))b.innerHTML='<div class="row">'+(p.r.only50?duration(p.n):clock(p.a)+' – '+clock(p.b))+'<b>'+duration(p.n)+'</b></div><span>'+loc312('Napiwki','Tips','Чайові')+' · '+money(p.tip)+'</span>';
  b.onclick=()=>openEdit(p.r);$('items').append(b);
  }
- Work30.refresh();Desk40.paint();
+ Work30.refresh();Desk40.paint();window.Delivery50?.paint();
 }
 function month(n){let d=date(selected.slice(0,8)+'01');d.setMonth(d.getMonth()+n);if(validDate(iso(d))){selected=iso(d);render()}}
 $('prev').onclick=()=>month(-1);$('next').onclick=()=>month(1);
@@ -168,6 +170,7 @@ const amount=id=>{
 const minutes=id=>{let [h,m]=$(id).value.split(':').map(Number);return h*60+m};
 function current(){
  const r={id:editing?.id??Date.now(),day:$('date').value,a:minutes('start'),b:minutes('end'),rate:$('rate').disabled?(editing?.rate??0):amount('rate'),tip:amount('tip')};
+ window.Delivery50?.durationRow(r);
  if(r.a===r.b)throw Error(loc312("Wybierz różne godziny rozpoczęcia i zakończenia.","Choose different start and end times.","Виберіть різний час початку та завершення."));
  validate({...state,rows:[r]});return r;
 }
@@ -185,7 +188,7 @@ function openEdit(r){
  editing=r;$('title').textContent=r?loc312("Edytuj zmianę","Edit shift","Редагувати зміну"):loc312("Nowa zmiana","New shift","Нова зміна");$('remove').hidden=!r;
  $('date').value=r?.day??selected;$('start').value=clock(r?.a??480);$('end').value=clock(r?.b??960);
  $('rate').value=r?r.rate/100:state.rate?state.rate/100:'';$('tip').value=r?r.tip/100:'';
- Work30.setRate();preview();$('edit').showModal();
+ window.Delivery50?.openTime(r);Work30.setRate();preview();$('edit').showModal();
 }
 $('form').oninput=preview;$('add').onclick=()=>openEdit();
 const rest=()=>state.rows.filter(r=>r.id!==editing?.id);

@@ -6,7 +6,7 @@ const blank=name=>({name,terms:[],items:[],plans:[],hidden:[],others:[]});
 const term=(w,d)=>w.terms.filter(t=>t.day<=d).sort((a,b)=>b.day.localeCompare(a.day))[0];
 function valid(w,child=false){
  const num=n=>integer(n,999999999),str=s=>typeof s==='string'&&s.length<=200;
- return w&&str(w.name)&&['terms','items','plans','hidden','others'].every(k=>Array.isArray(w[k])&&w[k].length<=50000)
+ return w&&(!w.delivery50||Delivery50.valid(w.delivery50))&&str(w.name)&&['terms','items','plans','hidden','others'].every(k=>Array.isArray(w[k])&&w[k].length<=50000)
  &&w.hidden.every(str)&&new Set(w.terms.map(x=>x.day)).size===w.terms.length&&w.terms.every(t=>validDate(t.day)&&['hour','fixed','day','piece','sales'].includes(t.mode)&&['job','civil','task'].includes(t.contract)&&num(t.rate)&&(t.mode!=='hour'||t.rate<=9999999)&&['student','young','ppk','sick','gross'].every(k=>typeof t[k]==='boolean')&&integer(t.ot,1440)&&integer(t.mult,1000)&&t.mult>=100&&num(t.night)&&integer(t.start,1439)&&integer(t.end,1439)&&integer(t.norm,744)&&t.norm>0&&integer(t.pct,10000)&&[0,100,150,300].includes(t.pit))
  &&w.items.every(x=>['bonus','minus','advance','paid','piece','sales','correct'].includes(x.kind)&&num(x.amount)&&validDate(x.day)&&monthOK(x.month)&&(!x.until||monthOK(x.until))&&str(x.note)&&integer(x.type,20)&&['gross','negative','repeat'].every(k=>typeof x[k]==='boolean')&&Array.isArray(x.settled)&&x.settled.every(monthOK))
  &&w.plans.every(x=>validDate(x.day)&&integer(x.a,1439)&&integer(x.b,1439)&&x.a!==x.b&&str(x.note))
@@ -56,13 +56,16 @@ function calc(k,w,list,driver,prior={}){
  const s=term(w,p.d)||defaults,h=s.mode==='hour'?p.r.rate:s.mode==='day'?s.rate/8:['fixed','sales'].includes(s.mode)?s.rate/s.norm:0;
  if(p.d!==last){last=p.d;worked=0}
  const ot=s.ot?Math.max(0,worked+p.n-Math.max(worked,s.ot)):0;
- const night=s.night?(s.start<s.end?overlap(p.a,p.b,s.start,s.end):overlap(p.a,p.b,s.start,1440)+overlap(p.a,p.b,0,s.end)):0;
+ const night=s.night&&!p.r.only50?(s.start<s.end?overlap(p.a,p.b,s.start,s.end):overlap(p.a,p.b,s.start,1440)+overlap(p.a,p.b,0,s.end)):0;
  const base=fixed?0:s.mode==='hour'?p.pay:s.mode==='day'&&!worked?s.rate:0;
  const overtimePay=round(ot*(fixed?fixed/s.norm:h)*(s.mult/100-(s.mode==="hour"&&!fixed?1:0))/60),nightPay=round(night*s.night/60),extra=overtimePay+nightPay;
  add('base',base,s.gross);add('overtimePay',overtimePay,!fixed&&s.gross);add('nightPay',nightPay,s.gross);
  z.minutes+=p.n;z.tips+=p.tip;z.days.add(p.d);z.ot+=ot;z.night+=night;
  z.pieces.push({...p,value:base+extra,gross:s.gross,mode:s.mode,ot,night});
  worked+=p.n
+ }
+ if(w.delivery50){
+ const d=Delivery50.month(w.delivery50,k);z.tips+=d.tip;z.deliveryPay=d.pay;add('commission',d.pay)
  }
  let paidGross=0;
  for(const x of z.items){
@@ -101,11 +104,11 @@ function book(w,rows,driver){
  return {get,partsByMonth}
 }
 function forecast(w,rows,driver,k){
- const ranges=rows.map(range);
+ const ranges=rows.filter(r=>!r.only50).map(range),untimed=new Set(rows.filter(r=>r.only50).map(r=>r.day));
  const future=[];
  for(const p of w.plans){
  const [a,b]=range(p);
- if(ranges.some(([c,d])=>a<d&&b>c))continue;
+ if(untimed.has(p.day)||ranges.some(([c,d])=>a<d&&b>c))continue;
  future.push({...p,rate:term(w,p.day)?.rate??state.rate,tip:0})
  }
  return book(w,rows.concat(future),driver).get(k)

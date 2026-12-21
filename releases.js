@@ -1,5 +1,11 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.5.0 Beta',added:[
+loc312('Profil Dostawca jedzenia w kreatorze i zestawach.','Food delivery profile in setup and presets.','Профіль доставки їжі в майстрі та наборах.'),
+loc312('Osobne liczniki wyjazdów, zamówień i napiwków.','Separate trip, order and tip counters.','Окремі лічильники виїздів, замовлень та чайових.'),
+loc312('Historia dostaw, godziny szczytu i rekordy.','Delivery history, peak hours and records.','Історія доставок, години пік і рекорди.'),
+loc312('Wpisz sam czas pracy w każdym profilu.','Log duration only in any profile.','Вводьте тривалість роботи в кожному профілі.')]},
+
 {version:'0.4.3 Beta',added:[loc312('Słońce i księżyc na górnym pasku przełączają jasne i ciemne kafelki.','Use the sun and moon in the top bar to switch card colors.','Сонце й місяць угорі перемикають світлі та темні картки.')],changed:[loc312('Wybrana jasność kafelków zostaje na tym urządzeniu po zmianie motywu.','Card brightness is remembered on this device across themes.','Яскравість карток зберігається на цьому пристрої після зміни теми.')]}, 
 {version:'0.4.2 Beta',changed:[loc312('Kafelki, formularze i dolny pasek dopasowują się do kolorów motywu.','Cards, forms and navigation match your theme.','Картки, форми й навігація відповідають темі.')],fixed:[loc312('Czytelne kwoty w podsumowaniu roku i porównaniu miesięcy.','Improved contrast for yearly totals and comparisons.','Кращий контраст підсумків року й порівнянь.')]}, 
 {version:'0.4.1 Beta',added:[

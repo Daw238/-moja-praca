@@ -243,7 +243,7 @@ function planEdit(i,back){
  const [s,e]=range(x);check(!w.plans.some((q,j)=>{const [l,r]=range(q);return i!==j&&l<e&&r>s}));return x
  }
  action('Zapisz plan|Save plan|Зберегти план',()=>{const x=get();update('plans',i,x,x.day)});
- if(i>=0)action('Wpisz faktyczne godziny|Log actual hours|Записати фактичні години',()=>{const x=get();dlg.close();openEdit();$('date').value=x.day;$('start').value=clock(x.a);$('end').value=clock(x.b);setRate();preview()},'actual30','soft30');
+ if(i>=0)action('Wpisz faktyczne godziny|Log actual hours|Записати фактичні години',()=>{const x=get();dlg.close();openEdit();Delivery50.openTime({});$('date').value=x.day;$('start').value=clock(x.a);$('end').value=clock(x.b);setRate();preview()},'actual30','soft30');
  remove('plans',i)
 }
 function rows(z){
@@ -286,7 +286,7 @@ function pdf(z){
  for(let j=55;j<text.length;j+=55)lines.push([text.slice(j,j+55),''])
  }
  lines.push([T('Zmiany|Shifts|Зміни'),'',1]);
- for(const x of z.pieces)lines.push([x.d+'    '+clock(x.a)+' – '+clock(x.b)+'    '+duration(x.n),money(x.value)+(x.gross?' brutto':' netto')]);
+ for(const x of z.pieces)lines.push([x.d+'    '+(x.r.only50?'':clock(x.a)+' – '+clock(x.b)+'    ')+duration(x.n),money(x.value)+(x.gross?' brutto':' netto')]);
  if(z.estimated)lines.push([T('Szacunek PL 2026|Polish estimate 2026|Оцінка PL 2026'),'',1]);
  const pages=[];
  for(let pos=0;pos<lines.length;pos+=31){
@@ -360,7 +360,7 @@ function refresh(){
  const lines=$('items').querySelectorAll('button.item'),pieces=z.pieces.filter(x=>x.d===selected);
  pieces.forEach((p,i)=>{
  if(!lines[i])return;
- lines[i].replaceChildren(el('b','',clock(p.a)+' – '+clock(p.b)+' · '+duration(p.n)),el('span','',(p.value?money(p.value)+(p.gross?' brutto':' netto')+' · ':'')+labels.tips+' '+money(p.tip)));
+ lines[i].replaceChildren(el('b','',(p.r.only50?'':clock(p.a)+' – '+clock(p.b)+' · ')+duration(p.n)),el('span','',(p.value?money(p.value)+(p.gross?' brutto':' netto')+' · ':'')+labels.tips+' '+money(p.tip)));
  });
  const separate=pieces.some(p=>p.gross)&&pieces.some(p=>!p.gross);
  $('dailyPay').hidden=separate||pieces.length<2||z.fixed>0;
@@ -369,11 +369,11 @@ function refresh(){
 }
 function stats(map){
  if(!state.look.work30&&!state.look.driver15?.on)return;
- const w=work(),keys=[...map.keys(),...w.terms.map(x=>x.day.slice(0,7)),...w.items.map(x=>x.month),...Object.keys(state.look.driver15?.salaries||{}),M(),day().slice(0,7)];
+ const w=work(),keys=[...map.keys(),...Object.keys(w.delivery50?.logs||{}).map(d=>d.slice(0,7)),...w.terms.map(x=>x.day.slice(0,7)),...w.items.map(x=>x.month),...Object.keys(state.look.driver15?.salaries||{}),M(),day().slice(0,7)];
  const lo=keys.sort()[0],hi=keys.at(-1);
  const ks=new Set(keys);
  for(let k=hi,i=0;k>=lo&&i<120;i++,k=move(k+'-01',-1).slice(0,7))ks.add(k);
- for(const k of ks){const z=summary(k);if(z.net||map.has(k)||z.items.length)map.set(k,{pay:z.net,n:z.minutes,tips:z.tips,days:z.days})}
+ for(const k of ks){const z=summary(k);if(z.net||z.tips||map.has(k)||z.items.length)map.set(k,{pay:z.net,n:z.minutes,tips:z.tips,days:z.days})}
 }
 function math(){if(on('tax'))$('math3').prepend(btn(name('tax'),()=>guard(()=>calculator(null)),'taxShortcut30','primary'))}
 function dayMenu(){
@@ -383,9 +383,10 @@ function dayMenu(){
  if(!masked&&on('plan'))choose('plan',()=>planEdit(-1,dayMenu));
  choose('absence',close(()=>openMark()));
  if(!masked&&on('driver')&&state.look.driver15?.on)choose('driver',close(()=>Driver15.edit(selected)));
+ if(work().delivery50?.on&&!masked)bullet('shift',Delivery50.title,close(()=>Delivery50.details()),Delivery50.line());
  const list=days[selected]||[];
  if(list.length)group('Zapisane zmiany|Saved shifts|Збережені зміни');
- for(const p of list)bullet('shift',clock(p.a)+' – '+clock(p.b),close(()=>openEdit(p.r)),duration(p.n))
+ for(const p of list)bullet('shift',p.r.only50?T('Czas pracy|Duration|Тривалість'):clock(p.a)+' – '+clock(p.b),close(()=>openEdit(p.r)),duration(p.n))
 }
 function card40(k){
  guard(()=>{
@@ -393,7 +394,7 @@ function card40(k){
  const back=()=>card40(k);screen(k==='shifts'?'shift':'absence');nav(back);
  if(k==='shifts'){
  choose('shift',()=>{dlg.close();openEdit()});
- for(const p of summary().pieces.slice().reverse())bullet('shift',dateLabel(p.d),()=>{dlg.close();openEdit(p.r)},clock(p.a)+' – '+clock(p.b)+' · '+duration(p.n))
+ for(const p of summary().pieces.slice().reverse())bullet('shift',dateLabel(p.d),()=>{dlg.close();openEdit(p.r)},(p.r.only50?'':clock(p.a)+' – '+clock(p.b)+' · ')+duration(p.n))
  }else{
  const kind={free:1,sick:3,holiday:4}[k];h.textContent=kinds[kind];choose('absence',()=>{dlg.close();openMark()});
  for(const [d,n] of Object.entries(state.look.marks32||{}).sort())if(n===kind&&d.startsWith(M()))bullet('absence',dateLabel(d),()=>{selected=d;dlg.close();render();openMark()})
