@@ -56,7 +56,7 @@ function valid3(l){
  const u=l.ui,g=l.goals;
  const set=(a,allowed)=>Array.isArray(a)&&a.length<=allowed.length&&new Set(a).size===a.length&&a.every(k=>allowed.includes(k));
  return Object.keys(sliders).every(k=>l[k]===undefined||(k==='pan'?integer(l[k],100):integer(l[k],300)&&l[k]>=100))&&
- (u===undefined||(u&&set(u.on,Object.keys(labels))&&set(u.order,order3)&&u.order.length===order3.length&&integer(u.day,31)&&u.day&&typeof u.mask==='boolean'))&&
+ (u===undefined||(u&&Desk40.valid(u.desk40)&&set(u.on,Object.keys(labels))&&set(u.order,order3)&&u.order.length===order3.length&&integer(u.day,31)&&u.day&&typeof u.mask==='boolean'))&&
  (g===undefined||(g&&typeof g==='object'&&!Array.isArray(g)&&Object.entries(g).every(([k,v])=>/^((19|20)\d\d)(-(0[1-9]|1[0-2]))?$/.test(k)&&v&&integer(v.pay,999999999)&&integer(v.n,527040))));
 }
 function saveUI(u,dialog){save({look:{...state.look,ui:u}},dialog)}
@@ -194,10 +194,10 @@ function dashboard(mins,pay,tips){
  if(k==='summary'){cards.append(hero);continue}
  if(k==='calendar'){cards.append(cal);continue}
  if(!active3(k))continue;
- const s=document.createElement('section');s.className='extra3';
+ const s=document.createElement('section');s.className='extra3';s.dataset.key40=k;
  const value=t=>s.innerHTML='<div class="row">'+labels[k]+' <b>'+t+'</b></div>';
  if(k==='goal'||k==='hours'){
- if(!active3('goals'))continue;
+ if(!active3('goals')&&!u.desk40)continue;
  if(!goal?.[k==='goal'?'pay':'n']){
  const button=document.createElement('button');button.className='setGoal3';button.textContent=k==='goal'?loc312("◎  Ustaw cel finansowy","◎  Set a pay goal","◎  Установити фінансову ціль"):loc312("◎  Ustaw cel godzinowy","◎  Set an hours goal","◎  Установити ціль у годинах");button.onclick=()=>switch3('goals');s.append(button);cards.append(s);continue
  }
@@ -217,7 +217,7 @@ function dashboard(mins,pay,tips){
  const dates=Object.keys(days).sort().reverse().slice(0,3);if(!dates.length)continue;
  s.innerHTML=loc312("<b>Ostatnie wpisy</b>","<b>Recent entries</b>","<b>Останні записи</b>");for(const d of dates){
  const btn=document.createElement('button');btn.className='row';btn.innerHTML='<span>'+Number(d.slice(8))+' '+date(d).toLocaleString(loc312("pl","en","uk"),{month:'short'})+' · '+fmt26(days[d].reduce((n,p)=>n+p.n,0),1)+'</span><b>'+Work30.dayValue(d)+'</b>';
- btn.onclick=()=>{selected=d;render();$('day').scrollIntoView({block:'center'})};s.append(btn)
+ btn.onclick=()=>{selected=d;render();Work30.dayMenu()};s.append(btn)
  }}
  if(k==='delta'){
  const prev=map.get(move(key+'-01',-1).slice(0,7));value(prev?(!masked&&pay>prev.pay?'+':'')+money(pay-prev.pay):loc312("Brak danych","No data","Немає даних"))

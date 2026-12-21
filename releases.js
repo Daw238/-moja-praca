@@ -1,5 +1,12 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.4.0 Beta',added:[
+loc312('Sześć układów startowych i podgląd ekranu.','Six starter layouts and a preview.','Шість варіантів і попередній перегляд.'),
+loc312('Kafelki wypłaty, grafiku, kierowcy i osiągnięć.','Pay, schedule, driver and achievement cards.','Картки виплат, графіка, водія та досягнень.'),
+loc312('Przytrzymaj kafelek, aby go dostosować.','Hold a card to customize it.','Утримуйте картку для налаштування.')],
+changed:[loc312('Wybieraj osobno skróty Fajrant! i kafelki główne.','Choose quick actions and home cards separately.','Окремо вибирайте швидкі дії та картки.'),
+loc312('Kreator prowadzi przez sześć kroków.','Setup now has six steps.','Майстер містить шість кроків.')]},
+
 {version:'0.3.2 Beta',added:[
 loc312('Dopasuj kadr osobno dla każdego motywu w wyglądzie lub kreatorze.','Adjust framing per theme in Appearance or the wizard.','Налаштуйте кадр кожної теми в оформленні або майстрі.'),
 loc312('Tapetę możesz powiększyć i przesunąć niezależnie od ilustracji.','Zoom and move the wallpaper separately.','Масштабуйте та переміщуйте шпалери окремо.')],

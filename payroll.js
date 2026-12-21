@@ -81,6 +81,7 @@ function calc(k,w,list,driver,prior={}){
  z.extra=z.overtimePay+z.nightPay;z.tax=prev;z.separate+=prev.net-tax(g-paidGross,t,prior).net;
  z.net=z.base+z.extra+z.premium+z.commission+z.correct-z.minus;
  z.due=z.net-z.advance-z.separate;z.balance=z.due-z.paid;
+ z.gross40=Object.values(sums).every(([n])=>!n)?gross:undefined;
  z.estimated=!!gross;
  return z
 }
