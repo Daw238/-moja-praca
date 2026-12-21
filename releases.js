@@ -1,5 +1,6 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.5.1 Beta',added:[loc312('Poziom wkurwienia w sekcji Inne. Wybierz szybę, szybkowar albo ostatni nerw.','Rage meter under Other. Choose glass, cooker or last nerve.','Рівень злості в розділі Інше. Оберіть скло, скороварку чи останній нерв.'),loc312('100 kliknięć do pełna. Historia zostaje na tym urządzeniu.','100 taps to fill. History stays on this device.','100 натискань до максимуму. Історія залишається на цьому пристрої.')]}, 
 {version:'0.5.0 Beta',added:[
 loc312('Profil Dostawca jedzenia w kreatorze i zestawach.','Food delivery profile in setup and presets.','Профіль доставки їжі в майстрі та наборах.'),
 loc312('Osobne liczniki wyjazdów, zamówień i napiwków.','Separate trip, order and tip counters.','Окремі лічильники виїздів, замовлень та чайових.'),
