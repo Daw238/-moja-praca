@@ -182,22 +182,24 @@ ask.append(info,enable,later,remind);$('newsTitle').after(ask);
 function showOffer(){ask.hidden=$('latestLabel').hidden||get('asked')==='1'||!!get('alerts');updateOffer()}
 new MutationObserver(showOffer).observe(newsDialog,{attributes:true,attributeFilter:['open']});
 $('newsOk').addEventListener('click',()=>put('asked','1'));
-const flags=node('div','flags01'),badges615=node('details');badges615.id='awards615';
+const flags=node('div','flags01'),levelFlags617=node('div','flags01'),badges615=node('details');badges615.id='awards615';
  badges615.append(node('summary','',T('Osiągnięcia','Achievements','Досягнення')),flags);$('tools').append(badges615);
 function controls(){
- flags.replaceChildren();
- function toggle(k,title,on,change){
- const lab=node('label','check01'),box=node('input');box.type='checkbox';box.checked=on;box.id='opt01'+k;box.onchange=()=>{change(box.checked);badge()};lab.append(box,node('span','',title));flags.append(lab)
+ flags.replaceChildren();levelFlags617.replaceChildren();
+ function toggle(container,k,title,on,change){
+ const lab=node('label','check01'),box=node('input');box.type='checkbox';box.checked=on;box.id='opt01'+k;box.onchange=()=>{change(box.checked);badge()};lab.append(box,node('span','',title));container.append(lab)
  }
- toggle('alerts',T('Powiadomienia o osiągnięciach','Achievement alerts','Сповіщення про досягнення'),get('alerts')!=='no',v=>{if(v)requestAlerts();else{queue=[];put('alerts','no')}});
+ toggle(flags,'alerts',T('Powiadomienia o osiągnięciach','Achievement alerts','Сповіщення про досягнення'),get('alerts')!=='no',v=>{if(v)requestAlerts();else{queue=[];put('alerts','no')}});
  if(get('alerts')==='yes'&&globalThis.Notification?.permission!=='granted')flags.append(node('p','',info.textContent));
  if(get('alerts')!=='yes'||globalThis.Notification?.permission!=='granted')flags.append(btn(T('Zezwól na telefonie','Allow on device','Дозволити на пристрої'),()=>{requestAlerts();controls()}));
- toggle('level',T('Pokaż poziom','Show level','Показувати рівень'),get('level')==='1',v=>put('level',v?'1':'0'))
+ toggle(levelFlags617,'level',T('Pokaż poziom','Show level','Показувати рівень'),get('level')==='1',v=>{put('level',v?'1':'0');if(album.open)draw()})
 }
-$('tools').addEventListener('toggle',controls);badges615.addEventListener('toggle',()=>{if(badges615.open)controls()});
-const opts=btn('⚙ '+T('Opcje','Options','Параметри'),()=>{if(flags.parentElement===album){badges615.append(flags)}else{controls();album.insertBefore(flags,body)}});
+badges615.addEventListener('toggle',()=>{if(badges615.open)controls()});
+levelFlags617.hidden=true;
+const opts=btn('⚙ '+T('Opcje','Options','Параметри'),()=>{levelFlags617.hidden=!levelFlags617.hidden;if(!levelFlags617.hidden)controls()});
 album.firstChild.firstChild.after(opts);
-album.onclose=()=>{badges615.append(flags)};
+album.insertBefore(levelFlags617,body);
+album.onclose=()=>{levelFlags617.hidden=true};
 let filter=0;
 function openAlbum(){
  queue=[];put('unread','0');badge();draw();album.showModal();album.scrollTop=0

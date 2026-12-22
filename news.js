@@ -50,10 +50,10 @@ $('newsVersion').onchange=populateNews;
 
 $('newsOk').onclick=()=>{
  try{localStorage.setItem(seenKey,'ok')}catch{}
- const tools=$('tools');
+ const about=$('about617');
  newsDialog.close();
  const toast=$('thanks');
- (tools.open?tools:document.body).append(toast);
+ (about.open?about:document.body).append(toast);
  toast.hidden=false;clearTimeout(thankTimer);
  thankTimer=setTimeout(()=>{toast.hidden=true},2600);
 };
@@ -88,7 +88,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  let ready='',checking=false,deferred=false,dirty=false,lastCheck=0,reg,loading=false;
  main.addEventListener('input',e=>{if(e.target.matches('input,textarea,select')&&!e.target.closest('dialog'))dirty=true});
  function safe(){
- return !busy&&!syncing&&!conflictRow&&!document.hidden&&!document.body.classList.contains('guarded')&&!document.querySelector('dialog[open]:not(#prefs):not(#health60):not(#tools)')&&!document.activeElement?.matches('input,textarea,select')
+ return !busy&&!syncing&&!conflictRow&&!document.hidden&&!document.body.classList.contains('guarded')&&!document.querySelector('dialog[open]:not(#prefs):not(#health60):not(#about617)')&&!document.activeElement?.matches('input,textarea,select')
  }
  function reload(manual=false){
  if(!ready||loading)return;
@@ -131,12 +131,12 @@ window.addEventListener('DOMContentLoaded',()=>{
  const diagnostic=$('health60');
  if(diagnostic?.open&&$('updateResult67')){
  if(banner.parentNode!==diagnostic)$('updateResult67').after(banner)
- }else if($('tools').open){
- if(banner.parentNode!==$('tools'))$('tools').prepend(banner)
+ }else if($('about617').open){
+ if(banner.parentNode!==$('about617'))$('updates52').before(banner)
  }else if(prefs){
  if(banner.parentNode!==$('prefs'))$('prefs').prepend(banner)
  }else if(banner.parentNode!==document.body)document.body.append(banner);
- banner.hidden=deferred||document.hidden||!!document.querySelector('dialog[open]:not(#prefs):not(#health60):not(#tools)')||document.body.classList.contains('guarded');
+ banner.hidden=deferred||document.hidden||!!document.querySelector('dialog[open]:not(#prefs):not(#health60):not(#about617)')||document.body.classList.contains('guarded');
  checkBtn.textContent=ready?nowText:checkTitle;
  }
  function report(v){
@@ -213,7 +213,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  window.addEventListener('focus',resume64);
  document.addEventListener('visibilitychange',()=>{
  if(document.hidden)return;
- if(deferred&&ready&&!$('health60')?.open){deferred=false;if(safe()&&!dirty&&!$('prefs').open&&!$('tools').open){reload();return}}
+ if(deferred&&ready&&!$('health60')?.open){deferred=false;if(safe()&&!dirty&&!$('prefs').open&&!$('about617').open){reload();return}}
  resume64()
  });
 });
