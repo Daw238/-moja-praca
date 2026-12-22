@@ -5,8 +5,8 @@ let api,ownerId='',email='',syncing=false,again=false,conflictRow=null,guestData
 const accountSuffix=()=>ownerId?'|'+cfg.url+'|'+ownerId:'';
 const exportState=({version,look,rows,rate})=>({version,look,rows,rate});
 function pack(x){
- const {theme,color,pattern,radius,art,font,ui,goals,marks32,quota32,fx32,fav33,beta01}=x.look;
- return {version:21,rate:x.rate,look:{...(x.look.frames032?{frames032:x.look.frames032}:{}),...(x.look.work30?{work30:x.look.work30}:{}),...(x.look.driver15?{driver15:x.look.driver15}:{}),theme,color,pattern,radius,...(marks32?{marks32}:{}),...(quota32!==undefined?{quota32}:{}),...(fx32?{fx32}:{}),...(fav33?{fav33}:{}),...(beta01?{beta01}:{}),...(ui?{ui}:{}),...(goals?{goals}:{}),art:art===9?0:art||0,font:font||0},
+ const {theme,color,pattern,radius,art,font,ui,goals,marks32,quota32,fx32,fav33,beta01,passport621}=x.look;
+ return {version:21,rate:x.rate,look:{...(x.look.frames032?{frames032:x.look.frames032}:{}),...(x.look.work30?{work30:x.look.work30}:{}),...(x.look.driver15?{driver15:x.look.driver15}:{}),theme,color,pattern,radius,...(marks32?{marks32}:{}),...(quota32!==undefined?{quota32}:{}),...(fx32?{fx32}:{}),...(fav33?{fav33}:{}),...(beta01?{beta01}:{}),...(passport621?{passport621}:{}),...(ui?{ui}:{}),...(goals?{goals}:{}),art:art===9?0:art||0,font:font||0},
  rows:x.rows.map(({id,day,a,b,rate,tip,only50})=>({id,day,a,b,rate,tip,...(only50?{only50:true}:{})}))};
 }
 function statusCloud(label,msg,ok=false){
@@ -142,8 +142,10 @@ function receive(row,dialog){
  const beta01=B01.mergeProgress618(state.look.beta01,x.look.beta01);
  const progressChanged=JSON.stringify(beta01)!==JSON.stringify(x.look.beta01);
  if(progressChanged)x.look.beta01=beta01;
+ const profileChanged=x.look.passport621===undefined&&state.look.passport621!==undefined;
+ if(profileChanged)x.look.passport621=state.look.passport621;
  // A merged payload must get a new token; never acknowledge it as the old remote payload.
- save(x,dialog,selected,progressChanged?'restore':'remote',row.token);
+ save(x,dialog,selected,progressChanged||profileChanged?'restore':'remote',row.token);
 }
 function acknowledge(sent){
  return new Promise((resolve,reject)=>{
