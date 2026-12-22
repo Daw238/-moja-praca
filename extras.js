@@ -20,7 +20,7 @@ function setupTools(){
  $('copyStats').onclick=()=>copy('MP23:'+JSON.stringify(summaryData()),'copyStatus');
  $('copyScript').onclick=()=>copy('await ('+widgetProgram.toString().replace('{','{ const loc312=(...a)=>a['+localeIndex312+'];')+')();','scriptStatus');
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)notices()});
- setInterval(notices,30000);
+ window.Performance69?.repeat(()=>notices(),60000);
 }
 function meta(patch,done){
  const tx=db.transaction('data','readwrite'),s=tx.objectStore('data'),req=s.get('settings');
@@ -32,10 +32,18 @@ function meta(patch,done){
 function panel(id){
  for(const el of $('tools').querySelectorAll(':scope > details'))el.open=el.id===id;
  $('copyStatus').textContent=$('scriptStatus').textContent='';
- refreshTools();previewWidget();$('tools').showModal();$('tools').scrollTop=0;
+ $('tools').showModal();refreshTools();previewWidget();$('tools').scrollTop=0;
 }
+let undoRev69=-1;
 function refreshTools(){
  if(!toolsReady)return;
+ if(!$('tools').open){
+  if(undoRev69===state.rev){notices();return}
+  undoRev69=state.rev;
+  const req=db.transaction('data').objectStore('data').get('undo'),rev=state.rev;
+  req.onsuccess=()=>{if(state.rev===rev){undoRow=req.result;notices()}};
+  req.onerror=()=>{undoRev69=-1};return
+ }
  const seq=++pending,s=db.transaction('data').objectStore('data');
  const keys=['undo','start25','start24','start23',...Array.from({length:5},(_,i)=>'previous'+i),...Array.from({length:7},(_,i)=>'daily41-'+i)];
  const requests=keys.map(k=>s.get(k));

@@ -69,5 +69,5 @@ function clock01(){
  themes[24]=swatch01(0);
  if(theme===24||$('paper').value==='24')paint32()
 }
-setInterval(clock01,60000);
+document.addEventListener('DOMContentLoaded',()=>window.Performance69?.repeat(clock01,60000),{once:true});
 document.addEventListener('visibilitychange',clock01);

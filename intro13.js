@@ -54,6 +54,8 @@ function draw(mode,t){
 function play(value,preview=false){
  if(playing||!c||value==='off'||document.hidden||(!preview&&matchMedia('(prefers-reduced-motion: reduce)').matches))return Promise.resolve();
  const mode=value==='auto'?phase(new Date().getHours()):value;
+ let economy=false;try{const p=localStorage.getItem('moja-praca-21:'+new URL('.',location.href).pathname+':performance69');economy=!preview&&(p==='economy'||(!p||p==='auto')&&(navigator.connection?.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)))}catch{}
+ const speed=economy?1.7:1;
  return new Promise(resolve=>{
  let timer,raf,ended=false;
  function finish(){
@@ -65,7 +67,7 @@ function play(value,preview=false){
  const start=performance.now();
  function tick(now){
  try{
- const t=Math.max(0,(now-start)/1000);
+ const t=Math.max(0,(now-start)/1000)*speed;
  if(t>=2||!dlg.open)return finish();
  draw(mode,t);dlg.style.opacity=1-e((t-1.54)/.46);
  raf=requestAnimationFrame(tick)
@@ -73,7 +75,7 @@ function play(value,preview=false){
  }
  try{
  playing=true;timer=setTimeout(finish,2200);dlg.style.opacity='1';dlg.showModal();
- const scale=Math.min(devicePixelRatio||1,2,1600/Math.max(1,dlg.clientHeight));
+ const scale=Math.min(devicePixelRatio||1,economy?1:2,1600/Math.max(1,dlg.clientHeight));
  canvas.width=Math.round(dlg.clientWidth*scale);canvas.height=Math.round(dlg.clientHeight*scale);
  window.addEventListener('pagehide',finish);document.addEventListener('visibilitychange',hide);
  dlg.onclick=dlg.oncancel=finish;tick(start)

@@ -169,7 +169,7 @@ function decorate(){
  const d=selected.slice(0,8)+pad(b.textContent);
  const k=days[d]?5:marks[d]||0;
  b.dataset.k=k;
- if(k&&k!==5)b.setAttribute('aria-label',d+' · '+kinds[k])
+ b.setAttribute('aria-label',d+(k===5?loc312(' — praca',' — work',' — робота'):k?' · '+kinds[k]:''))
  }
  $('mark').textContent=Number(selected.slice(-2))+' '+date(selected).toLocaleString(appLang312,{month:'short'})+'  ·  '+(days[selected]?loc312('Praca','Work','Робота'):kinds[marks[selected]]||loc312('Oznacz dzień','Mark day','Позначити день'))+'   ›';
  $('legend').innerHTML=[loc312('Praca','Work','Робота'),...kinds.slice(1)].map((t,k)=>'<span data-k="'+(k||5)+'">'+t+'</span>').join('');
@@ -204,14 +204,18 @@ const sorted=themes.map((_,k)=>k).sort((a,b)=>themes[a][0].localeCompare(themes[
 $('paper').add(new Option(loc312('Dopasuj do motywu','Match theme','Як у темі'),'auto'));
 $('paper').add(new Option(loc312('Bez tapety','No wallpaper','Без шпалер'),'off'));
 $('paper').add(new Option(loc312('Własne zdjęcie','Custom photo','Власне фото'),'own'));
+let wallKey69,sceneKey69;
 function wallpaper(){
  const paper=$('paper').value,wall=$('wall'),own=paper==='own',art=+document.body.dataset.art;
  const key=paper==='auto'?(classic?'a'+art:String(theme)):paper;
  const off=key==='off'||key==='a0'||(own&&!photoURL);
- document.body.dataset.wall=off?'0':'1';wall.style.backgroundImage='none';wall.replaceChildren();
- if(off)return;
+ document.body.dataset.wall=off?'0':'1';
+ const signature=JSON.stringify([key,off,own?photoURL:'',key==='24'?themes[24]:null]);
+ if(signature===wallKey69)return false;
+ wallKey69=signature;wall.style.backgroundImage='none';wall.replaceChildren();
+ if(off)return true;
  if(own)wall.style.backgroundImage='url("'+photoURL+'")';
- else wall.innerHTML=key.startsWith('a')?classicArt33(+key.slice(1)):scene(+key,'wall')
+ else wall.innerHTML=key.startsWith('a')?classicArt33(+key.slice(1)):scene(+key,'wall');return true
 }
 function adjust32(){
  const root=document.documentElement;
@@ -230,10 +234,13 @@ function paint32(){
  for(const id of ['finish','studio']){const d=$(id).style;d.setProperty('--a',a);d.setProperty('--on','#160d20')}
  $('classic32').setAttribute('aria-pressed',String(classic));
  for(const [k,v] of Object.entries({'--base':land,'--hue':sky,'--sky32':dark,'--hot':sun}))st.setProperty(k,v);
- $('banner').innerHTML=classic?'':scene(theme,'card');
+ const signature=JSON.stringify([classic,theme,document.body.dataset.art,themes[theme]]);
+ const changed=sceneKey69!==signature;
+ if(changed){sceneKey69=signature;$('banner').innerHTML=classic?'':scene(theme,'card');
  $('orb').innerHTML='<svg viewBox="0 0 42 36"><circle cx="21" cy="17" r="13" fill="'+sun+'"/><path d="M12 11l9 7 9-8" fill="none" stroke="'+land+'" stroke-width="2.6" stroke-linecap="round"/><path d="M0 25L9 19L22 26L32 20L42 25V36H0Z" fill="'+sky+'"/><path d="M0 29L15 25L24 30L36 24L42 29V36H0Z" fill="'+land+'"/></svg>';
  
- wallpaper();adjust32();effects01();Fit032.main();if(typeof Driver15!=='undefined')Driver15.skin();if($('studio').open)preview33()
+ }
+ const wallChanged=wallpaper();adjust32();if(changed||wallChanged)effects01();Fit032.main();if(typeof Driver15!=='undefined'&&(changed||$('studio').open))Driver15.skin();if($('studio').open)preview33()
 }
 function pane32(k){
  for(const b of document.querySelectorAll('[data-pane]')){

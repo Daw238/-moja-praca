@@ -68,7 +68,7 @@ const R19=(()=>{
  let pending=null,started=false;
  function accept(obj){
  if(!obj||!validDate(obj.day)||!/^v[0-9]+$/.test(obj.id))return;
- pending=obj;open()
+ pending=obj;open();if(pending)poll69()
  }
  function open(){
  if(!pending||!started||busy||exiting||stopped||document.hidden||document.body.classList.contains('guarded')||document.querySelector('dialog[open]')||conflictRow||!ownerId||(!known&&navigator.onLine)||syncing||again)return;
@@ -79,11 +79,12 @@ const R19=(()=>{
  if(started)return;started=true;
  const q=new URLSearchParams(location.search);
  if(q.has('driverDay')){const obj={day:q.get('driverDay'),id:q.get('vehicle')};q.delete('driverDay');q.delete('vehicle');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash);accept(obj)}
- setTimeout(check,2400);setInterval(check,60000)
+ setTimeout(check,2400);window.Performance69?.repeat(check,60000)
  }
  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='driver19')accept(e.data)});
  document.addEventListener('visibilitychange',()=>{open();check()});
  document.addEventListener('close',()=>setTimeout(open,150),true);
- setInterval(()=>{if(pending)open()},900);
+ let retry69;function poll69(){clearTimeout(retry69);if(pending&&!document.hidden){open();if(pending)retry69=setTimeout(poll69,900)}}
+ navigator.serviceWorker?.addEventListener('message',poll69);document.addEventListener('visibilitychange',poll69);document.addEventListener('DOMContentLoaded',()=>setTimeout(poll69,3000),{once:true});
  return {layout,toggles,schedule,dismiss}
 })();

@@ -3,7 +3,7 @@ window.Hub60=(()=>{
 const T=tr21,E=make21,B=(s,f,id)=>{let b=E('button','b60',s);b.type='button';b.onclick=f;if(id)b.id=id;return b};
 const key=k=>localName+accountSuffix()+':60:'+k;
 function get(k,d){try{return JSON.parse(localStorage.getItem(key(k)))??d}catch{return d}}
-function put(k,v){try{localStorage.setItem(key(k),JSON.stringify(v));return true}catch{return false}}
+function put(k,v){try{const value=JSON.stringify(v);if(localStorage.getItem(key(k))!==value)localStorage.setItem(key(k),value);return true}catch{return false}}
 const safe=sessionStorage.getItem(localName+'safe60')==='1'||location.hash==='#safe60';
 document.documentElement.toggleAttribute('data-safe60',safe);
 const plain=l=>({...l,theme:2,art:0,pattern:0,font:5,color:'#ffac73',radius:1,fx32:{...default32,motion:'0',ending:'off'}});
@@ -11,7 +11,7 @@ const close=T('Zamknij|Close|Закрити'),cancel=T('Anuluj|Cancel|Скасу
 function sheet(title,id){
  const d=E('dialog','sheet60'),h=E('div','row head60'),x=B('×',()=>d.close());d.id=id;
  x.setAttribute('aria-label',close);h.append(E('strong','',title),x);d.append(h);document.body.append(d);
- d.setAttribute('aria-label',title);d.onclose=()=>{d.remove();if(ownerId&&again)setTimeout(syncNow,150)};d.showModal();return d
+ d.setAttribute('aria-label',title);d.onclose=()=>{d.remove();if(ownerId&&again)schedule69(150)};d.showModal();return d
 }
 function line(d,k,v){const r=E('div','row pair60');r.append(E('span','',k),E('b','',String(v)));d.append(r)}
 const method=()=>get('simple',null),remember=r=>put('simple',!!r.only50);
@@ -161,8 +161,10 @@ function currentNav(){
  if(x)return x;
  return {pins:original.filter(k=>k==='calendar'||active3(k)),more:Object.keys(icons).filter(k=>k==='food'?state.look.work30?.delivery50?.on:k==='driver'?state.look.driver15?.on:true)}
 }
+let nav69='';
 function drawNav(){
- const {pins,more}=currentNav();
+ const {pins,more}=currentNav(),signature=JSON.stringify([pins,more,page3]);
+ if(nav69===signature){for(const k of original)$(k+'Btn').hidden=!pins.includes(k);return}nav69=signature;
  bar.querySelectorAll(':scope > [data-link]').forEach(x=>x.remove());menu.replaceChildren();
  for(const k of original)$(k+'Btn').hidden=!pins.includes(k);
  pins.forEach((k,i)=>{const b=original.includes(k)?$(k+'Btn'):navBtn(k);b.style.order=i<Math.ceil(pins.length/2)?i:i+4;b.style.gridColumn=String(i<Math.ceil(pins.length/2)?i+3-Math.ceil(pins.length/2):i+4-Math.ceil(pins.length/2));if(!b.parentNode)bar.append(b)});
@@ -500,6 +502,7 @@ async function diagnose(){
  row('Subskrypcja push|Push subscription|Підписка push',sub?ok:na);
  row('Klucz urządzenia|Passkey|Ключ доступу',lockRecord?.bio?ok:na);
  row('Animacje|Motion|Рух',$('motion').selectedOptions[0]?.textContent||na);
+ for(const [label,value] of window.Performance69?.metrics()||[])line(out,label,value);
  row('Aktualizacja|Update|Оновлення',$('msg52')?.textContent||na);out.lastElementChild.dataset.update67='';
  }catch{issues++;log('FJR-109')}
  out.prepend(E('b','',issues?warn+' '+T('Wymaga uwagi|Needs attention|Потребує уваги'):T('✓ Testy zakończone|✓ Checks complete|✓ Завершено')));
