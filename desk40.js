@@ -295,14 +295,61 @@ const saveBtn=B(T('Zapisz układ|Save layout|Зберегти'),()=>{},'save40')
 const top=E('div','head40'),nav=E('div','nav40'),preview=E('div','preview40'),body=E('div','body40');
 top.append(E('b','',$('personal').textContent),B('×',()=>dialog.close(),'close40'));
 dialog.append(top,nav,preview,body,saveBtn);
+function gallery61(a,box,update){
+ const wrap=E('div','gallery61'),tabs=E('div','categories61'),grid=E('div','widgets61');
+ const sample={summary:'2 840 zł',gross:'3 680 zł',bonus:'+ 240 zł',minus:'− 70 zł',advance:'500 zł',ot:'4 h 30 min',night:'12 h',sales:'8%',piece:'32 ×',correct:'+ 20 zł',paid:'2 000 zł',balance:'840 zł',forecast:'4 640 zł',report:'2 840 zł',history:'03.12 · 840 zł',tax:'36 → 28 zł',pdf:'PDF  ↓',latest:'10:00 – 18:00',shifts:'8 h · 224 zł',plan:'112 h',next:'08:00 – 16:00',leave:'8 / 26',free:'4',sick:'2',holiday:'1',payday:'10.01',goal:'68%',hours:'98 / 160 h',average:'224 zł',hourly:'28 zł',delta:'+ 12%',chart:'2 840 zł',best:'12 h',driver:'1 420 km',km:'346 km',jobs:'18',repair:'6',tow:'8',rental:'4',perkm:'1,80 zł',perhour:'34 zł',mileage:'152 406 km',lastBadge:'★  +100 XP',nextBadge:'84%',gift:'72%',timer:'03:42',food:'↗  8    🍕 12',mood:'64%'};
+ const title={...names,food:Delivery50.title,mood:Mood51.title};
+ const cats=groups.map(([name,keys],i)=>[name,i===6?[...keys,'mood']:[...keys]]);
+ cats.splice(1,0,[T('Dowozy|Food|Доставка'),['food']]);
+ const active=k=>k==='food'?!!a.w.delivery50?.on:k==='mood'?!!a.w.mood51?.on:k==='timer'?a.timer:a.v.on.includes(k)&&(!isDriver(k)||a.driver);
+ const toggle=k=>{
+ const on=!active(k);
+ if(k==='timer')a.timer=on;
+ else if(k==='food')a.w.delivery50={...Delivery50.defaults(),...a.w.delivery50,on};
+ else if(k==='mood')a.w.mood51={style:1,...a.w.mood51,on};
+ else{
+ if(isDriver(k)&&!a.driver){if(!confirm(T('Włączyć tryb kierowcy?|Enable driver mode?|Увімкнути режим водія?')))return;a.driver=true}
+ set(a.v.on,k,on);if(on)set(a.v.fold,group(k),false)
+ }
+ update();refresh()
+ };
+ function refresh(){for(const b of grid.children){const yes=active(b.dataset.widget);b.setAttribute('aria-pressed',yes);b.lastChild.lastChild.textContent=yes?'✓':'＋'}}
+ function draw(index){
+ grid.replaceChildren();
+ Array.from(tabs.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+ for(const k of (index?cats[index-1][1]:cats.flatMap(c=>c[1]))){
+ const b=B('',()=>toggle(k));b.className='widget61';b.dataset.widget=k;b.setAttribute('aria-label',title[k]);
+ const m=E('span','model61');m.setAttribute('aria-hidden','true');
+ m.append(E('small','',title[k]));
+ if(k==='cal'){
+ const cal=E('span','week61');for(let i=1;i<=21;i++)cal.append(E('i','',i));m.append(cal)
+ }else{
+ m.append(E('b','',sample[k]||'—'));
+ if(['hours','goal','nextBadge','gift','leave','mood'].includes(k)){const track=E('span','track61');track.style.setProperty('--pc',({hours:61,goal:68,nextBadge:84,gift:72,leave:31,mood:64})[k]+'%');m.append(track)}
+ else if(['chart','forecast','average','delta'].includes(k)){const bars=E('span','bars61');for(const h of [25,54,30,65,41,81,56,94]){const v=E('i');v.style.height=h+'%';bars.append(v)}m.append(bars)}
+ else m.append(E('span','detail61',({summary:'98 h   ·   12 ×   ·   30 zł',food:'−   1   +     •     +5 zł',driver:'6   ·   8   ·   4',timer:'▶     1,73 zł',latest:'8 h    ·    224 zł',shifts:'08:00 – 16:00',plan:'08:00 – 16:00'})[k]||symbol(k)+'  ›'))
+ }
+ const foot=E('span','foot61');foot.append(E('span','',title[k]),E('b'));b.append(m,foot);grid.append(b)
+ }
+ refresh();box.scrollTop=0
+ }
+ ;[T('Wszystkie|All|Усі'),...cats.map(c=>c[0])].forEach((name,i)=>tabs.append(B(name,()=>draw(i))));
+ wrap.append(E('p','hint40',T('Przykładowe dane. Dotknij widżetu, aby go dodać lub ukryć.|Sample data. Tap a widget to add or hide it.|Приклади даних. Торкніться віджета, щоб додати або приховати.')),tabs,grid);
+ box.append(wrap);draw(0)
+}
+
 function edit(tab='home',target){
  const a=start(structuredClone(ui3()));a.tab=tab;const update=()=>summary(a,preview);
  function draw(){
  body.replaceChildren();nav.replaceChildren();update();
+ const gallery=a.tab==='gallery';preview.hidden=gallery;nav.hidden=gallery;
+ top.firstChild.textContent=gallery?T('Dodaj kafelki|Add cards|Додати картки'):$('personal').textContent;
+ if(gallery){gallery61(a,body,update);body.append(B(T('Więcej ustawień|Advanced settings|Інші налаштування'),()=>{a.tab='home';draw()},'advanced61'));body.scrollTop=0;return}
+ 
  for(const [id,text] of [['home','Kafelki|Cards|Картки'],['quick','Fajrant!|Fajrant!|Fajrant!'],['order','Układ|Layout|Макет'],['preset','Zestawy|Presets|Набори']]){
  const b=B(T(text),()=>{a.tab=id;draw()},'page40_'+id);b.setAttribute('aria-pressed',a.tab===id);nav.append(b)
  }
- if(a.tab==='home')home(a,body,update);
+ if(a.tab==='home'){body.append(B(T('Widżety · podgląd|Widget gallery|Галерея віджетів'),()=>{a.tab='gallery';draw()},'models61'));home(a,body,update)}
  if(a.tab==='quick')quick(a,body,update);
  if(a.tab==='order')reorder(a,body,update);
  if(a.tab==='preset'){window.Hub60?.profileButton(body);
