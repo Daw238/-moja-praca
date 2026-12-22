@@ -31,7 +31,7 @@ function valid(v){return v===undefined||!!(v&&ok(v.order,ids)&&v.order.length===
 const set=(a,k,v)=>{if(v&&!a.includes(k))a.push(k);if(!v&&a.includes(k))a.splice(a.indexOf(k),1)};
 function initial(u){
  const order=u.order.flatMap(k=>k==='calendar'?['cal','driver','leave']:[k]);
- return {on:['driver',...order.filter(k=>k==='summary'?metrics.some(m=>u.on.includes(m)):k==='cal'?u.showCalendar19!==false:k==='leave'?u.showLeave19!==false:u.on.includes(k))],order:[...new Set([...order,...ids])],sizes:{},fold:[],hide:false}
+ return {custom:true,on:['driver',...order.filter(k=>k==='summary'?metrics.some(m=>u.on.includes(m)):k==='cal'?u.showCalendar19!==false:k==='leave'?u.showLeave19!==false:u.on.includes(k))],order:[...new Set([...order,...ids])],sizes:{},fold:[],hide:false}
 }
 const stamp=()=>JSON.stringify([ownerId,state.look.ui,state.look.driver15,state.look.work30,state.rate]);
 function start(u){
@@ -45,7 +45,7 @@ function preset(a,n){
  if(n===6||a.w.delivery50)a.w.delivery50={...Delivery50.defaults(),...a.w.delivery50,on:n===6};
  const [,show,q,b,mode]=profiles[n],v=a.v;
  v.on=show.split(' ');if(n!==3&&!state.look.driver15?.on)v.on.push('driver');
- v.custom=false;v.order=[...new Set([...v.on,...ids])];v.sizes={};v.fold=[];v.hide=false;
+ v.custom=false;delete v.extra60;delete v.flow62;v.order=[...new Set([...v.on,...ids])];v.sizes={};v.fold=[];v.hide=false;
  a.u.on=b.split(' ');a.timer=false;
  a.w.hidden=keys.filter(k=>!q.split(' ').includes(k)&&k!=='driver');
  a.driver=n===3||!!state.look.driver15?.on;
@@ -79,6 +79,7 @@ function patch(a,l){
 }
 function values(){
  const z=W.summary(),w=W.work(),m=period3(),now=iso(new Date()),d=state.look.driver15,s=d?.on?Driver15.totals(d,m):{},r={},amt=money;
+ r.latest={empty:!z.pieces.length};
  const put=(k,v,sub='',extra='',empty=false)=>r[k]={v,sub,extra,empty};
  put('shifts',new Set(z.pieces.map(p=>p.r.id)).size,duration(z.minutes),monthLabel(m),!z.pieces.length);
  const next=w.plans.filter(p=>p.day>now||p.day===now&&p.a>new Date().getHours()*60+new Date().getMinutes()).sort((a,b)=>a.day.localeCompare(b.day)||a.a-b.a)[0];
@@ -135,6 +136,11 @@ function paint(){
  if(!v)return;
  const data=values(),map={summary:$('hero'),cal:$('calendarCard'),driver:car,leave:$('leave19')};
  for(const n of root.querySelectorAll('.extra3'))map[n.dataset.key40]=n;
+ if(v.on.includes('latest')&&!map.latest&&!v.hide){
+ const empty=E('section','dynamic40 extra3');empty.dataset.key40='latest';
+ empty.append(E('b','',names.latest),E('p','',T('Brak wpisów w tym miesiącu.|No entries this month.|Цього місяця немає записів.')));
+ map.latest=empty
+ }
  let order=v.order.filter(k=>k!=='timer'&&v.on.includes(k)&&(!isDriver(k)||state.look.driver15?.on)&&!(v.hide&&data[k]?.empty));
  
  sortOrder(order,v);
@@ -169,15 +175,41 @@ function sortOrder(order,v){
  if(order.includes('driver')&&order.includes('cal')){order.splice(order.indexOf('driver'),1);order.splice(order.indexOf('cal')+1,0,'driver')}
  return order
 }
-const shown=a=>sortOrder(a.v.order.filter(k=>k==='timer'?a.timer:a.v.on.includes(k)&&(!isDriver(k)||a.driver)),a.v);
+const extra62=['food','mood','timer'];
+Object.assign(names,{food:Delivery50.title,mood:Mood51.title});
+function arrange62(base,v={},add=[]){
+ const order=[...base],saved=Array.isArray(v.flow62)?v.flow62:[],pos=v.extra60||{};
+ const sorted=add.filter(k=>extra62.includes(k));
+ function priority(k){
+ if(saved.includes(k))return saved.indexOf(k);
+ if(Number.isInteger(pos[k]))return pos[k];
+ return k==='food'?Math.max(0,base.indexOf('cal')>=0?base.indexOf('cal')+1:base.indexOf('summary')+1):10000+extra62.indexOf(k)
+ }
+ sorted.sort((a,b)=>priority(a)-priority(b));
+ for(const k of sorted){
+ let i=priority(k);
+ if(saved.includes(k)){
+ const following=saved.slice(i+1).find(x=>order.includes(x));
+ i=following?order.indexOf(following):order.length
+ }
+ if(order[i]==='driver'&&order[i-1]==='cal')i++;
+ order.splice(i,0,k)
+ }
+ return order
+}
+function shown(a,previewOnly=false){
+ const v=a.v,info=previewOnly&&v.hide?values():{};
+ const base=sortOrder(v.order.filter(k=>k!=='timer'&&v.on.includes(k)&&(!isDriver(k)||a.driver)&&(!previewOnly||(!(group(k)>0&&v.fold.includes(group(k)))&&!info[k]?.empty))),v);
+ return arrange62(base,v,[a.w.delivery50?.on&&'food',a.w.mood51?.on&&'mood',a.timer&&'timer'].filter(Boolean))
+}
 function summary(a,parent){
  parent.replaceChildren();parent.dataset.sample=T('Podgląd · przykład|Preview · example|Приклад');
- for(const k of shown(a)){
+ for(const k of shown(a,true)){
  const chip=E('span','',symbol(k)+' '+names[k]);
- if(k==='summary'){const parts=metrics.filter(m=>a.u.on.includes(m)).map(m=>({pay:'1 280 zł',minutes:'40 h',count:'5 ×',tips:'+ 30 zł'})[m]);chip.append(E('small','',parts.join('   ·   ')))}chip.dataset.s=size(a.v,k);parent.append(chip)
+ if(k==='summary'){const parts=metrics.filter(m=>a.u.on.includes(m)).map(m=>({pay:'1 280 zł',minutes:'40 h',count:'5 ×',tips:'+ 30 zł'})[m]);chip.append(E('small','',parts.join('   ·   ')))}chip.dataset.s=extra62.includes(k)?'M':size(a.v,k);parent.append(chip)
  }
- if(a.w.mood51?.on)parent.append(E("span","",Mood51.title));
- if(a.w.delivery50?.on)parent.append(E('span','',Delivery50.title));
+
+
  if(!parent.children.length)parent.textContent=T('Wybierz kafelki|Pick cards|Виберіть картки')
 }
 function presets40(a,box,update){
@@ -225,14 +257,16 @@ function home(a,box,update){
  }
  }
  }
+ if(!box.closest('#desk40')){
  const bar=section(box,T('Dolny pasek|Bottom bar|Нижня панель'));
  for(const k of tabs)check(bar,names[k],a.u.on.includes(k),v=>set(a.u.on,k,v));
+ }
  check(box,T('Ukryj puste podsumowania|Hide empty summaries|Ховати порожні підсумки'),a.v.hide,v=>a.v.hide=v,'empty40')
 }
 function reorder(a,box,update){
  const list=E('div','order40');box.append(E('p','hint40',T('Przeciągnij uchwyt lub użyj strzałek. Panel kierowcy pozostaje pod kalendarzem.|Drag the handle or use arrows. The driver panel stays below the calendar.|Перетягуйте або використовуйте стрілки. Панель водія під календарем.')),list);
  function draw(){
- list.replaceChildren();const active=shown(a).filter(k=>k!=='timer');
+ list.replaceChildren();const active=shown(a);
  function move(k,index){
  if(active.includes('driver')&&active.includes('cal')){
  if(k==='driver')k='cal';
@@ -241,7 +275,8 @@ function reorder(a,box,update){
  }
  const other=active[index];if(!other||k===other)return;
  a.v.custom=true;
- const arr=a.v.order=[...new Set([...active,...a.v.order])],pos=arr.indexOf(other);arr.splice(arr.indexOf(k),1);arr.splice(pos,0,k);draw();update()
+ const arr=[...active],pos=arr.indexOf(other);arr.splice(arr.indexOf(k),1);arr.splice(pos,0,k);
+ a.v.flow62=arr;a.v.order=[...new Set([...arr.filter(x=>!extra62.includes(x)),...a.v.order])];delete a.v.extra60;draw();update()
  }
  active.forEach((k,i)=>{
  const r=E('div','orderRow40');r.dataset.row=k;
@@ -260,10 +295,10 @@ function reorder(a,box,update){
  r.append(top);
  const foot=E('div','actions40');
  const sizes=['cal','driver','summary','chart','latest','leave'].includes(k)?['M','L']:['S','M','L'];
- for(const s of sizes){
+ for(const s of extra62.includes(k)?[]:sizes){
  const b=B(s,()=>{a.v.sizes[k]=s;draw();update()});b.setAttribute('aria-pressed',s===size(a.v,k));foot.append(b)
  }
- foot.append(B(T('Ukryj|Hide|Сховати'),()=>{set(a.v.on,k,false);draw();update()}));r.append(foot);list.append(r)
+ foot.append(B(T('Ukryj|Hide|Сховати'),()=>{if(k==='timer')a.timer=false;else if(k==='mood')a.w.mood51.on=false;else if(k==='food')a.w.delivery50.on=false;else set(a.v.on,k,false);draw();update()}));r.append(foot);list.append(r)
  })
  }
  draw()
@@ -338,18 +373,59 @@ function gallery61(a,box,update){
  box.append(wrap);draw(0)
 }
 
+function screen62(a){
+ const d=E('dialog','sheet60'),head=E('div','row head60'),host=E('div','host62');
+ d.id='screen62';head.append(E('strong','',T('Podgląd ekranu|Screen preview|Перегляд екрана')),B('×',()=>d.close()));
+ d.append(head,E('p','',T('Wybrany miesiąc. Nowe kafelki pokazują przykładowe dane.|Selected month. New cards use sample data.|Вибраний місяць. Нові картки містять приклади.')),host);
+ document.body.append(d);d.onclose=()=>d.remove();
+ const shadow=host.attachShadow({mode:'closed'}),css=E('style');
+ for(const sheet of document.styleSheets){
+ try{css.textContent+=Array.from(sheet.cssRules).filter(x=>x.type===1||x.type===4||x.type===12).map(x=>x.cssText).join('\n')}catch{}
+ }
+ css.textContent+='body{display:block!important;position:static!important;padding:0!important;min-height:0!important;border-radius:20px;overflow:hidden}body main{padding:10px!important;min-height:0!important;display:block!important;width:auto!important}#cards{gap:9px!important}*{animation:none!important;transition:none!important;pointer-events:none!important}.model61{border-radius:16px}.learn61{display:none!important}.example62{padding:4px 8px;font-size:10px}';
+ const body=document.body.cloneNode(false),main=document.querySelector('main').cloneNode(false),cards=E('div','grid40');cards.id='cards';body.removeAttribute('id');body.classList.remove('guarded');body.style.visibility='visible';
+ main.append(E('div','date62',$('month').textContent),cards);body.append(main);shadow.append(css,body);
+ const gallery=E('div');gallery61(a,gallery,()=>{});
+ const matches=new Map(Array.from($('cards').children).filter(n=>n.dataset.tile40&&!n.hidden).map(n=>[n.dataset.tile40,n]));
+ const last=[];
+ for(const k of shown(a,true)){
+ const current=matches.get(k);let copy;
+ if(current){
+ copy=current.cloneNode(true);
+ if(k==='summary'){
+ const met=copy.querySelector('#metrics');
+ for(const [i,n] of Array.from(met.children).entries())n.hidden=!a.u.on.includes(metrics[i+1]);
+ met.hidden=Array.from(met.children).every(n=>n.hidden);
+ copy.querySelector('small').hidden=copy.querySelector('#total').hidden=!a.u.on.includes('pay')
+ }
+ }else{
+ copy=E('div','widget61');copy.dataset.widget=k;
+ const model=gallery.querySelector('[data-widget="'+k+'"] .model61');
+ if(model)copy.append(model.cloneNode(true));else copy.textContent=names[k];
+ copy.append(E('div','example62',T('Przykład|Sample|Приклад')))
+ }
+ copy.dataset.size40=extra62.includes(k)?'M':size(a.v,k);copy.inert=true;cards.append(copy);last.push(names[k])
+ }
+ if(!last.length)cards.append(E('p','',T('Wybierz kafelki|Pick cards|Виберіть картки')));
+ host.setAttribute('aria-label',last.join(', '));host.setAttribute('role','img');
+ const btn=B(T('Wróć do edycji|Back to editing|До редагування'),()=>d.close());btn.className='primary';d.append(btn);d.showModal();d.scrollTop=0
+}
+
 function edit(tab='home',target){
- const a=start(structuredClone(ui3()));a.tab=tab;const update=()=>summary(a,preview);
+ const a=start(structuredClone(ui3()));a.tab=tab;const update=()=>{
+ summary(a,preview);previewBtn.textContent='▦  '+T('Podgląd ekranu|Screen preview|Перегляд екрана')+'  ·  '+shown(a,true).length+'   ›'
+ };
+ const previewBtn=B('',()=>screen62(a),'previewBtn62');dialog.querySelector('#previewBtn62')?.remove();nav.after(previewBtn);
  function draw(){
  body.replaceChildren();nav.replaceChildren();update();
- const gallery=a.tab==='gallery';preview.hidden=gallery;nav.hidden=gallery;
+ const gallery=a.tab==='gallery';preview.hidden=true;nav.hidden=gallery;
  top.firstChild.textContent=gallery?T('Dodaj kafelki|Add cards|Додати картки'):$('personal').textContent;
- if(gallery){gallery61(a,body,update);body.append(B(T('Więcej ustawień|Advanced settings|Інші налаштування'),()=>{a.tab='home';draw()},'advanced61'));body.scrollTop=0;return}
+ if(gallery){gallery61(a,body,update);body.append(B(T('Więcej ustawień|Advanced settings|Інші налаштування'),()=>{a.tab='settings';draw()},'advanced61'));body.scrollTop=0;return}
  
- for(const [id,text] of [['home','Kafelki|Cards|Картки'],['quick','Fajrant!|Fajrant!|Fajrant!'],['order','Układ|Layout|Макет'],['preset','Zestawy|Presets|Набори']]){
+ for(const [id,text] of [['home','Kafelki|Cards|Картки'],['settings','Opcje|Options|Опції'],['quick','Fajrant!|Fajrant!|Fajrant!'],['order','Układ|Layout|Макет'],['preset','Zestawy|Presets|Набори']]){
  const b=B(T(text),()=>{a.tab=id;draw()},'page40_'+id);b.setAttribute('aria-pressed',a.tab===id);nav.append(b)
  }
- if(a.tab==='home'){body.append(B(T('Widżety · podgląd|Widget gallery|Галерея віджетів'),()=>{a.tab='gallery';draw()},'models61'));home(a,body,update)}
+ if(a.tab==='home')gallery61(a,body,update);if(a.tab==='settings')home(a,body,update);
  if(a.tab==='quick')quick(a,body,update);
  if(a.tab==='order')reorder(a,body,update);
  if(a.tab==='preset'){window.Hub60?.profileButton(body);
@@ -363,7 +439,7 @@ function edit(tab='home',target){
  if(a.driver&&!l.driver15?.on)driverOn(l);
  save({look:l},dialog)
  };
- dialog.onclose=()=>{body.replaceChildren();if(dialog.returnValue==='saved'){Timer21.apply(a.timer);$('prefs').close()}};
+ dialog.onclose=()=>{body.replaceChildren();if(dialog.returnValue==='saved'){Timer21.apply(a.timer);window.Hub60?.place62();$('prefs').close()}};
  dialog.returnValue='';draw();dialog.showModal();
  if(target){const row=body.querySelector('[data-row="'+target+'"]');if(row){row.classList.add('focus40');row.scrollIntoView({block:'center'})}}
 }
@@ -371,5 +447,5 @@ function driverOn(l){
  const id='v'+Date.now();l.driver15=l.driver15?{...l.driver15,on:true}:{on:true,active:id,logs:{},cars:[{id,name:T('Mój pojazd|My vehicle|Мій автомобіль'),rates:{km:0,job:0,base:0,pct:0}}]}
 }
 $('personal').onclick=()=>edit();
-return {names,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
+return {arrange62,names,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
 })();

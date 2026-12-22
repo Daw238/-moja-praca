@@ -82,7 +82,7 @@ function mount(){
  }
  refresh=build(card,style,get,set,history)
  }
- if(!card.isConnected)$('cards').append(card);refresh()
+ if(!card.isConnected){$('cards').append(card);window.Hub60?.place62()}refresh()
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stamp)mount()});
 window.addEventListener('storage',e=>{if(stamp&&e.key?.includes(':mood51:'))mount()});
