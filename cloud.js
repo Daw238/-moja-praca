@@ -98,7 +98,10 @@ function startSync(){
  const useCloud=id==='useThere';
  if(!confirm(useCloud?loc312("Zastąpić dane na telefonie wersją z chmury?","Replace phone data with the cloud version?","Замінити дані на телефоні версією з хмари?"):loc312("Zastąpić dane w chmurze wersją z telefonu?","Replace cloud data with the phone version?","Замінити дані в хмарі версією з телефона?")))return;
  const row=conflictRow;
- if(useCloud)receive(row,$('account'));else save({},$('account'),selected,'restore',row.token);
+ if(useCloud)receive(row,$('account'));else{
+ const beta01=B01.mergeProgress618(row.payload.look.beta01,state.look.beta01);
+ save({look:{...state.look,beta01}},$('account'),selected,'restore',row.token);
+ }
  };
  readGuest();
  window.addEventListener('online',syncNow);
@@ -136,7 +139,11 @@ function receive(row,dialog){
  for(const k of ['zoom','stretchX','stretchY','pan'])x.look[k]=state.look[k];x.look.photo=state.look.photo;x.look.crop=state.look.crop??50;
  if(state.look.art===9)x.look.art=9;
  }
- save(x,dialog,selected,'remote',row.token);
+ const beta01=B01.mergeProgress618(state.look.beta01,x.look.beta01);
+ const progressChanged=JSON.stringify(beta01)!==JSON.stringify(x.look.beta01);
+ if(progressChanged)x.look.beta01=beta01;
+ // A merged payload must get a new token; never acknowledge it as the old remote payload.
+ save(x,dialog,selected,progressChanged?'restore':'remote',row.token);
 }
 function acknowledge(sent){
  return new Promise((resolve,reject)=>{

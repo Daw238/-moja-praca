@@ -108,13 +108,25 @@ function passport(){
  const hero=E('div','pass60'),img=E('img');img.src='fajranto-180.png';img.alt='';
  const n=rows.reduce((s,r)=>s+(r.b-r.a+1440)%1440,0),record=rows.reduce((s,r)=>Math.max(s,(r.b-r.a+1440)%1440),0);
  const start=rows.reduce((s,r)=>!s||r.day<s?r.day:s,'');
- hero.append(img,E('small','','FAJRANTO   /   PASSPORT'),E('h2','',T('Poziom|Level|Рівень')+' '+Math.min(50,1+Math.floor(p.count*49/45))),E('b','',100*p.count+' XP'),E('p','',Work30.work().name));
- const bar=E('progress');bar.max=p.total;bar.value=p.count;hero.append(bar);d.append(hero);
- line(d,T('W Fajranto od|Member since|У Fajranto з'),state.look.beta01?.start||'—');line(d,T('Odznaki|Badges|Нагороди'),p.count+' / '+p.total);line(d,T('Odblokowane motywy|Unlocked themes|Відкриті теми'),z.n+' / '+p.all);
+ hero.append(img,E('small','','FAJRANTO   /   PASSPORT'),E('h2','',T('Poziom|Level|Рівень')+' '+p.level),E('b','',p.xp.toLocaleString(appLang312)+' XP'),E('p','',Work30.work().name));
+ const bar=E('progress');bar.max=p.span||1;bar.value=p.span?Math.min(p.span,p.into):1;bar.setAttribute('aria-label',T('Postęp poziomu|Level progress|Прогрес рівня'));hero.append(bar,E('small','',p.span?T('Do kolejnego poziomu: |To next level: |До наступного рівня: ')+(p.next-p.xp)+' XP':T('Maksymalny poziom|Maximum level|Максимальний рівень')));d.append(hero);
+ const fmt=v=>v?date(v).toLocaleDateString(appLang312):'—';
+ let firstAll=start;for(const o of state.look.work30?.others||[])for(const r of o.rows)if(!firstAll||r.day<firstAll)firstAll=r.day;
+ line(d,T('Pierwszy dzień w ewidencji|Earliest recorded workday|Перший день в обліку'),fmt(firstAll));
+ line(d,T('System osiągnięć od|Achievements tracked since|Досягнення з'),fmt(state.look.beta01?.start));
+ line(d,T('Dni aktywności (XP)|Active days (XP)|Дні активності (XP)'),p.visits);line(d,T('Odznaki|Badges|Нагороди'),p.count+' / '+p.total);line(d,T('Odblokowane motywy|Unlocked themes|Відкриті теми'),z.n+' / '+p.all);
  if(z.last)line(d,T('Ostatnia odznaka|Latest badge|Остання нагорода'),z.last);
  if(z.next)line(d,z.next,z.pct+'%');
  if(z.gift)line(d,T('Następny motyw|Next theme|Наступна тема'),z.gift+' · '+z.percent+'%');d.append(E('h3','',T('Aktywne miejsce pracy|Current job|Поточна робота')));
- line(d,T('Pierwszy wpis|First entry|Перший запис'),start||'—');line(d,T('Zmiany|Shifts|Зміни'),rows.length);line(d,T('Czas pracy|Hours worked|Час роботи'),duration(n));line(d,T('Najdłuższa zmiana|Longest shift|Найдовша зміна'),duration(record));
+ line(d,T('Pierwszy wpis|First entry|Перший запис'),fmt(start));line(d,T('Zmiany|Shifts|Зміни'),rows.length);line(d,T('Czas pracy|Hours worked|Час роботи'),duration(n));line(d,T('Najdłuższa zmiana|Longest shift|Найдовша зміна'),duration(record));
+ const xp=E('details','xp618');xp.append(E('summary','',T('Historia XP|XP history|Історія XP')));
+ xp.append(E('p','',T('Odznaka: 100 XP · pierwsza aktywność dnia: 10 XP · pierwszy zapis nowej zmiany tego dnia: 15 XP · pierwszy nowy wpis z napiwkiem: 5 XP.|Badge: 100 XP · first daily activity: 10 XP · first new shift logged that day: 15 XP · first new entry with a tip: 5 XP.|Відзнака: 100 XP · перша активність дня: 10 XP · перша нова зміна дня: 15 XP · перший новий запис з чайовими: 5 XP.')));
+ xp.append(E('small','',T('Ostatnie 30 dni z nagrodami. Punkty za aktywność liczymy od tej aktualizacji.|Last 30 rewarded dates. Activity XP starts with this update.|Останні 30 дат з нагородами. XP за активність з цього оновлення.')));
+ xp.ontoggle=()=>{if(!xp.open||xp.dataset.loaded)return;xp.dataset.loaded='1';
+ for(const {day,items} of B01.history618()){
+  xp.append(E('h4','',fmt(day)));for(const item of items)line(xp,item.label,'+'+item.xp+' XP')
+ }};
+ d.append(xp);
  d.append(B(T('Zobacz osiągnięcia|See achievements|Досягнення'),()=>{d.close();B01.openAlbum()}))
 }
 const bar=document.querySelector('.tabs26'),main=document.querySelector('main'),navTitle=T('Dostosuj nawigację|Customize navigation|Налаштувати навігацію');
