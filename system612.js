@@ -2,7 +2,7 @@
 window.System612=(()=>{
  const T=tr21,E=make21,B=(s,fn)=>{const b=E('button','',s);b.type='button';b.onclick=fn;return b};
  const icons={diagnostics:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',performance:'<path d="M4 17a8 8 0 1 1 16 0M12 12l4-4M7 17h10"/>',sync:'<path d="M7 17H6a4 4 0 0 1-1-8 7 7 0 0 1 13-1 4.5 4.5 0 0 1 0 9h-1M9 15l3 3 4-5"/>',memory:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 13h18m-14 3h1m3 0h1"/>'};
- function icon(k){const n=E('span','systemIcon612');n.dataset.kind=k;n.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k]+'</svg>';return n}
+ function icon(k){const n=E('span','systemIcon612');n.dataset.kind=k;n.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k]+'</svg>';return n}
  const titles={diagnostics:T('Centrum diagnostyczne|Diagnostics|Центр діагностики'),performance:T('Centrum wydajności|Performance Center|Центр продуктивності'),sync:T('Centrum synchronizacji|Sync Center|Центр синхронізації'),memory:T('Pamięć aplikacji|App storage|Пам’ять застосунку')};
  function header(d,k){const head=E('div','row systemHead612'),ttl=E('strong','',titles[k]),x=B('×',()=>d.close());x.className='close';x.setAttribute('aria-label',T('Zamknij|Close|Закрити'));head.append(icon(k),ttl,x);d.append(head)}
  function modal(k,id){const old=$(id);if(old?.open)return null;old?.remove();const d=E('dialog','systemDialog612');d.id=id;d.dataset.system612=k;d.setAttribute('aria-label',titles[k]);header(d,k);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();return d}
@@ -31,11 +31,11 @@ window.System612=(()=>{
   row(out,T('Zmiany oczekujące|Pending changes|Очікувані зміни'),!ownerId?'—':state.token!==state.base?T('Tak · zapis lokalny|Yes · saved locally|Так · локальне збереження'):T('Brak|None|Немає'));
   row(out,T('Synchronizacja na żywo|Live sync|Синхронізація наживо'),!ownerId?'—':live41&&navigator.onLine?T('Połączono|Connected|Підключено'):T('Niepołączona|Disconnected|Не підключено'));
   row(out,T('Ostatnia informacja chmury|Latest cloud status|Останній стан хмари'),$('syncLabel').textContent);
-  const m=window.Performance69?.metrics()?.[2];if(m)row(out,m[0],m[1]);$('syncNow612').disabled=!ownerId||!navigator.onLine||busy||syncing||!!conflictRow
+  if(ownerId)row(out,T('Czas odczytu chmury|Cloud read time|Час читання з хмари'),Performance69.responseTime('cloud'));$('syncNow612').disabled=!ownerId||!navigator.onLine||busy||syncing||!!conflictRow
  }
  const oldAccount=$('syncLabel');function account(){ $('sync612')?.close();$('account').showModal()}
  function sync(){const d=modal('sync','sync612');if(!d)return;const hero=E('div','systemHero612');hero.id='syncHero612';hero.append(icon('sync'),E('strong'));const data=E('div','systemData612');data.id='syncData612';const go=B(T('Synchronizuj teraz|Sync now|Синхронізувати зараз'),async()=>{if($('prefs').open)$('prefs').close();await syncNow();refresh()});go.id='syncNow612';const open=B(T('Konto, logowanie i konflikty|Account, sign-in and conflicts|Обліковий запис, вхід і конфлікти'),account);
- d.append(hero,data,go,open,B(T('Pobierz kopię JSON|Export JSON backup|Завантажити копію JSON'),()=>$('backup').click()));refresh()
+ d.append(hero,data,go,open,B($('safe').querySelector('summary').textContent,()=>{d.close();panel('safe')}));refresh()
  }
  // The account-specific saved state stays in IndexedDB. Only the exact version's gallery cache may be cleaned.
  const base=new URL('.',location.href).href;
@@ -77,10 +77,73 @@ window.System612=(()=>{
  }
  const section=E('section','systemMenu612');section.id='systemMenu612';section.append(E('h3','',T('System i wydajność|System & performance|Система й продуктивність')));
  const choices=[['diagnostics',T('Kontrola danych i aplikacji|Check data and app|Перевірка даних і застосунку'),()=>$('diag60').click()],['performance',T('Tryby pracy, płynność i efekty|Modes, smoothness and effects|Режими, плавність і ефекти'),()=>window.Performance69.open()],['sync',T('Zapis i połączenie z chmurą|Saving and cloud connection|Збереження й підключення до хмари'),sync],['memory',T('Dane lokalne i grafiki|Local data and artwork|Локальні дані й зображення'),memory]];
- for(const [k,sub,fn] of choices){const b=B('',fn),copy=E('span','systemCopy612');copy.append(E('b','',titles[k]),E('small','',sub));b.className='systemLink612';b.append(icon(k),copy,E('span','systemArrow612','›'));section.append(b)}
- $('diag60').before(section);for(const id of ['diag60','perfBtn69'])$(id).classList.add('systemLegacy612');
- // startSync initializes the original onclick asynchronously; use capture to keep the separate account action accessible.
- oldAccount.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();sync()},{capture:true});
+ const shortTitles={diagnostics:T('Diagnostyka|Diagnostics|Діагностика'),performance:T('Wydajność|Performance|Продуктивність'),sync:T('Synchronizacja|Sync|Синхронізація'),memory:T('Pamięć|Storage|Пам’ять')};
+ for(const [k,sub,fn] of choices){const b=B('',fn),copy=E('span','systemCopy612');copy.append(E('b','',shortTitles[k]),E('small','',sub));b.className='systemLink612';b.dataset.kind=k;b.append(icon(k),copy);section.append(b)}
+ $('diag60').before(section);for(const id of ['diag60','perfBtn69'])$(id).hidden=true;
+ oldAccount.onclick=sync;
  window.addEventListener('online',refresh);window.addEventListener('offline',refresh);
- return {saved(){write('save');refresh()},confirmed(){write('confirmed');refresh()},checked(){refresh()},refresh,decorate(d,k){const head=d.firstElementChild;if(head&&!head.querySelector('.systemIcon612')){head.classList.add('systemHead612');head.prepend(icon(k));head.lastElementChild.classList.add('close')}},protectedArt,galleryName,cleanGallery};
+ return {sync,saved(){write('save');refresh()},confirmed(){write('confirmed');refresh()},checked(){refresh()},refresh,decorate(d,k){const head=d.firstElementChild;if(head&&!head.querySelector('.systemIcon612')){head.classList.add('systemHead612');head.prepend(icon(k));head.lastElementChild.classList.add('close')}},protectedArt,galleryName,cleanGallery};
 })();
+
+// Reuse the original controls, including their event handlers and translations.
+window.addEventListener('DOMContentLoaded',()=>{
+ const prefs=$('prefs'),T=tr21,E=make21;
+ const title=T('Ustawienia Fajranto|Fajranto settings|Налаштування Fajranto');
+ prefs.querySelector('.row b').textContent=title;
+ $('options').setAttribute('aria-label',title);
+ const menu=E('div','menu613');
+ const glyphs={
+ settings:'M9 4l1-2h4l1 2 2 1 3-.1 2 4-2 2v2l2 2-2 4-3-.1-2 1-1 2h-4l-1-2-2-1-3 .1-2-4 2-2v-2L2 9l2-4.1L7 5z M16 12a4 4 0 1 0-8 0 4 4 0 0 0 8 0',
+ setup:'M3 19 15 7l3 3L6 22z M12 10l3 3 M6 2v6 M3 5h6 M19 2v4 M17 4h4 M19 15v6 M16 18h6',
+ user:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M15.5 9.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M5 19q7-9 14 0',
+ work:'M4 7h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V9q0-2 2-2 M8 7V5q0-2 2-2h4q2 0 2 2v2 M2 12q10 4 20 0 M12 13v3',
+ style:'M12 2a10 10 0 1 0 0 20c4 0-1-6 4-6h2c6 0 5-14-6-14z M6 12h.6 M9 7.5h.6 M14 6.5h.6 M18 10h.6',
+ home:'M3 3h7v10H3z M14 3h7v6h-7z M3 17h7v4H3z M14 13h7v8h-7z',
+ notices:'M5 10a7 7 0 0 1 14 0c0 5 2 6 2 7H3c0-1 2-2 2-7 M10 20q2 3 4 0',
+ system:'M2 12h5l3-8 4 16 3-8h5',
+ backup:'M20 6a8 3 0 1 1-16 0 8 3 0 1 1 16 0 M4 6v12q1 4 10 3 M4 12q3 4 10 2 M20 6v5 M18 14v7 M15 18l3 3 3-3',
+ lang:'M3 5h12 M9 2v3 M12 5Q11 14 3 17 M5 9l7 7 M12 22l5-12 5 12 M14 18h6',
+ about:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v6 M12 7v.5'
+ };
+ function badge(key){
+  const n=E('span','badge614');n.dataset.icon=key;n.setAttribute('aria-hidden','true');
+  n.innerHTML='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyphs[key]+'"/></svg>';return n
+ }
+ prefs.querySelector('.row b').prepend(badge('settings'));
+ function decorate(row,key,name,sub){
+  const label=E('span','label614'),arrow=E('span','arrow614','›');arrow.setAttribute('aria-hidden','true');
+  label.append(E('strong','',T(name)),E('small','',T(sub)));
+  row.replaceChildren(badge(key),label,arrow);row.classList.add('item614')
+ }
+ const direct=(key,name,sub,b)=>{decorate(b,key,name,sub);menu.append(b)};
+ const group=(key,name,sub,...items)=>{
+  const box=E('details','group613'),heading=E('summary'),content=E('div','content613');
+  decorate(heading,key,name,sub);
+  content.append(...items);box.append(heading,content);menu.append(box)
+ };
+ const action=(name,fn)=>{
+  const b=E('button','option62',T(name));b.type='button';b.onclick=fn;return b
+ };
+ const tools=id=>{if(toolsReady){prefs.close();panel(id)}else warning(T('Poczekaj na wczytanie danych.|Wait for data to load.|Зачекайте на завантаження даних.'))};
+ const backup=$('backup'),note=backup.previousElementSibling,head=note.previousElementSibling;
+ if(head?.tagName==='H3')head.remove();
+ backup.hidden=true;
+ $('export2').after($('restore'));
+ $('safe').querySelector('summary').after(note);
+ const version=prefs.querySelector('small [data-version]')?.parentElement;
+ direct('setup','Kreator konfiguracji|Setup wizard|Майстер налаштування','Skonfiguruj aplikację krok po kroku|Set up the app step by step|Налаштуйте застосунок крок за кроком',$('setupBtn20'));
+ group('user','Konto i bezpieczeństwo|Account & security|Обліковий запис і безпека','Logowanie, prywatność i blokada|Sign-in, privacy and lock|Вхід, приватність і блокування',
+ action('Konto i logowanie|Account & sign-in|Обліковий запис і вхід',()=>{$('account').showModal()}),
+ action('Prywatność i blokada|Privacy & lock|Приватність і блокування',()=>$('privacyBtn').click()));
+ group('work','Praca i wynagrodzenie|Work & pay|Робота й оплата','Stawki, profile i pojazdy|Rates, profiles and vehicles|Ставки, профілі й транспорт',$('paySettings30'),action('Profile pracy i skróty|Work profiles & shortcuts|Профілі й ярлики',()=>Desk40.edit('profiles')),$('driverSetup'));
+ group('style','Personalizacja|Personalization|Персоналізація','Motywy, tapeta, tekst i efekty|Themes, wallpaper, text and effects|Теми, шпалери, текст та ефекти',$('studioBtn'));
+ group('home','Ekran główny i nawigacja|Home & navigation|Головний екран і навігація','Kafelki, układy i dolny pasek|Cards, layouts and bottom bar|Картки, макети й нижня панель',$('personal'),$('custom60'));
+ direct('notices','Powiadomienia|Notifications|Сповіщення','Przypomnienia, osiągnięcia i aktualizacje|Reminders, achievements and updates|Нагадування, досягнення та оновлення',action('',()=>tools('push31')));
+ const sys=$('systemMenu612');sys.querySelector('h3').hidden=true;
+ group('system','System i wydajność|System & performance|Система й продуктивність','Diagnostyka, efekty, chmura i pamięć|Diagnostics, effects, cloud and storage|Діагностика, ефекти, хмара та пам’ять',sys);
+ direct('backup','Kopie i odzyskiwanie danych|Backups & recovery|Копії та відновлення','Eksport, import i punkty przywracania|Export, import and restore points|Експорт, імпорт і точки відновлення',action('',()=>tools('safe')));
+ group('lang','Język aplikacji|Language|Мова','Polski · English · Українська',$('languages312'));
+ group('about','O Fajranto|About Fajranto|Про Fajranto',currentVersion,action('Aktualizacje i historia zmian|Updates & release notes|Оновлення та історія змін',()=>tools('updates52')),$('offline'));
+ if(version)version.hidden=true;
+ prefs.append(menu)
+});

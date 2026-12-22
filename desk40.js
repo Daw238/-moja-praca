@@ -16,13 +16,13 @@ const native=['summary','cal','leave','driver','latest','goal','hours','average'
 const names={...labels,...Object.fromEntries(keys.map(k=>[k,W.name(k)]))};
 Object.entries({shifts:'Historia zmian|Shift history|Історія змін',summary:'Karta wypłaty|Pay card|Картка виплати',cal:'Kalendarz|Calendar|Календар',leave:'Licznik urlopu|Leave balance|Відпустка',timer:'Posiedzenie|Toilet timer|Засідання',gross:'Brutto (szacunek)|Estimated gross|Брутто (оцінка)',bonus:'Premie i dodatki|Bonuses|Премії',minus:'Potrącenia|Deductions|Утримання',advance:'Zaliczki|Advances|Аванси',paid:'Wpłaty na konto|Payments|Виплати',ot:'Nadgodziny|Overtime|Понаднормові',night:'Godziny nocne|Night hours|Нічні години',sales:'Prowizje|Commissions|Комісії',piece:'Akord|Piecework|Відрядна оплата',balance:'Do wypłaty|Outstanding|До виплати',next:'Najbliższa zmiana|Next shift|Наступна зміна',free:'Wolne|Days off|Вихідні',sick:'L4|Sick leave|Лікарняний',holiday:'Święta|Holidays|Свята',hourly:'Średnia netto / h|Net per hour|Нетто за годину',best:'Najdłuższy dzień|Longest day|Найдовший день',driver:'Panel kierowcy|Driver panel|Панель водія',km:'Kilometry|Distance|Кілометри',jobs:'Zlecenia|Jobs|Замовлення',repair:'Usprawnienia|Repairs|Ремонт',tow:'Holowania|Towing|Буксирування',rental:'Wynajmy|Rentals|Оренда',perkm:'Netto / km|Net / km|Нетто / км',perhour:'Netto / h|Net / h|Нетто / год',mileage:'Historia przebiegów|Mileage log|Історія пробігу',lastBadge:'Ostatnia odznaka|Latest badge|Остання нагорода',nextBadge:'Blisko celu|Next badge|Наступна нагорода',gift:'Motyw do zdobycia|Next theme|Наступна тема'}).forEach(([k,s])=>names[k]=T(s));
 const profiles=[
- ['Minimum|Minimal|Мінімальний','summary cal','shift absence','pay minutes','hour'],
- ['Standardowy|Standard|Стандартний','summary cal latest goal','shift bonus minus advance absence plan report','pay minutes count tips stats goals math','hour'],
- ['Etat|Employee|Працівник','summary cal plan leave bonus ot payday balance','shift plan absence bonus minus paid report','pay minutes count stats goals math','fixed'],
- ['Kierowca|Driver|Водій','summary cal driver km jobs perkm perhour','shift driver absence plan paid report','pay minutes count stats math','fixed'],
- ['Sprzedaż|Sales|Продажі','summary cal sales bonus goal balance','shift sales bonus advance paid report','pay minutes count stats goals math','sales'],
+ ['Minimum|Minimal|Мінімальний','shift absence','hour'],
+ ['Standardowy|Standard|Стандартний','shift bonus minus advance absence plan report','hour'],
+ ['Etat|Employee|Працівник','shift plan absence bonus minus paid report','fixed'],
+ ['Kierowca|Driver|Водій','shift driver absence plan paid report','fixed'],
+ ['Sprzedaż|Sales|Продажі','shift sales bonus advance paid report','sales'],
  ['Własny|Custom|Власний'],
- ['🍕 Dostawca jedzenia|🍕 Food delivery|🍕 Доставка їжі','summary cal latest goal','shift bonus absence plan report','pay minutes count tips stats goals math','hour']
+ ['🍕 Dostawca jedzenia|🍕 Food delivery|🍕 Доставка їжі','shift bonus absence plan report','hour']
 ];
 const driverKeys=groups[4][1],statsKeys=groups[3][1],badgeKeys=groups[5][1],isDriver=k=>driverKeys.includes(k);
 const own=(o,k)=>Object.hasOwn(o,k);
@@ -43,10 +43,7 @@ function start(u){
 function preset(a,n){
  a.profile=n;if(n===5)return;
  if(n===6||a.w.delivery50)a.w.delivery50={...Delivery50.defaults(),...a.w.delivery50,on:n===6};
- const [,show,q,b,mode]=profiles[n],v=a.v;
- v.on=show.split(' ');if(n!==3&&!state.look.driver15?.on)v.on.push('driver');
- v.custom=false;delete v.extra60;delete v.flow62;v.order=[...new Set([...v.on,...ids])];v.sizes={};v.fold=[];v.hide=false;
- a.u.on=b.split(' ');a.timer=false;
+ const q=profiles[n][1],mode=profiles[n][2];
  a.w.hidden=keys.filter(k=>!q.split(' ').includes(k)&&k!=='driver');
  a.driver=n===3||!!state.look.driver15?.on;
  if(!masked&&!a.w.terms.length&&!state.rows.length&&!a.edited&&!Driver15.fixedDay(selected)){a.terms.mode=mode;a.dirty=mode!=='hour'}
@@ -225,7 +222,7 @@ function presets40(a,box,update){
  const list=E('div','profiles40');
  profiles.forEach(([s,v],i)=>{
  const b=B('',()=>{preset(a,i);update()},'profile40_'+i);
- b.append(E('b','',T(s)),E('small','',i===6?T('Wyjazdy · zamówienia · napiwki|Trips · orders · tips|Виїзди · замовлення · чайові'):v?v.split(' ').slice(1,4).map(k=>names[k]).join(' · '):T('Wybierz samodzielnie|Choose yourself|Виберіть самі')));
+ b.append(E('b','',T(s)),E('small','',i===6?T('Wyjazdy · zamówienia · napiwki|Trips · orders · tips|Виїзди · замовлення · чайові'):v?v.split(' ').slice(1,4).map(k=>W.name(k)).join(' · '):T('Wybierz samodzielnie|Choose yourself|Виберіть самі')));
  b.setAttribute('aria-pressed',a.profile===i);list.append(b)
  });box.append(list)
 }
@@ -239,21 +236,17 @@ const layouts612=[
  ['Własny|Custom|Власний','','','custom']
 ];
 const layoutKey612=()=>localName+accountSuffix()+':previousLayout612';
-const layoutSnapshot612=a=>({v:structuredClone(a.v),on:[...a.u.on],timer:a.timer,food:!!a.w.delivery50?.on,mood:!!a.w.mood51?.on});
+const layoutSnapshot612=a=>({v:structuredClone(a.v),on:[...a.u.on]});
 function restoreLayout612(a,x){
  if(!x?.v||!valid(x.v)||!ok(x.on,Object.keys(labels)))return false;
- for(const k of Object.keys(a.v))delete a.v[k];Object.assign(a.v,structuredClone(x.v));a.u.on=[...x.on.filter(k=>!tabs.includes(k)),...a.u.on.filter(k=>tabs.includes(k))];a.timer=!!x.timer;
- if(a.w.delivery50||x.food)a.w.delivery50={...Delivery50.defaults(),...a.w.delivery50,on:!!x.food};
- if(a.w.mood51)a.w.mood51={...a.w.mood51,on:!!x.mood};sync(a);return true
+ for(const k of Object.keys(a.v))delete a.v[k];Object.assign(a.v,structuredClone(x.v));a.u.on=[...x.on.filter(k=>!tabs.includes(k)),...a.u.on.filter(k=>tabs.includes(k))];
+ sync(a);return true
 }
 function layoutPreset612(a,i){
  const [name,show,met,kind]=layouts612[i];if(kind==='custom'){a.layout612=i;return}
  a.layoutInitial612??=layoutSnapshot612(a);
  a.layout612=i;const v=a.v;v.on=show.split(' ');v.custom=true;v.order=[...new Set([...v.on,...ids])];v.sizes={};v.fold=[];v.hide=false;delete v.extra60;delete v.flow62;
- a.u.on=a.u.on.filter(k=>!metrics.includes(k)).concat(met.split(' '));a.timer=false;
- if(a.w.mood51)a.w.mood51={...a.w.mood51,on:false};
- if(a.w.delivery50||kind==='food')a.w.delivery50={...Delivery50.defaults(),...a.w.delivery50,on:kind==='food'};
- // Driver employment mode remains a separate choice, protecting previous salary rules.
+ a.u.on=a.u.on.filter(k=>!metrics.includes(k)).concat(met.split(' '));
  sync(a)
 }
 function rememberLayout612(a){if(!a.layoutInitial612)return;try{localStorage.setItem(layoutKey612(),JSON.stringify(a.layoutSaved612||a.layoutInitial612))}catch{}}
@@ -264,11 +257,12 @@ function layoutsUI612(a,box,update){
   const mock=E('div','layoutMock612');mock.append(E('small','','Fajranto'));
   const keys=kind==='custom'?shown(a,true):show.split(' ');
   for(const k of keys.slice(0,5)){const r=E('span','layoutMini612',names[k]||k);if(k==='summary')r.append(E('strong','',masked?'••••':'1 280'));else if(k==='cal'){const cal=E('span','layoutDays612');for(let day=1;day<=7;day++)cal.append(E('i','',String(day)));r.append(cal)}mock.append(r)}
-  if(kind==='food')mock.append(E('span','layoutMini612',T('Wyjazdy · dostarczenia|Trips · deliveries|Виїзди · доставки')));
+  if(kind==='food'&&a.w.delivery50?.on)mock.append(E('span','layoutMini612',T('Wyjazdy · dostarczenia|Trips · deliveries|Виїзди · доставки')));
   b.append(mock,E('b','',T(name)));grid.append(b)
  }
- const note=E('p','hint40',T('Układ kierowcy pokazuje panel po włączeniu trybu kierowcy w ustawieniach lub pierwszym kroku kreatora. Układ kuriera włącza panel dostaw; jego zapisane dane pozostają.|The driver layout shows the panel when driver mode is enabled in settings or setup step one. Food layout enables the delivery panel; saved records remain.|Макет водія показує панель після ввімкнення режиму водія. Макет доставки вмикає панель, збережені записи залишаються.'));
+ const note=E('p','hint40',T('Dostawy, tryb kierowcy, Posiedzenie i nastrój zachowują swoje ustawienia. Włącz potrzebne moduły osobno.|Delivery, driver mode, break timer and mood keep their settings. Enable modules separately.|Доставка, режим водія, таймер і настрій зберігають налаштування. Вмикайте їх окремо.'));
  box.append(note);
+ if(a.layout612===4&&!a.w.delivery50?.on)box.append(E('p','hint40',T('Włącz Dowozy w kafelkach lub wybierz profil dostawcy.|Enable food delivery in Cards or choose the delivery profile.|Увімкніть доставку в картках або виберіть профіль кур’єра.')));
  if(a.layout612===3&&!a.driver)box.append(E('p','hint40',T('Panel kierowcy jest teraz wyłączony. Włącz go osobno w ustawieniach pracy, aby pokazać kafelki kierowcy.|Driver mode is currently disabled. Enable it separately in work settings to show driver cards.|Режим водія вимкнено. Увімкніть його окремо, щоб показати картки водія.')));
  if(a.layoutInitial612)box.append(B(T('Cofnij wybór układu|Undo layout choice|Скасувати вибір макета'),()=>{const x=a.layoutInitial612;if(restoreLayout612(a,x)){delete a.layoutInitial612;delete a.layout612;update()}}));
  let previous;try{previous=JSON.parse(localStorage.getItem(layoutKey612())||'null')}catch{}
@@ -285,14 +279,17 @@ function quick(a,box,update){
  }
 }
 function home(a,box,update){
- check(box,Delivery50.title,!!a.w.delivery50?.on,on=>{a.w.delivery50={...Delivery50.defaults(),...a.w.delivery50,on};update()},'foodToggle50');
+ const advanced=!!box.closest('#desk40');
+ if(!advanced)check(box,Delivery50.title,!!a.w.delivery50?.on,on=>{a.w.delivery50={...Delivery50.defaults(),...a.w.delivery50,on};update()},'foodToggle50');
  for(const [i,[title,ks]] of groups.entries()){
+ if(advanced&&i!==6&&!ks.some(k=>['summary','payday'].includes(k)&&a.v.on.includes(k)))continue;
  if(i===4&&!a.driver){
  const ask=section(box,title);ask.append(E('p','hint40',T('Włącz tryb kierowcy w ustawieniach lub w pierwszym kroku kreatora.|Enable driver mode in Settings or setup step one.|Увімкніть режим водія у налаштуваннях або на першому кроці.')));continue
  }
  const row=section(box,title,i===0);
- if(i===6)Mood51.options(row,a,update);
+ if(i===6){if(advanced&&!a.w.mood51?.on){row.remove();continue}Mood51.options(row,a,update);if(advanced)row.querySelector('input').hidden=true}
  for(const k of ks){
+ if(advanced&&(!['summary','payday'].includes(k)||!a.v.on.includes(k)))continue;
  const x=check(row,symbol(k)+'  '+names[k],k==='timer'?a.timer:a.v.on.includes(k),v=>{
  if(k==='timer')a.timer=v;
  else set(a.v.on,k,v);
@@ -300,10 +297,11 @@ function home(a,box,update){
  if(k==='payday')day.hidden=!v;
  update()
  },'tile40_'+k);
+ if(advanced)x.hidden=true;
  const parts=E('div','metrics40'),day=E('label','check40');
  if(k==='summary'){
  parts.hidden=!x.checked;row.append(parts);
- for(const j of metrics)check(parts,names[j],a.u.on.includes(j),v=>{set(a.u.on,j,v);x.checked=metrics.some(m=>a.u.on.includes(m));set(a.v.on,k,x.checked);update()},'metric40_'+j)
+ for(const j of metrics)check(parts,names[j],a.u.on.includes(j),v=>{set(a.u.on,j,v);if(advanced&&!metrics.some(m=>a.u.on.includes(m))){a.u.on.push(j);$('metric40_'+j).checked=true}x.checked=metrics.some(m=>a.u.on.includes(m));set(a.v.on,k,x.checked);update()},'metric40_'+j)
  }
  if(k==='payday'){
  const n=E('input');n.type='number';n.min=1;n.max=31;n.value=a.u.day;n.oninput=()=>a.u.day=+n.value;
@@ -312,8 +310,7 @@ function home(a,box,update){
  }
  }
  if(!box.closest('#desk40')){
- const bar=section(box,T('Dolny pasek|Bottom bar|Нижня панель'));
- for(const k of tabs)check(bar,names[k],a.u.on.includes(k),v=>set(a.u.on,k,v));
+ box.append(B($('custom60').textContent,()=>Hub60.editNav(a),'wizardNav613'));
  }
  check(box,T('Ukryj puste podsumowania|Hide empty summaries|Ховати порожні підсумки'),a.v.hide,v=>a.v.hide=v,'empty40')
 }
@@ -472,8 +469,13 @@ function edit(tab='home',target){
  const previewBtn=B('',()=>screen62(a),'previewBtn62');dialog.querySelector('#previewBtn62')?.remove();nav.after(previewBtn);
  function draw(){
  body.replaceChildren();nav.replaceChildren();update();
- const gallery=a.tab==='gallery';preview.hidden=true;nav.hidden=gallery;
+ const gallery=a.tab==='gallery';preview.hidden=true;nav.hidden=gallery||a.tab==='profiles';
  top.firstChild.textContent=gallery?T('Dodaj kafelki|Add cards|Додати картки'):$('personal').textContent;
+ if(a.tab==='profiles'){
+ top.firstChild.textContent=T('Profile pracy i skróty|Work profiles & shortcuts|Профілі й ярлики');
+ body.append(E('p','hint40',T('Profil ustawia skróty Fajrant! i moduły pracy. Nie zmienia stawek ani kolejności kafelków.|Profiles set shortcuts and modules. Rates and card order stay unchanged.|Профіль змінює ярлики й модулі. Ставки та порядок карток зберігаються.')));
+ presets40(a,body,()=>{a.dirty=false;draw()});quick(a,body,update);return
+ }
  if(gallery){gallery61(a,body,update);body.append(B(T('Więcej ustawień|Advanced settings|Інші налаштування'),()=>{a.tab='settings';draw()},'advanced61'));body.scrollTop=0;return}
  
  for(const [id,text] of [['home','Kafelki|Cards|Картки'],['settings','Opcje|Options|Опції'],['quick','Fajrant!|Fajrant!|Fajrant!'],['order','Układ|Layout|Макет'],['preset','Zestawy|Presets|Набори']]){
@@ -483,8 +485,7 @@ function edit(tab='home',target){
  if(a.tab==='quick')quick(a,body,update);
  if(a.tab==='order')reorder(a,body,update);
  if(a.tab==='preset'){layoutsUI612(a,body,draw);window.Hub60?.profileButton(body);
- body.append(E('p','hint40',T('Zestaw zmienia kafelki i skróty. Stawki pozostają bez zmian.|Presets change cards and shortcuts. Rates stay intact.|Змінюються картки та ярлики. Ставки зберігаються.')));
- const more=section(body,T('Profile pracy i skróty|Work profiles & shortcuts|Профілі роботи й ярлики'));presets40(a,more,()=>{a.dirty=false;draw()})
+
  }
  body.scrollTop=0
  }

@@ -4,7 +4,7 @@ window.Performance69=(()=>{
  const modes=['auto','maximum','balanced','economy'];
  const titles=[T('Automatyczny','Automatic','Автоматичний'),T('Maksymalny','Maximum','Максимальний'),T('Zrównoważony','Balanced','Збалансований'),T('Oszczędny','Economy','Економний')];
  const info=[T('Dopasowuje obciążenie do możliwości urządzenia.','Adapts to device capabilities.','Адаптує навантаження до пристрою.'),T('Bogatsze efekty i częstsze sprawdzanie chmury.','Richer effects and more frequent cloud checks.','Більше ефектів і частіші перевірки хмари.'),T('Mniej cząsteczek i krótsza aktywność w bezruchu.','Fewer particles and shorter idle activity.','Менше частинок і коротша активність у спокої.'),T('Minimalne efekty i rzadsze kontrole w tle.','Minimal effects and fewer background checks.','Мінімум ефектів і рідші перевірки.')];
- let mode='auto',startup=null,latency=null,source='';
+ let mode='auto',startup=null,latencies=new Map();
  try{const saved=localStorage.getItem(key);if(modes.includes(saved))mode=saved}catch{}
  const reduced69=matchMedia('(prefers-reduced-motion: reduce)');
  let adaptive=false,slowSamples=0,goodSamples=0,lastFrame=null,scrollTimer=0,sampleFrame=0,sampleTimer=0;
@@ -38,10 +38,12 @@ window.Performance69=(()=>{
  }
  const count=()=>document.hidden?0:document.getAnimations().filter(a=>a.playState==='running'&&a.effect?.target?.isConnected).length;
  const ms=v=>v===null?'—':Math.round(v)+' ms';
+ const responseTime=s=>ms(latencies.get(s)??null);
  const metrics=()=>[
   [T('Tryb wydajności','Performance mode','Режим продуктивності'),active()],
   [T('Gotowość ekranu głównego','Home screen ready','Готовність головного екрана'),ms(startup)],
-  [T('Ostatnia odpowiedź serwera','Last server response','Остання відповідь сервера'),ms(latency)+(latency===null?'':' · '+(source==='cloud'?T('chmura','cloud','хмара'):T('aktualizacje','updates','оновлення')))],
+  [T('Chmura · ostatni odczyt','Cloud · last read','Хмара · останнє читання'),responseTime('cloud')],
+  [T('Aktualizacje · ostatnia kontrola','Updates · last check','Оновлення · остання перевірка'),responseTime('updates')],
   [T('Aktywne animacje','Active animations','Активні анімації'),String(count())],
   [T('Średni odstęp klatek (próbka)','Average frame interval (sample)','Середній інтервал кадрів (вибірка)'),ms(lastFrame)],
   [T('Adaptacyjne efekty','Adaptive effects','Адаптивні ефекти'),mode!=='auto'?T('Tryb ręczny','Manual mode','Ручний режим'):adaptive?T('Ograniczone','Reduced','Обмежені'):T('Standardowe dla urządzenia','Device default','Типові для пристрою')]
@@ -75,5 +77,5 @@ window.Performance69=(()=>{
  reduced69.addEventListener('change',()=>{apply();scheduleSample();draw()});
  navigator.connection?.addEventListener?.('change',()=>{apply();scheduleSample();draw()});
  requestAnimationFrame(()=>{apply();scheduleSample()});
- return {effective,metrics,repeat,choose,open,active,visibilityChanged:scheduleSample,rendered(){if(startup===null)startup=performance.now()},response(v,s){latency=v;source=s;draw()},syncInterval(live){return baseMode()==='economy'?(live?600000:120000):baseMode()==='maximum'?(live?180000:30000):(live?300000:60000)}}
+ return {responseTime,effective,metrics,repeat,choose,open,active,visibilityChanged:scheduleSample,rendered(){if(startup===null)startup=performance.now()},response(v,s){latencies.set(s,v);draw()},syncInterval(live){return baseMode()==='economy'?(live?600000:120000):baseMode()==='maximum'?(live?180000:30000):(live?300000:60000)}}
 })();

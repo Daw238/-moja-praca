@@ -40,7 +40,7 @@ async function bootCloud(){
 function startSync(){
  if(started)return;started=true;
  $('syncLabel').disabled=false;
- $('syncLabel').onclick=()=>$('account').showModal();
+
  $('who').textContent=ownerId?loc312("Konto · ","Account · ","Обліковий запис · ")+(email||ownerId):loc312("Tryb lokalny","Local mode","Локальний режим");
  $('signed').hidden=!ownerId;$('sign').hidden=!!ownerId||!api;
  for(const provider of ['google','apple']){
@@ -81,7 +81,7 @@ function startSync(){
  return;
  }
  $('logout').onclick=()=>exit26();
- $('synchronize').onclick=syncNow;
+ $('synchronize').textContent=tr21('Centrum synchronizacji|Sync Center|Центр синхронізації');$('synchronize').onclick=()=>{$('account').close();System612.sync()};
  $('fromGuest').onclick=()=>{
  if(!known||!guestData||busy||syncing||conflictRow||state.rows.length||state.look.driver15||state.look.work30)return;
  if(confirm(loc312("Skopiować ","Copy ","Скопіювати ")+guestData.rows.length+loc312(" lokalnych wpisów do chmury konta "," local entries to the cloud account "," локальних записів у хмарний обліковий запис ")+(email||ownerId)+loc312("? Kopia lokalna zostanie na urządzeniu.","? The local copy will stay on this device.","? Локальна копія залишиться на пристрої.")))
@@ -108,7 +108,7 @@ function startSync(){
  document.addEventListener('close',()=>{if(again)schedule69(150)},true);
  window.Performance69?.repeat(()=>{if(!conflictRow&&Date.now()-last41>=window.Performance69.syncInterval(live41))syncNow()},30000);
  syncNow();
- api.channel('mp25-'+ownerId).on('postgres_changes',{event:'*',schema:'public',table:'mp25',filter:'owner=eq.'+ownerId},e=>{if(e.new?.token===state.token)return;hint41=e.new;syncNow()}).subscribe(s=>{const wasLive=live41;live41=s==='SUBSCRIBED';if(live41&&!wasLive)syncNow()});
+ api.channel('mp25-'+ownerId).on('postgres_changes',{event:'*',schema:'public',table:'mp25',filter:'owner=eq.'+ownerId},e=>{if(e.new?.token===state.token)return;hint41=e.new;syncNow()}).subscribe(s=>{const wasLive=live41;live41=s==='SUBSCRIBED';if(live41&&!wasLive)schedule69(350)});
 }
 function readGuest(){
  const req=indexedDB.open(localName,1);

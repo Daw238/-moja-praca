@@ -38,7 +38,8 @@ window.Energy41=(()=>{
  function refresh(){
  if(m.value==='1'&&eco)m.value='eco';
  const mode=window.Performance69?.effective();
- const power=m.value==='0'||mode==='off'?'0':mode==='economy'?'eco':mode==='maximum'?m.value==='eco'?'eco':'2':mode==='balanced'?m.value==='eco'?'eco':'1':m.value;
+ const power=m.value==='0'||reduced.matches||mode==='off'?'0':
+   mode==='economy'||m.value==='eco'?'eco':mode==='balanced'?'1':m.value;
  body.dataset.power41=power;body.dataset.motion=power==='eco'?'1':power;queue()
  }
  function wake(force){
@@ -56,7 +57,7 @@ window.Energy41=(()=>{
  const changes=new MutationObserver(queue);
  changes.observe(body,{subtree:true,attributes:true,attributeFilter:['open','hidden']});
  changes.observe(studio,{attributes:true,attributeFilter:['class']});
- reduced.addEventListener('change',queue);
+ reduced.addEventListener('change',refresh);
  const lazy=new IntersectionObserver(entries=>{for(const r of entries)if(r.isIntersecting){
  const el=r.target;el.style.backgroundImage='url('+el.dataset.src41+')';lazy.unobserve(el)
  }},{rootMargin:'160px'});
