@@ -265,7 +265,7 @@ $('tiles').addEventListener('click',e=>{if(e.target.closest('.choose33')&&locked
 const cal=$('calendarCard');let touch=null,until=0;
 cal.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
 cal.addEventListener('touchcancel',()=>touch=null);
-cal.addEventListener('touchend',e=>{if(!touch||e.touches.length||window.Hub60?.dragging)return;const q=e.changedTouches[0],x=q.clientX-touch.clientX,y=q.clientY-touch.clientY;touch=null;if(Math.abs(x)>55&&Math.abs(x)>1.7*Math.abs(y)){until=performance.now()+360;month(x<0?1:-1)}},{passive:true});
+cal.addEventListener('touchend',e=>{if(!touch||e.touches.length||window.Hub60?.dragging)return;const q=e.changedTouches[0],x=q.clientX-touch.clientX,y=q.clientY-touch.clientY;touch=null;if(Math.abs(x)>55&&Math.abs(x)>1.7*Math.abs(y)){window.Hub60?.dismiss61("cal");until=performance.now()+360;month(x<0?1:-1)}},{passive:true});
 cal.addEventListener('click',e=>{if(e.detail&&performance.now()<until){e.preventDefault();e.stopImmediatePropagation()}},true);
 let taps=0,last=0;
 document.querySelector('header img').addEventListener('click',()=>{const n=Date.now();if(n-last>1800)taps=0;last=n;if(++taps===7)event('logo')});
