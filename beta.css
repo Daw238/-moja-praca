@@ -101,3 +101,9 @@ body:not([data-motion="0"]) #finish.animated .scene .disk{animation:sunset 3s ea
 @keyframes swirl01{to{transform:rotate(360deg)}}
 @keyframes chroma01{to{filter:hue-rotate(360deg)}}
 body[data-motion="0"] .scene,.still .scene,.gallery .scene{animation:none!important}
+
+/* Detailed release notes */
+#newsContent .releaseVersion611{margin:20px 0 5px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;font-size:calc(15px * var(--sz,1));line-height:1.45}
+#newsContent .releaseRow>div{flex:1;min-width:0;overflow-wrap:anywhere}
+#newsContent .releaseRow ul{font-size:calc(15px * var(--sz,1));line-height:1.55}
+#newsContent .releaseRow li+li{margin-top:10px}

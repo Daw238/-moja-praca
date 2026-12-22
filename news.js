@@ -9,16 +9,28 @@ const old01=document.createElement('optgroup');old01.label=loc312('Archiwum · d
 for(const item of releaseList)(item.legacy?old01:$('newsVersion')).append(new Option(loc312("Wersja ","Version ","Версія ")+item.version,item.version));
 $('newsVersion').append(old01);
 function populateNews(){
- const item=releaseList[$('newsVersion').selectedIndex];
+ const item=releaseList.find(r=>r.version===$('newsVersion').value)||releaseList[0];
  const content=$('newsContent');content.replaceChildren();
- for(const [key,title,sign,empty] of [['added',loc312("Dodano","Added","Додано"),'+',loc312("Brak nowych funkcji.","No new features.","Немає нових функцій.")],['changed',loc312('Zmieniono','Changed','Змінено'),'↻',''],['fixed',loc312("Poprawiono","Fixed","Виправлено"),'✓',loc312("Brak dodatkowych poprawek.","No additional fixes.","Немає додаткових виправлень.")],['removed',loc312("Usunięto","Removed","Видалено"),'−',loc312("Nic nie usunięto.","Nothing removed.","Нічого не видалено.")]]){
- if(!item[key]?.length)continue;const block=document.createElement('div'),icon=document.createElement('span'),body=document.createElement('div'),heading=document.createElement('b');
- block.className='releaseRow '+key;icon.textContent=sign;icon.setAttribute('aria-hidden','true');heading.textContent=title;
- const list=document.createElement('ul');body.append(heading,list);
- for(const note of item[key].length?item[key]:[empty]){
- const p=document.createElement('li');p.textContent=note;list.append(p);
- }
- block.append(icon,body);content.append(block);
+ const sections=[['added',loc312("Dodano","Added","Додано"),'+'],['changed',loc312('Zmieniono','Changed','Змінено'),'↻'],['fixed',loc312("Poprawiono","Fixed","Виправлено"),'✓'],['removed',loc312("Usunięto","Removed","Видалено"),'−']];
+ const items=[item,...(item.includes||[]).map(v=>releaseList.find(r=>r.version===v)).filter(Boolean)];
+ for(const release of items){
+  if(items.length>1){
+   const h=document.createElement('h3');h.className='releaseVersion611';
+   h.textContent=(release===item?loc312('Ta aktualizacja · ','This update · ','Це оновлення · '):loc312('Podsumowanie · ','Recap · ','Підсумок · '))+release.version;content.append(h);
+  }
+  for(const [key,title,sign] of sections){
+   const notes=release[key]||[];
+   if(!notes.length&&key!=='removed'&&items.length===1)continue;
+   const block=document.createElement('div'),icon=document.createElement('span'),body=document.createElement('div'),heading=document.createElement('b');
+   block.className='releaseRow '+key;icon.textContent=sign;icon.setAttribute('aria-hidden','true');heading.textContent=title+' ('+notes.length+')';
+   body.append(heading);
+   if(notes.length){
+    const list=document.createElement('ul');for(const note of notes){const li=document.createElement('li');li.textContent=note;list.append(li)}body.append(list);
+   }else{
+    const p=document.createElement('p');p.textContent=key==='removed'?loc312('Nie usunięto żadnej funkcji aplikacji.','No app features were removed.','Жодну функцію застосунку не видалено.'):loc312('Brak zmian w tej kategorii.','No changes in this category.','Немає змін у цій категорії.');body.append(p);
+   }
+   block.append(icon,body);content.append(block);
+  }
  }
 }
 function showNews(manual=false){
