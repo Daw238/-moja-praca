@@ -85,20 +85,46 @@ window.addEventListener('DOMContentLoaded',()=>{
  loading=true;now.disabled=true;now.textContent=t('Odświeżam…|Reloading…|Оновлення…');
  location.reload()
  }
+ const readyTitle=heading.textContent,readyInfo=info.textContent,checkTitle=checkBtn.textContent;
+ const retry=t('Ponów pobieranie|Retry download|Повторити завантаження');
+ const server=node('p','server66');stamp.after(server);
+ let pending='',networkError=false;
+ function newer(v,base){
+ if(!/^\d+\.\d+\.\d+ Beta$/.test(v))return false;
+ const a=v.split(' ')[0].split('.').map(Number),b=base.split(' ')[0].split('.').map(Number);
+ const i=a.findIndex((x,j)=>x!==b[j]);return i>=0&&a[i]>b[i]
+ }
+ function progress66(){
+ if(!pending||ready)return;
+ const downloading=!networkError&&(checking||reg?.installing||reg?.waiting);
+ heading.textContent=t('Dostępna aktualizacja|Update available|Доступне оновлення');
+ ver.textContent='Fajranto  ·  '+pending;
+ info.textContent=downloading?t('Pobieranie plików…|Downloading files…|Завантаження файлів…'):t('Nowa wersja jest na serwerze. Pobieranie jeszcze się nie zakończyło.|Published, but the download is incomplete.|Нову версію опубліковано. Завантаження ще не завершено.');
+ now.textContent=retry;now.disabled=checking;status.textContent=info.textContent;display()
+ }
+ async function remote66(){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),9000);
+ try{
+ const r=await fetch('./sw.js?check66='+Date.now(),{cache:'no-store',signal:ctl.signal});
+ if(!r.ok)throw Error();
+ const v=(await r.text()).match(/cache\s*=\s*root\s*\+\s*['"]v(\d+\.\d+\.\d+)-beta['"]/)?.[1];
+ if(!v)throw Error();
+ return v+' Beta'
+ }finally{clearTimeout(timer)}
+ }
  function display(){
- if(!ready)return;
+ if(!ready&&!pending)return;
  const prefs=$('prefs').open;
  if(prefs){
  if(banner.parentNode!==$('prefs'))$('prefs').prepend(banner)
  }else if(banner.parentNode!==document.body)document.body.append(banner);
  banner.hidden=deferred||document.hidden||!!document.querySelector('dialog[open]:not(#prefs)')||document.body.classList.contains('guarded');
- checkBtn.textContent=nowText;
+ checkBtn.textContent=ready?nowText:checkTitle;
  }
  function report(v){
- if(!v||v===currentVersion||ready===v||!/^\d+\.\d+\.\d+ Beta$/.test(v))return;
- const parts=x=>x.split(' ')[0].split('.').map(Number);
- const old=parts(ready||currentVersion),fresh=parts(v),diff=fresh.findIndex((x,i)=>x!==old[i]);
- if(diff<0||fresh[diff]<old[diff])return;
+ if(!newer(v,ready||currentVersion))return;
+ heading.textContent=readyTitle;info.textContent=readyInfo;now.textContent=nowText;now.disabled=false;
+ pending='';
  ready=v;deferred=false;ver.textContent='Fajranto  ·  '+v;status.textContent=heading.textContent;
 
  display()
@@ -120,7 +146,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  sw.addEventListener('message',e=>{if(e.data?.active64&&e.source?.scriptURL===sw.controller?.scriptURL)probe64()});
  function watch(w){
  if(!w)return;
- const change=()=>{if(w.state==='activated')probe64();if(w.state==='redundant'&&!ready)status.textContent=t('Nie udało się pobrać aktualizacji. Spróbuj ponownie.|Download failed. Try again.|Помилка завантаження. Спробуйте ще раз.')};
+ const change=()=>{if(w.state==='activated')probe64();if(w.state==='redundant'&&!ready&&pending){networkError=true;progress66();return}if(w.state==='redundant'&&!ready)status.textContent=t('Nie udało się pobrać aktualizacji. Spróbuj ponownie.|Download failed. Try again.|Помилка завантаження. Спробуйте ще раз.')};
  w.addEventListener('statechange',change);change()
  }
  async function check(manual=false){
@@ -130,14 +156,24 @@ window.addEventListener('DOMContentLoaded',()=>{
  if(!navigator.onLine){status.textContent=error;return}
  checking=true;checkBtn.disabled=true;lastCheck=Date.now();status.textContent=t('Sprawdzam…|Checking…|Перевірка…');
  try{
- reg=reg||await sw.getRegistration();if(!reg){lastCheck=0;throw Error()}
- if(!reg.installing)await reg.update();put('last',Date.now());last();
- await version();
- if(ready)status.textContent=heading.textContent;else status.textContent=reg.installing||reg.waiting?t('Pobieranie aktualizacji…|Downloading…|Завантаження…'):t('Masz aktualną wersję.|You’re up to date.|У вас остання версія.')
- }catch{if(!ready)status.textContent=error}
- finally{checking=false;checkBtn.disabled=false}
+ networkError=false;
+ if(manual)deferred=false;
+ const online=await remote66().catch(()=>null);
+ server.textContent=t('Serwer · |Server · |Сервер · ')+(online||t('brak odpowiedzi|unavailable|недоступний'));
+ if(online){
+ put('last',Date.now());last();
+ if(!ready&&newer(online,pending||currentVersion)){pending=online;deferred=false;progress66()}
  }
- now.onclick=()=>reload(true);later.onclick=()=>{deferred=true;banner.hidden=true;status.textContent=t('Nowa wersja przy następnym uruchomieniu.|Update on next launch.|Оновлення під час наступного запуску.')};
+ reg=await sw.getRegistration()||reg;
+ if(!reg)reg=await sw.register('./sw.js',{updateViaCache:'none'});
+ if(!reg.installing)await reg.update();
+ const active=await version();
+ if(ready)status.textContent=readyTitle;
+ else if(!pending)status.textContent=reg.installing||reg.waiting?t('Pobieranie aktualizacji…|Downloading…|Завантаження…'):online===currentVersion&&active===currentVersion?t('Masz aktualną wersję.|You’re up to date.|У вас остання версія.'):error
+ }catch{networkError=true;if(!ready)status.textContent=error}
+ finally{checking=false;checkBtn.disabled=false;progress66()}
+ }
+ now.onclick=()=>ready?reload(true):check(true);later.onclick=()=>{deferred=true;banner.hidden=true;status.textContent=pending?retry:t('Nowa wersja przy następnym uruchomieniu.|Update on next launch.|Оновлення під час наступного запуску.')};
  checkBtn.onclick=()=>check(true);auto.oninput=e=>e.stopPropagation();auto.onchange=()=>{put('auto',auto.checked?'on':'off');if(auto.checked)check()};
  const observer=new MutationObserver(display);observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
  new MutationObserver(display).observe(document.body,{attributes:true,attributeFilter:['class']});
