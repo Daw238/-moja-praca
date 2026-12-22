@@ -93,6 +93,9 @@ window.addEventListener('DOMContentLoaded',()=>{
  $('options').setAttribute('aria-label',title);
  const menu=E('div','menu613');
  const glyphs={
+ trophy:'M6 3h12v6a6 6 0 0 1-12 0z M6 5H2q0 7 5 7 M18 5h4q0 7-5 7 M12 15v5 M7 21h10',
+ updates:'M20 5v6h-6 M4 19v-6h6 M20 11a8 8 0 0 0-15-3 M4 13a8 8 0 0 0 15 3',
+ clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2',
  settings:'M9 4l1-2h4l1 2 2 1 3-.1 2 4-2 2v2l2 2-2 4-3-.1-2 1-1 2h-4l-1-2-2-1-3 .1-2-4 2-2v-2L2 9l2-4.1L7 5z M16 12a4 4 0 1 0-8 0 4 4 0 0 0 8 0',
  setup:'M3 19 15 7l3 3L6 22z M12 10l3 3 M6 2v6 M3 5h6 M19 2v4 M17 4h4 M19 15v6 M16 18h6',
  user:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M15.5 9.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M5 19q7-9 14 0',
@@ -124,7 +127,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  const action=(name,fn)=>{
   const b=E('button','option62',T(name));b.type='button';b.onclick=fn;return b
  };
- const tools=id=>{if(toolsReady){prefs.close();panel(id)}else warning(T('Poczekaj na wczytanie danych.|Wait for data to load.|Зачекайте на завантаження даних.'))};
+ const tools=id=>{if(toolsReady){panel(id)}else warning(T('Poczekaj na wczytanie danych.|Wait for data to load.|Зачекайте на завантаження даних.'))};
  const backup=$('backup'),note=backup.previousElementSibling,head=note.previousElementSibling;
  if(head?.tagName==='H3')head.remove();
  backup.hidden=true;
@@ -145,5 +148,37 @@ window.addEventListener('DOMContentLoaded',()=>{
  group('lang','Język aplikacji|Language|Мова','Polski · English · Українська',$('languages312'));
  group('about','O Fajranto|About Fajranto|Про Fajranto',currentVersion,action('Aktualizacje i historia zmian|Updates & release notes|Оновлення та історія змін',()=>tools('updates52')),$('offline'));
  if(version)version.hidden=true;
- prefs.append(menu)
+ prefs.append(menu);
+ const d=$('tools'),bar=d.querySelector('.row'),heading=bar.querySelector('b');
+ bar.classList.add('head615');
+ const headingText=T('Powiadomienia|Notifications|Сповіщення');
+ heading.replaceChildren(badge('notices'),E('span','',headingText));d.setAttribute('aria-label',headingText);
+ const status=E('div','state615'),indicator=E('i'),message=E('span');status.append(indicator,message);
+ const panels=[
+ ['push31','clock','Przypomnienia|Reminders|Нагадування','Godziny pracy, cele i podsumowania|Hours, goals and summaries|Робочі години, цілі та підсумки'],
+ ['awards615','trophy','Osiągnięcia|Achievements|Досягнення','Odznaki i widoczność poziomu|Badges and level visibility|Відзнаки й видимість рівня'],
+ ['updates52','updates','Aktualizacje|Updates|Оновлення','Fajranto · '+currentVersion+'|Fajranto · '+currentVersion+'|Fajranto · '+currentVersion],
+ ['safe','backup','Kopie i odzyskiwanie|Backups & recovery|Копії та відновлення','Przypomnienia o kopii, eksport i import|Backup reminders, export and import|Нагадування про копії, експорт та імпорт'],
+ ['widgets','home','Widżet na iPhone’a|iPhone widget|Віджет iPhone','Podgląd miesiąca i instalacja|Monthly preview and setup|Огляд місяця та встановлення']
+ ];
+ bar.after(status,$('bellActions'));
+ for(const [id,key,name,sub] of panels){
+  const card=$(id);if(!card)continue;
+  decorate(card.querySelector('summary'),key,name,sub);d.append(card)
+ }
+ $('history').previousElementSibling.textContent=T('Przywrócenie zastępuje wpisy i wygląd. Przed zmianą pobierz aktualną kopię JSON.|Restoring replaces entries and appearance. Download a current JSON backup first.|Відновлення замінить записи й вигляд. Спочатку завантажте поточну копію JSON.');
+ window.bellState615=()=>{
+  const permission=window.Notification?.permission;
+  const mode=ios31()&&!appMode31()?'install':!permission||!window.PushManager?'unsupported':permission;
+  status.dataset.mode=mode;
+  message.textContent=T(({
+   install:'Otwórz z ekranu początkowego, aby włączyć powiadomienia|Open from the Home Screen to enable alerts|Відкрийте з початкового екрана для сповіщень',
+   unsupported:'Powiadomienia push niedostępne|Push unavailable|Push недоступні',
+   granted:'Zgoda urządzenia udzielona|Device permission granted|Дозвіл пристрою надано',
+   denied:'Powiadomienia zablokowane w ustawieniach urządzenia|Notifications blocked by device settings|Сповіщення заблоковані пристроєм',
+   default:'Urządzenie czeka na zgodę|Device permission pending|Очікується дозвіл пристрою'
+  })[mode])
+ };
+ document.addEventListener('visibilitychange',()=>{if(d.open&&!document.hidden)window.bellState615()});
+
 });

@@ -172,6 +172,7 @@ const ask=node('div','offer01'),info=node('p'),enable=btn('',requestAlerts),late
  put('asked','1');if(newsDialog.open)$('newsOk').click();if(toolsReady)panel('push31')
 });
 function updateOffer(){
+ window.bellState615?.();
  const granted=globalThis.Notification?.permission==='granted';
  info.textContent=get('alerts')==='yes'?(granted?T('Powiadomienia o odznakach są włączone.','Badge notifications enabled.','Сповіщення про відзнаки ввімкнено.'):T('Odznaki zobaczysz w aplikacji. Sprawdź uprawnienia telefonu.','In-app badges enabled. Check device permissions.','Відзнаки в застосунку ввімкнено. Перевір дозволи пристрою.')):T('Chcesz dostawać powiadomienia o nowych osiągnięciach?','Get notifications for new achievements?','Отримувати сповіщення про нові досягнення?');
  enable.textContent=T('Włącz powiadomienia','Enable alerts','Увімкнути сповіщення');
@@ -181,7 +182,8 @@ ask.append(info,enable,later,remind);$('newsTitle').after(ask);
 function showOffer(){ask.hidden=$('latestLabel').hidden||get('asked')==='1'||!!get('alerts');updateOffer()}
 new MutationObserver(showOffer).observe(newsDialog,{attributes:true,attributeFilter:['open']});
 $('newsOk').addEventListener('click',()=>put('asked','1'));
-const flags=node('div','flags01');$('tools').querySelector('.row').after(flags);
+const flags=node('div','flags01'),badges615=node('details');badges615.id='awards615';
+ badges615.append(node('summary','',T('Osiągnięcia','Achievements','Досягнення')),flags);$('tools').append(badges615);
 function controls(){
  flags.replaceChildren();
  function toggle(k,title,on,change){
@@ -192,10 +194,10 @@ function controls(){
  if(get('alerts')!=='yes'||globalThis.Notification?.permission!=='granted')flags.append(btn(T('Zezwól na telefonie','Allow on device','Дозволити на пристрої'),()=>{requestAlerts();controls()}));
  toggle('level',T('Pokaż poziom','Show level','Показувати рівень'),get('level')==='1',v=>put('level',v?'1':'0'))
 }
-$('tools').addEventListener('toggle',controls);
-const opts=btn('⚙ '+T('Opcje','Options','Параметри'),()=>{if(flags.parentElement===album){$('tools').querySelector('.row').after(flags)}else{controls();album.insertBefore(flags,body)}});
+$('tools').addEventListener('toggle',controls);badges615.addEventListener('toggle',()=>{if(badges615.open)controls()});
+const opts=btn('⚙ '+T('Opcje','Options','Параметри'),()=>{if(flags.parentElement===album){badges615.append(flags)}else{controls();album.insertBefore(flags,body)}});
 album.firstChild.firstChild.after(opts);
-album.onclose=()=>{$('tools').querySelector('.row').after(flags)};
+album.onclose=()=>{badges615.append(flags)};
 let filter=0;
 function openAlbum(){
  queue=[];put('unread','0');badge();draw();album.showModal();album.scrollTop=0

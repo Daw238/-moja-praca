@@ -2,7 +2,7 @@
 window.Setup20=(()=>{
  const T=s=>loc312(...s.split('|')), key=localName+':setup20', launch=location.search;
  const el=(tag,cls='',text='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
- const d=el('dialog'),openBtn=button33('✨ '+T('Kreator konfiguracji|Setup wizard|Майстер налаштування'),()=>{ $('prefs').close();open(false)},'setupBtn20');
+ const d=el('dialog'),openBtn=button33('✨ '+T('Kreator konfiguracji|Setup wizard|Майстер налаштування'),()=>{open(false)},'setupBtn20');
  $('studioBtn').before(openBtn);
  d.id='wizard20';d.setAttribute('aria-labelledby','title20');document.body.append(d);
  let a40,selected032,frames,step,first,art,initial,u,driver,original,alerts,confirmed;
