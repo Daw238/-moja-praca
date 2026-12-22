@@ -93,7 +93,16 @@ function collection(style){
  }}
 }
 function profileButton(node){node.append(B(profileName,()=>collection(false)))}
-$('personal').after(B(profileName,()=>collection(false),'profiles60'),B(styleName,()=>collection(true),'styles60'));
+const pane62=E('div','sets62'),tab62=B(T('Zestawy|Sets|Набори'),()=>pane32('sets62'),'tab62');
+pane62.id='sets62';pane62.hidden=true;tab62.dataset.pane='sets62';
+$('studio').querySelector('.seg26').append(tab62);$('themes').after(pane62);
+for(const [id,title,sub,style] of [
+ ['profiles60',profileName,T('Zapisz układ kafelków, menu Fajrant! i dolny pasek.|Save cards, quick actions and the bottom bar.|Збережіть картки, меню Fajrant! і нижню панель.'),false],
+ ['styles60',styleName,T('Zapisz motyw, tapetę, kolory, tekst i efekty.|Save theme, wallpaper, colors, text and effects.|Збережіть тему, фон, кольори, текст та ефекти.'),true]]){
+ const b=B('',()=>collection(style),id);b.append(E('b','',title+'  ›'),E('span','',sub));pane62.append(b)
+}
+pane62.append(E('p','',T('Zestawy korzystają z zapisanych ustawień na tym urządzeniu.|Sets use applied settings on this device.|Набори використовують збережені налаштування на цьому пристрої.')));
+
 function passport(){
  const d=sheet('Fajranto Passport','passport60'),p=B01.passport(),z=B01.progress40(),rows=state.rows;
  const hero=E('div','pass60'),img=E('img');img.src='fajranto-180.png';img.alt='';
@@ -273,7 +282,10 @@ function customNav(){
  foot.append(B(T('Domyślne|Default|Типові'),()=>{put('nav',null);drawNav();d.close()}),B(saveText,()=>{if(!put('nav',{pins,more}))return alert(bad);drawNav();d.close();if(!pins.includes(page3)&&!more.includes(page3))switch3('calendar')},'saveNav60'));
  d.append(foot);draw()
 }
-$('personal').after(B(navTitle,customNav,'custom60'));
+const navButton=B(navTitle,customNav,'custom60');$('personal').after(navButton);
+queueMicrotask(()=>$('personal').after(navButton,$('paySettings30')));
+ for(const id of ['personal','custom60','paySettings30'])$(id).classList.add('option62');
+ $('paySettings30').title=T('Stawki, umowa i rozliczenia|Rates, contract and pay|Ставки, договір і виплати');
 const root=$('cards'),trash=B('🗑  '+T('Ukryj kafelek|Hide card|Сховати картку'),()=>{},'trash60'),addCard=B('＋  '+T('Dodaj kafelki|Add cards|Додати картки'),()=>Desk40.edit('gallery'),'addCard60');
 document.body.append(trash);trash.hidden=true;$('calendar26').append(addCard);
 const extras={food:'food50',mood:'mood51',timer:'fun14'};
@@ -293,23 +305,28 @@ function hints61(){
  add('cards','Przytrzymaj kafelek i przesuń go na nowe miejsce lub do kosza.|Hold a card to move it or drag it to the bin.|Утримуйте картку та перетягніть її на нове місце або в кошик.',addCard);
  if(!get('tip61nav',false)&&!$('tip61nav')){const t=E('span','',T('↑ Rozwiń|↑ More|↑ Меню'));t.id='tip61nav';handle.append(t)}
 }
+function place62(){
+ const byKey=new Map(),add=[];
+ for(const [k,id] of Object.entries(extras)){
+ const n=$(id);if(!n)continue;n.dataset.tile40=k;
+ if(n.parentNode!==root)root.append(n);
+ if(!n.hidden){byKey.set(k,n);add.push(k)}
+ }
+ const base=[];
+ for(const n of root.children){const k=n.dataset.tile40;if(k&&!n.hidden&&!(k in extras)){base.push(k);byKey.set(k,n)}}
+ const order=Desk40.arrange62(base,ui3().desk40,add);
+ let next=null;
+ for(const k of order.reverse()){
+ const el=byKey.get(k);
+ if(k in extras)root.insertBefore(el,next);
+ next=el
+ }
+}
 function paint(){
  hints61();
  stopDrag();drawNav();
  for(const n of root.querySelectorAll('.extra3'))n.dataset.tile40=n.dataset.key40;
- const v=ui3().desk40;
- for(const [k,id] of Object.entries(extras)){
- const n=$(id);if(!n)continue;n.dataset.tile40=k;
- if(k==='timer')root.append(n);
- if(v?.extra60?.[k]!=null)root.append(n)
- }
- const arr=visible(),ex=arr.filter(n=>v?.extra60?.[n.dataset.tile40]!=null);
- for(const n of ex)arr.splice(arr.indexOf(n),1);
- ex.sort((a,b)=>v.extra60[a.dataset.tile40]-v.extra60[b.dataset.tile40]);
- for(const n of ex){
- let i=v.extra60[n.dataset.tile40];if(arr[i]?.id==='driverCard'&&arr[i-1]?.id==='calendarCard')i++;
- root.insertBefore(n,arr[i]||null);arr.splice(i,0,n)
- }
+ place62();
  addCard.hidden=safe;
  $('exitSafe60').hidden=!safe;
 }
@@ -375,7 +392,7 @@ function drop(e){
  else{keys.splice(keys.indexOf('driver'),1);keys.splice(keys.indexOf('cal')+1,0,'driver')}
  }
  v.order=[...new Set([...keys.filter(x=>!(x in extras)),...v.order])];v.custom=true;
- v.extra60={};for(const x of Object.keys(extras))if(keys.includes(x))v.extra60[x]=keys.indexOf(x)
+ v.flow62=keys;delete v.extra60
  }
  Desk40.sync(a);const look={...state.look,ui:a.u};if(k==='mood'||k==='food')look.work30=w;
  save({look})
@@ -463,5 +480,5 @@ async function diagnose(){
  }
  scan()
 }
-return {dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
+return {place62,dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
 })();
