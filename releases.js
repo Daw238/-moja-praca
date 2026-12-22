@@ -1,5 +1,11 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.6.16 Beta',fixed:[
+loc312('Ekran główny pozostaje nieruchomy podczas przewijania ustawień, powiadomień i pozostałych okien.','The home screen stays still while scrolling settings, notifications and other dialogs.','Головний екран не рухається під час прокручування налаштувань, сповіщень та інших вікон.'),
+loc312('Blokada przewijania pozostaje aktywna przy otwieraniu kolejnego okna i znika po zamknięciu ostatniego.','The scroll lock stays active across nested dialogs and releases after the last closes.','Блокування прокручування діє у вкладених вікнах до закриття останнього.'),
+loc312('Po zamknięciu okien przywracana jest poprzednia pozycja przewijania ekranu głównego.','Closing all dialogs restores the previous home scroll position.','Після закриття всіх вікон відновлюється попередня позиція прокручування головного екрана.')],
+changed:[loc312('Przewijanie okien i ich wewnętrznych list jest odseparowane od przewijania tła.','Dialog and inner-list scrolling is isolated from background scrolling.','Прокручування вікон і внутрішніх списків відокремлено від фону.')],removed:[]},
+
 {version:'0.6.15 Beta',added:[
 loc312('Dzwonek pokazuje stan zgody urządzenia oraz pięć sekcji z ikonami i opisami.','The bell shows device permission and five sections with icons and descriptions.','Дзвіночок показує дозвіл пристрою й п’ять розділів зі значками та описами.'),
 loc312('Przypomnienia mają grupy tematyczne i przełączniki.','Reminders are grouped by topic with switches.','Нагадування згруповано за темами з перемикачами.')],
