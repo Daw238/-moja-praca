@@ -107,3 +107,25 @@ body[data-motion="0"] .scene,.still .scene,.gallery .scene{animation:none!import
 #newsContent .releaseRow>div{flex:1;min-width:0;overflow-wrap:anywhere}
 #newsContent .releaseRow ul{font-size:calc(15px * var(--sz,1));line-height:1.55}
 #newsContent .releaseRow li+li{margin-top:10px}
+
+/* 0.6.19 — daily reward and original Golden Night theme */
+#daily619{max-width:440px;color:var(--ink);background:var(--panel)}
+.dailyHero619{text-align:center;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:20px;padding:15px 10px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--a) 18%,var(--panel)),var(--panel))}
+.dailyHero619 h2{margin:8px 0;font-size:1.35em}.dailyHero619 p{font-size:.92em;margin:7px 0}
+.dailyMedal619{width:64px;height:64px;display:grid;place-items:center;margin:auto;color:var(--a);border:2px solid var(--a);border-radius:50%;font-size:35px;background:var(--panel)}
+.dailyXP619{font-size:2em;font-weight:800;display:block;font-variant-numeric:tabular-nums}
+.dailyHero619.celebrate619 .dailyMedal619{animation:dailyPop619 .65s cubic-bezier(.15,.85,.25,1.15) both}
+@keyframes dailyPop619{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.dailyGrid619{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0}
+.dailyTile619{min-width:0;display:grid;justify-items:center;gap:4px;padding:8px 0;border-radius:10px;border:1px solid var(--line);text-align:center}
+.dailyTile619 small{font-size:clamp(10px,2.7vw,12px);white-space:nowrap}.dailyTile619 b{font-size:17px}
+.dailyTile619.done619{background:color-mix(in srgb,var(--a) 13%,var(--panel));border-color:var(--a)}
+.dailyGift619{padding:10px;border-radius:15px;border:1px solid var(--line);overflow:hidden}.dailyGift619 p{margin:4px 0;font-size:.9em}
+.dailyArt619{height:80px;position:relative;overflow:hidden;border-radius:10px;margin-bottom:8px}
+.dailyNote619{font-size:.85em;line-height:1.45}#daily619>.primary{width:100%;margin-top:8px}
+.golden619{background:radial-gradient(ellipse at 76% 34%,#ffdfa1 0 7%,#ac7836 8% 10%,transparent 11%),radial-gradient(ellipse at 76% 32%,#825b26 0%,transparent 47%),linear-gradient(145deg,#10100f 8%,#2b2114 57%,#14100b);overflow:hidden}
+.golden619 i,.golden619 b{position:absolute;inset:auto -12% -25% -12%;height:65%;border-radius:50% 50% 0 0;background:#17130f;border-top:2px solid #d6a957;transform:rotate(-9deg)}
+.golden619 b{bottom:-36%;height:61%;transform:rotate(9deg);background:#100e0b;border-top-color:#866331}
+@media(prefers-reduced-motion:reduce){.dailyHero619.celebrate619 .dailyMedal619,.dailyHero619 .conf01{animation:none!important}.dailyHero619 .conf01{display:none}}
+body[data-power41="0"] .dailyHero619 .dailyMedal619,body[data-power41="eco"] .dailyHero619 .dailyMedal619{animation:none!important}
+body:is([data-power41="0"],[data-power41="eco"]) .dailyHero619 .conf01{display:none}

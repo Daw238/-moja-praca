@@ -134,10 +134,10 @@ const kinds=loc312('Bez oznaczenia|Wolne|Urlop|L4|Święto','Clear|Day off|Vacat
 const byMonth=k=>state.rows.flatMap(parts).filter(p=>p.d.startsWith(k));
 function valid32(l){
  const f=l.fx32,m=l.marks32;
- return Fit032.valid(l.frames032)&&(l.fav33===undefined||(Array.isArray(l.fav33)&&l.fav33.length<=113&&l.fav33.every(i=>integer(i,112))))&& (l.wall32===undefined||(typeof l.wall32==='string'&&l.wall32.length<2000000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(l.wall32)))&&
+ return Fit032.valid(l.frames032)&&(l.fav33===undefined||(Array.isArray(l.fav33)&&l.fav33.length<=114&&l.fav33.every(i=>integer(i,113))))&& (l.wall32===undefined||(typeof l.wall32==='string'&&l.wall32.length<2000000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(l.wall32)))&&
  (m===undefined||(m&&typeof m==='object'&&!Array.isArray(m)&&Object.entries(m).every(([d,v])=>validDate(d)&&[1,2,3,4].includes(v))))&&
  (l.quota32===undefined||integer(l.quota32,366))&&
- (f===undefined||(f&&Object.keys(f).every(k=>Object.hasOwn(default32,k))&&(f.theme===-1||integer(f.theme,86))&&integer(f.size32,130)&&f.size32>=85&&integer(f.dim,90)&&integer(f.glass,100)&&f.glass>=58&&integer(f.blur,16)&&['0','1','2'].includes(f.motion)&&['auto','off','own',...Array.from({length:26},(_,j)=>'a'+j),...themes.map((_,i)=>String(i))].includes(f.paper)&&['full','simple','off'].includes(f.ending)&&['0','3','5','10'].includes(f.seconds)))
+ (f===undefined||(f&&Object.keys(f).every(k=>Object.hasOwn(default32,k))&&(f.theme===-1||integer(f.theme,87))&&integer(f.size32,130)&&f.size32>=85&&integer(f.dim,90)&&integer(f.glass,100)&&f.glass>=58&&integer(f.blur,16)&&['0','1','2'].includes(f.motion)&&['auto','off','own',...Array.from({length:26},(_,j)=>'a'+j),...themes.map((_,i)=>String(i))].includes(f.paper)&&['full','simple','off'].includes(f.ending)&&['0','3','5','10'].includes(f.seconds)))
 }
 function apply32(l){
  Fit032.load(l);

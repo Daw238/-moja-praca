@@ -220,13 +220,13 @@ window.Setup20=(()=>{
  if(initial&&!G31.active(initial)&&initial<50&&!(initial>=18&&initial<=21)&&initial!==26)pick.add(new Option(titles33[initial],initial));
  addGroup('Fajranto',order33.filter(n=>n>=18&&n<=21||n===26||n>=50&&n<=62));
  for(const [s,ids] of G31.categories)addGroup(s,ids);
- addGroup(T('Nagrody|Rewards|Нагороди'),order33.filter(n=>n>=63&&n<=75));
+ addGroup(T('Nagrody|Rewards|Нагороди'),order33.filter(n=>n===113||n>=63&&n<=75));
  pick.value=art;pick.onchange=()=>pickArt(+pick.value);
  choices.append(pick,fit);
 
  let section='';
- for(const i of new Set([0,...(initial>=63&&initial<=75?[initial]:[]),...[initial,18,26,50].filter(n=>n>=18&&n<=21||n===26||n>=50&&n<63),...[initial,27,38,42,76,97,112].filter(n=>G31.active(n)||n===initial&&n>0&&n<18)])){
- const current=i===0?'':i>=63&&i<=75?T('Nagrody|Rewards|Нагороди'):i>=18&&i<=21||i===26||i>=50&&i<=62?'Fajranto':T('Galeria|Gallery|Галерея');
+ for(const i of new Set([0,...(initial===113||initial>=63&&initial<=75?[initial]:[]),...[initial,18,26,50].filter(n=>n>=18&&n<=21||n===26||n>=50&&n<63),...[initial,27,38,42,76,97,112].filter(n=>G31.active(n)||n===initial&&n>0&&n<18)])){
+ const current=i===0?'':i===113||i>=63&&i<=75?T('Nagrody|Rewards|Нагороди'):i>=18&&i<=21||i===26||i>=50&&i<=62?'Fajranto':T('Galeria|Gallery|Галерея');
  if(current!==section){grid.append(el('h3','group21',current));section=current}
  if(i!==initial&&B01.locked(i))continue;
  const b=button33(titles33[i],()=>pickArt(i),'wart'+i);

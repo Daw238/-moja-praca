@@ -26,8 +26,10 @@ const G31=(()=>{
  const base=['131635','0c2432','24132d','231336','0a2033','2e1936','123134','221717','10251e','0f2141','122441','0e1e30','28162a','062639','191727','230e1d','10162b','270f27','191433','0c241a','271129','0b202e','271329','230e33','241123','101032','121a36','210e22','17142f','49232b','162b24','242131','0b182c','301626','111932','142037','0a1435'][j];
  themes.push([local(s),'#'+colors[j],'#'+base,'#'+base,'#'+colors[j],'#'+base])
  });
+ themes.push(['Golden Night','#e6bc71','#191611','#62451c','#ffe1a0','#110e0a']);
  const effects='snow firefly rain stars stars pollen pollen haze firefly snow snow beacon waves bubbles beam speed rain ember stars firefly beam beam speed neon neon neon snow ember sparkle petal leaf sparkle electric petal electric petal'.split(' ');
  function art(id,format){
+ if(id===113)return '<div class="scene golden619" aria-hidden="true"><i></i><b></b></div>';
  const kind=id===27?"petal":effects[id-76];
  const fx=!kind||format==='thumb'?'':'<div class="air31 '+kind+'">'+Array.from({length:['beacon','beam','neon','haze','electric'].includes(kind)?1:kind==='waves'?7:14},(_,j)=>{
  const x=(j*37+id*13)%100,y=(j*47+id*7)%95;
@@ -44,11 +46,12 @@ const Fit032=(()=>{
  const preset={1:3,6:14,10:12,15:6,16:12,18:14,19:12,20:10,21:6,26:14,27:3,38:10,42:4};
  [14,14,12,2,14,6,4,3,11,10,6,8,12,6,14,14,6,5,12,11,5,10,9,12,7,14].forEach((n,j)=>preset[j+50]=n);
  [6,10,8,12,12,2,3,5,11,10,3,14,10,10,5,7,4,4,12,3,11,6,4,2,3,1,12,6,9,3,11,12,5,2,1,14,6].forEach((n,j)=>preset[j+76]=n);
+ preset[113]=14;
  const pattern=i=>preset[i]??0;
  const canonical=i=>i===13?27:i;
  const idOf=l=>canonical(l.fx32?.theme>=0?l.fx32.theme+26:l.art||0);
  const wallpaperId=(v,i)=>v==='auto'?i:v==='off'||v==='own'?0:canonical(v.startsWith('a')?+v.slice(1):+v+26);
- const valid=x=>x===undefined||!!(x&&typeof x==='object'&&!Array.isArray(x)&&Object.entries(x).every(([k,v])=>/^w?[1-9]\d{0,2}$/.test(k)&&+k.replace('w','')<=112&&Array.isArray(v)&&v.length===3&&v.every((n,i)=>Number.isInteger(n)&&n>=(i?-100:35)&&n<=(i?100:230))));
+ const valid=x=>x===undefined||!!(x&&typeof x==='object'&&!Array.isArray(x)&&Object.entries(x).every(([k,v])=>/^w?[1-9]\d{0,2}$/.test(k)&&+k.replace('w','')<=113&&Array.isArray(v)&&v.length===3&&v.every((n,i)=>Number.isInteger(n)&&n>=(i?-100:35)&&n<=(i?100:230))));
  let draft={},active={};
  const start=l=>draft=structuredClone(l.frames032||{});
  const get=(k,frames)=>frames[k]||[100,0,0];
