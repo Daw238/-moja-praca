@@ -33,7 +33,7 @@ window.Setup20=(()=>{
  function remember(value){try{localStorage.setItem(key,value);if(first)localStorage.setItem(seenKey,'ok')}catch{}}
  function cancel(){if(busy)return;if(first)remember('later');d.close('cancel')}
  d.oncancel=e=>{e.preventDefault();cancel()};
- d.onclose=()=>{if(d.returnValue!=='cancel'){if(state.look.ui===a40.u)Desk40.rememberLayout612(a40);remember('done');if(confirmed){Timer21.apply(a40.timer);finish22(confirmed)}}first=false;sample.replaceChildren();choices.replaceChildren()};
+ d.onclose=()=>{if(d.returnValue!=='cancel'){if(state.look.ui===a40.u){Desk40.rememberLayout612(a40);Hub60.commitNav(a40)}remember('done');if(confirmed){Timer21.apply(a40.timer);finish22(confirmed)}}first=false;sample.replaceChildren();choices.replaceChildren()};
  function commit(){
  if(busy)return;
  if(original!==JSON.stringify(ui3())){alert(T('Układ zmienił się na innym urządzeniu. Otwórz kreator ponownie.|Layout changed on another device. Reopen setup.|Макет змінився на іншому пристрої. Відкрийте майстер знову.'));return}
@@ -158,10 +158,7 @@ window.Setup20=(()=>{
  const {reg,data}=a.remote;let {sub}=a.remote;
  if(enabled){
  if((permission?await permission:Notification.permission)!=='granted'||a.account!==ownerId)throw Error();
- if(sub&&sub.options?.applicationServerKey&&enc31(sub.options.applicationServerKey)!==data.key){await register31(sub,null);await sub.unsubscribe();sub=null}
- sub??=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:dec31(data.key)});
- if(a.account!==ownerId)throw Error();
- await register31(sub,p)
+ await enablePush613(reg,sub,data,p,a.account)
  }else if(sub&&data.prefs){await register31(sub,null);await sub.unsubscribe()}
  clearPush22({key,raw});clearPush22(a.pending);R19.dismiss(!enabled)
  }catch{fail()}
@@ -179,34 +176,14 @@ window.Setup20=(()=>{
  if(metrics.length)hero.append(el('div','wmetrics',metrics.map(k=>({minutes:'40 h',count:T('5 dni|5 days|5 днів'),tips:names.tips+' 30 zł'})[k]).join('   ·   ')));
  if(!metrics.length&&!active('pay'))hero.append(el('strong','','Fajranto'));
  const list=el('div','wstrip');
- for(const k of [...u.order.flatMap(k=>k==='calendar'?['cal','driver','leave']:[k]),'stats','goals','math']){
- if(!active(k)||(['goal','hours'].includes(k)&&!active('goals')))continue;
- list.append(el('span','',k==='cal'?'▦ '+names.cal:k==='driver'?'🚚 '+names.driver:names[k]))
- }
- if(!list.children.length)list.append(el('span','','＋ '+$('add').textContent.trim()));
+ Desk40.summary(a40,list);
  sample.append(hero,list)
  }
  function group(s){choices.append(el('h3','',T(s)))}
- function toggle(k,text=names[k]){
- const row=el('label','wopt'),box=el('input');box.type='checkbox';box.id='w20_'+k;box.checked=active(k);
- box.onchange=()=>{
- const v=box.checked;
- if(k==='cal')u.showCalendar19=v;
- else if(k==='leave')u.showLeave19=v;
- else if(k==='driver')driver=v;
-
- else{u.on=u.on.filter(i=>i!==k);if(v)u.on.push(k)}
- if(k==='goals')for(const i of ['goal','hours'])$('w20_'+i).closest('label').hidden=!v;
- preview();
- const strip=sample.lastChild;if(v)for(const child of strip.children)if(child.textContent.endsWith(names[k]))strip.scrollLeft=child.offsetLeft-strip.offsetLeft
- };
- row.append(el('span','',text),box);choices.append(row);
- if(k==='goal'||k==='hours')row.hidden=!active('goals')
- }
  function draw(){
  counter.textContent='FAJRANTO   /   '+(step+1)+' '+T('z|of|з')+' 6';
  progress.replaceChildren(...[0,1,2,3,4,5].map(i=>el('i',i<=step?'won':'')));
- title.textContent=T(['Twój układ|Your layout|Ваш макет','Wynagrodzenie|Pay|Зарплата','Menu Fajrant!|Fajrant! menu|Меню Fajrant!','Powiadomienia|Notifications|Сповіщення','Ekran główny|Home screen|Головний екран','Wybierz motyw|Choose theme|Виберіть тему'][step]);
+ title.textContent=T(['Profil pracy|Work profile|Профіль роботи','Wynagrodzenie|Pay|Зарплата','Menu Fajrant!|Fajrant! menu|Меню Fajrant!','Powiadomienia|Notifications|Сповіщення','Ekran główny|Home screen|Головний екран','Wybierz motyw|Choose theme|Виберіть тему'][step]);
  sample.hidden=step===3||step===1||step===2;next.disabled=false;choices.replaceChildren();
  const update=()=>{driver=a40.driver;Desk40.sync(a40);if(step===5)preview();else{const row=el('div','preview40');Desk40.summary(a40,row);sample.replaceChildren(row)}};
  update();

@@ -49,7 +49,7 @@ function batch(r){
  if(confirm(T('Zapisać zmiany? |Save shifts? |Зберегти зміни? ')+dates.length+' × '+duration((r.b-r.a+1440)%1440)+'\n'+dates.join(', ')+'\n'+T('Napiwki tylko dla |Tips only for |Чайові тільки за ')+r.day))save(change,$('edit'),r.day);
  return true
 }
-const styleName=T('Zestawy wyglądu|Saved styles|Набори стилів'),profileName=T('Centrum personalizacji|Personalization center|Центр персоналізації');
+const styleName=T('Zestawy wyglądu|Saved styles|Набори стилів'),profileName=T('Moje zestawy ekranu i skrótów|My screen & shortcut sets|Мої набори екрана та ярликів');
 const styleKeys=['theme','art','color','pattern','radius','font','crop','photo','wall32','fx32','frames032',...Object.keys(sliders)];
 function capture(style){
  const w=Work30.work();
@@ -159,7 +159,10 @@ function navBtn(k){
 function currentNav(){
  const x=get('nav',null);
  if(x)return x;
- return {pins:original.filter(k=>k==='calendar'||active3(k)),more:Object.keys(icons).filter(k=>k==='food'?state.look.work30?.delivery50?.on:k==='driver'?state.look.driver15?.on:true)}
+ return defaultNav613()
+}
+function defaultNav613(a){
+ return {pins:original.filter(k=>k==='calendar'||(a?a.u.on.includes(k):active3(k))),more:Object.keys(icons).filter(k=>k==='food'?(a?a.w.delivery50?.on:state.look.work30?.delivery50?.on):k==='driver'?(a?a.driver:state.look.driver15?.on):true)}
 }
 let nav69='';
 function drawNav(){
@@ -198,8 +201,8 @@ function flip61(nodes,change){
  if(Math.abs(x)+Math.abs(y)>1)n.flip61=n.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:'translate(0,0)'}],{duration:195,easing:'cubic-bezier(.2,.8,.25,1)'})
  }
 }
-function customNav(){
- const d=sheet(navTitle,'customNav60'),{pins,more}=currentNav(),groups=[pins,more,all.filter(k=>!pins.includes(k)&&!more.includes(k))];
+function customNav(draft=null){
+ const d=sheet(navTitle,'customNav60'),{pins,more}=structuredClone(draft?.nav613===undefined?currentNav():draft.nav613??defaultNav613(draft)),groups=[pins,more,all.filter(k=>!pins.includes(k)&&!more.includes(k))];
  const labels=[T('Pasek · maks. 4|Bar · max 4|Панель · до 4'),T('Po rozwinięciu|Expanded|Розгорнуті'),T('Ukryte|Hidden|Приховані')];
  const box=E('div','navBox61'),tools=E('div','edit61'),nodes={},zones=[],center=E('div','center61'),logo=E('img');
  logo.src='fajranto-180.png';logo.alt='';center.append(logo,E('span','',$('word32').textContent||'Fajrant!'));
@@ -282,10 +285,10 @@ function customNav(){
  d.onpointerup=e=>{if(e.pointerType!=='touch')stop(false)};d.onpointercancel=()=>stop(true);
  d.addEventListener('close',()=>stop(true));
  const foot=E('div','row head60 foot60');
- foot.append(B(T('Domyślne|Default|Типові'),()=>{put('nav',null);drawNav();d.close()}),B(saveText,()=>{if(!put('nav',{pins,more}))return alert(bad);drawNav();d.close();if(!pins.includes(page3)&&!more.includes(page3))switch3('calendar')},'saveNav60'));
+ foot.append(B(T('Domyślne|Default|Типові'),()=>{if(draft)draft.nav613=null;else{put('nav',null);drawNav()}d.close()}),B(saveText,()=>{if(draft){draft.nav613={pins,more};d.close();return}if(!put('nav',{pins,more}))return alert(bad);drawNav();d.close();if(!pins.includes(page3)&&!more.includes(page3))switch3('calendar')},'saveNav60'));
  d.append(foot);draw()
 }
-const navButton=B(navTitle,customNav,'custom60');$('personal').after(navButton);
+const navButton=B(navTitle,()=>customNav(),'custom60');$('personal').after(navButton);
 queueMicrotask(()=>$('personal').after(navButton,$('paySettings30')));
  for(const id of ['personal','custom60','paySettings30'])$(id).classList.add('option62');
  $('paySettings30').title=T('Stawki, umowa i rozliczenia|Rates, contract and pay|Ставки, договір і виплати');
@@ -433,7 +436,7 @@ async function diagnose(){
  report.readOnly=true;report.hidden=true;report.rows=9;desc.placeholder=T('Notatka lokalna, nie jest kopiowana do raportu|Local note, not copied into report|Локальна нотатка, не копіюється у звіт');
  const add=(text,fn)=>d.append(B(T(text),async()=>{try{await fn()}catch{show(T('Nie udało się wykonać testu.|Test failed.|Не вдалося виконати тест.'));log('FJR-109')}}));
  d.append(out,run,msg);
- add('Ponów synchronizację|Retry sync|Повторити синхронізацію',async()=>{if(!ownerId)return $('syncLabel').click();d.close();$('prefs').close();await syncNow()});
+ add('Centrum synchronizacji|Sync Center|Центр синхронізації',()=>{d.close();System612.sync()});
  const feedback=E('div'),result=E('b'),versions=E('small');
  result.style.cssText='display:block;font:650 15px/1.4 system-ui';feedback.id='updateResult67';feedback.setAttribute('role','status');feedback.hidden=true;
  feedback.style.cssText='margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;text-align:left;overflow-wrap:anywhere';
@@ -472,10 +475,14 @@ async function diagnose(){
  add('Tryb bezpieczny · przeładuj|Toggle safe mode · reload|Безпечний режим · перезапуск',()=>{if(!busy&&confirm(safeText+' · '+T('Przeładować aplikację?|Reload app?|Перезавантажити?')))toggleSafe()});
  const errors={'101':'JavaScript','102':'Promise','103':'IndexedDB','104':'Sync','105':'Data','106':'Push','107':'Cache','109':'Test'};
  d.append(history,desc,report);
+ function prepare613(){
+ report.value=['Fajranto '+currentVersion,out.innerText,...Performance69.metrics().slice(1).map(pair=>pair.join(' · ')),...get('errors',[]).map(x=>x.code+' '+dateStr(x.at))].join('\n');
+ report.hidden=false
+ }
  add('Przygotuj raport|Prepare report|Створити звіт',()=>{
- report.value=['Fajranto '+currentVersion,out.innerText,...get('errors',[]).map(x=>x.code+' '+dateStr(x.at))].join('\n');report.hidden=false;report.focus();report.select()
+ prepare613();report.focus();report.select()
  });
- add('Kopiuj raport|Copy report|Копіювати звіт',async()=>{report.value=['Fajranto '+currentVersion,out.innerText,...get('errors',[]).map(x=>x.code+' '+dateStr(x.at))].join('\n');report.hidden=false;await navigator.clipboard.writeText(report.value);show(ok)});
+ add('Kopiuj raport|Copy report|Копіювати звіт',async()=>{prepare613();await navigator.clipboard.writeText(report.value);show(ok)});
  async function scan(){
  run.disabled=true;out.replaceChildren();let issues=0,advice=0;
  const row=(s,v,err=false)=>{if(err===true)issues++;if(err==='advice')advice++;line(out,T(s),v);out.lastElementChild.dataset.result612=err===true?'error':err==='advice'?'advice':v===ok?'ok':v===na||v===unavailable?'unknown':'info'};
@@ -503,7 +510,7 @@ async function diagnose(){
  row('Subskrypcja push|Push subscription|Підписка push',sub?ok:na,sub?false:'advice');
  row('Klucz urządzenia|Passkey|Ключ доступу',lockRecord?.bio?ok:na);
  row('Animacje|Motion|Рух',$('motion').selectedOptions[0]?.textContent||na);
- for(const [label,value] of window.Performance69?.metrics()||[])line(out,label,value);
+ line(out,T('Tryb wydajności|Performance mode|Режим продуктивності'),Performance69.active());
  row('Aktualizacja|Update|Оновлення',$('msg52')?.textContent||na);out.lastElementChild.dataset.update67='';
  }catch{issues++;row('Kontrola niepełna|Incomplete check|Неповна перевірка',unavailable,true);log('FJR-109')}
  out.prepend(E('b','systemResult612',issues?warn+' '+T('Wymaga uwagi|Needs attention|Потребує уваги')+' · '+issues:advice?T('Zalecenia|Recommendations|Рекомендації')+' · '+advice:T('✓ Kontrole zakończone|✓ Checks complete|✓ Перевірки завершено')));
@@ -513,7 +520,7 @@ async function diagnose(){
  }
  out.append(E('p','',T('Uruchom kontrolę, aby sprawdzić dane i połączenie. Raport nie zawiera wpisów ani tokenów.|Run checks to inspect data and connection. The report excludes entries and tokens.|Запустіть перевірку даних і підключення. Звіт не містить записів чи токенів.')));
 }
-return {place62,diagnose,dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
+return {editNav:customNav,commitNav(a){if(a.nav613===undefined)return;if(!put('nav',a.nav613))return alert(bad);drawNav();if(page3!=='calendar'&&!this.navHas(page3))switch3('calendar')},place62,diagnose,dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
 })();
 
 // Size each row span from the actual card height. Keep the saved DOM order.

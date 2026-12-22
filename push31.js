@@ -16,7 +16,18 @@ async function stopExit31(){
  }catch{}
 }
 $('push31').ontoggle=()=>{if($('push31').open)loadPush31()};
+async function enablePush613(reg,sub,data,prefs,account){
+ if(!account||account!==ownerId)throw Error('account');
+ if(sub&&sub.options?.applicationServerKey&&enc31(sub.options.applicationServerKey)!==data.key){
+ await register31(sub,null);await sub.unsubscribe();sub=null
+ }
+ sub??=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:dec31(data.key)});
+ if(account!==ownerId)throw Error('account');
+ await register31(sub,prefs);
+ return sub
+}
 async function loadPush31(){
+ const account613=ownerId;
  const box=$('pushOptions');box.replaceChildren();
  if(ios31()&&!appMode31())return report31(loc312("Dodaj Fajranto do ekranu początkowego w Safari i otwórz z ikony. Wymagany iOS 16.4 lub nowszy.","In Safari, add Fajranto to your Home Screen and open it from the icon. Requires iOS 16.4 or later.","Додайте Fajranto на початковий екран у Safari та відкрийте зі значка. Потрібна iOS 16.4 або новіша."));
  if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window))return report31(loc312("To urządzenie nie obsługuje Web Push.","Web Push unavailable.","Web Push недоступний. Скористайтеся нагадуванням Календаря нижче."));
@@ -55,9 +66,7 @@ async function loadPush31(){
  try{
  const permission=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;
  if(permission!=='granted'){result.textContent=loc312("Brak zgody. Zezwól na powiadomienia Fajranto w ustawieniach urządzenia.","Permission missing. Allow Fajranto notifications in device settings.","Немає дозволу. Дозвольте сповіщення Fajranto у налаштуваннях пристрою.");return}
- if(sub&&sub.options?.applicationServerKey&&enc31(sub.options.applicationServerKey)!==data.key){await register31(sub,null);await sub.unsubscribe();sub=null}
- sub??=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:dec31(data.key)});
- await register31(sub,prefs);clearPush22(pending22);R19.dismiss(false);off.hidden=false;on.textContent=loc312("Zapisz ustawienia","Save settings","Зберегти налаштування");
+ sub=await enablePush613(reg,sub,data,prefs,account613);clearPush22(pending22);R19.dismiss(false);off.hidden=false;on.textContent=loc312("Zapisz ustawienia","Save settings","Зберегти налаштування");
  result.textContent=data.prefs?loc312("Zapisano ustawienia.","Settings saved.","Налаштування збережено."):loc312("Zapisano. Przy nowej subskrypcji serwer wyśle powiadomienie próbne, zwykle w ciągu 1–2 minut.","Saved. For a new subscription, expect a test notification in 1–2 minutes.","Збережено. Для нової підписки тестове сповіщення зазвичай надійде за 1–2 хвилини.");
  report31(data.alive?loc312("Włączono na tym urządzeniu.","Enabled on this device.","Увімкнено на цьому пристрої."):loc312("Zapisano, ale sprawdź pracę serwera.","Saved. Check server status.","Збережено. Перевірте стан сервера."));
  data.prefs=prefs;
