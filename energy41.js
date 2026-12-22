@@ -8,7 +8,7 @@ window.Energy41=(()=>{
  m.add(new Option(loc312('Oszczędny','Eco','Економний'),'eco'));
  m.addEventListener('input',()=>{eco=m.value==='eco';refresh()},true);
  studio.addEventListener('close',()=>{load();refresh()});
- const scope='#hero,#wall,#sample32,.driverArt18,.wbg,#orb,#sample';
+ const scope='#hero,#wall,#sample32,.driverArt18,.wbg,#orb,#sample,.passportCard621';
  const seen=new Set(),shown=new Set();
  const observer=new IntersectionObserver(list=>{for(const r of list)r.isIntersecting?shown.add(r.target):shown.delete(r.target);queue()});
  function queue(){if(!frame)frame=requestAnimationFrame(run)}
