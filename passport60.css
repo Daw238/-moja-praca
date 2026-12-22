@@ -25,7 +25,7 @@ main .tabs26>button:not(#add){min-width:0;flex:1;overflow:hidden;font-size:clamp
 .tray60{position:absolute;bottom:100%;width:100%;left:0;padding:0 10px;background:var(--shade42,var(--panel));border-radius:23px 23px 0 0;transition:transform .28s cubic-bezier(.22,.85,.29,1);z-index:-1;transform:translateY(calc(100% - 35px));clip-path:inset(0 0 calc(100% - 35px) 0)}
 .tray60.open60,.tray60[style*="translateY"]{clip-path:none;transform:none}
 .tabs26 #handle60{height:35px;min-height:35px;width:100%;padding:0 0 11px;touch-action:none}
-#handle60:before{content:'';width:48px;height:5px;border-radius:10px;background:var(--sub);opacity:.66}
+
 .menu60{padding:0 0 25px;max-height:55dvh;overflow:auto;overscroll-behavior:contain}
 .gridNav60{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .tabs26 .menu60 button{color:var(--ink);font:600 clamp(9px,2.55vw,12px) system-ui;min-height:65px;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:15px;overflow-wrap:anywhere}
@@ -94,7 +94,7 @@ main .tabs26 .menu60{touch-action:pan-y}
 #cards{overflow-anchor:none}#cards>.lift60 *{pointer-events:none!important}
 #calendar26 .learn61{background:transparent;color:inherit;opacity:.77;font:500 12px/1.45 system-ui;text-align:center;width:100%;border:0;min-height:30px;padding:5px;letter-spacing:0}
 #calendar26 #tip61cards{background:var(--panel);color:var(--ink);opacity:.97;margin-top:12px;padding:10px 18px}
-#tip61nav{position:absolute;left:8%;top:5px;font:550 11px/1.4 system-ui;opacity:.86;color:var(--ink)}
+
 @media(prefers-reduced-motion:no-preference){html:not([data-safe60]) body:not([data-motion="0"]) :is(#prefs,#privacy26,#tools,#album01,#desk40,#account)[open]{animation:rise60 .28s cubic-bezier(.2,.8,.25,1.1)}}
 #desk40 #previewBtn62,#desk40 #advanced61{width:100%;font-size:14px;min-height:42px;border-radius:13px;border:1px solid var(--line);background:color-mix(in srgb,var(--a) 13%,var(--panel));color:var(--ink);font-weight:650}
 #desk40 .nav40 button{padding-inline:2px;font-size:clamp(10px,2.85vw,13px)}
@@ -110,3 +110,10 @@ main .tabs26 .menu60{touch-action:pan-y}
 #studio #sets62 button b{font:700 16px system-ui}
 #studio #sets62 button span,#sets62 p{font:400 13px/1.4 system-ui;opacity:.84}
 #studio:has(#sets62:not([hidden])) #sample32,#studio:has(#sets62:not([hidden])) #full33,#studio:has(#sets62:not([hidden])) #done32{display:none!important}
+
+#calendarCard>.gesture65{display:flex;align-items:center;justify-content:center;height:16px;margin:-5px auto 3px;color:var(--ink);opacity:.73;pointer-events:none}
+main .tabs26 #handle60{display:flex;align-items:center;justify-content:center;background:transparent;color:var(--ink);border:0;box-shadow:none;padding:0 0 10px}
+main .tabs26 #handle60 svg{display:block;width:84px;height:16px;opacity:.81;pointer-events:none}
+main .tabs26 .open60 #handle60 svg{transform:rotate(180deg)}
+main .tabs26 #handle60:active svg{opacity:1}
+@media(prefers-reduced-motion:no-preference){main .tabs26 #handle60 svg{transition:transform .22s ease-out}}
