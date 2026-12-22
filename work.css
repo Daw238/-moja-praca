@@ -79,3 +79,13 @@ body .framed032{position:absolute!important;inset:auto!important;left:var(--f32l
 .soft032{mask-image:linear-gradient(to right,transparent,#000 10%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
 #wall:has(.soft032){background:linear-gradient(155deg,var(--hue),var(--base))}
 #hero #banner:has(.soft032),#sample32:has(.soft032),.wbg:has(.soft032){background:linear-gradient(105deg,var(--base),color-mix(in srgb,var(--hue) 65%,var(--base)),var(--base))}
+
+#work30 .workGroup63{background:var(--bg);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#work30 .workGroup63 .entry30{background:transparent;border:0;border-radius:0;margin:0;padding:10px 12px;gap:11px}
+#work30 .workGroup63 .entry30+.entry30{border-top:1px solid var(--line)}
+#work30 .workGroup63 .entry30:active{background:var(--panel)}
+#work30 .workGroup63 .entry30:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+#work30 .workGroup63 i{background:color-mix(in srgb,var(--a) 18%,var(--panel));color:var(--ink)}
+#work30 .workGroup63 small{margin:2px 0 0;line-height:1.35}
+#work30 .workGroup63 b{color:var(--sub)}
+#work30 .wb30 h3:first-child:has(+.workGroup63){margin-top:5px}
