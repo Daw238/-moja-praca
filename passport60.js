@@ -432,7 +432,29 @@ async function diagnose(){
  const add=(text,fn)=>d.append(B(T(text),async()=>{try{await fn()}catch{show(T('Nie udało się wykonać testu.|Test failed.|Не вдалося виконати тест.'));log('FJR-109')}}));
  d.append(out,run,msg);
  add('Ponów synchronizację|Retry sync|Повторити синхронізацію',async()=>{if(!ownerId)return $('syncLabel').click();d.close();$('prefs').close();await syncNow()});
- add('Sprawdź aktualizacje|Check for updates|Перевірити оновлення',()=>{d.close();if(!$('prefs').open)$('options').click();$('updates52').open=true;$('check52').scrollIntoView();if(!$('version52')?.isConnected)$('check52').click()});
+ const feedback=E('div'),result=E('b'),versions=E('small');
+ result.style.cssText='display:block;font:650 15px/1.4 system-ui';feedback.id='updateResult67';feedback.setAttribute('role','status');feedback.hidden=true;
+ feedback.style.cssText='margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;text-align:left;overflow-wrap:anywhere';
+ versions.style.cssText='display:block;margin-top:5px;font:13px/1.5 system-ui;white-space:pre-line;color:var(--sub)';
+ feedback.append(result,versions);
+ const trigger=B(T('Sprawdź aktualizacje|Check for updates|Перевірити оновлення'),()=>{
+ feedback.hidden=false;
+ window.checkInPlace67?.();
+ reflect();
+ requestAnimationFrame(()=>{if(d.open)feedback.scrollIntoView({block:'nearest'})})
+ },'verify67');
+ d.append(trigger,feedback);
+ function reflect(){
+ const stateText=$('msg52')?.textContent||na;
+ trigger.disabled=!!$('check52')?.disabled&&!!window.checkInPlace67;
+ result.textContent=stateText;
+ versions.textContent=[T('Aplikacja|App|Застосунок')+' · '+currentVersion,$('server66')?.textContent,$('last52')?.textContent].filter(Boolean).join('\n');
+ const line=out.querySelector('[data-update67] b');if(line)line.textContent=stateText
+ }
+ const observer=new MutationObserver(reflect);
+ observer.observe($('updates52'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+ d.addEventListener('close',()=>observer.disconnect(),{once:true});
+ reflect();
  add('Test powiadomienia lokalnego|Local notification test|Тест сповіщення',async()=>{
  if(window.Notification?.permission!=='granted')return show(T('Włącz powiadomienia pod dzwonkiem.|Enable notifications under the bell.|Увімкніть сповіщення під дзвіночком.'));
  const r=await navigator.serviceWorker.getRegistration();await r.showNotification('Fajranto',{body:T('Test lokalny · Powiadomienia|Local notification test|Локальна перевірка'),icon:'fajranto-180.png'});show(ok)
@@ -478,7 +500,7 @@ async function diagnose(){
  row('Subskrypcja push|Push subscription|Підписка push',sub?ok:na);
  row('Klucz urządzenia|Passkey|Ключ доступу',lockRecord?.bio?ok:na);
  row('Animacje|Motion|Рух',$('motion').selectedOptions[0]?.textContent||na);
- row('Aktualizacja|Update|Оновлення',$('version52')?.textContent||$('msg52')?.textContent||na);
+ row('Aktualizacja|Update|Оновлення',$('msg52')?.textContent||na);out.lastElementChild.dataset.update67='';
  }catch{issues++;log('FJR-109')}
  out.prepend(E('b','',issues?warn+' '+T('Wymaga uwagi|Needs attention|Потребує уваги'):T('✓ Testy zakończone|✓ Checks complete|✓ Завершено')));
  history.replaceChildren(E('summary','',T('Historia błędów|Error history|Історія помилок')+' · '+get('errors',[]).length));

@@ -76,11 +76,12 @@ window.addEventListener('DOMContentLoaded',()=>{
  let ready='',checking=false,deferred=false,dirty=false,lastCheck=0,reg,loading=false;
  main.addEventListener('input',e=>{if(e.target.matches('input,textarea,select')&&!e.target.closest('dialog'))dirty=true});
  function safe(){
- return !busy&&!syncing&&!conflictRow&&!document.hidden&&!document.body.classList.contains('guarded')&&!document.querySelector('dialog[open]:not(#prefs)')&&!document.activeElement?.matches('input,textarea,select')
+ return !busy&&!syncing&&!conflictRow&&!document.hidden&&!document.body.classList.contains('guarded')&&!document.querySelector('dialog[open]:not(#prefs):not(#health60)')&&!document.activeElement?.matches('input,textarea,select')
  }
  function reload(manual=false){
  if(!ready||loading)return;
  if(!safe()||dirty&&!manual){info.textContent=wait;display();return}
+ if($('health60')?.open&&Array.from($('health60').querySelectorAll('textarea')).some(e=>!e.readOnly&&e.value.trim())&&!confirm(t('Przeładowanie usunie opis problemu. Kontynuować?|Reloading clears your issue description. Continue?|Оновлення видалить опис проблеми. Продовжити?')))return;
  if(dirty&&!confirm(t('Odświeżenie wyczyści niezapisane pola. Kontynuować?|Reloading clears unsaved fields. Continue?|Незбережені поля буде очищено. Продовжити?')))return;
  loading=true;now.disabled=true;now.textContent=t('Odświeżam…|Reloading…|Оновлення…');
  location.reload()
@@ -115,10 +116,13 @@ window.addEventListener('DOMContentLoaded',()=>{
  function display(){
  if(!ready&&!pending)return;
  const prefs=$('prefs').open;
- if(prefs){
+ const diagnostic=$('health60');
+ if(diagnostic?.open&&$('updateResult67')){
+ if(banner.parentNode!==diagnostic)$('updateResult67').after(banner)
+ }else if(prefs){
  if(banner.parentNode!==$('prefs'))$('prefs').prepend(banner)
  }else if(banner.parentNode!==document.body)document.body.append(banner);
- banner.hidden=deferred||document.hidden||!!document.querySelector('dialog[open]:not(#prefs)')||document.body.classList.contains('guarded');
+ banner.hidden=deferred||document.hidden||!!document.querySelector('dialog[open]:not(#prefs):not(#health60)')||document.body.classList.contains('guarded');
  checkBtn.textContent=ready?nowText:checkTitle;
  }
  function report(v){
@@ -174,7 +178,14 @@ window.addEventListener('DOMContentLoaded',()=>{
  finally{checking=false;checkBtn.disabled=false;progress66()}
  }
  now.onclick=()=>ready?reload(true):check(true);later.onclick=()=>{deferred=true;banner.hidden=true;status.textContent=pending?retry:t('Nowa wersja przy następnym uruchomieniu.|Update on next launch.|Оновлення під час наступного запуску.')};
- checkBtn.onclick=()=>check(true);auto.oninput=e=>e.stopPropagation();auto.onchange=()=>{put('auto',auto.checked?'on':'off');if(auto.checked)check()};
+ window.checkInPlace67=()=>{
+ deferred=false;
+ if(ready){status.textContent=readyTitle;display();return}
+ if(pending)display();
+ if(!navigator.onLine)server.textContent=t('Serwer · offline|Server · offline|Сервер · офлайн');
+ return check(true)
+ };
+ checkBtn.onclick=()=>ready?reload(true):window.checkInPlace67();auto.oninput=e=>e.stopPropagation();auto.onchange=()=>{put('auto',auto.checked?'on':'off');if(auto.checked)check()};
  const observer=new MutationObserver(display);observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
  new MutationObserver(display).observe(document.body,{attributes:true,attributeFilter:['class']});
  sw.ready.then(r=>{reg=r;watch(r.installing);r.addEventListener('updatefound',()=>watch(r.installing));version();if(!r.installing)check()});
@@ -188,7 +199,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  window.addEventListener('focus',resume64);
  document.addEventListener('visibilitychange',()=>{
  if(document.hidden)return;
- if(deferred&&ready){deferred=false;if(safe()&&!dirty&&!$('prefs').open){reload();return}}
+ if(deferred&&ready&&!$('health60')?.open){deferred=false;if(safe()&&!dirty&&!$('prefs').open){reload();return}}
  resume64()
  });
 });
