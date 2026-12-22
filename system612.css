@@ -1,0 +1,46 @@
+/* System controls: themed surfaces, no photographic backgrounds behind text. */
+.systemLegacy612{display:none!important}
+#systemMenu612{display:grid;gap:8px;margin:16px 0}
+#systemMenu612 h3{margin:0 0 3px;font-size:calc(16px * var(--sz,1));color:inherit}
+#systemMenu612 .systemLink612{display:flex;align-items:center;text-align:left;gap:12px;min-height:72px;margin:0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);white-space:normal;width:100%}
+.systemCopy612{display:grid;gap:4px;flex:1;min-width:0}
+.systemCopy612 small{font-size:calc(12px * var(--sz,1));line-height:1.35;color:inherit;opacity:.76}
+.systemArrow612{font-size:25px;opacity:.65}
+.systemIcon612{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:#254437;color:#91e4b7}
+.systemIcon612 svg{width:26px;height:26px}
+.systemIcon612[data-kind=performance]{background:#423356;color:#d3bcff}
+.systemIcon612[data-kind=sync]{background:#283e58;color:#a6cfff}
+.systemIcon612[data-kind=memory]{background:#533c2a;color:#ffc595}
+dialog.systemDialog612{width:min(92vw,540px);max-width:540px;max-height:min(88dvh,800px);background:var(--panel);color:var(--ink);padding:16px;border:1px solid var(--line);border-radius:24px;overscroll-behavior:contain}
+.systemHead612{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.systemHead612 strong,.systemHead612 b{flex:1;text-align:left;font-size:calc(17px * var(--sz,1));line-height:1.3}
+.systemHead612 .close{flex:none}
+.systemHero612{display:grid;justify-items:center;gap:10px;padding:20px 10px;border:1px solid var(--line);border-radius:18px;text-align:center;background:color-mix(in srgb,var(--panel) 90%,var(--a))}
+.systemHero612[data-status=error]{border-color:#e66a78}
+.systemHero612[data-status=warning]{border-color:#e8a879}
+.systemHero612[data-status=ok]{border-color:#72bf98}
+.systemData612{display:grid;margin:12px 0;border:1px solid var(--line);border-radius:16px;padding:0 12px}
+.systemPair612{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;font-size:calc(13px * var(--sz,1));overflow-wrap:anywhere}
+.systemPair612+ .systemPair612{border-top:1px solid var(--line)}
+.systemPair612 span{flex:1;opacity:.82}
+.systemPair612 b{text-align:right;max-width:55%}
+.systemDialog612 .pair60{border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+.systemDialog612 [data-result612=error] b{color:#e76d80}
+.systemDialog612 [data-result612=advice] b{color:inherit;text-decoration:underline dotted #e8a879 2px;text-underline-offset:3px}
+.systemResult612{display:block;padding:12px;border-radius:12px;border:1px solid var(--line)}
+.layoutGrid612{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.layoutGrid612 .layoutChoice612{border:1px solid var(--line);border-radius:15px;margin:0;padding:8px;display:grid;gap:8px;align-content:stretch;white-space:normal;text-align:left;min-width:0;color:var(--ink);background:var(--panel)}
+.layoutChoice612[aria-pressed=true]{outline:2px solid var(--a);outline-offset:-2px}
+.layoutMock612{background:var(--bg,var(--panel));color:var(--ink);border:1px solid var(--line);padding:6px;border-radius:12px;display:grid;align-content:start;gap:4px;min-height:155px}
+.layoutMock612>small{font-size:10px;font-weight:700}
+.layoutMini612{display:block;min-width:0;padding:5px;border:1px solid var(--line);border-radius:6px;font-size:10px;overflow-wrap:anywhere;background:var(--panel)}
+.layoutMini612 strong{display:block;font-size:15px}
+.layoutDays612{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:3px}
+.layoutDays612 i{font-style:normal;text-align:center;font-size:8px}
+.layoutDays612 i:nth-child(4){background:var(--a);color:var(--on);border-radius:3px}
+body.scroll612 :is(#hero,#wall,.driverArt18) :is(.spark,.fall,.ember01,.rain,.ripple,.water,.neon,.air31 i,.flake01,.fire01,.eq01){animation-play-state:paused!important}
+@media(min-width:650px){#systemMenu612{grid-template-columns:1fr 1fr}#systemMenu612 h3{grid-column:1/-1}}
+@media(max-width:350px){.layoutGrid612{grid-template-columns:1fr}.systemPair612{flex-wrap:wrap}.systemPair612 b{max-width:100%}}
+.systemDialog612 [data-result612=ok] b{text-decoration:underline dotted #75bc91 2px;text-underline-offset:3px}
+#health60 .systemHead612 .systemIcon612{margin-right:0}
+#health60 .systemHead612 strong{min-width:0}

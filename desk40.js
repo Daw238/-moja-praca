@@ -38,7 +38,7 @@ function start(u){
  const w=structuredClone(W.work());let t=Payroll.term(w,selected)||{...Payroll.defaults,rate:state.rate};
  if(Driver15.fixedDay(selected))t={...t,mode:'fixed',gross:false,rate:Driver15.salary(state.look.driver15,selected)};
  const v=u.desk40??initial(u);u.desk40=v;
- return {u,v,w,rev:stamp(),driver:!!state.look.driver15?.on,timer:Timer21.visible(),profile:5,terms:{...t,day:period3()+'-01'},dirty:false,tab:'home'}
+ const a={u,v,w,rev:stamp(),driver:!!state.look.driver15?.on,timer:Timer21.visible(),profile:5,terms:{...t,day:period3()+'-01'},dirty:false,tab:'home',layout612:5};a.layoutSaved612=layoutSnapshot612(a);return a
 }
 function preset(a,n){
  a.profile=n;if(n===5)return;
@@ -228,6 +228,51 @@ function presets40(a,box,update){
  b.append(E('b','',T(s)),E('small','',i===6?T('Wyjazdy · zamówienia · napiwki|Trips · orders · tips|Виїзди · замовлення · чайові'):v?v.split(' ').slice(1,4).map(k=>names[k]).join(' · '):T('Wybierz samodzielnie|Choose yourself|Виберіть самі')));
  b.setAttribute('aria-pressed',a.profile===i);list.append(b)
  });box.append(list)
+}
+// Home-only layout presets; do not modify pay terms, records, navigation, or visual theme.
+const layouts612=[
+ ['Minimalistyczny|Minimal|Мінімальний','summary cal','pay minutes',''],
+ ['Standardowy|Standard|Стандартний','summary goal cal latest','pay minutes count tips',''],
+ ['Rozbudowany|Extended|Розширений','summary goal cal leave hours chart latest','pay minutes count tips',''],
+ ['Kierowca|Driver|Водій','summary cal driver km jobs perkm perhour leave','pay minutes count tips','driver'],
+ ['Kurier gastronomiczny|Food delivery|Доставка їжі','summary cal latest','pay minutes count tips','food'],
+ ['Własny|Custom|Власний','','','custom']
+];
+const layoutKey612=()=>localName+accountSuffix()+':previousLayout612';
+const layoutSnapshot612=a=>({v:structuredClone(a.v),on:[...a.u.on],timer:a.timer,food:!!a.w.delivery50?.on,mood:!!a.w.mood51?.on});
+function restoreLayout612(a,x){
+ if(!x?.v||!valid(x.v)||!ok(x.on,Object.keys(labels)))return false;
+ for(const k of Object.keys(a.v))delete a.v[k];Object.assign(a.v,structuredClone(x.v));a.u.on=[...x.on.filter(k=>!tabs.includes(k)),...a.u.on.filter(k=>tabs.includes(k))];a.timer=!!x.timer;
+ if(a.w.delivery50||x.food)a.w.delivery50={...Delivery50.defaults(),...a.w.delivery50,on:!!x.food};
+ if(a.w.mood51)a.w.mood51={...a.w.mood51,on:!!x.mood};sync(a);return true
+}
+function layoutPreset612(a,i){
+ const [name,show,met,kind]=layouts612[i];if(kind==='custom'){a.layout612=i;return}
+ a.layoutInitial612??=layoutSnapshot612(a);
+ a.layout612=i;const v=a.v;v.on=show.split(' ');v.custom=true;v.order=[...new Set([...v.on,...ids])];v.sizes={};v.fold=[];v.hide=false;delete v.extra60;delete v.flow62;
+ a.u.on=a.u.on.filter(k=>!metrics.includes(k)).concat(met.split(' '));a.timer=false;
+ if(a.w.mood51)a.w.mood51={...a.w.mood51,on:false};
+ if(a.w.delivery50||kind==='food')a.w.delivery50={...Delivery50.defaults(),...a.w.delivery50,on:kind==='food'};
+ // Driver employment mode remains a separate choice, protecting previous salary rules.
+ sync(a)
+}
+function rememberLayout612(a){if(!a.layoutInitial612)return;try{localStorage.setItem(layoutKey612(),JSON.stringify(a.layoutSaved612||a.layoutInitial612))}catch{}}
+function layoutsUI612(a,box,update){
+ const grid=E('div','layoutGrid612');box.append(E('h3','',T('Gotowe układy ekranu|Ready-made home layouts|Готові макети екрана')),E('p','hint40',T('Zmieniasz widoczność i kolejność. Dane, stawki, wygląd i dolny pasek pozostają bez zmian. Zatwierdź dopiero po podglądzie.|Change visibility and order only. Data, rates, style and navigation stay intact. Confirm after preview.|Змінюються лише видимість і порядок. Дані, ставки, вигляд і навігація залишаються. Підтвердьте після перегляду.')),grid);
+ for(const [i,[name,show,met,kind]] of layouts612.entries()){
+  const b=B('',()=>{layoutPreset612(a,i);update()},'layout612_'+i);b.className='layoutChoice612';b.setAttribute('aria-pressed',a.layout612===i);
+  const mock=E('div','layoutMock612');mock.append(E('small','','Fajranto'));
+  const keys=kind==='custom'?shown(a,true):show.split(' ');
+  for(const k of keys.slice(0,5)){const r=E('span','layoutMini612',names[k]||k);if(k==='summary')r.append(E('strong','',masked?'••••':'1 280'));else if(k==='cal'){const cal=E('span','layoutDays612');for(let day=1;day<=7;day++)cal.append(E('i','',String(day)));r.append(cal)}mock.append(r)}
+  if(kind==='food')mock.append(E('span','layoutMini612',T('Wyjazdy · dostarczenia|Trips · deliveries|Виїзди · доставки')));
+  b.append(mock,E('b','',T(name)));grid.append(b)
+ }
+ const note=E('p','hint40',T('Układ kierowcy pokazuje panel po włączeniu trybu kierowcy w ustawieniach lub pierwszym kroku kreatora. Układ kuriera włącza panel dostaw; jego zapisane dane pozostają.|The driver layout shows the panel when driver mode is enabled in settings or setup step one. Food layout enables the delivery panel; saved records remain.|Макет водія показує панель після ввімкнення режиму водія. Макет доставки вмикає панель, збережені записи залишаються.'));
+ box.append(note);
+ if(a.layout612===3&&!a.driver)box.append(E('p','hint40',T('Panel kierowcy jest teraz wyłączony. Włącz go osobno w ustawieniach pracy, aby pokazać kafelki kierowcy.|Driver mode is currently disabled. Enable it separately in work settings to show driver cards.|Режим водія вимкнено. Увімкніть його окремо, щоб показати картки водія.')));
+ if(a.layoutInitial612)box.append(B(T('Cofnij wybór układu|Undo layout choice|Скасувати вибір макета'),()=>{const x=a.layoutInitial612;if(restoreLayout612(a,x)){delete a.layoutInitial612;delete a.layout612;update()}}));
+ let previous;try{previous=JSON.parse(localStorage.getItem(layoutKey612())||'null')}catch{}
+ if(previous?.v&&valid(previous.v))box.append(B(T('Przywróć poprzednio zapisany układ|Restore previous saved layout|Відновити попередній збережений макет'),()=>{const before=layoutSnapshot612(a);if(restoreLayout612(a,previous)){a.layoutInitial612??=before;delete a.layout612;update()}}))
 }
 function section(box,s,open=false){
  const e=E('details','group40');e.open=open;e.append(E('summary','',s));box.append(e);return e
@@ -437,9 +482,9 @@ function edit(tab='home',target){
  if(a.tab==='home')gallery61(a,body,update);if(a.tab==='settings')home(a,body,update);
  if(a.tab==='quick')quick(a,body,update);
  if(a.tab==='order')reorder(a,body,update);
- if(a.tab==='preset'){window.Hub60?.profileButton(body);
+ if(a.tab==='preset'){layoutsUI612(a,body,draw);window.Hub60?.profileButton(body);
  body.append(E('p','hint40',T('Zestaw zmienia kafelki i skróty. Stawki pozostają bez zmian.|Presets change cards and shortcuts. Rates stay intact.|Змінюються картки та ярлики. Ставки зберігаються.')));
- presets40(a,body,()=>{a.dirty=false;draw()})
+ const more=section(body,T('Profile pracy i skróty|Work profiles & shortcuts|Профілі роботи й ярлики'));presets40(a,more,()=>{a.dirty=false;draw()})
  }
  body.scrollTop=0
  }
@@ -448,7 +493,7 @@ function edit(tab='home',target){
  if(a.driver&&!l.driver15?.on)driverOn(l);
  save({look:l},dialog)
  };
- dialog.onclose=()=>{body.replaceChildren();if(dialog.returnValue==='saved'){Timer21.apply(a.timer);window.Hub60?.place62();$('prefs').close()}};
+ dialog.onclose=()=>{body.replaceChildren();if(dialog.returnValue==='saved'){rememberLayout612(a);Timer21.apply(a.timer);window.Hub60?.place62();$('prefs').close()}};
  dialog.returnValue='';draw();dialog.showModal();
  if(target){const row=body.querySelector('[data-row="'+target+'"]');if(row){row.classList.add('focus40');row.scrollIntoView({block:'center'})}}
 }
@@ -456,5 +501,5 @@ function driverOn(l){
  const id='v'+Date.now();l.driver15=l.driver15?{...l.driver15,on:true}:{on:true,active:id,logs:{},cars:[{id,name:T('Mój pojazd|My vehicle|Мій автомобіль'),rates:{km:0,job:0,base:0,pct:0}}]}
 }
 $('personal').onclick=()=>edit();
-return {arrange62,names,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
+return {arrange62,names,layoutsUI612,layoutPreset612,restoreLayout612,layoutSnapshot612,rememberLayout612,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
 })();

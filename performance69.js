@@ -7,11 +7,27 @@ window.Performance69=(()=>{
  let mode='auto',startup=null,latency=null,source='';
  try{const saved=localStorage.getItem(key);if(modes.includes(saved))mode=saved}catch{}
  const reduced69=matchMedia('(prefers-reduced-motion: reduce)');
- const effective=()=>mode==='auto'?(reduced69.matches||navigator.connection?.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)?'economy':'balanced'):mode;
+ let adaptive=false,slowSamples=0,goodSamples=0,lastFrame=null,scrollTimer=0,sampleFrame=0,sampleTimer=0;
+ const baseMode=()=>mode==='auto'?(reduced69.matches||navigator.connection?.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)?'economy':'balanced'):mode;
+ const effective=()=>mode==='auto'&&adaptive?'economy':baseMode();
+ function sampleResult(ms){if(!Number.isFinite(ms)||ms<0)return;if(ms>26){slowSamples++;goodSamples=0}else if(ms<20){goodSamples++;slowSamples=0}else{slowSamples=goodSamples=0}
+ const next=adaptive?goodSamples<3:slowSamples>=2;
+ if(next!==adaptive){adaptive=next;goodSamples=slowSamples=0;apply();draw()}}
+ function stopSample(){clearTimeout(sampleTimer);cancelAnimationFrame(sampleFrame);sampleTimer=sampleFrame=0}
+ function canSample(){return mode==='auto'&&baseMode()!=='economy'&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('scroll612')&&!!window.Energy41?.active?.()}
+ function scheduleSample(){
+ if(!canSample()){stopSample();return}
+ if(sampleTimer||sampleFrame)return;
+ sampleTimer=setTimeout(()=>{sampleTimer=0;if(!canSample())return;
+ let prev=0,sum=0,n=0;const frame=t=>{sampleFrame=0;if(!canSample())return;if(prev){sum+=Math.min(120,t-prev);n++}prev=t;if(n>=8){lastFrame=sum/n;sampleResult(lastFrame);scheduleSample()}else sampleFrame=requestAnimationFrame(frame)};sampleFrame=requestAnimationFrame(frame)
+ },8000)}
+ function visible(){clearTimeout(scrollTimer);document.body.classList.remove('scroll612');stopSample();scheduleSample()}
+ document.addEventListener('visibilitychange',visible);
+ document.addEventListener('scroll',()=>{if(mode!=='auto'||document.hidden)return;const b=document.body;if(!b.classList.contains('scroll612')){b.classList.add('scroll612');stopSample()}clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{b.classList.remove('scroll612');scheduleSample()},180)},{capture:true,passive:true});
  const label=v=>titles[modes.indexOf(v)];
  const active=()=>mode==='auto'?label(mode)+' · '+label(effective()):label(mode);
  function apply(){document.body.dataset.performance69=effective();window.Energy41?.refresh();window.Energy41?.wake()}
- function choose(v){if(!modes.includes(v))return;mode=v;try{if(localStorage.getItem(key)!==mode)localStorage.setItem(key,mode)}catch{}apply()}
+ function choose(v){if(!modes.includes(v))return;mode=v;adaptive=false;slowSamples=goodSamples=0;visible();try{if(localStorage.getItem(key)!==mode)localStorage.setItem(key,mode)}catch{}apply()}
  // One visible-only timer per task; no catch-up burst, no overlapping callback.
  function repeat(fn,ms){
   let timer=0,running=false,disposed=false;
@@ -26,12 +42,14 @@ window.Performance69=(()=>{
   [T('Tryb wydajności','Performance mode','Режим продуктивності'),active()],
   [T('Gotowość ekranu głównego','Home screen ready','Готовність головного екрана'),ms(startup)],
   [T('Ostatnia odpowiedź serwera','Last server response','Остання відповідь сервера'),ms(latency)+(latency===null?'':' · '+(source==='cloud'?T('chmura','cloud','хмара'):T('aktualizacje','updates','оновлення')))],
-  [T('Aktywne animacje','Active animations','Активні анімації'),String(count())]
+  [T('Aktywne animacje','Active animations','Активні анімації'),String(count())],
+  [T('Średni odstęp klatek (próbka)','Average frame interval (sample)','Середній інтервал кадрів (вибірка)'),ms(lastFrame)],
+  [T('Adaptacyjne efekty','Adaptive effects','Адаптивні ефекти'),mode!=='auto'?T('Tryb ręczny','Manual mode','Ручний режим'):adaptive?T('Ograniczone','Reduced','Обмежені'):T('Standardowe dla urządzenia','Device default','Типові для пристрою')]
  ];
  function open(){
   let d=$('performance69');if(!d){
-   d=document.createElement('dialog');d.id='performance69';d.setAttribute('aria-labelledby','perfTitle69');
-   const h=document.createElement('div');h.className='row';const title=document.createElement('b');title.id='perfTitle69';title.textContent=button.textContent;
+   d=document.createElement('dialog');d.id='performance69';d.classList.add('systemDialog612');d.dataset.system612='performance';d.setAttribute('aria-labelledby','perfTitle69');
+   const h=document.createElement('div');h.className='row systemHead612';const title=document.createElement('b');title.id='perfTitle69';title.textContent=button.textContent;
    const close=document.createElement('button');close.className='close';close.textContent='×';close.setAttribute('aria-label',T('Zamknij','Close','Закрити'));close.onclick=()=>d.close();h.append(title,close);d.append(h);
    const options=document.createElement('div');options.className='perfModes69';
    for(let i=0;i<modes.length;i++){
@@ -43,7 +61,7 @@ window.Performance69=(()=>{
    const note=document.createElement('p');note.textContent=T('Ustawienie działa na tym urządzeniu. Tryb nie zmienia zapisywania godzin, kopii ani powiadomień. Licznik obejmuje aktywne animacje CSS i Web Animations. Czas serwera pochodzi z ostatniego rzeczywistego zapytania.','Device setting. Does not change saved hours, backups or notifications. Counts CSS and Web Animations; response time comes from the last real request.','Налаштування пристрою. Не змінює записи, копії та сповіщення. Лічильник CSS і Web Animations; час останнього реального запиту.');
    d.append(options,out,refresh,note);document.body.append(d)
   }
-  d.showModal();draw();requestAnimationFrame(()=>requestAnimationFrame(draw))
+  window.System612?.decorate(d,'performance');if(!d.open)d.showModal();draw();requestAnimationFrame(()=>requestAnimationFrame(draw))
  }
  function draw(){
   const d=$('performance69');if(!d?.open)return;
@@ -54,8 +72,8 @@ window.Performance69=(()=>{
  }
  const button=document.createElement('button');button.id='perfBtn69';button.type='button';button.textContent=T('Centrum wydajności','Performance center','Центр продуктивності');button.onclick=open;
  $('diag60').after(button);
- reduced69.addEventListener('change',()=>{apply();draw()});
- navigator.connection?.addEventListener?.('change',()=>{apply();draw()});
- requestAnimationFrame(apply);
- return {effective,metrics,repeat,choose,rendered(){if(startup===null)startup=performance.now()},response(v,s){latency=v;source=s;draw()},syncInterval(live){return effective()==='economy'?(live?600000:120000):effective()==='maximum'?(live?180000:30000):(live?300000:60000)}}
+ reduced69.addEventListener('change',()=>{apply();scheduleSample();draw()});
+ navigator.connection?.addEventListener?.('change',()=>{apply();scheduleSample();draw()});
+ requestAnimationFrame(()=>{apply();scheduleSample()});
+ return {effective,metrics,repeat,choose,open,active,visibilityChanged:scheduleSample,rendered(){if(startup===null)startup=performance.now()},response(v,s){latency=v;source=s;draw()},syncInterval(live){return baseMode()==='economy'?(live?600000:120000):baseMode()==='maximum'?(live?180000:30000):(live?300000:60000)}}
 })();

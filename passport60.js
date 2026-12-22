@@ -424,13 +424,13 @@ const diagnostic=T('Centrum diagnostyczne|Diagnostics|Діагностика'),s
 function toggleSafe(){sessionStorage.setItem(localName+'safe60',safe?'0':'1');if(location.hash==='#safe60')history.replaceState(null,'',location.pathname+location.search);location.reload()}
 $('calendar26').prepend(B(safeText+' · '+T('Wyjdź|Exit|Вийти'),toggleSafe,'exitSafe60'));$('exitSafe60').hidden=!safe;
 $('prefs').append(B(diagnostic,diagnose,'diag60'));
-function synced(){put('sync',Date.now())}
+function synced(){put('sync',Date.now());try{window.System612?.checked()}catch{}}
 async function diagnose(){
- const d=sheet(diagnostic,'health60'),out=E('div'),msg=E('p'),ok='✓ OK',na='—',warn='⚠',history=E('details'),report=E('textarea'),desc=E('textarea');
+ const d=sheet(diagnostic,'health60');d.classList.add('systemDialog612');d.dataset.system612='diagnostics';window.System612?.decorate(d,'diagnostics');const out=E('div'),msg=E('p'),ok='✓ OK',na='—',warn='⚠',history=E('details'),report=E('textarea'),desc=E('textarea');
  const dateStr=t=>t?new Date(t).toLocaleString(appLang312):na;
  function show(text){msg.textContent=text;msg.scrollIntoView({block:'nearest'})}
  const run=B(T('Uruchom diagnostykę|Run checks|Запустити перевірку'),scan);
- report.readOnly=true;report.hidden=true;report.rows=9;desc.placeholder=T('Opisz problem bez danych prywatnych|Describe the issue without private data|Опишіть проблему без приватних даних');
+ report.readOnly=true;report.hidden=true;report.rows=9;desc.placeholder=T('Notatka lokalna, nie jest kopiowana do raportu|Local note, not copied into report|Локальна нотатка, не копіюється у звіт');
  const add=(text,fn)=>d.append(B(T(text),async()=>{try{await fn()}catch{show(T('Nie udało się wykonać testu.|Test failed.|Не вдалося виконати тест.'));log('FJR-109')}}));
  d.append(out,run,msg);
  add('Ponów synchronizację|Retry sync|Повторити синхронізацію',async()=>{if(!ownerId)return $('syncLabel').click();d.close();$('prefs').close();await syncNow()});
@@ -473,46 +473,47 @@ async function diagnose(){
  const errors={'101':'JavaScript','102':'Promise','103':'IndexedDB','104':'Sync','105':'Data','106':'Push','107':'Cache','109':'Test'};
  d.append(history,desc,report);
  add('Przygotuj raport|Prepare report|Створити звіт',()=>{
- report.value=['Fajranto '+currentVersion,out.innerText,...get('errors',[]).map(x=>x.code+' '+dateStr(x.at)),desc.value].join('\n');report.hidden=false;report.focus();report.select()
+ report.value=['Fajranto '+currentVersion,out.innerText,...get('errors',[]).map(x=>x.code+' '+dateStr(x.at))].join('\n');report.hidden=false;report.focus();report.select()
  });
- add('Kopiuj raport|Copy report|Копіювати звіт',async()=>{report.previousElementSibling.blur();report.nextElementSibling.click();await navigator.clipboard.writeText(report.value);show(ok)});
+ add('Kopiuj raport|Copy report|Копіювати звіт',async()=>{report.value=['Fajranto '+currentVersion,out.innerText,...get('errors',[]).map(x=>x.code+' '+dateStr(x.at))].join('\n');report.hidden=false;await navigator.clipboard.writeText(report.value);show(ok)});
  async function scan(){
- run.disabled=true;out.replaceChildren();let issues=0;
- const row=(s,v,err=false)=>{if(err)issues++;line(out,T(s),(err?warn+' ':'')+v)};
+ run.disabled=true;out.replaceChildren();let issues=0,advice=0;
+ const row=(s,v,err=false)=>{if(err===true)issues++;if(err==='advice')advice++;line(out,T(s),v);out.lastElementChild.dataset.result612=err===true?'error':err==='advice'?'advice':v===ok?'ok':v===na||v===unavailable?'unknown':'info'};
+ const unavailable=T('Niedostępne|Unavailable|Недоступно');
  try{
  row('Wersja|Version|Версія',currentVersion);
  row('System|System|Система',ios31()?'iOS':/Android/.test(navigator.userAgent)?'Android':navigator.platform);
  row('Tryb|Mode|Режим',safe?safeText:matchMedia('(display-mode:standalone)').matches||navigator.standalone?'PWA':'Web');
- row('Internet|Internet|Інтернет',navigator.onLine?'Online':'Offline',!navigator.onLine);
+ row('Internet|Internet|Інтернет',navigator.onLine?'Online':'Offline',navigator.onLine?false:'advice');
  row('Konto|Account|Обліковий запис',ownerId?ok:T('Lokalnie|Local|Локально'));
  if(ownerId){
  const failed=conflictRow||state.base!==state.token||!navigator.onLine||fail41>0;
- row('Synchronizacja|Sync|Синхронізація',syncing?'…':failed?T('Do sprawdzenia|Check|Перевірити'):dateStr(get('sync')),!!failed);
- try{const res=await api.auth.getUser();if(res.error||res.data.user?.id!==ownerId)throw Error();row('Chmura|Cloud|Хмара',ok)}catch{row('Chmura|Cloud|Хмара',na,true);log('FJR-104')}
+ row('Synchronizacja|Sync|Синхронізація',syncing?'…':failed?T('Do sprawdzenia|Check|Перевірити'):dateStr(get('sync')),conflictRow||fail41>0?true:failed?'advice':false);
+ if(!navigator.onLine)row('Chmura|Cloud|Хмара',unavailable,'advice');else try{let timeout;const result=await Promise.race([api.auth.getUser(),new Promise(resolve=>timeout=setTimeout(()=>resolve(null),8000))]).finally(()=>clearTimeout(timeout));if(!result||result.error||result.data.user?.id!==ownerId)throw Error();row('Sesja potwierdzona|Session verified|Сесію підтверджено',ok)}catch{row('Chmura|Cloud|Хмара',unavailable,'advice')}
  }
  try{validate(state);row('Dane|Data|Дані',ok)}catch{row('Dane|Data|Дані','FJR-105',true);log('FJR-105')}
  try{
- const at=await new Promise((resolve,reject)=>{let time=0;const tx=db.transaction('data');for(let i=0;i<7;i++){const q=tx.objectStore('data').get('daily41-'+i);q.onsuccess=()=>{time=Math.max(time,q.result?.at||0)}}tx.oncomplete=()=>resolve(time);tx.onabort=reject});
+ const at=await new Promise((resolve,reject)=>{let time=0;const tx=db.transaction('data');const saved=tx.objectStore('data').get('all');saved.onsuccess=()=>{try{if(saved.result)validate(saved.result)}catch{tx.abort()}};for(let i=0;i<7;i++){const q=tx.objectStore('data').get('daily41-'+i);q.onsuccess=()=>{time=Math.max(time,q.result?.at||0)}}tx.oncomplete=()=>resolve(time);tx.onabort=reject;tx.onerror=reject});
  row('Pamięć lokalna|Local storage|Сховище',ok);row('Kopia dzienna|Daily backup|Денна копія',dateStr(at))
  }catch{row('Pamięć lokalna|Local storage|Сховище','FJR-103',true);log('FJR-103')}
  const size=await navigator.storage?.estimate?.().catch(()=>null);
- if(size?.usage)row('Pamięć witryny|Site storage|Пам’ять сайту',(size.usage/1048576).toFixed(1)+' MB');
+ row('Pamięć witryny|Site storage|Пам’ять сайту',Number.isFinite(size?.usage)?(size.usage/1048576).toFixed(1)+' MB':unavailable);
  const reg=await navigator.serviceWorker?.getRegistration(),sub=await reg?.pushManager?.getSubscription().catch(()=>null);
- row('Powiadomienia|Notifications|Сповіщення',({denied:T('Zablokowane|Blocked|Заблоковані'),granted:ok,default:T('Brak zgody|Not granted|Без дозволу')})[window.Notification?.permission]||na,window.Notification?.permission==='denied');
- row('Subskrypcja push|Push subscription|Підписка push',sub?ok:na);
+ row('Powiadomienia|Notifications|Сповіщення',({denied:T('Zablokowane|Blocked|Заблоковані'),granted:ok,default:T('Brak zgody|Not granted|Без дозволу')})[window.Notification?.permission]||na,window.Notification?.permission==='granted'?false:'advice');
+ row('Subskrypcja push|Push subscription|Підписка push',sub?ok:na,sub?false:'advice');
  row('Klucz urządzenia|Passkey|Ключ доступу',lockRecord?.bio?ok:na);
  row('Animacje|Motion|Рух',$('motion').selectedOptions[0]?.textContent||na);
  for(const [label,value] of window.Performance69?.metrics()||[])line(out,label,value);
  row('Aktualizacja|Update|Оновлення',$('msg52')?.textContent||na);out.lastElementChild.dataset.update67='';
- }catch{issues++;log('FJR-109')}
- out.prepend(E('b','',issues?warn+' '+T('Wymaga uwagi|Needs attention|Потребує уваги'):T('✓ Testy zakończone|✓ Checks complete|✓ Завершено')));
+ }catch{issues++;row('Kontrola niepełna|Incomplete check|Неповна перевірка',unavailable,true);log('FJR-109')}
+ out.prepend(E('b','systemResult612',issues?warn+' '+T('Wymaga uwagi|Needs attention|Потребує уваги')+' · '+issues:advice?T('Zalecenia|Recommendations|Рекомендації')+' · '+advice:T('✓ Kontrole zakończone|✓ Checks complete|✓ Перевірки завершено')));
  history.replaceChildren(E('summary','',T('Historia błędów|Error history|Історія помилок')+' · '+get('errors',[]).length));
  for(const x of get('errors',[]))line(history,x.code+' '+errors[x.code.slice(-3)],dateStr(x.at));
  run.disabled=false
  }
- scan()
+ out.append(E('p','',T('Uruchom kontrolę, aby sprawdzić dane i połączenie. Raport nie zawiera wpisów ani tokenów.|Run checks to inspect data and connection. The report excludes entries and tokens.|Запустіть перевірку даних і підключення. Звіт не містить записів чи токенів.')));
 }
-return {place62,dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
+return {place62,diagnose,dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
 })();
 
 // Size each row span from the actual card height. Keep the saved DOM order.

@@ -26,14 +26,14 @@ window.Setup20=(()=>{
  }
  function open(auto){
  selected032=false;frames=structuredClone(state.look.frames032||{});first=auto;step=0;alerts=null;confirmed=null;driver=!!state.look.driver15?.on;original=JSON.stringify(ui3());u=JSON.parse(original);
- a40=Desk40.start(u);if(first&&!state.look.ui&&!state.rows.length&&!state.look.work30){a40.profile=1;a40.timer=false;a40.v.on=["summary","cal","latest","goal","driver"];a40.w.hidden=["piece","sales","correct","tax","pdf","history","paid"]}const f=state.look.fx32||default32;initial=art=f.theme<0?(state.look.art||0):f.theme+26;
+ a40=Desk40.start(u);if(first&&!state.look.ui&&!state.rows.length&&!state.look.work30){a40.profile=1;a40.layout612=1;a40.timer=false;a40.v.on=["summary","cal","latest","goal","driver"];a40.w.hidden=["piece","sales","correct","tax","pdf","history","paid"]}const f=state.look.fx32||default32;initial=art=f.theme<0?(state.look.art||0):f.theme+26;
  skip.textContent=first?T('Skonfiguruj później|Set up later|Налаштувати пізніше'):T('Anuluj|Cancel|Скасувати');
  d.returnValue='';draw();d.showModal();title.focus()
  }
  function remember(value){try{localStorage.setItem(key,value);if(first)localStorage.setItem(seenKey,'ok')}catch{}}
  function cancel(){if(busy)return;if(first)remember('later');d.close('cancel')}
  d.oncancel=e=>{e.preventDefault();cancel()};
- d.onclose=()=>{if(d.returnValue!=='cancel'){remember('done');if(confirmed){Timer21.apply(a40.timer);finish22(confirmed)}}first=false;sample.replaceChildren();choices.replaceChildren()};
+ d.onclose=()=>{if(d.returnValue!=='cancel'){if(state.look.ui===a40.u)Desk40.rememberLayout612(a40);remember('done');if(confirmed){Timer21.apply(a40.timer);finish22(confirmed)}}first=false;sample.replaceChildren();choices.replaceChildren()};
  function commit(){
  if(busy)return;
  if(original!==JSON.stringify(ui3())){alert(T('Układ zmienił się na innym urządzeniu. Otwórz kreator ponownie.|Layout changed on another device. Reopen setup.|Макет змінився на іншому пристрої. Відкрийте майстер знову.'));return}
@@ -222,6 +222,7 @@ window.Setup20=(()=>{
  else if(step===2){Desk40.quick(a40,choices,update)}
  else if(step===3){notifications22()}
  else if(step===4){
+ Desk40.layoutsUI612(a40,choices,draw);
  Desk40.home(a40,choices,update);
  const sort=el('details','group40');sort.append(el('summary','','↕ '+T('Kolejność i rozmiar|Order and size|Порядок і розмір')));
  const content=el('div');sort.append(content);sort.ontoggle=()=>{if(sort.open){content.replaceChildren();Desk40.reorder(a40,content,update)}};choices.append(sort)
