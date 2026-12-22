@@ -129,3 +129,35 @@ body[data-motion="0"] .scene,.still .scene,.gallery .scene{animation:none!import
 @media(prefers-reduced-motion:reduce){.dailyHero619.celebrate619 .dailyMedal619,.dailyHero619 .conf01{animation:none!important}.dailyHero619 .conf01{display:none}}
 body[data-power41="0"] .dailyHero619 .dailyMedal619,body[data-power41="eco"] .dailyHero619 .dailyMedal619{animation:none!important}
 body:is([data-power41="0"],[data-power41="eco"]) .dailyHero619 .conf01{display:none}
+
+/* 0.6.20: rarity accents, short opt-in visual celebrations, reward art. */
+.tier620-0{--tier620:#a3a8b2}.tier620-1{--tier620:#6ea9ef}.tier620-2{--tier620:#b396f3}.tier620-3{--tier620:#dcb365}.tier620-4{--tier620:#ed8eab}
+.awardHero620{position:relative;overflow:hidden;padding:18px 12px;border:1px solid var(--tier620);border-radius:20px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--tier620) 19%,var(--panel)),var(--panel));text-align:center}
+.medal620{font-size:38px;line-height:1;width:70px;height:70px;display:grid;place-items:center;margin:auto;border:2px solid var(--tier620);border-radius:22px;color:var(--ink);background:color-mix(in srgb,var(--tier620) 18%,var(--panel));box-shadow:inset 0 0 0 4px var(--panel)}
+.awardHero620 h2{margin:10px 0 5px;overflow-wrap:anywhere;font-size:1.28em}
+.rarity620{display:block;color:var(--ink);font-weight:600;font-size:.81em;border-left:3px solid var(--tier620);padding-left:6px;margin:4px 0;text-align:start}
+.awardHero620 .rarity620{text-align:center;border:0;padding:0}.awardXP620{display:block;font-size:1.9em;font-weight:800;font-variant-numeric:tabular-nums}
+.awardList620{display:grid;gap:6px;margin:10px 0;text-align:start}.awardItem620{padding:9px 10px;border:1px solid var(--line);border-radius:13px;overflow-wrap:anywhere}
+.awardItem620 small{display:block;line-height:1.45}.awardGift620{padding:9px;border:1px solid var(--line);border-radius:12px}
+#prize01 progress{width:100%;height:7px;accent-color:var(--a)}
+.awardFilters620{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.awardFilters620 select{width:100%;min-width:0;font-size:.82em}
+.award01.won01>span{display:grid;place-items:center;border:1px solid var(--tier620);border-radius:12px;background:color-mix(in srgb,var(--tier620) 14%,var(--panel));min-height:34px}
+.awardHero620.celebration620 .medal620{animation:awardPop620 .6s cubic-bezier(.15,.85,.25,1.15) both}
+.awardHero620.celebration620:is(.tier620-2,.tier620-3,.tier620-4) .medal620{animation:awardGlow620 .9s ease-out both}
+.awardHero620.celebration620.tier620-4 .medal620{animation-duration:1.2s}
+@keyframes awardPop620{from{transform:scale(.7);opacity:.2}to{transform:scale(1);opacity:1}}
+@keyframes awardGlow620{0%{transform:scale(.55) rotate(-8deg);opacity:.3}55%{transform:scale(1.12);box-shadow:0 0 22px var(--tier620)}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.awardHero620.celebration620 .medal620{animation:none!important}.awardHero620 .conf01{display:none!important}}
+body:is([data-power41="0"],[data-power41="eco"]) .awardHero620.celebration620 .medal620{animation:none!important}
+body:is([data-power41="0"],[data-power41="eco"]) .awardHero620 .conf01{display:none!important}
+.reward620{position:relative;overflow:hidden;background:var(--reward-bg)}
+.reward620-114{--reward-bg:radial-gradient(ellipse at 70% 22%,#9ee3d7,transparent 39%),linear-gradient(150deg,#111d2d 14%,#357f83 47%,#695a99 65%,#14232d);--reward-line:#9ce7cb;--reward-land:#122a32}
+.reward620-115{--reward-bg:radial-gradient(circle at 76% 34%,#d1eaff 0 8%,#7dabe5 9% 11%,transparent 12%),linear-gradient(150deg,#10162c,#254b79 66%,#101a32);--reward-line:#a9ceff;--reward-land:#142943}
+.reward620-116{--reward-bg:radial-gradient(ellipse at 70% 36%,#ce9ee8,transparent 22%),radial-gradient(ellipse at 65% 48%,#775199,transparent 45%),linear-gradient(155deg,#160f28,#4a2965,#110f23);--reward-line:#d8b8ff;--reward-land:#241539}
+.reward620 i,.reward620 b{position:absolute;inset:auto -12% -25%;height:65%;border-radius:50% 50% 0 0;background:var(--reward-land);border-top:2px solid var(--reward-line);transform:rotate(-8deg)}
+.reward620 b{bottom:-39%;transform:rotate(9deg);opacity:.92}
+/* A single subtle reveal; gallery thumbnails stay still and no infinite loop is required. */
+@media(prefers-reduced-motion:no-preference){
+ body:is([data-power41="1"],[data-power41="2"]) :is(#banner,#wall,#sample32) .reward620::after{content:"";position:absolute;inset:-40% -50%;background:linear-gradient(112deg,transparent 39%,#fff2 49%,transparent 59%);pointer-events:none;animation:rewardReveal620 1.8s ease-out both}
+}
+@keyframes rewardReveal620{from{transform:translateX(-45%);opacity:0}40%{opacity:1}to{transform:translateX(45%);opacity:0}}
