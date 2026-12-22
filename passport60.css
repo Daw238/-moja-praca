@@ -488,3 +488,106 @@ body[data-power41="0"] main .tabs26 .tray60 .menu60,html[data-safe60] main .tabs
 main .tabs26 .tray60[data-stage626="1"] #handle60 svg{transform:none}
 #layoutEdit626{margin-block:5px 10px}
 .layoutHint626{margin-bottom:10px}
+
+/* Passport Studio 0.6.27 – real preview and one lazily built category gallery. */
+.statIcon627{display:grid;place-items:center;flex:none;color:var(--pc-a,var(--a));width:20px;height:20px}
+.statIcon627 svg,.tabs26 .statIcon627 svg{width:20px;height:20px;fill:none;stroke:currentColor}
+.passportStat621[data-stat627=empty]{border-style:dashed;opacity:.76}
+.passportStat621 .statIcon627{width:18px;height:18px}
+.passportStat621 .statIcon627 svg{width:18px;height:18px}
+dialog#collection621.sheet60{width:min(97vw,980px);max-height:94dvh;padding-bottom:0}
+#collection621>.head60{z-index:6}
+.studioLayout627{display:grid;gap:14px;align-items:start;min-width:0}
+.studioPreviewPane627,.studioEditor627{min-width:0}
+.studioPreviewPane627{background:var(--panel);padding:4px 0 8px;align-self:start}
+.studioPreviewHead627{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;margin:0 2px 6px}
+.studioPreviewHead627 small{color:var(--sub);font-size:11px;text-align:right}
+#collection621 .passportPreview621{margin:0}
+#collection621 .studioEditor627 h3{margin:12px 0 8px;font-size:1em}
+.studioCategories627{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;scroll-margin-top:60px}
+#collection621 .studioCategory627{display:grid;align-content:start;justify-items:stretch;gap:5px;text-align:start;padding:7px;min-width:0;min-height:120px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,var(--soft60),var(--panel));color:var(--ink);overflow:hidden}
+#collection621 .studioCategory627[aria-pressed=true]{border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a);background:linear-gradient(145deg,color-mix(in srgb,var(--a) 18%,var(--panel)),var(--panel))}
+.studioCategory627 b{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+.studioCurrentValue627{font-size:11px;font-weight:650;line-height:1.25;color:var(--sub);overflow-wrap:anywhere}
+.studioCurrentArt627{display:grid;place-items:center;min-height:68px;min-width:0}
+.studioCurrentArt627>.cosSample622{width:100%;min-height:62px;height:62px;margin:0;border-radius:10px}
+.studioCurrentArt627>.cosSample622[data-kind=avatarFrame]{width:62px;border-radius:50%;margin:auto}
+.studioCurrentArt627 .cosSample622 .jewelImage624,.studioCurrentArt627 .studioLogo627{width:52px;height:52px;object-fit:contain}
+.studioLogo627{width:58px;height:58px;object-fit:contain;border-radius:13px}
+.cosSample622[data-kind=skin][data-value=theme]{background:linear-gradient(135deg,var(--panel),color-mix(in srgb,var(--a) 50%,var(--panel)));grid-template-columns:1fr 1fr;padding:8px;gap:5px}
+.studioThemeSwatch627{display:block;width:100%;height:28px;border-radius:6px;border:1px solid var(--ink);background:var(--panel)}
+.studioThemeSwatch627:last-child{background:var(--a)}
+.studioMiniStats627{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:3px;align-items:center}
+.studioMiniStats627>*{width:100%;height:36px;border-radius:7px;background:var(--soft60);border:1px solid var(--line);display:grid;place-items:center}
+.studioPinGlyph627{color:var(--tier620,var(--sub));font-size:18px}
+.studioGallery627{scroll-margin-top:65px;margin:14px 0 10px;min-width:0;border-radius:18px;padding:10px;background:var(--soft60);border:1px solid var(--line)}
+.studioGalleryHead627{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#collection621 .studioGalleryHead627 h3{margin:0;font-size:16px}
+#collection621 .studioGalleryHead627 .b60{min-height:36px;padding:7px 8px;font-size:11px;flex-shrink:0}
+.studioFilters627{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:9px}
+#collection621 .studioFilters627>.b60{min-height:38px;padding:6px 4px;font-size:11px;white-space:normal;overflow-wrap:anywhere}
+#collection621 .studioFilters627>.b60[aria-pressed=true]{background:var(--a);color:var(--on);border-color:var(--a)}
+.studioFilters627[hidden],.studioStatArrows627[hidden]{display:none!important}
+#collection621 .studioGalleryBody627 .passportCosGrid622{margin-top:0}
+#collection621 .studioGalleryBody627 .passportCos622{background:var(--panel)}
+#collection621 .passportCos622:disabled .cosSample622{opacity:.68}
+#collection621 .passportCos622[aria-pressed=true] .studioChoiceState627{color:var(--a);font-weight:750}
+.studioEmpty627{padding:10px 4px;text-align:center}
+.studioStatGrid627,.studioPinGrid627{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.studioStatWrap627{display:grid;align-content:start;gap:4px;min-width:0}
+#collection621 .studioStatChoice627,#collection621 .studioPinChoice627{width:100%;min-width:0;min-height:106px;display:grid;place-items:center;align-content:start;gap:5px;padding:8px;border-radius:15px;background:var(--panel);color:var(--ink);border:1px solid var(--line);text-align:center;overflow-wrap:anywhere}
+#collection621 :is(.studioStatChoice627,.studioPinChoice627)[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--a);border-color:var(--a)}
+#collection621 :is(.studioStatChoice627,.studioPinChoice627):disabled{opacity:.55}
+#collection621 .studioStatChoice627 .passportStat621{width:100%;background:var(--soft60);border:1px solid var(--line);color:var(--ink);padding:8px 3px}
+#collection621 .studioStatChoice627 .passportStat621 small{font-size:11px}
+.studioStatOrder627,.studioPinChoice627 small{font-size:11px;color:var(--sub)}
+.studioStatChoice627[aria-pressed=true] .studioStatOrder627,.studioPinChoice627[aria-pressed=true] small{color:var(--a);font-weight:750}
+.studioStatArrows627{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#collection621 .studioStatArrows627>.b60{min-height:36px;padding:4px;font-size:21px;line-height:1}
+#collection621 .studioPinChoice627 b{font-size:12px;line-height:1.3}
+.studioMedal627{display:grid;place-items:center;width:53px;height:53px;border-radius:18px;border:2px solid var(--tier620,var(--a));color:var(--tier620,var(--a));font-size:26px;background:radial-gradient(circle,color-mix(in srgb,var(--tier620,var(--a)) 25%,var(--panel)),var(--panel));box-shadow:inset 0 0 0 3px var(--panel)}
+.studioFooter627{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:1fr 1.4fr;gap:7px;background:var(--panel);border-top:1px solid var(--line);padding:8px 0 max(10px,env(safe-area-inset-bottom))}
+.studioStatus627{grid-column:1/-1;color:var(--sub);font-size:11px;line-height:1.3}
+#collection621 .studioFooter627 .b60{width:100%;margin:0;min-height:44px}
+#collection621 #savePassport621:disabled{opacity:.55}
+@media(min-width:800px) and (min-height:560px){
+ .studioLayout627{grid-template-columns:minmax(0,0.95fr) minmax(0,1.05fr);gap:18px}
+ .studioPreviewPane627{position:sticky;top:74px;z-index:3}
+ #collection621 .studioStatGrid627,.studioPinGrid627{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:799px){
+ #collection621 .passportPreview621 .passportCard621{min-height:0;padding:12px;gap:7px;border-radius:18px}
+ #collection621 .passportPreview621 .passportWho621{gap:7px}
+ #collection621 .passportPreview621 .passportAvatar621{width:48px;height:48px;font-size:24px;border-width:2px}
+ #collection621 .passportPreview621 .passportAvatar621 img{width:36px;height:36px}
+ #collection621 .passportPreview621 .passportAvatarStud624{width:20px;height:20px}
+ #collection621 .passportPreview621 .passportIdentity621 strong{font-size:clamp(16px,5vw,24px)}
+ #collection621 .passportPreview621 .passportRank621{font-size:10px}
+ #collection621 .passportPreview621 .passportLevel622{min-width:40px;padding:4px}
+ #collection621 .passportPreview621 .passportLevel622 b{font-size:19px}
+ #collection621 .passportPreview621 .passportXP621 b{font-size:15px}
+ #collection621 .passportPreview621 .passportBar621{height:6px}
+ #collection621 .passportPreview621 .passportStat621{gap:3px;padding:5px 3px}
+ #collection621 .passportPreview621 .passportStat621 b{font-size:17px}
+ #collection621 .passportPreview621 .passportStat621 small{font-size:10px}
+ #collection621 .passportPreview621 .passportStat621 .statIcon627 svg{width:15px;height:15px}
+ #collection621 .passportPreview621 .passportPins621{gap:3px}
+ #collection621 .passportPreview621 .passportPin621{font-size:10px;padding:3px 5px}
+}
+@media(max-width:799px) and (min-height:740px){
+ .studioPreviewPane627{position:sticky;top:74px;z-index:4}
+ .studioGallery627,.studioCategories627{scroll-margin-top:355px}
+}
+@media(max-width:350px){
+ #collection621 .studioCategory627{padding:5px;min-height:110px}
+ .studioCategory627 b,.studioCurrentValue627{font-size:10px}
+ .studioCurrentArt627>.cosSample622{height:55px;min-height:55px}
+}
+
+.studioPreviewPane627{scroll-margin-top:74px}
+.studioFooterHead627{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.studioFooterHead627 .studioStatus627{flex:1}
+#collection621 .studioFooter627 .studioJump627{width:auto;min-height:32px;padding:4px 8px;font-size:11px;white-space:nowrap;display:none}
+@media(max-width:799px) and (max-height:739px), (min-width:800px) and (max-height:559px){
+ #collection621 .studioFooter627 .studioJump627{display:block}
+}
