@@ -1,5 +1,14 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.6.18 Beta',added:[
+loc312('Silnik XP: 10 XP za pierwszy aktywny dzień, 15 XP za pierwsze dodanie zmiany danego dnia i 5 XP za pierwszy nowy wpis z napiwkiem. Każda kategoria maksymalnie raz dziennie.','XP engine: 10 XP for first daily activity, 15 XP for the first new shift logged that day and 5 XP for the first new entry with a tip. Each category at most once daily.','Система XP: 10 XP за першу активність дня, 15 XP за першу нову зміну дня та 5 XP за перший запис з чайовими. Кожна категорія не більше одного разу на день.'),
+loc312('Historia XP w Passport i pasek postępu do kolejnego poziomu; poziomy do 100 z zachowaniem wcześniejszych punktów za odznaki.','XP history in Passport and progress to the next level; levels up to 100 while preserving previous badge XP.','Історія XP у Passport та прогрес до наступного рівня; до 100 рівнів зі збереженням XP за відзнаки.')],
+changed:[
+loc312('Passport korzysta z kolorów aktywnego motywu.','Passport follows the active theme colors.','Passport використовує кольори активної теми.'),
+loc312('Synchronizacja łączy daty nagród XP bez podwójnego naliczenia; wybór wersji historii pracy przy konflikcie pozostaje bez zmian.','Sync merges XP reward dates without double counting; work history conflict choices remain unchanged.','Синхронізація об’єднує дати нагород XP без подвійного нарахування; вибір версії історії роботи при конфлікті не змінено.')],
+fixed:[
+loc312('Rozdzielono najstarszy dzień pracy ze wszystkich profili od daty rozpoczęcia systemu osiągnięć, nie zmieniając stażu odznak.','Separated the earliest work date across profiles from the start of achievement tracking, without changing badge tenure.','Розділено найдавнішу дату роботи всіх профілів і початок обліку досягнень без зміни стажу відзнак.')],removed:[]},
+
 {version:'0.6.17 Beta',added:[
 loc312('Osobne okno „O Fajranto” z logo, aktualną wersją i opisem aplikacji: personalizacja, ewidencja pracy, statystyki i chmura.','Dedicated About Fajranto screen with logo, version and a description of customization, work tracking, statistics and cloud sync.','Окреме вікно «Про Fajranto» з логотипом, версією та описом персоналізації, обліку роботи, статистики й хмари.'),
 loc312('Osobne okno kopii i odzyskiwania danych w ustawieniach, z dotychczasowym eksportem, importem oraz punktami przywracania.','Dedicated backup and recovery screen in settings, retaining export, import and restore points.','Окреме вікно копій і відновлення в налаштуваннях зі збереженням експорту, імпорту й точок відновлення.')],

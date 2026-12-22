@@ -75,12 +75,42 @@ function tally(s,z){
  return rows
 }
 const idOf=l=>l.fx32?.theme>=0?l.fx32.theme+26:l.art||0;
-function valid(z){
- return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&Array.isArray(z.ids)&&z.ids.length<=113&&z.ids.every(i=>integer(i,112))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,45)&&validDate(d)))
+// Progression 618: deterministic date keys, not a mutable points counter.
+const xpKinds618={visits:10,entries:15,tips:5};
+const xpKeys618=Object.keys(xpKinds618);
+function validXP618(x){
+ return x===undefined||!!(x&&typeof x==='object'&&!Array.isArray(x)&&xpKeys618.every(k=>Array.isArray(x[k])&&x[k].length<=73200&&x[k].every(validDate)&&new Set(x[k]).size===x[k].length)&&Object.keys(x).length===3)
 }
-function collect(s,prev={}){
+function mergeXP618(a,b){
+ return Object.fromEntries(xpKeys618.map(k=>[k,[...new Set([...(a?.[k]||[]),...(b?.[k]||[])])].sort()]))
+}
+function mergeProgress618(local,remote){
+ if(!local)return remote;if(!remote)return local;
+ const won={...remote.won};
+ for(const [id,d] of Object.entries(local.won||{}))if(!won[id]||d<won[id])won[id]=d;
+ const result={...remote,won,start:[local.start,remote.start].filter(Boolean).sort()[0]};
+ if(local.xp618||remote.xp618)result.xp618=mergeXP618(local.xp618,remote.xp618);
+ return result
+}
+function progress618(z){
+ const x=z.xp618, badges=Object.keys(z.won||{}).length*100;
+ const xp=badges+xpKeys618.reduce((sum,k)=>sum+(x?.[k]?.length||0)*xpKinds618[k],0);
+ // Preserve every legacy level exactly at the legacy XP balance.
+ const level=Math.min(100,xp<4500?1+Math.floor(xp*49/4500):50+Math.floor((xp-4500)/250));
+ const threshold=l=>l<=50?Math.ceil((l-1)*4500/49):4500+(l-50)*250;
+ const floor=threshold(level),next=threshold(Math.min(100,level+1));
+ return {xp,level,floor,next,into:xp-floor,span:next-floor,badges,visits:x?.visits?.length||0}
+}
+function valid(z){
+ return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&validXP618(z.xp618)&&Array.isArray(z.ids)&&z.ids.length<=113&&z.ids.every(i=>integer(i,112))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,45)&&validDate(d)))
+}
+function collect(s,prev={},visit=false,entry=false,tip=false){
  const b=s.look.beta01||{},id=idOf(s.look),now=today();
  const z={start:[b.start,prev.start,now].filter(Boolean).sort()[0],ids:[...new Set([...(prev.ids||[]),...(b.ids||[]),id])].filter(Boolean),events:[...new Set([...(prev.events||[]),...(b.events||[])])],won:{...prev.won,...b.won}};
+ if(b.xp618||prev.xp618||visit||entry||tip){
+  z.xp618=mergeXP618(prev.xp618,b.xp618);
+  for(const [k,on] of [['visits',visit],['entries',entry],['tips',tip]])if(on&&!z.xp618[k].includes(now)){z.xp618[k].push(now);z.xp618[k].sort()}
+ }
  if(id&&id!==idOf(state.look)&&!z.events.includes('style'))z.events.push('style');
  if(id&&z.ids.at(-1)!==id)z.ids=z.ids.filter(n=>n!==id).concat(id);
  const earned=[];
@@ -88,16 +118,20 @@ function collect(s,prev={}){
  return {z,earned}
 }
 function award(next,dialog,mode){
- const {z,earned}=collect(next,read());next.look={...next.look,beta01:z};return earned
+ const entry=mode===''&&dialog===$('edit')&&!editing&&next.rows!==state.rows&&next.rows.length>state.rows.length;
+ const tip=entry&&next.rows.slice(state.rows.length).some(r=>r.tip>0);
+ const {z,earned}=collect(next,read(),canVisit618(),entry,tip);next.look={...next.look,beta01:z};return earned
 }
 let synced=false,started01=false,queue=[],timer;
 function ready(){
- if(synced)return;synced=true;setTimeout(check,100)
+ if(synced&&read().xp618?.visits?.includes(today()))return;synced=true;setTimeout(check,100)
+}
+function canVisit618(){
+ return started01&&synced&&!stopped&&!exiting&&!conflictRow&&!document.hidden&&!document.body.classList.contains('guarded')&&(!ownerId||(!syncing&&!again&&known&&state.base===state.token))
 }
 function check(){
- if(!started01||!synced||busy||stopped||exiting||conflictRow||document.hidden||document.body.classList.contains('guarded'))return;
- if(ownerId&&(syncing||again||!known||state.base!==state.token))return;
- const result=collect(state);
+ if(busy||!canVisit618())return;
+ const result=collect(state,{},true);
  if(JSON.stringify(result.z)!==JSON.stringify(read()))save({})
 }
 function event(k){
@@ -205,12 +239,12 @@ function openAlbum(){
  queue=[];put('unread','0');badge();draw();album.showModal();album.scrollTop=0
 }
 function draw(){
- const z=read(),won=z.won||{},n=count()-(won[38]?1:0),level=Math.min(50,1+Math.floor(count()*49/45));
+ const z=read(),won=z.won||{},n=count()-(won[38]?1:0),level=progress618(z).level;
  const rank=T('Nowicjusz|Praktykant|Specjalista|Ekspert|Mistrz|Weteran|Legenda','Rookie|Apprentice|Specialist|Expert|Master|Veteran|Legend','Новачок|Стажер|Спеціаліст|Експерт|Майстер|Ветеран|Легенда').split('|')[[1,5,10,20,30,40,50].filter(k=>level>=k).length-1];
  body.replaceChildren();
  const summary=node('div','summary01'),bar=node('progress');bar.max=45;bar.value=n;
  summary.append(node('h2','',n+' / 45 · '+Math.floor(n/45*100)+'%'),bar,node('div','','🎁 '+bonus.filter((_,j)=>condition(j)).length+' / 13 · '+T('Nagrody','Rewards','Нагороди')+''));
- if(get('level')==='1')summary.append(node('p','',rank+' · '+level+'/50 · '+100*count()+' XP'));
+ if(get('level')==='1')summary.append(node('p','',rank+' · '+level+'/100 · '+progress618(z).xp+' XP'));
  body.append(summary);
  const rules=node('details','rules02');
  rules.append(node('summary','',T('Jak liczymy osiągnięcia?','How do achievements work?','Як враховуємо досягнення?')),node('p','',T('Liczą się zakończone zmiany. Z każdego dnia do odznak zaliczamy do 1200 zł wynagrodzenia i 150 zł napiwków. Stawka powyżej 600 zł/h wyklucza zarobek z tej zmiany, a napiwek powyżej 1500 zł pomijamy. Dotyczy też odznaki za cel. W historii i podsumowaniach zostają pełne kwoty.','Only completed shifts count. Badges count up to PLN 1200 pay and PLN 150 tips per day. Pay at rates over PLN 600/h and individual tips over PLN 1500 are excluded. This includes the goal badge. Reports keep full amounts.','Враховуємо завершені зміни. Для відзнак зараховуємо до 1200 зл заробітку та 150 зл чайових на день. Заробіток за ставкою понад 600 зл/год і окремі чайові понад 1500 зл не враховуємо. Це стосується й відзнаки за ціль. У звітах залишаються повні суми.')));
@@ -288,5 +322,13 @@ function progress40(){
  const near=bonus.map((b,j)=>({j,b,r:b>=0?rows[b].v/rows[b].g:b===-5?Object.keys(won).filter(k=>+k>=39).length/5:count()/30})).filter(o=>!condition(o.j)).sort((a,b)=>b.r-a.r)[0];
  return {last:last==null?'':labels[last],date:won[last],next:next?labels[next.i]:'',pct:Math.floor((next?.r??1)*100),n,gift:near?rewards01[near.j]:'',percent:Math.min(100,Math.floor((near?.r??1)*100))}
 }
-return {passport:()=>({count:count(),won:read().won||{},total:labels.length-1,all:bonus.length}),progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
+function history618(){
+ const z=read(),days=new Map();
+ function add(d,label,xp){const a=days.get(d)||[];a.push({label,xp});days.set(d,a)}
+ const names={visits:T('Aktywność dzienna','Daily activity','Щоденна активність'),entries:T('Dodanie zmiany','Shift logged','Додано зміну'),tips:T('Zapis napiwków','Tip logged','Записано чайові')};
+ for(const k of xpKeys618)for(const d of z.xp618?.[k]||[])add(d,names[k],xpKinds618[k]);
+ for(const [i,d] of Object.entries(z.won||{}))add(d,masked&&(+i>=8&&+i<=21||+i===40)?prefs:labels[i]||prefs,100);
+ return [...days.keys()].sort().reverse().slice(0,30).map(day=>({day,items:days.get(day)}))
+}
+return {passport:()=>({count:count(),won:read().won||{},total:labels.length-1,all:bonus.length,...progress618(read())}),history618,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
 })();
