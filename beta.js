@@ -265,7 +265,7 @@ $('tiles').addEventListener('click',e=>{if(e.target.closest('.choose33')&&locked
 const cal=$('calendarCard');let touch=null,until=0;
 cal.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
 cal.addEventListener('touchcancel',()=>touch=null);
-cal.addEventListener('touchend',e=>{if(!touch||e.touches.length)return;const q=e.changedTouches[0],x=q.clientX-touch.clientX,y=q.clientY-touch.clientY;touch=null;if(Math.abs(x)>55&&Math.abs(x)>1.7*Math.abs(y)){until=performance.now()+360;month(x<0?1:-1)}},{passive:true});
+cal.addEventListener('touchend',e=>{if(!touch||e.touches.length||window.Hub60?.dragging)return;const q=e.changedTouches[0],x=q.clientX-touch.clientX,y=q.clientY-touch.clientY;touch=null;if(Math.abs(x)>55&&Math.abs(x)>1.7*Math.abs(y)){until=performance.now()+360;month(x<0?1:-1)}},{passive:true});
 cal.addEventListener('click',e=>{if(e.detail&&performance.now()<until){e.preventDefault();e.stopImmediatePropagation()}},true);
 let taps=0,last=0;
 document.querySelector('header img').addEventListener('click',()=>{const n=Date.now();if(n-last>1800)taps=0;last=n;if(++taps===7)event('logo')});
@@ -284,5 +284,5 @@ function progress40(){
  const near=bonus.map((b,j)=>({j,b,r:b>=0?rows[b].v/rows[b].g:b===-5?Object.keys(won).filter(k=>+k>=39).length/5:count()/30})).filter(o=>!condition(o.j)).sort((a,b)=>b.r-a.r)[0];
  return {last:last==null?'':labels[last],date:won[last],next:next?labels[next.i]:'',pct:Math.floor((next?.r??1)*100),n,gift:near?rewards01[near.j]:'',percent:Math.min(100,Math.floor((near?.r??1)*100))}
 }
-return {progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
+return {passport:()=>({count:count(),won:read().won||{},total:labels.length-1,all:bonus.length}),progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
 })();

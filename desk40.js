@@ -118,19 +118,7 @@ function values(){
 const symbol=k=>({summary:'◷',cal:'▦',driver:'↗',minutes:'◷',bonus:'＋',minus:'−',advance:'↙',plan:'▤',next:'◴',goal:'◎',hours:'◎',gift:'◇',lastBadge:'★',nextBadge:'☆',km:'↔',jobs:'№',sales:'%',ot:'◴',night:'☾',paid:'✓',balance:'=',free:'☀',holiday:'✳',sick:'✚',best:'↑',latest:'☷',timer:'◷',chart:'▥',leave:'☼'}[k]||'•');
 const group=k=>groups.findIndex(([,ks])=>ks.includes(k));
 const size=(v,k)=>v.sizes[k]||(['cal','driver','summary','chart','latest'].includes(k)?'L':native.includes(k)?'M':'S');
-function hold(node,k){
- let timer,block=false;
- node.onpointerdown=e=>{
- if(e.button||e.target.closest('button,input,select,a')&&node!==e.target.closest('button'))return;
- const x=e.clientX,y=e.clientY;block=false;clearTimeout(timer);
- node.onpointermove=p=>{if(Math.hypot(p.clientX-x,p.clientY-y)>10)clearTimeout(timer)};
- timer=setTimeout(()=>{block=true;edit('order',k)},590)
- };
- node.onpointerup=node.onpointercancel=node.onpointerleave=()=>clearTimeout(timer);
- node.oncontextmenu=e=>e.preventDefault();
- if(!node.dataset.hold40){node.dataset.hold40='1';node.addEventListener('click',e=>{if(node.block40()){e.preventDefault();e.stopImmediatePropagation()}},true)}
- node.block40=()=>block
-}
+function hold(node,k){node.dataset.tile40=k}
 function jump(k){
  if(badgeKeys.includes(k))return B01.openAlbum();
  if(isDriver(k))return Driver15.history();
@@ -317,7 +305,7 @@ function edit(tab='home',target){
  if(a.tab==='home')home(a,body,update);
  if(a.tab==='quick')quick(a,body,update);
  if(a.tab==='order')reorder(a,body,update);
- if(a.tab==='preset'){
+ if(a.tab==='preset'){window.Hub60?.profileButton(body);
  body.append(E('p','hint40',T('Zestaw zmienia kafelki i skróty. Stawki pozostają bez zmian.|Presets change cards and shortcuts. Rates stay intact.|Змінюються картки та ярлики. Ставки зберігаються.')));
  presets40(a,body,()=>{a.dirty=false;draw()})
  }
@@ -336,5 +324,5 @@ function driverOn(l){
  const id='v'+Date.now();l.driver15=l.driver15?{...l.driver15,on:true}:{on:true,active:id,logs:{},cars:[{id,name:T('Mój pojazd|My vehicle|Мій автомобіль'),rates:{km:0,job:0,base:0,pct:0}}]}
 }
 $('personal').onclick=()=>edit();
-return {driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
+return {names,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
 })();

@@ -1,5 +1,13 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.6.0 Beta',added:[
+loc312('Rozwiń dolny pasek gestem w górę lub dotknij uchwytu. Wybierz własne skróty.','Swipe up or tap the handle to customize navigation.','Проведіть угору або торкніться ручки та налаштуйте навігацію.'),
+loc312('Passport z rekordami i odznakami. Arcade jest w przygotowaniu.','Passport with records and badges. Arcade is in development.','Passport з рекордами та нагородами. Arcade у розробці.'),
+loc312('Dodaj godziny do kilku dni naraz. Formularz pamięta ostatni sposób wpisywania czasu.','Log multiple dates and remember the last entry mode.','Додавайте години за кілька днів. Форма пам’ятає спосіб введення.'),
+loc312('Zapisuj własne układy i zestawy wyglądu na urządzeniu.','Save custom layouts and styles on this device.','Зберігайте макети та стилі на пристрої.'),
+loc312('Diagnostyka, raport błędów i tryb bezpieczny w ustawieniach.','Diagnostics, error reports and safe mode in Settings.','Діагностика, звіти та безпечний режим у налаштуваннях.')],
+changed:[loc312('Przytrzymaj kafelek i przeciągnij go na nowe miejsce lub do kosza. Dodawanie jest na dole ekranu.','Hold a card to move or hide it. Add cards at the bottom.','Утримуйте картку, щоб перемістити чи приховати її. Додавайте картки внизу.'),loc312('Nowa animacja otwierania Fajrant!','New opening animation for Clock Out!','Нова анімація відкриття Fajrant!')],removed:[]},
+{version:'0.5.2 Beta',added:[loc312('Komunikat o gotowej aktualizacji z opcjami „Aktualizuj teraz” i „Później”.','Update notice with Update now and Later.','Сповіщення з кнопками «Оновити зараз» і «Пізніше».'),loc312('W ustawieniach sprawdzisz wersję i historię zmian.','Check versions and release history in Settings.','Перевіряйте версію та історію змін у налаштуваннях.')],changed:[loc312('Po ponownym uruchomieniu zobaczysz zmiany w nowej wersji.','See what changed on restart.','Після перезапуску ви побачите зміни.')]}, 
 {version:'0.5.1 Beta',added:[loc312('Poziom wkurwienia w sekcji Inne. Wybierz szybę, szybkowar albo ostatni nerw.','Rage meter under Other. Choose glass, cooker or last nerve.','Рівень злості в розділі Інше. Оберіть скло, скороварку чи останній нерв.'),loc312('100 kliknięć do pełna. Historia zostaje na tym urządzeniu.','100 taps to fill. History stays on this device.','100 натискань до максимуму. Історія залишається на цьому пристрої.')]}, 
 {version:'0.5.0 Beta',added:[
 loc312('Profil Dostawca jedzenia w kreatorze i zestawach.','Food delivery profile in setup and presets.','Профіль доставки їжі в майстрі та наборах.'),

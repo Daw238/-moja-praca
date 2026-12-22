@@ -185,10 +185,10 @@ async function syncNow(){
  }
  if(state.token!==state.base){again=true;return}
  fail41=0;remember41(state);conflictRow=null;$('clash').hidden=true;B01.ready();
- statusCloud(row||dirty?loc312("Zapisano w chmurze","Saved to cloud","Збережено в хмарі"):loc312("Konto aktywne · brak wpisów","Account active · No entries","Обліковий запис активний · Немає записів"),
+ window.Hub60?.synced();statusCloud(row||dirty?loc312("Zapisano w chmurze","Saved to cloud","Збережено в хмарі"):loc312("Konto aktywne · brak wpisów","Account active · No entries","Обліковий запис активний · Немає записів"),
  row||dirty?loc312("Ostatnie sprawdzenie · ","Last checked · ","Остання перевірка · ")+localTime(Date.now()):loc312("Dodaj zmianę lub przenieś dane lokalne. Możesz też wczytać kopię JSON w ustawieniach.","Add a shift, copy local data or restore a JSON backup in settings.","Додайте зміну, скопіюйте локальні дані або відновіть копію JSON у налаштуваннях."),!!row||dirty);
  }catch(e){
- if(!again&&!stopped&&e.message!=='stale')retry41=setTimeout(()=>{if(!document.hidden)syncNow()},Math.min(300000,5000*2**Math.min(fail41++,6)));
+ window.Hub60?.log('FJR-104');if(!again&&!stopped&&e.message!=='stale')retry41=setTimeout(()=>{if(!document.hidden)syncNow()},Math.min(300000,5000*2**Math.min(fail41++,6)));
  statusCloud(loc312("Brak potwierdzenia zapisu","Save unconfirmed","Збереження не підтверджено"),e.message==='stale'?loc312("Odśwież aplikację.","Refresh the app.","Оновіть застосунок."):loc312("Sprawdź połączenie i konto. Zachowaj kopię JSON. Aplikacja ponowi próbę.","Check your connection and account. Keep a JSON backup. The app will retry.","Перевірте з’єднання й обліковий запис. Збережіть копію JSON. Застосунок повторить спробу."));
  }finally{syncing=false;if(again&&!document.querySelector('dialog[open]:not(#account)'))setTimeout(syncNow,700)}
 }
