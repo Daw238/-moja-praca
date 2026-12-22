@@ -171,14 +171,56 @@ function daily619(z,now=today()){
  const current=gap===0||gap===1?s.run:0;
  return {...s,current,cycle:current?(current-1)%7+1:0,claimed:gap===0,weeklyToday:s.milestones.includes(now),unlocked:s.best>=7}
 }
+// Calendar-bound optional challenges. Dates are the same immutable XP activity records,
+ // so two devices, reinstallations and repeated saves cannot credit the same goal twice.
+const challengeStart623='2026-12-22';
+const challengeCatalog623=[
+ ['w3','week','visits',3,50,'Regularny tydzień|Regular week|Регулярний тиждень'],
+ ['w5','week','visits',5,100,'Aktywny tydzień|Active week|Активний тиждень'],
+ ['w2e','week','entries',2,50,'Dobra organizacja|Well organised|Гарна організація'],
+ ['m10','month','visits',10,200,'Miesiąc aktywności|Month of activity|Місяць активності'],
+ ['m15','month','visits',15,300,'Stały rytm|Steady rhythm|Сталий ритм'],
+ ['m5e','month','entries',5,150,'Systematyczna ewidencja|Regular tracking|Регулярний облік']
+];
+const week623=d=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);return t.toISOString().slice(0,10)};
+const month623=d=>d.slice(0,7)+'-01';
+const key623=(kind,d)=>kind==='week'?week623(d):month623(d);
+const challengeName623=c=>T(...c[5].split('|'));
+// The launch month begins on 22 December; proportionate goals keep it achievable.
+const target623=(c,period)=>c[1]==='month'&&period==='2026-12-01'?Math.ceil(c[3]*10/31):c[3];
+const cacheChallenges623=new WeakMap();
+function challenge623(z,now=today()){
+ const x=z.xp618;
+ let data=x&&cacheChallenges623.get(x);
+ // 'now' prevents a clock-ahead imported date from granting future challenge XP.
+ if(!data||data.now!==now){
+  const groups={week:new Map(),month:new Map()};
+  for(const k of ['visits','entries'])for(const d of [...new Set(x?.[k]||[])].sort()){
+   if(d<challengeStart623||d>now)continue;
+   for(const kind of ['week','month']){
+    const key=key623(kind,d),m=groups[kind];if(!m.has(key))m.set(key,{visits:[],entries:[]});m.get(key)[k].push(d)
+   }
+  }
+  const done=[];
+  for(const c of challengeCatalog623){
+   const [id,kind,k,,xp]=c;
+   for(const [period,dates] of groups[kind]){const target=target623(c,period);if(dates[k].length>=target)done.push({id,kind,period,day:dates[k][target-1],xp,name:challengeName623(c)})}
+  }
+  done.sort((a,b)=>a.day.localeCompare(b.day)||a.id.localeCompare(b.id));
+  const current=challengeCatalog623.map(c=>{const [id,kind,k,,xp]=c,period=key623(kind,now),target=target623(c,period),value=Math.min(target,groups[kind].get(period)?.[k].length||0);return {id,kind,k,target,xp,period,value,done:value>=target,name:challengeName623(c)}});
+  data={now,done,current,xp:done.reduce((sum,c)=>sum+c.xp,0),weekly:done.filter(c=>c.kind==='week').length,monthly:done.filter(c=>c.kind==='month').length,week:key623('week',now),month:key623('month',now)};
+  if(x)cacheChallenges623.set(x,data)
+ }
+ return data
+}
 function progress618(z){
  const x=z.xp618, badges=Object.keys(z.won||{}).reduce((sum,i)=>sum+badgeXP620(+i),0);
- const xp=badges+xpKeys618.reduce((sum,k)=>sum+(x?.[k]?.length||0)*xpKinds618[k],0)+streak619(x?.visits||[]).milestones.length*100;
+ const challenges=challenge623(z),xp=badges+challenges.xp+xpKeys618.reduce((sum,k)=>sum+(x?.[k]?.length||0)*xpKinds618[k],0)+streak619(x?.visits||[]).milestones.length*100;
  // Preserve every legacy level exactly at the legacy XP balance.
  const level=Math.min(100,xp<4500?1+Math.floor(xp*49/4500):50+Math.floor((xp-4500)/250));
  const threshold=l=>l<=50?Math.ceil((l-1)*4500/49):4500+(l-50)*250;
  const floor=threshold(level),next=threshold(Math.min(100,level+1));
- return {xp,level,floor,next,into:xp-floor,span:next-floor,badges,visits:x?.visits?.length||0}
+ return {xp,level,floor,next,into:xp-floor,span:next-floor,badges,challenges,visits:x?.visits?.length||0}
 }
 function valid(z){
  return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&validXP618(z.xp618)&&Array.isArray(z.ids)&&z.ids.length<=117&&z.ids.every(i=>integer(i,116))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,75)&&String(+i)===i&&validDate(d)))
@@ -272,16 +314,42 @@ function systemAlert(ids){
  if(get('alerts')!=='yes'||globalThis.Notification?.permission!=='granted'||!navigator.serviceWorker)return;
  navigator.serviceWorker.getRegistration().then(r=>r?.showNotification(T('Nowa odznaka','New badge','Нова відзнака'),{body:ids.slice(0,3).map(i=>badgeName620(i,true)).join(' · ')+(ids.length>3?' · +'+(ids.length-3):''),icon:'fajranto-192.png',tag:'fajranto-achievement'})).catch(()=>{})
 }
+const challengeToast623=dialog('challengeToast623',T('Wyzwanie ukończone','Challenge completed','Виклик виконано'));
+let seenAccount623='',seenMemory623=new Set();
+function seenSet623(){const account=accountSuffix();if(account!==seenAccount623){seenAccount623=account;seenMemory623.clear()}return new Set([...seenMemory623,...(get('challengeSeen623')||'').split(',')])}
+function unseenChallenges623(){
+ if(get('challengeAlerts623')==='no')return [];
+ const s=challenge623(read()),seen=seenSet623();
+ return s.current.filter(c=>c.done&&!seen.has(c.period+':'+c.id))
+}
+function showChallenges623(){
+ const items=unseenChallenges623();if(!items.length)return false;
+ const s=challenge623(read()),seen=seenSet623();
+ challengeToast623.replaceChildren(challengeToast623.firstChild);
+ const hero=node('div','challengeHero623'+(get('celebration620')!=='no'?' challengeCelebrate623':'')),star=node('div','challengeMedal623','✦');
+ star.setAttribute('aria-hidden','true');hero.append(star,node('h2','',T('Wyzwania ukończone!','Challenges completed!','Виклики виконано!')),node('strong','challengeXP623','+'+items.reduce((sum,c)=>sum+c.xp,0)+' XP'));
+ for(const c of items){hero.append(node('p','',c.name+' · +'+c.xp+' XP'));seen.add(c.period+':'+c.id)}
+ const w=items.filter(c=>c.kind==='week').length,m=items.filter(c=>c.kind==='month').length,unlocks=[];
+ if(s.weekly>=3&&s.weekly-w<3)unlocks.push(T('Zdobywca wyzwań','Challenge champion','Переможець викликів'));
+ if(s.weekly>=9&&s.weekly-w<9)unlocks.push('Champion Circuit');
+ if(s.monthly>=3&&s.monthly-m<3)unlocks.push('Victory Spectrum');
+ if(unlocks.length)hero.append(node('p','awardGift620','🎁 '+unlocks.join(' · ')));
+ challengeToast623.append(hero,node('p','',T('Punkty są już zapisane w Passport.','Your points are already recorded in Passport.','Бали вже записано в Passport.')),btn(T('Super!','Great!','Чудово!'),()=>challengeToast623.close()));
+ challengeToast623.showModal();
+ seenMemory623=new Set([...seen].filter(k=>k.startsWith(s.week+':')||k.startsWith(s.month+':')));put('challengeSeen623',[...seenMemory623].join(','));
+ return true
+}
 function notify(ids,mode){
  if(window.Setup20?.starting)ids=ids.filter(i=>i!==22);
- if(mode==='remote'){synced=false;if(dailyEnabled619()&&get('dailySeen619')!==today()){clearTimeout(timer);timer=setTimeout(announce,550)}return;}
+ if(mode==='remote'){synced=false;if(unseenChallenges623().length||dailyEnabled619()&&get('dailySeen619')!==today()){clearTimeout(timer);timer=setTimeout(announce,550)}return;}
  if(album.open)draw();
  if(ids.length&&get('alerts')!=='no'){queue.push(...ids);put('unread','1');badge();systemAlert(ids)}
- if(queue.length||dailyEnabled619()&&get('dailySeen619')!==today()){clearTimeout(timer);timer=setTimeout(announce,550)}
+ if(queue.length||unseenChallenges623().length||dailyEnabled619()&&get('dailySeen619')!==today()){clearTimeout(timer);timer=setTimeout(announce,550)}
 }
 function announce(){
  if(blocked619())return;
  if(showDaily619())return;
+ if(showChallenges623())return;
  if(!queue.length||get('alerts')==='no')return;
  const ids=[...new Set(queue.splice(0))];toast.replaceChildren(toast.firstChild);
  const tier=Math.max(...ids.map(rarity620)),total=ids.reduce((sum,i)=>sum+badgeXP620(i),0);
@@ -368,6 +436,7 @@ function controls(){
  }
  toggle(flags,'alerts',T('Powiadomienia o osiągnięciach','Achievement alerts','Сповіщення про досягнення'),get('alerts')!=='no',v=>{if(v)requestAlerts();else{queue=[];put('alerts','no')}});
  toggle(flags,'celebration620',T('Animowane fanfary osiągnięć','Animated achievement celebrations','Анімовані святкування досягнень'),get('celebration620')!=='no',v=>put('celebration620',v?'yes':'no'));
+ toggle(flags,'challengeAlerts623',T('Okno ukończonego wyzwania','Challenge completion window','Вікно завершеного виклику'),get('challengeAlerts623')!=='no',v=>put('challengeAlerts623',v?'yes':'no'));
  toggle(flags,'daily619',T('Okno codziennej nagrody','Daily reward window','Вікно щоденної нагороди'),dailyEnabled619(),v=>{put('daily619',v?'yes':'no')});
  if(get('alerts')==='yes'&&globalThis.Notification?.permission!=='granted')flags.append(node('p','',info.textContent));
  if(get('alerts')!=='yes'||globalThis.Notification?.permission!=='granted')flags.append(btn(T('Zezwól na telefonie','Allow on device','Дозволити на пристрої'),()=>{requestAlerts();controls()}));
@@ -482,6 +551,7 @@ function history618(){
  for(const k of xpKeys618)for(const d of z.xp618?.[k]||[])add(d,names[k],xpKinds618[k]);
  for(const d of streak619(z.xp618?.visits||[]).milestones)add(d,T('Seria 7 dni','7-day streak','Серія 7 днів'),100);
  for(const [i,d] of Object.entries(z.won||{}))add(d,badgeName620(+i),badgeXP620(+i));
+ for(const c of challenge623(z).done)add(c.day,T('Wyzwanie: ','Challenge: ','Виклик: ')+c.name,c.xp);
  return [...days.keys()].sort().reverse().slice(0,30).map(day=>({day,items:days.get(day)}))
 }
 return {logoTap621,badgeInfo621:i=>({name:badgeName620(i),rarity:rarity620(i),xp:badgeXP620(i),earned:!!read().won?.[i]}),rewards621:()=>bonus.map((_,j)=>({name:rewardName619(j),id:rewardIds620[j],unlocked:condition(j)})),passport:()=>({count:count(),won:read().won||{},total:badgeTotal620,all:bonus.length,...progress618(read())}),history618,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}

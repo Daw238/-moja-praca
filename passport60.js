@@ -107,9 +107,9 @@ pane62.append(E('p','',T('Zestawy korzystają z zapisanych ustawień na tym urz�
 // Definitions are immutable; the actual unlock state is derived from earned progression.
 const cosmetics621={
  avatar:[['logo','Logo Fajranto',0],['initial','Inicjały|Initials|Ініціали',0],['sun','Słońce|Sun|Сонце',5],['moon','Księżyc|Moon|Місяць',10],['gem','Klejnot|Gem|Коштовність',20],['crown','Korona|Crown|Корона',50]],
- frame:[['classic','Classic',0],['jade','Jade',5],['sapphire','Sapphire',10],['amethyst','Amethyst',20],['gold','Golden Elite',50],['cosmic','Cosmic Legend',100]],
- skin:[['theme','Motyw aplikacji|App theme|Тема застосунку',0],['night','Golden Night','daily'],['aurora','Aurora Prism',49,'badge'],['horizon','Sapphire Horizon',57,'badge'],['nebula','Royal Nebula',75,'badge']],
- title:[['auto','Automatyczna ranga|Automatic rank|Автоматичний ранг',0],['regular','Regularny|Regular|Регулярний',5],['expert','Specjalista|Specialist|Спеціаліст',10],['veteran','Weteran|Veteran|Ветеран',20],['master','Mistrz|Master|Майстер',50],['legend','Legenda Fajranto|Fajranto legend|Легенда Fajranto',100]],
+ frame:[['classic','Classic',0],['jade','Jade',5],['sapphire','Sapphire',10],['amethyst','Amethyst',20],['gold','Golden Elite',50],['cosmic','Cosmic Legend',100],['champion','Champion Circuit',9,'weekly623']],
+ skin:[['theme','Motyw aplikacji|App theme|Тема застосунку',0],['night','Golden Night','daily'],['aurora','Aurora Prism',49,'badge'],['horizon','Sapphire Horizon',57,'badge'],['nebula','Royal Nebula',75,'badge'],['victory','Victory Spectrum',3,'monthly623']],
+ title:[['auto','Automatyczna ranga|Automatic rank|Автоматичний ранг',0],['regular','Regularny|Regular|Регулярний',5],['expert','Specjalista|Specialist|Спеціаліст',10],['veteran','Weteran|Veteran|Ветеран',20],['master','Mistrz|Master|Майстер',50],['legend','Legenda Fajranto|Fajranto legend|Легенда Fajranto',100],['challenger','Zdobywca wyzwań|Challenge champion|Переможець викликів',3,'weekly623']],
  effect:[['none','Bez efektu|No effect|Без ефекту',0],['shine','Golden Shine',5],['pulse','Pulse',20],['stars','Starlight',50]]
 };
 const statNames621={streak:'Seria dni|Streak|Серія днів',badges:'Odznaki|Badges|Відзнаки',skins:'Motywy|Themes|Теми',visits:'Aktywne dni|Active days|Активні дні',best:'Rekord serii|Best streak|Рекорд серії'};
@@ -124,7 +124,7 @@ function validPassport621(v){
  (v.stats===undefined||Array.isArray(v.stats)&&v.stats.length===3&&new Set(v.stats).size===3&&v.stats.every(k=>Object.hasOwn(statNames621,k)))&&
  (v.pins===undefined||Array.isArray(v.pins)&&v.pins.length<=3&&new Set(v.pins).size===v.pins.length&&v.pins.every(i=>Number.isInteger(i)&&i>=0&&i<=75&&i!==38)))
 }
-function unlocked621(item,p,d){return item[2]==='daily'?d.unlocked:item[3]==='badge'?!!p.won[item[2]]:p.level>=item[2]}
+function unlocked621(item,p,d){return item[2]==='daily'?d.unlocked:item[3]==='badge'?!!p.won[item[2]]:item[3]==='weekly623'?(p.challenges?.weekly||0)>=item[2]:item[3]==='monthly623'?(p.challenges?.monthly||0)>=item[2]:p.level>=item[2]}
 function profile621(raw,p,d){
  const v={...defaults621,...(validPassport621(raw)&&raw?Object.fromEntries(Object.entries(raw).filter(([,v])=>v!==undefined)):{})};
  for(const k of ['avatar','frame','avatarFrame','skin','title','effect'])if(!unlocked621(cosmeticsFor621(k).find(i=>i[0]===v[k]),p,d))v[k]=defaults621[k];
@@ -134,8 +134,11 @@ function rank621(level){return T(['Nowicjusz|Rookie|Новачок','Regularny|R
 function requirement621(item){
  if(item[2]==='daily')return T('7 dni z rzędu|7 consecutive days|7 днів поспіль');
  if(item[3]==='badge')return B01.badgeInfo621(item[2]).name;
+ if(item[3]==='weekly623')return item[2]+' '+T('ukończonych wyzwań tygodniowych|completed weekly challenges|завершених тижневих викликів');
+ if(item[3]==='monthly623')return item[2]+' '+T('ukończonych wyzwań miesięcznych|completed monthly challenges|завершених місячних викликів');
  return item[2]?T('Poziom |Level |Рівень ')+item[2]:T('Dostępne od początku|Available from start|Доступно від початку')
 }
+function collectionTotal623(){return ['avatar','frame','avatarFrame','skin','title','effect'].reduce((n,k)=>n+cosmeticsFor621(k).length,0)}
 function collectionCount621(p,d){return ['avatar','frame','avatarFrame','skin','title','effect'].reduce((a,k)=>a+cosmeticsFor621(k).filter(i=>unlocked621(i,p,d)).length,0)}
 function card621(v,p,d,{button=false,animate=false}={}){
  const card=E('span','passportCard621');card.dataset.skin=v.skin;card.dataset.frame=v.frame;card.dataset.effect=animate?v.effect:'none';card.dataset.motion622=animate?'on':'off';card.dataset.variant622=button?'drawer':'profile';
@@ -162,7 +165,7 @@ function currentPassport621(){const p=B01.passport(),d=B01.daily619();return {p,
 function collectionPassport621(){
  const {p,d,v}=currentPassport621(),draft={...v,stats:[...v.stats],pins:[...v.pins]};
  const dlg=sheet(T('Kolekcja i wygląd Passport|Passport collection & appearance|Колекція й вигляд Passport'),'collection621'),preview=E('div','passportPreview621');
- const total=['avatar','frame','avatarFrame','skin','title','effect'].reduce((n,k)=>n+cosmeticsFor621(k).length,0);
+ const total=collectionTotal623();
  dlg.append(preview,E('p','',T('Odblokowane warianty kosmetyczne: |Unlocked cosmetic options: |Відкриті косметичні варіанти: ')+collectionCount621(p,d)+' / '+total));
  function update(){preview.replaceChildren(card621(draft,p,d,{animate:true}));window.Energy41?.queue()}
  const name=E('input');name.type='text';name.maxLength=32;name.value=draft.nickname;name.placeholder=T('Twój pseudonim (opcjonalnie)|Your nickname (optional)|Твій псевдонім (необов’язково)');name.autocomplete='off';
@@ -196,6 +199,39 @@ function collectionPassport621(){
  // Returning from cosmetics shows the persisted profile, not unsaved draft values.
  dlg.addEventListener('close',()=>{if(!exiting&&!stopped&&!document.body.classList.contains('guarded')&&!document.querySelector('dialog[open]'))passport()},{once:true});refreshChecks()
 }
+function challengesPassport623(){
+ if(busy||exiting||document.body.classList.contains('guarded'))return;
+ const s=B01.passport().challenges;if(!s)return;
+ const dlg=sheet(T('Fajranto Challenges|Fajranto Challenges|Fajranto Challenges'),'challenges623');
+ const f=d=>date(d).toLocaleDateString(appLang312,{day:'numeric',month:'short',year:'numeric'});
+ const hero=E('div','challengeOverview623');
+ hero.append(E('span','','✦'),E('h2','',s.xp.toLocaleString(appLang312)+' XP'),E('p','',T('Łącznie z wyzwań|Total challenge XP|Усього XP за виклики')),E('b','',s.done.length+' · '+T('ukończone wyzwania|completed challenges|завершені виклики')));dlg.append(hero);
+ const weekEnd=move(s.week,6),m=new Date(s.month+'T00:00:00Z');m.setUTCMonth(m.getUTCMonth()+1);m.setUTCDate(0);const monthEnd=m.toISOString().slice(0,10);
+ for(const [kind,title,period,end] of [['week','Tydzień|Week|Тиждень',s.week,weekEnd],['month','Miesiąc|Month|Місяць',s.month,monthEnd]]){
+  const block=E('section','challengeSection623'),items=s.current.filter(c=>c.kind===kind);
+  block.append(E('h3','',T(title)+' · '+items.filter(c=>c.done).length+'/'+items.length),E('p','challengeDates623',f(period<'2026-12-22'?'2026-12-22':period)+' – '+f(end)));
+  if(kind==='month'&&period==='2026-12-01')block.append(E('p','',T('Skrócone cele na pierwszy miesiąc.|Shortened launch-month goals.|Скорочені цілі першого місяця.')));
+  for(const c of items){
+   const tile=E('div','challengeTile623');tile.dataset.done=String(c.done);
+   const top=E('div','challengeTop623');top.append(E('span','challengeIcon623',c.done?'✓':kind==='week'?'⚡':'✦'),E('b','',c.name),E('strong','challengeReward623','+'+c.xp+' XP'));tile.append(top);
+   tile.append(E('p','',c.k==='visits'?T('Otwórz aplikację w różne dni|Open the app on different days|Відкривай застосунок у різні дні'):T('Dodaj wpisy w różne dni|Log entries on different days|Додавай записи у різні дні')));
+   const bar=E('progress');bar.max=c.target;bar.value=c.value;bar.setAttribute('aria-label',c.name);
+   tile.append(bar,E('small','',c.value+' / '+c.target+' · '+(c.done?T('XP przyznane|XP awarded|XP нараховано'):T('W trakcie|In progress|У процесі'))));block.append(tile)
+  }
+  dlg.append(block)
+ }
+ const prizes=E('div','challengePrizeGrid623');
+ for(const [label,value,target,kind,style] of [['Zdobywca wyzwań|Challenge champion|Переможець викликів',s.weekly,3,'weekly623','title'],['Champion Circuit',s.weekly,9,'weekly623','frame'],['Victory Spectrum',s.monthly,3,'monthly623','skin']]){
+  const tile=E('div','challengePrize623'),sample=E('span','cosSample622');sample.dataset.kind=style;sample.dataset.value=style==='frame'?'champion':style==='skin'?'victory':'challenger';if(style==='title')sample.textContent='✦';
+  tile.append(sample,E('b','',cosmeticName621(label)),E('small','',Math.min(value,target)+'/'+target+' · '+T(kind==='weekly623'?'Tygodniowe|Weekly|Тижневі':'Miesięczne|Monthly|Місячні')),E('small','',value>=target?T('Odblokowano na stałe|Permanently unlocked|Відкрито назавжди'):T('Zablokowane|Locked|Заблоковано')));prizes.append(tile)
+ }
+ dlg.append(E('h3','',T('Nagrody specjalne|Special rewards|Особливі нагороди')),prizes);
+ const history=E('details','xp618');history.append(E('summary','',T('Ostatnie ukończone wyzwania|Recent completed challenges|Останні завершені виклики')));
+ for(const c of s.done.slice(-15).reverse())line(history,c.name+' · '+f(c.day),'+'+c.xp+' XP');
+ if(!s.done.length)history.append(E('p','',T('Jeszcze nie ukończono wyzwania.|No completed challenges yet.|Ще немає завершених викликів.')));
+ dlg.append(history,E('p','',T('Wyzwania liczą aktywność od 22.12.2026. Tydzień: poniedziałek–niedziela. Okresy odnawiają się automatycznie, zdobyte XP pozostają. Dni wolne też liczą się do aktywności, nie trzeba pracować więcej.|Challenges track activity from 22 Dec 2026. Weeks run Monday–Sunday. Periods renew automatically, earned XP stays. Days off count for activity; no extra work needed.|Виклики враховують активність від 22.12.2026. Тиждень: понеділок–неділя. Періоди оновлюються автоматично, здобуті XP зберігаються. Вихідні теж враховуються, не потрібно працювати більше.')));
+ dlg.append(B(T('Wróć do Passport|Back to Passport|Назад до Passport'),()=>{dlg.close();passport()}))
+}
 function workSummary621(profiles){
  let first='',minutes=0,longest=0,shifts=0;const daySet=new Set();
  for(const rows of profiles)for(const r of rows){const n=(r.b-r.a+1440)%1440;shifts++;minutes+=n;longest=Math.max(longest,n);if(!first||r.day<first)first=r.day;daySet.add(r.day);if(r.b<r.a&&r.b>0)daySet.add(move(r.day,1))}
@@ -208,9 +244,10 @@ function passport(){
  const logoTap=B('',()=>B01.logoTap621(),'passportLogo621'),logo=E('img');logo.src='fajranto-180.png';logo.alt='';logoTap.append(logo);logoTap.setAttribute('aria-label','Fajranto');d.querySelector('.head60')?.prepend(logoTap);
  const tools=E('div','passportActions621');
  const actionTile=(icon,title,sub,fn)=>{const b=B('',fn);b.append(E('span','passportActionIcon622',icon),E('b','',T(title)),E('small','',sub));return b};
- tools.append(actionTile('✧','Kolekcja i wygląd|Collection & appearance|Колекція й вигляд',collectionCount621(p,daily)+' / 33',()=>{d.close();collectionPassport621()}),
+ tools.append(actionTile('✧','Kolekcja i wygląd|Collection & appearance|Колекція й вигляд',collectionCount621(p,daily)+' / '+collectionTotal623(),()=>{d.close();collectionPassport621()}),
  actionTile('☀','Codzienne nagrody|Daily rewards|Щоденні нагороди',String(daily.current)+' · '+T('Seria dni|Day streak|Серія днів'),()=>{d.close();B01.showDaily619(true)}),
- actionTile('♜','Osiągnięcia|Achievements|Досягнення',p.count+' / '+p.total,()=>{d.close();B01.openAlbum()}));d.append(tools);
+ actionTile('♜','Osiągnięcia|Achievements|Досягнення',p.count+' / '+p.total,()=>{d.close();B01.openAlbum()}),
+ actionTile('⚡','Wyzwania|Challenges|Виклики',(p.challenges?.current.filter(c=>c.done).length||0)+' / 6',()=>{d.close();challengesPassport623()}));d.append(tools);
  const fmt=v=>v?date(v).toLocaleDateString(appLang312):'—';
  const groups=[rows,...(state.look.work30?.others||[]).map(o=>o.rows)];
  const current=workSummary621([rows]),overall=groups.length>1?workSummary621(groups):current;
@@ -240,6 +277,7 @@ function passport(){
  scope.onchange=drawWork;drawWork();
  const xp=E('details','xp618');xp.append(E('summary','',T('Historia XP|XP history|Історія XP')));
  xp.append(E('p','',T('Odznaki: dotychczasowe 100 XP, nowe 25–750 XP · pierwsza aktywność dnia: 10 XP · pierwszy zapis nowej zmiany tego dnia: 15 XP · pierwszy nowy wpis z napiwkiem: 5 XP · każde 7 dni serii: 100 XP.|Badges: legacy 100 XP, new 25–750 XP · first daily activity: 10 XP · first new shift logged that day: 15 XP · first new entry with a tip: 5 XP · every 7 consecutive days: 100 XP.|Відзнаки: старі 100 XP, нові 25–750 XP · перша активність дня: 10 XP · перша нова зміна дня: 15 XP · перший новий запис з чайовими: 5 XP · кожні 7 днів поспіль: 100 XP.')));
+ xp.append(E('p','',T('Wyzwania tygodniowe i miesięczne: dodatkowe 50–300 XP za każde ukończone wyzwanie.|Weekly and monthly challenges: extra 50–300 XP per completed challenge.|Тижневі й місячні виклики: додатково 50–300 XP за кожен виконаний виклик.')));
  xp.append(E('small','',T('Ostatnie 30 dni z nagrodami. Punkty za aktywność liczymy od 0.6.18 Beta.|Last 30 rewarded dates. Activity XP starts with 0.6.18 Beta.|Останні 30 дат з нагородами. XP за активність з 0.6.18 Beta.')));
  xp.ontoggle=()=>{if(!xp.open||xp.dataset.loaded)return;xp.dataset.loaded='1';
  for(const {day,items} of B01.history618()){

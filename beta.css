@@ -214,3 +214,10 @@ body :is(#banner,#wall,#sample32) .scene.premiumScene622::after{content:none;ani
 #wall .premiumScene622[data-motif=infinity] .rewardEmblem622{width:48%}
 #wall .premiumScene622[data-motif=aurora] .rewardEmblem622{width:70%;height:45%;right:-2%}
 body[data-fx="1"] #hero:has(.premiumScene622){outline:1px solid color-mix(in srgb,var(--a) 65%,transparent);box-shadow:0 3px 22px color-mix(in srgb,var(--a) 22%,transparent),inset 0 0 0 1px #fff3}
+
+#challengeToast623 .challengeHero623{position:relative;text-align:center;border-radius:22px;border:2px solid var(--a);padding:20px 10px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--a) 28%,var(--panel)),var(--panel))}
+.challengeMedal623{display:grid;place-items:center;margin:auto;width:65px;height:65px;border:3px double var(--a);border-radius:19px;color:var(--a);font-size:40px;box-shadow:0 0 20px color-mix(in srgb,var(--a) 45%,transparent)}
+.challengeXP623{font:850 31px/1.2 system-ui}
+#challengeToast623>button{width:100%;margin-top:5px}
+@media(prefers-reduced-motion:no-preference){body:is([data-power41="1"],[data-power41="2"]) #challengeToast623[open] .challengeCelebrate623 .challengeMedal623{animation:challengePop623 .9s ease-out both}
+@keyframes challengePop623{from{transform:scale(.6);opacity:.2}55%{transform:scale(1.13);box-shadow:0 0 32px var(--a)}to{transform:scale(1);opacity:1}}}
