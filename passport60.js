@@ -112,6 +112,13 @@ const cosmetics621={
  title:[['auto','Automatyczna ranga|Automatic rank|Автоматичний ранг',0],['regular','Regularny|Regular|Регулярний',5],['expert','Specjalista|Specialist|Спеціаліст',10],['veteran','Weteran|Veteran|Ветеран',20],['master','Mistrz|Master|Майстер',50],['legend','Legenda Fajranto|Fajranto legend|Легенда Fajranto',100],['challenger','Zdobywca wyzwań|Challenge champion|Переможець викликів',3,'weekly623'],['jeweler','Kolekcjoner klejnotów|Gem collector|Колекціонер коштовностей',30],['royalty','Diamentowa elita|Diamond elite|Діамантова еліта',50],['eternal','Wieczna legenda|Eternal legend|Вічна легенда',90]],
  effect:[['none','Bez efektu|No effect|Без ефекту',0],['shine','Golden Shine',5],['pulse','Pulse',20],['stars','Starlight',50],['dust','Diamond Dust',35],['prism','Prism Refraction',70],['royalflare','Royal Flare',90]]
 };
+const seasonSets625=[
+ ['Winter Gala','winter625','winter625','winter625','winter625','winter','Zimowa gala|Winter Gala|Зимова гала'],
+ ['Spring Bloom','spring625','spring625','spring625','spring625','spring','Wiosenny rozkwit|Spring Bloom|Весняне цвітіння'],
+ ['Summer Glow','summer625','summer625','summer625','summer625','summer','Letni blask|Summer Glow|Літнє сяйво'],
+ ['Golden Autumn','autumn625','autumn625','autumn625','autumn625','autumn','Złota jesień|Golden Autumn|Золота осінь']
+];
+for(const set of seasonSets625)for(const kind of ['avatar','frame','skin','title'])cosmetics621[kind].push([set[1],set[0],set[5],'season625']);
 const statNames621={streak:'Seria dni|Streak|Серія днів',badges:'Odznaki|Badges|Відзнаки',skins:'Motywy|Themes|Теми',visits:'Aktywne dni|Active days|Активні дні',best:'Rekord serii|Best streak|Рекорд серії'};
 const defaults621={nickname:'',avatar:'logo',frame:'classic',avatarFrame:'classic',skin:'theme',title:'auto',effect:'none',stats:['streak','badges','skins'],pins:[]};
 const cosmeticName621=s=>s.includes('|')?T(s):s;
@@ -124,7 +131,7 @@ function validPassport621(v){
  (v.stats===undefined||Array.isArray(v.stats)&&v.stats.length===3&&new Set(v.stats).size===3&&v.stats.every(k=>Object.hasOwn(statNames621,k)))&&
  (v.pins===undefined||Array.isArray(v.pins)&&v.pins.length<=3&&new Set(v.pins).size===v.pins.length&&v.pins.every(i=>Number.isInteger(i)&&i>=0&&i<=75&&i!==38)))
 }
-function unlocked621(item,p,d){return item[2]==='daily'?d.unlocked:item[3]==='badge'?!!p.won[item[2]]:item[3]==='weekly623'?(p.challenges?.weekly||0)>=item[2]:item[3]==='monthly623'?(p.challenges?.monthly||0)>=item[2]:p.level>=item[2]}
+function unlocked621(item,p,d){return item[3]==='season625'?(p.seasons?.unlocked||[]).includes(item[2]):item[2]==='daily'?d.unlocked:item[3]==='badge'?!!p.won[item[2]]:item[3]==='weekly623'?(p.challenges?.weekly||0)>=item[2]:item[3]==='monthly623'?(p.challenges?.monthly||0)>=item[2]:p.level>=item[2]}
 function profile621(raw,p,d){
  const v={...defaults621,...(validPassport621(raw)&&raw?Object.fromEntries(Object.entries(raw).filter(([,v])=>v!==undefined)):{})};
  for(const k of ['avatar','frame','avatarFrame','skin','title','effect'])if(!unlocked621(cosmeticsFor621(k).find(i=>i[0]===v[k]),p,d))v[k]=defaults621[k];
@@ -132,6 +139,7 @@ function profile621(raw,p,d){
 }
 function rank621(level){return T(['Nowicjusz|Rookie|Новачок','Regularny|Regular|Регулярний','Specjalista|Specialist|Спеціаліст','Weteran|Veteran|Ветеран','Mistrz|Master|Майстер','Legenda Fajranto|Fajranto legend|Легенда Fajranto'][[1,5,10,20,50,100].filter(n=>level>=n).length-1])}
 function requirement621(item){
+ if(item[3]==='season625')return T('Ukończ sezon|Complete season|Заверши сезон')+' · '+T(seasonSets625.find(x=>x[5]===item[2])[6]);
  if(item[2]==='daily')return T('7 dni z rzędu|7 consecutive days|7 днів поспіль');
  if(item[3]==='badge')return B01.badgeInfo621(item[2]).name;
  if(item[3]==='weekly623')return item[2]+' '+T('ukończonych wyzwań tygodniowych|completed weekly challenges|завершених тижневих викликів');
@@ -141,7 +149,7 @@ function requirement621(item){
 function collectionTotal623(){return ['avatar','frame','avatarFrame','skin','title','effect'].reduce((n,k)=>n+cosmeticsFor621(k).length,0)}
 function collectionCount621(p,d){return ['avatar','frame','avatarFrame','skin','title','effect'].reduce((a,k)=>a+cosmeticsFor621(k).filter(i=>unlocked621(i,p,d)).length,0)}
 const jewelTypes624=['diamond','sapphire','emerald','amethyst','ruby','citrine','obsidian','opal','crown','gold'];
-const jewelAlias624={gem:'diamond',jade:'emerald',cosmic:'opal',champion:'citrine',night:'gold',aurora:'opal',horizon:'sapphire',nebula:'amethyst',victory:'opal'};
+const jewelAlias624={winter625:'diamond',spring625:'ruby',summer625:'gold',autumn625:'citrine',gem:'diamond',jade:'emerald',cosmic:'opal',champion:'citrine',night:'gold',aurora:'opal',horizon:'sapphire',nebula:'amethyst',victory:'opal'};
 function jewel624(kind,id){
  if(!['avatar','avatarFrame','frame','skin'].includes(kind))return '';
  return jewelTypes624.includes(id)?id:jewelAlias624[id]||''
@@ -155,7 +163,7 @@ const sets624=[
  ['Citrine Majesty','citrine','citrine','citrine'],['Diamond Royale','diamond','diamond','diamond'],
  ['Obsidian Crown','obsidian','obsidian','obsidian'],['Opal Spectrum','opal','opal','opal']
 ];
-function setItems624(set){return {avatar:set[1],frame:set[2],avatarFrame:set[2],skin:set[3]}}
+function setItems624(set){return {avatar:set[1],frame:set[2],avatarFrame:set[2],skin:set[3],...(set[4]?{title:set[4]}:{})}}
 function setUnlocked624(set,p,d){return Object.entries(setItems624(set)).every(([k,id])=>unlocked621(cosmeticsFor621(k).find(i=>i[0]===id),p,d))}
 function card621(v,p,d,{button=false,animate=false}={}){
  const card=E('span','passportCard621');card.dataset.skin=v.skin;card.dataset.frame=v.frame;card.dataset.effect=animate?v.effect:'none';card.dataset.motion622=animate?'on':'off';card.dataset.variant622=button?'drawer':'profile';
@@ -193,8 +201,8 @@ function collectionPassport621(){
  const nameLabel=E('label','passportField621');nameLabel.append(E('span','',T('Pseudonim|Nickname|Псевдонім')),name);dlg.append(nameLabel);
  name.oninput=()=>{draft.nickname=name.value;update()};
  const setSync=[],choiceSync=[];
- const sets=E('details','passportCosGroup622'),setGrid=E('div','passportCosGrid622');sets.append(E('summary','',T('Zestawy jubilerskie|Jewellery sets|Ювелірні набори')),setGrid);
- for(const set of sets624){const on=setUnlocked624(set,p,d),items=setItems624(set),b=B('',()=>{if(!on)return;Object.assign(draft,items);for(const sync of [...choiceSync,...setSync])sync();update()});b.classList.add('passportCos622');b.disabled=!on;const art=E('span','cosSample622 jewelSet624');art.dataset.kind='skin';art.dataset.value=set[3];art.append(jewelImage624(set[1]));b.append(art,E('b','',set[0]),E('small','',on?T('Załóż komplet|Apply set|Обрати комплект'):T('🔒 Odblokuj wszystkie elementy|🔒 Unlock all items|🔒 Відкрий усі елементи')));setSync.push(()=>b.setAttribute('aria-pressed',String(Object.entries(items).every(([k,id])=>draft[k]===id))));setGrid.append(b)}
+ const sets=E('details','passportCosGroup622'),setGrid=E('div','passportCosGrid622');sets.append(E('summary','',T('Zestawy jubilerskie i sezonowe|Jewellery & seasonal sets|Ювелірні й сезонні набори')),setGrid);
+ for(const set of [...sets624,...seasonSets625]){const on=setUnlocked624(set,p,d),items=setItems624(set),b=B('',()=>{if(!on)return;Object.assign(draft,items);for(const sync of [...choiceSync,...setSync])sync();update()});b.classList.add('passportCos622');b.disabled=!on;const art=E('span','cosSample622 jewelSet624');art.dataset.kind='skin';art.dataset.value=set[3];art.append(jewelImage624(jewel624('avatar',set[1])));b.append(art,E('b','',set[0]),E('small','',on?T('Załóż komplet|Apply set|Обрати комплект'):T('🔒 Odblokuj wszystkie elementy|🔒 Unlock all items|🔒 Відкрий усі елементи')));setSync.push(()=>b.setAttribute('aria-pressed',String(Object.entries(items).every(([k,id])=>draft[k]===id))));setGrid.append(b)}
  dlg.append(sets);
  for(const [k,title] of [['avatar','Awatar|Avatar|Аватар'],['avatarFrame','Ramka awatara|Avatar frame|Рамка аватара'],['frame','Ramka karty|Card frame|Рамка картки'],['skin','Skórka karty|Card skin|Стиль картки'],['title','Tytuł|Title|Титул'],['effect','Efekt|Effect|Ефект']]){
   const choices=cosmeticsFor621(k),group=E('details','passportCosGroup622'),grid=E('div','passportCosGrid622'),summary=E('summary');
@@ -224,8 +232,7 @@ function collectionPassport621(){
  const footer=B(saveText,()=>{if(busy||exiting)return;if(draft.stats.length!==3)return;const input={...draft,nickname:draft.nickname.trim()};if(!validPassport621(input))return alert(bad);const cleaned=profile621(input,B01.passport(),B01.daily619());save({look:{...state.look,passport621:cleaned}},dlg)},'savePassport621');
  function refreshChecks(){for(const b of Object.values(statChecks))b.disabled=!b.checked&&draft.stats.length>=3;for(const b of Object.values(badgeChecks))b.disabled=!b.checked&&draft.pins.length>=3;footer.disabled=draft.stats.length!==3;update()}
  dlg.append(statGroup,badgeDetails,E('p','',T('Wybór zapisuje się z ustawieniami konta. Skórka karty nie zmienia motywu całej aplikacji.|Selections are saved with account settings. The card skin does not change the app theme.|Вибір зберігається з налаштуваннями облікового запису. Стиль картки не змінює тему застосунку.')),footer);
- // Returning from cosmetics shows the persisted profile, not unsaved draft values.
- dlg.addEventListener('close',()=>{if(!exiting&&!stopped&&!document.body.classList.contains('guarded')&&!document.querySelector('dialog[open]'))passport()},{once:true});refreshChecks()
+ refreshChecks()
 }
 function challengesPassport623(){
  if(busy||exiting||document.body.classList.contains('guarded'))return;
@@ -258,7 +265,41 @@ function challengesPassport623(){
  for(const c of s.done.slice(-15).reverse())line(history,c.name+' · '+f(c.day),'+'+c.xp+' XP');
  if(!s.done.length)history.append(E('p','',T('Jeszcze nie ukończono wyzwania.|No completed challenges yet.|Ще немає завершених викликів.')));
  dlg.append(history,E('p','',T('Wyzwania liczą aktywność od 22.12.2026. Tydzień: poniedziałek–niedziela. Okresy odnawiają się automatycznie, zdobyte XP pozostają. Dni wolne też liczą się do aktywności, nie trzeba pracować więcej.|Challenges track activity from 22 Dec 2026. Weeks run Monday–Sunday. Periods renew automatically, earned XP stays. Days off count for activity; no extra work needed.|Виклики враховують активність від 22.12.2026. Тиждень: понеділок–неділя. Періоди оновлюються автоматично, здобуті XP зберігаються. Вихідні теж враховуються, не потрібно працювати більше.')));
- dlg.append(B(T('Wróć do Passport|Back to Passport|Назад до Passport'),()=>{dlg.close();passport()}))
+ dlg.append(B(T('Wróć do Passport|Back to Passport|Назад до Passport'),()=>dlg.close()))
+}
+function seasonsPassport625(){
+ const {p}=currentPassport621(),s=p.seasons;if(!s)return;
+ const dlg=sheet('Fajranto Seasons','seasons625'),f=d=>date(d).toLocaleDateString(appLang312,{day:'numeric',month:'short',year:'numeric'});
+ const hero=E('div','seasonHero625'),a=s.active;hero.dataset.season=a?.id||'winter';
+ if(a){
+  hero.append(jewelImage624(jewel624('avatar',a.id+'625'),'seasonGem625'),E('h2','',a.name),E('p','',f(a.start)+' – '+f(a.end)),E('strong','','+'+a.xp+' XP'));
+  const bar=E('progress');bar.max=a.target;bar.value=a.value;bar.setAttribute('aria-label',a.name);hero.append(bar,E('b','',a.value+'/'+a.target+' · '+T(a.value>=a.target?'Ukończono|Completed|Завершено':'Dni aktywności|Active days|Активні дні')));
+ }else hero.append(E('h2','',T('Przerwa między sezonami|Between seasons|Перерва між сезонами')));
+ if(s.next)hero.append(E('small','',T('Następny sezon: |Next season: |Наступний сезон: ')+s.next.name+' · '+f(s.next.start)));
+ dlg.append(hero,E('h3','',T('Kolekcje sezonowe|Seasonal collections|Сезонні колекції')),E('p','',T('5 różnych dni aktywności w sezonie odblokowuje komplet na stałe i 250 XP. Każdego roku możesz ponownie zdobyć XP. Nie musisz pracować dodatkowych dni.|5 distinct active days in a season permanently unlock the set and grant 250 XP. Earn XP again each year. No extra work days required.|5 різних активних днів у сезоні назавжди відкривають набір і дають 250 XP. XP можна отримати щороку. Додаткові робочі дні не потрібні.')));
+ const grid=E('div','seasonGrid625');for(const set of seasonSets625){
+  const tile=E('div','seasonTile625'),unlocked=s.unlocked.includes(set[5]);tile.dataset.season=set[5];tile.dataset.unlocked=String(unlocked);
+  tile.append(jewelImage624(jewel624('avatar',set[1]),'seasonGem625'),E('b','',set[0]),E('small','',T(set[6])),E('small','',unlocked?T('✓ Odblokowano na stałe|✓ Permanently unlocked|✓ Відкрито назавжди'):T('🔒 Do zdobycia|🔒 To earn|🔒 До здобуття')));grid.append(tile)
+ }
+ dlg.append(grid,E('p','',T('XP z sezonów: |Season XP: |XP за сезони: ')+s.xp));
+ const history=E('details','xp618');history.append(E('summary','',T('Ukończone sezony|Completed seasons|Завершені сезони')));
+ for(const c of s.done.slice(-12).reverse())line(history,c.name+' · '+f(c.day),'+'+c.xp+' XP');
+ dlg.append(history,B(T('Wróć do Passport|Back to Passport|Назад до Passport'),()=>dlg.close()));window.Energy41?.queue()
+}
+function passportChild625(parent,id,open){
+ if(busy||exiting||!parent.open||document.getElementById(id)?.open)return;
+ open();const child=document.getElementById(id);if(!child?.open)return;
+ child.dataset.passport625='true';
+ const b=child.firstElementChild?.lastElementChild,old=b?.textContent,label=b?.getAttribute('aria-label');
+ if(b?.tagName==='BUTTON'){b.textContent='‹';b.setAttribute('aria-label',T('Wróć do Passport|Back to Passport|Назад до Passport'))}
+ child.addEventListener('close',()=>{
+  delete child.dataset.passport625;
+  if(b?.tagName==='BUTTON'){b.textContent=old;if(label===null)b.removeAttribute('aria-label');else b.setAttribute('aria-label',label)}
+  if(parent.open&&!exiting&&!document.body.classList.contains('guarded')&&!document.querySelector('dialog[open]:not(#passport60)')){
+   const y=parent.scrollTop;parent.querySelector('#passportLogo621')?.remove();parent.replaceChildren(parent.firstElementChild);drawPassport625(parent);parent.scrollTop=y;
+  }
+  window.Energy41?.queue()
+ },{once:true});window.Energy41?.queue()
 }
 function workSummary621(profiles){
  let first='',minutes=0,longest=0,shifts=0;const daySet=new Set();
@@ -267,15 +308,19 @@ function workSummary621(profiles){
 }
 function passport(){
  if(document.getElementById('passport60')?.open||document.body.classList.contains('guarded')||busy||exiting)return;
- const d=sheet('Fajranto Passport','passport60'),{p,d:daily,v}=currentPassport621(),z=B01.progress40(),rows=state.rows;
+ const d=sheet('Fajranto Passport','passport60');drawPassport625(d)
+}
+function drawPassport625(d){
+ const {p,d:daily,v}=currentPassport621(),z=B01.progress40(),rows=state.rows;
  d.append(card621(v,p,daily,{animate:true}));
  const logoTap=B('',()=>B01.logoTap621(),'passportLogo621'),logo=E('img');logo.src='fajranto-180.png';logo.alt='';logoTap.append(logo);logoTap.setAttribute('aria-label','Fajranto');d.querySelector('.head60')?.prepend(logoTap);
  const tools=E('div','passportActions621');
  const actionTile=(icon,title,sub,fn)=>{const b=B('',fn);b.append(E('span','passportActionIcon622',icon),E('b','',T(title)),E('small','',sub));return b};
- tools.append(actionTile('✧','Kolekcja i wygląd|Collection & appearance|Колекція й вигляд',collectionCount621(p,daily)+' / '+collectionTotal623(),()=>{d.close();collectionPassport621()}),
- actionTile('☀','Codzienne nagrody|Daily rewards|Щоденні нагороди',String(daily.current)+' · '+T('Seria dni|Day streak|Серія днів'),()=>{d.close();B01.showDaily619(true)}),
- actionTile('♜','Osiągnięcia|Achievements|Досягнення',p.count+' / '+p.total,()=>{d.close();B01.openAlbum()}),
- actionTile('⚡','Wyzwania|Challenges|Виклики',(p.challenges?.current.filter(c=>c.done).length||0)+' / 6',()=>{d.close();challengesPassport623()}));d.append(tools);
+ tools.append(actionTile('✧','Kolekcja i wygląd|Collection & appearance|Колекція й вигляд',collectionCount621(p,daily)+' / '+collectionTotal623(),()=>passportChild625(d,'collection621',collectionPassport621)),
+ actionTile('☀','Codzienne nagrody|Daily rewards|Щоденні нагороди',String(daily.current)+' · '+T('Seria dni|Day streak|Серія днів'),()=>passportChild625(d,'daily619',()=>B01.showDaily619(true,true))),
+ actionTile('♜','Osiągnięcia|Achievements|Досягнення',p.count+' / '+p.total,()=>passportChild625(d,'album01',()=>B01.openAlbum())),
+ actionTile('⚡','Wyzwania|Challenges|Виклики',(p.challenges?.current.filter(c=>c.done).length||0)+' / 6',()=>passportChild625(d,'challenges623',challengesPassport623)),
+ actionTile('✦','Sezony|Seasons|Сезони',(p.seasons?.unlocked.length||0)+' / 4',()=>passportChild625(d,'seasons625',seasonsPassport625)));d.append(tools);
  const fmt=v=>v?date(v).toLocaleDateString(appLang312):'—';
  const groups=[rows,...(state.look.work30?.others||[]).map(o=>o.rows)];
  const current=workSummary621([rows]),overall=groups.length>1?workSummary621(groups):current;
@@ -306,6 +351,7 @@ function passport(){
  const xp=E('details','xp618');xp.append(E('summary','',T('Historia XP|XP history|Історія XP')));
  xp.append(E('p','',T('Odznaki: dotychczasowe 100 XP, nowe 25–750 XP · pierwsza aktywność dnia: 10 XP · pierwszy zapis nowej zmiany tego dnia: 15 XP · pierwszy nowy wpis z napiwkiem: 5 XP · każde 7 dni serii: 100 XP.|Badges: legacy 100 XP, new 25–750 XP · first daily activity: 10 XP · first new shift logged that day: 15 XP · first new entry with a tip: 5 XP · every 7 consecutive days: 100 XP.|Відзнаки: старі 100 XP, нові 25–750 XP · перша активність дня: 10 XP · перша нова зміна дня: 15 XP · перший новий запис з чайовими: 5 XP · кожні 7 днів поспіль: 100 XP.')));
  xp.append(E('p','',T('Wyzwania tygodniowe i miesięczne: dodatkowe 50–300 XP za każde ukończone wyzwanie.|Weekly and monthly challenges: extra 50–300 XP per completed challenge.|Тижневі й місячні виклики: додатково 50–300 XP за кожен виконаний виклик.')));
+ xp.append(E('p','',T('Sezony: 250 XP za ukończenie wydarzenia.|Seasons: 250 XP per completed event.|Сезони: 250 XP за завершену подію.')));
  xp.append(E('small','',T('Ostatnie 30 dni z nagrodami. Punkty za aktywność liczymy od 0.6.18 Beta.|Last 30 rewarded dates. Activity XP starts with 0.6.18 Beta.|Останні 30 дат з нагородами. XP за активність з 0.6.18 Beta.')));
  xp.ontoggle=()=>{if(!xp.open||xp.dataset.loaded)return;xp.dataset.loaded='1';
  for(const {day,items} of B01.history618()){

@@ -213,14 +213,45 @@ function challenge623(z,now=today()){
  }
  return data
 }
+// Each recurring seasonal event is tied to unique saved activity dates.
+const seasonStart625='2026-12-23',seasonTarget625=5,seasonReward625=250;
+const seasonsCatalog625=[
+ ['winter','12-23','01-06','Zimowa gala|Winter Gala|Зимова гала'],
+ ['spring','03-20','04-10','Wiosenny rozkwit|Spring Bloom|Весняне цвітіння'],
+ ['summer','06-21','07-12','Letni blask|Summer Glow|Літнє сяйво'],
+ ['autumn','10-01','10-21','Złota jesień|Golden Autumn|Золота осінь']
+];
+function seasonPeriod625(c,year){
+ const [id,start,end,title]=c;
+ return {id,key:id+'-'+year,start:year+'-'+start,end:(start>end?year+1:year)+'-'+end,name:T(...title.split('|'))}
+}
+function seasonAt625(d){
+ if(d<seasonStart625)return null;
+ const year=+d.slice(0,4);
+ for(const y of [year-1,year])for(const c of seasonsCatalog625){const e=seasonPeriod625(c,y);if(d>=e.start&&d<=e.end)return e}
+ return null
+}
+const cacheSeason625=new WeakMap();
+function season625(z,now=today()){
+ const arr=z.xp618?.visits;let s=arr&&cacheSeason625.get(arr);if(s?.now===now)return s;
+ const groups=new Map();
+ for(const d of [...new Set(arr||[])].sort()){
+  if(d<seasonStart625||d>now)continue;const e=seasonAt625(d);if(!e)continue;
+  if(!groups.has(e.key))groups.set(e.key,{...e,dates:[]});groups.get(e.key).dates.push(d)
+ }
+ const done=[...groups.values()].filter(e=>e.dates.length>=seasonTarget625).map(({dates,...e})=>({...e,day:dates[seasonTarget625-1],xp:seasonReward625})).sort((a,b)=>a.day.localeCompare(b.day));
+ const e=seasonAt625(now),active=e?{...e,target:seasonTarget625,value:Math.min(seasonTarget625,groups.get(e.key)?.dates.length||0),xp:seasonReward625}:null;
+ const year=+now.slice(0,4),next=[year,year+1].flatMap(y=>seasonsCatalog625.map(c=>seasonPeriod625(c,y))).filter(e=>e.start>now&&e.start>=seasonStart625).sort((a,b)=>a.start.localeCompare(b.start))[0];
+ s={now,done,active,next,unlocked:[...new Set(done.map(e=>e.id))],xp:done.length*seasonReward625};if(arr)cacheSeason625.set(arr,s);return s
+}
 function progress618(z){
  const x=z.xp618, badges=Object.keys(z.won||{}).reduce((sum,i)=>sum+badgeXP620(+i),0);
- const challenges=challenge623(z),xp=badges+challenges.xp+xpKeys618.reduce((sum,k)=>sum+(x?.[k]?.length||0)*xpKinds618[k],0)+streak619(x?.visits||[]).milestones.length*100;
+ const challenges=challenge623(z),seasons=season625(z),xp=badges+challenges.xp+seasons.xp+xpKeys618.reduce((sum,k)=>sum+(x?.[k]?.length||0)*xpKinds618[k],0)+streak619(x?.visits||[]).milestones.length*100;
  // Preserve every legacy level exactly at the legacy XP balance.
  const level=Math.min(100,xp<4500?1+Math.floor(xp*49/4500):50+Math.floor((xp-4500)/250));
  const threshold=l=>l<=50?Math.ceil((l-1)*4500/49):4500+(l-50)*250;
  const floor=threshold(level),next=threshold(Math.min(100,level+1));
- return {xp,level,floor,next,into:xp-floor,span:next-floor,badges,challenges,visits:x?.visits?.length||0}
+ return {xp,level,floor,next,into:xp-floor,span:next-floor,badges,challenges,seasons,visits:x?.visits?.length||0}
 }
 function valid(z){
  return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&validXP618(z.xp618)&&Array.isArray(z.ids)&&z.ids.length<=117&&z.ids.every(i=>integer(i,116))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,75)&&String(+i)===i&&validDate(d)))
@@ -279,8 +310,8 @@ dailyDialog619.setAttribute('aria-label',T('Codzienna nagroda','Daily reward','�
 let noticed619='';
 function dailyEnabled619(){return get('daily619')!=='no'}
 function blocked619(){return !started01||window.Setup20?.starting||busy||stopped||exiting||conflictRow||document.hidden||document.querySelector('dialog[open]')||document.body.classList.contains('guarded')||!$('thanks').hidden}
-function showDaily619(manual=false){
- if(manual?document.hidden||document.querySelector('dialog[open]')||document.body.classList.contains('guarded'):blocked619())return false;
+function showDaily619(manual=false,fromPassport=false){
+ if(manual?document.hidden||document.querySelector(fromPassport?'dialog[open]:not(#passport60)':'dialog[open]')||document.body.classList.contains('guarded'):blocked619())return false;
  const now=today(),s=daily619(read(),now),key=accountSuffix()+'|'+now;
  if(!manual&&(!dailyEnabled619()||!s.claimed||noticed619===key||get('dailySeen619')===now))return false;
  dailyDialog619.replaceChildren(dailyDialog619.firstChild);
@@ -299,7 +330,7 @@ function showDaily619(manual=false){
  }));
 
  dailyDialog619.append(hero,grid,note,node('p','dailyNote619',T('Każdy dzień: 10 XP. Co 7 dni nieprzerwanej serii: dodatkowe 100 XP. Dni bez pracy też się liczą.','Every day: 10 XP. Every 7 consecutive days: an extra 100 XP. Days off count too.','Щодня: 10 XP. Кожні 7 днів поспіль: ще 100 XP. Вихідні теж враховуються.')));
- const close=btn(T('Kontynuuj','Continue','Продовжити'),()=>dailyDialog619.close());close.className='primary';dailyDialog619.append(close);
+ const close=btn(fromPassport?T('Wróć do Passport','Back to Passport','Назад до Passport'):T('Kontynuuj','Continue','Продовжити'),()=>dailyDialog619.close());close.className='primary';dailyDialog619.append(close);
  const power=document.body.dataset.power41;
  if(!manual&&s.claimed&&!reduced.matches&&power!=='0'&&power!=='eco'&&$('motion').value!=='0'){
   hero.classList.add('celebrate619');
@@ -320,7 +351,8 @@ function seenSet623(){const account=accountSuffix();if(account!==seenAccount623)
 function unseenChallenges623(){
  if(get('challengeAlerts623')==='no')return [];
  const s=challenge623(read()),seen=seenSet623();
- return s.current.filter(c=>c.done&&!seen.has(c.period+':'+c.id))
+ const season=season625(read()),active=season.active,seasonDone=active&&active.value>=active.target?[{id:'season-'+active.id,kind:'season',period:active.start,name:active.name,xp:active.xp}]:[];
+ return [...s.current.filter(c=>c.done),...seasonDone].filter(c=>!seen.has(c.period+':'+c.id))
 }
 function showChallenges623(){
  const items=unseenChallenges623();if(!items.length)return false;
@@ -333,10 +365,11 @@ function showChallenges623(){
  if(s.weekly>=3&&s.weekly-w<3)unlocks.push(T('Zdobywca wyzwań','Challenge champion','Переможець викликів'));
  if(s.weekly>=9&&s.weekly-w<9)unlocks.push('Champion Circuit');
  if(s.monthly>=3&&s.monthly-m<3)unlocks.push('Victory Spectrum');
+ for(const c of items.filter(x=>x.kind==='season'))unlocks.push(c.name+' · '+T('Kolekcja sezonowa','Season collection','Сезонна колекція'));
  if(unlocks.length)hero.append(node('p','awardGift620','🎁 '+unlocks.join(' · ')));
  challengeToast623.append(hero,node('p','',T('Punkty są już zapisane w Passport.','Your points are already recorded in Passport.','Бали вже записано в Passport.')),btn(T('Super!','Great!','Чудово!'),()=>challengeToast623.close()));
  challengeToast623.showModal();
- seenMemory623=new Set([...seen].filter(k=>k.startsWith(s.week+':')||k.startsWith(s.month+':')));put('challengeSeen623',[...seenMemory623].join(','));
+ const active=season625(read()).active;seenMemory623=new Set([...seen].filter(k=>k.startsWith(s.week+':')||k.startsWith(s.month+':')||active&&k.startsWith(active.start+':season-')));put('challengeSeen623',[...seenMemory623].join(','));
  return true
 }
 function notify(ids,mode){
@@ -436,7 +469,7 @@ function controls(){
  }
  toggle(flags,'alerts',T('Powiadomienia o osiągnięciach','Achievement alerts','Сповіщення про досягнення'),get('alerts')!=='no',v=>{if(v)requestAlerts();else{queue=[];put('alerts','no')}});
  toggle(flags,'celebration620',T('Animowane fanfary osiągnięć','Animated achievement celebrations','Анімовані святкування досягнень'),get('celebration620')!=='no',v=>put('celebration620',v?'yes':'no'));
- toggle(flags,'challengeAlerts623',T('Okno ukończonego wyzwania','Challenge completion window','Вікно завершеного виклику'),get('challengeAlerts623')!=='no',v=>put('challengeAlerts623',v?'yes':'no'));
+ toggle(flags,'challengeAlerts623',T('Okno ukończonego wyzwania lub sezonu','Challenge or season completion window','Вікно завершеного виклику або сезону'),get('challengeAlerts623')!=='no',v=>put('challengeAlerts623',v?'yes':'no'));
  toggle(flags,'daily619',T('Okno codziennej nagrody','Daily reward window','Вікно щоденної нагороди'),dailyEnabled619(),v=>{put('daily619',v?'yes':'no')});
  if(get('alerts')==='yes'&&globalThis.Notification?.permission!=='granted')flags.append(node('p','',info.textContent));
  if(get('alerts')!=='yes'||globalThis.Notification?.permission!=='granted')flags.append(btn(T('Zezwól na telefonie','Allow on device','Дозволити на пристрої'),()=>{requestAlerts();controls()}));
@@ -552,6 +585,7 @@ function history618(){
  for(const d of streak619(z.xp618?.visits||[]).milestones)add(d,T('Seria 7 dni','7-day streak','Серія 7 днів'),100);
  for(const [i,d] of Object.entries(z.won||{}))add(d,badgeName620(+i),badgeXP620(+i));
  for(const c of challenge623(z).done)add(c.day,T('Wyzwanie: ','Challenge: ','Виклик: ')+c.name,c.xp);
+ for(const c of season625(z).done)add(c.day,T('Sezon: ','Season: ','Сезон: ')+c.name,c.xp);
  return [...days.keys()].sort().reverse().slice(0,30).map(day=>({day,items:days.get(day)}))
 }
 return {logoTap621,badgeInfo621:i=>({name:badgeName620(i),rarity:rarity620(i),xp:badgeXP620(i),earned:!!read().won?.[i]}),rewards621:()=>bonus.map((_,j)=>({name:rewardName619(j),id:rewardIds620[j],unlocked:condition(j)})),passport:()=>({count:count(),won:read().won||{},total:badgeTotal620,all:bonus.length,...progress618(read())}),history618,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}

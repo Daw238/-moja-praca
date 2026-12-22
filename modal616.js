@@ -71,5 +71,6 @@
   if(changed)reconcile()
  });
  children.observe(body,{childList:true});
+ window.Modal616={top:()=>stack.filter(opened).at(-1)};
  reconcile()
 })();

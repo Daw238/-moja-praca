@@ -8,29 +8,30 @@ window.Energy41=(()=>{
  m.add(new Option(loc312('Oszczędny','Eco','Економний'),'eco'));
  m.addEventListener('input',()=>{eco=m.value==='eco';refresh()},true);
  studio.addEventListener('close',()=>{load();refresh()});
- const scope='#hero,#wall,#sample32,.driverArt18,.wbg,#orb,#sample,.passportCard621';
+ const scope='#hero,#wall,#sample32,.driverArt18,.wbg,#orb,#sample,.passportCard621,.seasonHero625,#daily619[data-passport625] .dailyHero619';
  const seen=new Set(),shown=new Set();
  const observer=new IntersectionObserver(list=>{for(const r of list)r.isIntersecting?shown.add(r.target):shown.delete(r.target);queue()});
  function queue(){if(!frame)frame=requestAnimationFrame(run)}
  function run(){
  frame=0;
  const mode=body.dataset.power41,off=mode==='0'||reduced.matches;
- const dialog=[...document.querySelectorAll('dialog[open]')].pop();
+ const dialog=window.Modal616?.top()||[...document.querySelectorAll('dialog[open]')].pop();
  const wide=studio.open&&studio.classList.contains('wide33');
  for(const el of seen)if(!el.isConnected){observer.unobserve(el);seen.delete(el);shown.delete(el)}
  for(const el of document.querySelectorAll(scope)){
  if(!seen.has(el)){seen.add(el);observer.observe(el)}
- const blocked=dialog&&!el.closest('dialog[open]')&&!wide;
+ const premium=el.matches('.passportCard621,.seasonHero625,.dailyHero619');
+ const blocked=dialog&&el.closest('dialog[open]')!==dialog&&(!wide||premium);
  const duplicate=el.id==='wall'&&$('paper').value==='auto'&&shown.has($('hero'));
- el.classList.toggle('pause41',!!(off||blocked||duplicate||idle||document.hidden||!shown.has(el)));
+ el.classList.toggle('pause41',!!(off||blocked||duplicate||(!premium&&idle)||document.hidden||!shown.has(el)||premium&&el.closest('.tray60:not(.open60)')));
  const budget=mode==='eco'?12:mode==='1'?36:Infinity;
  const sparks=el.querySelectorAll('.spark,.fall,.ember01,.rain,.ripple,.water,.neon,.air31 i,.flake01,.fire01,.eq01');
  let n=0;for(const s of sparks)s.classList.toggle('quiet41',n++>=budget);
  }
  for(const a of document.getAnimations()){
- const t=a.effect?.target;
+ const t=a.effect?.target?.element||a.effect?.target;
  if(!t?.closest?.(scope)||t.closest('#finish')||a.effect.getTiming().iterations!==Infinity)continue;
- const speed=slow?.35:mode==='eco'?.65:1;
+ const speed=t.closest('.passportCard621,.seasonHero625,#daily619[data-passport625] .dailyHero619')?1:slow?.35:mode==='eco'?.65:1;
  if(a.playbackRate!==speed)a.updatePlaybackRate(speed)
  }
  window.Performance69?.visibilityChanged?.();
@@ -62,7 +63,7 @@ window.Energy41=(()=>{
  const el=r.target;el.style.backgroundImage='url('+el.dataset.src41+')';lazy.unobserve(el)
  }},{rootMargin:'160px'});
  refresh();wake(true);
- return {refresh,queue,active:()=>!idle&&!document.hidden&&!reduced.matches&&body.dataset.power41!=='0'&&[...shown].some(el=>el.isConnected&&!el.classList.contains('pause41')),wake:()=>wake(true),commit(){try{const value=m.value==='eco'?'1':'0';if(localStorage.getItem(key)!==value)localStorage.setItem(key,value)}catch{}},
+ return {refresh,queue,active:()=>!document.hidden&&!reduced.matches&&body.dataset.power41!=='0'&&[...shown].some(el=>el.isConnected&&!el.classList.contains('pause41')),wake:()=>wake(true),commit(){try{const value=m.value==='eco'?'1':'0';if(localStorage.getItem(key)!==value)localStorage.setItem(key,value)}catch{}},
  thumb(el,id){if(id>=76&&id<=111){el.dataset.src41='g'+id+'.webp';el.style.backgroundImage='none';lazy.observe(el)}},
  reset(){lazy.disconnect()}}
 })();
