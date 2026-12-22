@@ -117,3 +117,87 @@ main .tabs26 #handle60 svg{display:block;width:84px;height:16px;opacity:.81;poin
 main .tabs26 .open60 #handle60 svg{transform:rotate(180deg)}
 main .tabs26 #handle60:active svg{opacity:1}
 @media(prefers-reduced-motion:no-preference){main .tabs26 #handle60 svg{transition:transform .22s ease-out}}
+
+#tools>#ready52{position:sticky;top:0;z-index:5;max-height:62dvh;overflow:auto}
+#tools #updates52 #auto52{flex:0 0 24px}
+#tools #updates52 #msg52{font-weight:650;color:var(--ink)}
+#tools #ready52 button{width:auto;margin:0}
+@media(min-width:620px){
+ body>main{max-width:1120px;padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
+ body>main .tabs26{width:min(100%,850px);padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right));border-radius:20px 20px 0 0}
+ body>main .tabs26:has(.open60){border-radius:0}
+ body>main #calendar26>nav{max-width:530px;margin-inline:auto}
+ body>main #calendar26>:is(#dailyPay,#items,.row,#tip61cards,#addCard60){max-width:730px;margin-inline:auto;display:block}
+ body>main #calendar26>.row{display:flex}
+ body>main #calendar26>[hidden]{display:none!important}
+ body>main header{gap:12px}
+ body>main #cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+ body>main #cards>[data-tile40]{grid-column:auto;margin:0;min-width:0;width:100%;overflow-wrap:anywhere}
+ body>main #cards>[hidden]{display:none!important}
+ body>main #cards>.fold40{grid-column:1/-1}
+ body>main #cards>#calendarCard{grid-row:span 3}
+ body>main #cards>:is(#driverCard,#food50,#mood51){grid-row:span 2}
+ body>main #cards:not(:has(>[data-tile40]:not([hidden])~[data-tile40]:not([hidden])))>[data-tile40]{grid-column:1/-1;max-width:680px;justify-self:center}
+ body>main :is(#view26,#goals3,#math3):not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+ body>main :is(#view26,#goals3,#math3)>*{min-width:0;grid-column:1/-1}
+ body>main :is(#view26,#goals3,#math3)>section{grid-column:auto;margin:0}
+ body>main #view26>.sum26+section{grid-column:2;grid-row:2/span 2}
+ body>main #goals3>section:last-child{grid-column:1/-1}
+ body>main :is(#math3,#goals3,#stats26){max-width:980px;margin-inline:auto}
+ body>main :is(.seg26,#taxShortcut30){width:100%;max-width:560px;margin-inline:auto}
+ body>dialog:is(#edit,#tools,#prefs,#newsDialog){width:min(88vw,580px)}
+ body>dialog:is(#desk40,#studio,#work30){width:min(92vw,720px)}
+ body>dialog.sheet60{width:min(90vw,590px)}
+}
+@media(min-width:950px){
+ body>main{padding-top:24px}
+ body>main #cards{gap:20px}
+ body>main #grid button{min-height:46px}
+ body>main #hero #total{font-size:clamp(34px,3.5vw,47px)}
+ body>main .tabs26{box-shadow:0 0 28px #0002}
+ body>main #cards>#hero{min-height:205px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ body>main{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ body>main .tabs26{padding-top:0;padding-bottom:env(safe-area-inset-bottom)}
+ body>main .tabs26>button,body>main .tabs26 #add{flex-direction:row;margin:0;min-height:43px;gap:6px;padding:3px 0}
+ body>main .tabs26 #orb{width:33px;height:32px;border-radius:11px}
+ body>main .tabs26 #add:before{display:none}
+ body>main .tabs26 #handle60{padding:0}
+ body>main .tabs26 .menu60{max-height:calc(92dvh - 87px - env(safe-area-inset-bottom));padding-bottom:6px}
+ body>main .tabs26 .menu60 button{min-height:46px}
+ body>main header{min-height:36px}
+ body>main #syncLabel{margin-block:2px}
+ body>main #calendar26>nav{margin-block:3px}
+ body>main #calendarCard #grid button{min-height:34px}
+ body>dialog:not(#intro13):not(#gate26){max-width:calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));max-height:94dvh}
+ body>dialog #form label{margin-block:4px}
+ body>dialog #form input{min-height:36px}
+ body>dialog #form .pair{margin-block:4px}
+ body>dialog #form #calc{margin:6px 0}
+}
+@media(pointer:fine){button:enabled,summary,select{cursor:pointer}button:enabled:hover{filter:brightness(1.09)}}
+@media(min-width:620px){
+ body>main #cards:has(>[style*="--rows68"]){grid-auto-rows:4px;row-gap:0}
+ body>main #cards:has(>[style*="--rows68"])>*:is([data-tile40],.fold40,#calendarCard,#driverCard,#food50,#mood51){grid-row:span var(--rows68,28);align-self:start;margin-block:0}
+ body>main #view26{grid-template-rows:auto auto 1fr}
+ body>dialog#edit{width:min(94vw,800px)}
+ #edit #form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:6px 16px}
+ #edit #form>*{min-width:0;margin-block:0}
+ #edit #form>:is(.row,.seg26,#note50,#remove,#many60[open]){grid-column:1/-1}
+ #edit #form #many60:not([open]){align-self:end}
+ #edit #form #many60[open]{max-height:42dvh;overflow:auto}
+ #edit #form #calc{grid-column:1}
+ #edit #form #note50:empty{display:none}
+ #edit #form .pair label{min-width:0}
+ #edit #form [hidden]{display:none!important}
+}
+@media(orientation:landscape) and (max-height:550px){
+ body>main .tabs26 #plus33{width:16px;height:16px;font:700 14px/12px system-ui;top:3px;right:calc(50% + 1px)}
+ body>main .tabs26 #add{gap:10px}
+ #edit[open]{padding:10px 16px}
+ #edit #form #note50{font-size:12px}
+ #edit #form .seg26 button{min-height:32px}
+ #edit #form input{padding:7px;min-height:38px}
+ body>main header,body>main #syncLabel{margin-block:0}
+}
