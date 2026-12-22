@@ -458,7 +458,8 @@ cal.addEventListener('touchcancel',()=>touch=null);
 cal.addEventListener('touchend',e=>{if(!touch||e.touches.length||window.Hub60?.dragging)return;const q=e.changedTouches[0],x=q.clientX-touch.clientX,y=q.clientY-touch.clientY;touch=null;if(Math.abs(x)>55&&Math.abs(x)>1.7*Math.abs(y)){window.Hub60?.dismiss61("cal");until=performance.now()+360;month(x<0?1:-1)}},{passive:true});
 cal.addEventListener('click',e=>{if(e.detail&&performance.now()<until){e.preventDefault();e.stopImmediatePropagation()}},true);
 let taps=0,last=0;
-document.querySelector('header img').addEventListener('click',()=>{const n=Date.now();if(n-last>1800)taps=0;last=n;if(++taps===7)event('logo')});
+function logoTap621(){const n=Date.now();if(n-last>1800)taps=0;last=n;if(++taps===7){taps=0;event('logo')}}
+document.querySelector('header img').addEventListener('click',logoTap621);
 function start(){
  started01=true;showOffer();if(!ownerId)ready();controls();
  window.Performance69?.repeat(()=>{announce();check()},60000);
@@ -483,5 +484,5 @@ function history618(){
  for(const [i,d] of Object.entries(z.won||{}))add(d,badgeName620(+i),badgeXP620(+i));
  return [...days.keys()].sort().reverse().slice(0,30).map(day=>({day,items:days.get(day)}))
 }
-return {passport:()=>({count:count(),won:read().won||{},total:badgeTotal620,all:bonus.length,...progress618(read())}),history618,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
+return {logoTap621,badgeInfo621:i=>({name:badgeName620(i),rarity:rarity620(i),xp:badgeXP620(i),earned:!!read().won?.[i]}),rewards621:()=>bonus.map((_,j)=>({name:rewardName619(j),id:rewardIds620[j],unlocked:condition(j)})),passport:()=>({count:count(),won:read().won||{},total:badgeTotal620,all:bonus.length,...progress618(read())}),history618,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
 })();
