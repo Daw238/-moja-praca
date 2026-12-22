@@ -3,7 +3,7 @@ window.Work30=(()=>{
 const P=Payroll,T=s=>loc312(...s.split('|')),M=()=>selected.slice(0,7),day=()=>iso(new Date()),empty=()=>P.blank(T('Moja praca|My job|Моя робота')),work=()=>state.look.work30||empty(),on=k=>!work().hidden.includes(k);
 const el=(tag,cls='',txt='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
 const btn=(text,action,id,cls='')=>{const b=button33(text,action,id);b.className=cls;return b};
-const titles={shift:'Dodaj godziny|Log hours|Записати години',bonus:'Premia lub dodatek|Bonus or allowance|Премія або доплата',minus:'Potrącenie|Deduction|Утримання',advance:'Zaliczka|Advance|Аванс',plan:'Grafik|Schedule|Графік',paid:'Otrzymana wypłata|Pay received|Отримана виплата',piece:'Zlecenia|Jobs|Замовлення',sales:'Prowizja|Commission|Комісія',correct:'Korekta netto|Net adjustment|Корекція нетто',absence:'Nieobecność|Absence|Відсутність',driver:'Wpis kierowcy|Driver entry|Запис водія',report:'Rozliczenie|Pay statement|Розрахунок',config:'Praca i wynagrodzenie|Work and pay|Робота й зарплата',history:'Historia wypłat|Pay history|Історія виплат',tax:'Netto ↔ brutto|Net ↔ gross|Нетто ↔ брутто',pdf:'Raport PDF|PDF report|Звіт PDF',rules:'Stawki i umowa|Rates and contract|Ставки й договір',jobs:'Miejsca pracy|Workplaces|Місця роботи',list:'Wpisy finansowe|Pay entries|Фінансові записи',features:'Widoczne funkcje|Visible features|Видимі функції'};
+const titles={shift:'Dodaj godziny|Log hours|Записати години',bonus:'Premia lub dodatek|Bonus or allowance|Премія або доплата',minus:'Potrącenie|Deduction|Утримання',advance:'Zaliczka|Advance|Аванс',plan:'Grafik|Schedule|Графік',paid:'Otrzymana wypłata|Pay received|Отримана виплата',piece:'Zlecenia|Jobs|Замовлення',sales:'Prowizja|Commission|Комісія',correct:'Korekta netto|Net adjustment|Корекція нетто',absence:'Nieobecność|Absence|Відсутність',driver:'Wpis kierowcy|Driver entry|Запис водія',report:'Rozliczenie|Pay statement|Розрахунок',config:'Moja praca|My work|Моя робота',history:'Historia wypłat|Pay history|Історія виплат',tax:'Netto ↔ brutto|Net ↔ gross|Нетто ↔ брутто',pdf:'Raport PDF|PDF report|Звіт PDF',rules:'Stawki i umowa|Rates and contract|Ставки й договір',jobs:'Miejsca pracy|Workplaces|Місця роботи',list:'Wpisy finansowe|Pay entries|Фінансові записи',features:'Widoczne funkcje|Visible features|Видимі функції'};
 const icon={shift:'◷',bonus:'＋',minus:'−',advance:'↙',plan:'▦',paid:'✓',piece:'№',sales:'%',correct:'±',absence:'☀',driver:'↗',report:'≡',config:'⚙',history:'↺',tax:'⇄',pdf:'↓',rules:'zł',jobs:'⌂',list:'☷',features:'◉'};
 const name=k=>T(titles[k]),modes={hour:T('Godzinowa|Hourly|Погодинна'),fixed:T('Pensja miesięczna|Monthly salary|Місячна зарплата'),day:T('Dniówka|Daily rate|Денна ставка'),piece:T('Za zlecenie|Per job|За замовлення'),sales:T('Podstawa + prowizja|Base + commission|Ставка + комісія')};
 const types={bonus:['Uznaniowa|Discretionary|Заохочення','Frekwencja|Attendance|Відвідуваність','Wyniki|Performance|Результати','Dodatek nocny|Night premium|Нічні','Święto|Holiday|Святкові','Nadgodziny|Overtime|Понаднормові','Prowizja|Commission|Комісія','Inny dodatek|Other allowance|Інша доплата'],minus:['Ubezpieczenie|Insurance|Страхування','Pakiet medyczny|Healthcare|Медичний пакет','Karta sportowa|Sport pass|Спорт','PPK','Inne|Other|Інше']};
@@ -60,11 +60,40 @@ function nav(fn){
  line.append(btn('‹',()=>jump(-1),'minusMonth30'),el('b','',monthLabel(M())),btn('›',()=>jump(1),'plusMonth30'));body.append(line)
 }
 const choose=(k,cb,sub='')=>bullet(k,name(k),()=>cb(),sub,'go30'+k);
+const workIcons63={
+ jobs:'M3 7h18v13H3z M9 7V4h6v3 M3 12h18 M12 11v3',
+ rules:'M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h4',
+ plan:'M3 6h18v15H3z M7 3v5 M17 3v5 M3 11h18 M7 16h3',
+ report:'M4 5h16v16H4z M8 3v4 M16 3v4 M8 11h8 M8 16l2 2 5-5',
+ list:'M4 7h16v13H4z M4 7V5l13-2v4 M20 12h-6v4h6',
+ history:'M3 5v5h5 M3 10a9 9 0 1 1 2 8 M12 7v5l4 2',
+ tax:'M4 7h16l-4-4 M20 17H4l4 4',
+ features:'M3 7h4m4 0h10 M3 17h10m4 0h4 M7 5h4v4H7z M13 15h4v4h-4z'
+};
 function home(){
- screen('config');group('Profil|Profile|Профіль');choose('jobs',jobs,work().name);
- const t=P.term(work(),selected);choose('rules',rules,modes[t?.mode||'hour']);choose('features',()=>{dlg.close();Desk40.edit('quick')});
- group('Miesiąc|Month|Місяць');choose('report',()=>report(home),monthLabel(M()));choose('list',()=>entries(home));
- if(on('plan'))choose('plan',()=>plan(home));if(on('history'))choose('history',history);if(on('tax'))choose('tax',()=>calculator(home))
+ screen('config');
+ let box;
+ function section(title){
+  group(title);box=el('div','workGroup63');body.append(box)
+ }
+ function row(k,fn,description){
+  const button=choose(k,fn,description),i=button.firstChild;
+  i.setAttribute('aria-hidden','true');
+  i.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+workIcons63[k]+'"/></svg>';
+  box.append(button)
+ }
+ section('Zatrudnienie|Employment|Зайнятість');
+ row('jobs',jobs,work().name);
+ const t=P.term(work(),selected);
+ row('rules',rules,modes[t?.mode||'hour']);
+ if(on('plan'))row('plan',()=>plan(home),T('Zaplanowane zmiany|Planned shifts|Заплановані зміни'));
+ section('Rozliczenia|Pay|Виплати');
+ row('report',()=>report(home),monthLabel(M())+' · '+T('sprawdź wypłatę|check your pay|перевірте виплату'));
+ row('list',()=>entries(home),T('Premie, zaliczki i potrącenia|Bonuses, advances and deductions|Премії, аванси й утримання'));
+ if(on('history'))row('history',history,T('Wypłaty z kolejnych miesięcy|Pay by month|Виплати за місяцями'));
+ if(on('tax'))row('tax',()=>calculator(home),T('Kalkulator wynagrodzenia|Pay calculator|Калькулятор зарплати'));
+ section('Ustawienia|Settings|Налаштування');
+ row('features',()=>{dlg.close();Desk40.edit('quick')},T('Wybierz opcje w menu Fajrant!|Choose quick menu items|Виберіть пункти швидкого меню'))
 }
 function features(){
  screen('features',home);const w=structuredClone(work());
