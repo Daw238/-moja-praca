@@ -133,9 +133,10 @@ const names={passport:'Passport',arcade:'Arcade',trophy:T('Odznaki|Badges|Наг
 for(const k of original)names[k]=$(k+'Btn').textContent.trim();
 const all=[...original,...Object.keys(icons)];
 const veil=E('div','veil60'),tray=E('div','tray60'),handle=B('',()=>expand(!opened),'handle60'),menu=E('div','menu60');
-handle.setAttribute('aria-label',T('Więcej skrótów|More shortcuts|Більше ярликів'));tray.append(handle,menu);bar.before(veil);bar.append(tray);
+handle.innerHTML='<svg aria-hidden="true" viewBox="0 0 84 16" width="84" height="16" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path opacity=".38" stroke-width="3" d="M3 9h22m34 0h22"/><path stroke-width="2.6" d="M34 11l8-6 8 6"/></svg>';tray.append(handle,menu);bar.before(veil);bar.append(tray);
 let opened=false;
-function expand(v){if(v){hideHint33();dismiss61('nav')}opened=v;veil.hidden=!v;menu.inert=!v;handle.setAttribute('aria-expanded',v);tray.style.removeProperty('transform');tray.classList.toggle('open60',v)}
+function expand(v){if(v)hideHint33();opened=v;
+ handle.setAttribute('aria-label',v?T('Zwiń skróty|Collapse shortcuts|Згорнути ярлики'):T('Przesuń w górę lub stuknij, aby rozwinąć skróty|Swipe up or tap for shortcuts|Проведіть угору або торкніться для відкриття ярликів'));veil.hidden=!v;menu.inert=!v;handle.setAttribute('aria-expanded',v);tray.style.removeProperty('transform');tray.classList.toggle('open60',v)}
 veil.onclick=()=>expand(false);expand(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened)expand(false)});
 function action(k){
@@ -301,9 +302,15 @@ function hints61(){
  const hint=B(T(label)+'   ×',()=>dismiss61(k),'tip61'+k);hint.className='learn61';
  parent.before(hint)
  };
- add('cal','↔ Przesuń, żeby zmienić miesiąc|↔ Swipe to change month|↔ Проведіть, щоб змінити місяць',$('grid'));
+ const calendar=$('calendarCard');
+ if(!$('swipe65')){
+ const guide=E('div','gesture65');guide.id='swipe65';
+ guide.setAttribute('role','img');
+ guide.setAttribute('aria-label',T('Przesuń w lewo lub w prawo, żeby zmienić miesiąc|Swipe left or right to change month|Проведіть ліворуч чи праворуч, щоб змінити місяць'));
+ guide.innerHTML='<svg aria-hidden="true" width="56" height="16" viewBox="0 0 56 16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 4 8l5 5M47 3l5 5-5 5"/><path opacity=".55" d="M5 8h46"/><rect x="21" y="5.5" width="14" height="5" rx="2.5" fill="currentColor" stroke="none"/></svg>';
+ calendar.prepend(guide)
+ }
  add('cards','Przytrzymaj kafelek i przesuń go na nowe miejsce lub do kosza.|Hold a card to move it or drag it to the bin.|Утримуйте картку та перетягніть її на нове місце або в кошик.',addCard);
- if(!get('tip61nav',false)&&!$('tip61nav')){const t=E('span','',T('↑ Rozwiń|↑ More|↑ Меню'));t.id='tip61nav';handle.append(t)}
 }
 function place62(){
  const byKey=new Map(),add=[];
