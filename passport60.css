@@ -337,3 +337,32 @@ dialog:is(#passport60,#collection621).sheet60{width:min(97vw,680px);max-height:9
 .passportCard621:not([data-frame=classic])::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,transparent 4%,#fff 13%,var(--glow622) 20%,transparent 36%) top left/100% 3px no-repeat,linear-gradient(90deg,transparent 64%,var(--glow622) 80%,#fff 87%,transparent 96%) bottom right/100% 3px no-repeat;opacity:.8}
 @media(prefers-reduced-motion:no-preference){body:is([data-power41="1"],[data-power41="2"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportCard621[data-motion622=on]:not([data-frame=classic])::before{animation:premiumEdge622 3.8s ease-in-out infinite alternate}}
 @keyframes premiumEdge622{from{opacity:.22}to{opacity:1}}
+
+/* Fajranto Challenges — same palette and reward styles as Passport. */
+#passport60 .passportActions621{grid-template-columns:repeat(2,minmax(0,1fr))}
+#passport60 .passportActions621 .b60{min-height:96px;padding:12px}
+#challenges623.sheet60{width:min(97vw,680px);max-height:94dvh;padding-inline:clamp(12px,3vw,24px)}
+.challengeOverview623{position:relative;text-align:center;padding:18px;border:2px solid var(--a);border-radius:23px;background:radial-gradient(ellipse at 70% 0%,color-mix(in srgb,var(--a) 25%,var(--panel)),var(--panel));box-shadow:0 4px 18px color-mix(in srgb,var(--a) 18%,transparent)}
+.challengeOverview623>span{display:block;color:var(--a);font-size:35px;text-shadow:0 0 15px var(--a)}
+.challengeOverview623 h2{margin:4px 0;font:800 clamp(29px,8vw,40px)/1.1 system-ui}
+.challengeOverview623 p{margin:5px 0}
+.challengeSection623{padding:0;margin:18px 0;border:none;background:transparent}
+.challengeSection623 h3,#challenges623>h3{margin:16px 0 5px}
+.challengeDates623{margin:0 0 10px}
+.challengeTile623{border:1px solid var(--line);border-radius:17px;padding:13px;margin:8px 0;background:linear-gradient(145deg,var(--soft60),var(--panel))}
+.challengeTile623[data-done=true]{border-color:var(--a);background:linear-gradient(145deg,color-mix(in srgb,var(--a) 15%,var(--panel)),var(--panel))}
+.challengeTop623{display:flex;align-items:center;gap:8px}
+.challengeIcon623{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--a);background:var(--soft60);border:1px solid var(--line);font-size:20px}
+.challengeTop623 b{flex:1;min-width:0;overflow-wrap:anywhere}
+.challengeReward623{white-space:nowrap;color:var(--ink);font-size:13px}
+.challengeTile623 p{margin:8px 0 5px}
+.challengeTile623 progress{display:block;width:100%;height:9px;accent-color:var(--a);margin:7px 0}
+.challengeTile623 small{display:block;font-size:.82em}
+.challengePrizeGrid623{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.challengePrize623{display:grid;gap:5px;align-content:start;padding:7px;border-radius:14px;border:1px solid var(--line);background:var(--soft60);min-width:0;overflow-wrap:anywhere}
+.challengePrize623 b,.challengePrize623 small{font-size:11px}
+.passportCard621[data-frame=champion],.cosSample622:is([data-kind=frame],[data-kind=avatarFrame])[data-value=champion]{--metal622:linear-gradient(135deg,#783817,#ffd39a 19%,#ff7b32 35%,#fff5df 50%,#b14b1a 72%,#ffd980);--glow622:#ff9f4d}
+.passportAvatar621[data-frame=champion]{--frame621:#ffb160}
+.passportCard621[data-skin=victory]{--pc-panel:#12162c;--pc-ink:#fff8e9;--pc-a:#f9e3a8;--pc-soft:#30253c;--pc-line:#ea9e62;--foil622:#ffba6577}
+.passportCard621[data-skin=victory] .passportFoil622{background:radial-gradient(ellipse at 95% 0%,#ffbf7288,transparent 52%),linear-gradient(132deg,transparent 17%,#f8845c44 33%,#ffe8a755 42%,#9b69f066 60%,#61e4f055 73%,transparent 86%)}
+.cosSample622[data-kind=skin][data-value=victory]{background:linear-gradient(135deg,#17132e,#ee704b,#ffe5a0,#a16cef,#69d8ed,#1c2546)}
