@@ -180,7 +180,7 @@ function toggle(on){
 function openTime(r){
  hh.value=r?.only50?Math.floor(r.b/60):'';mm.value=r?.only50?r.b%60:0;
  note.textContent=cfg()?.on?t('Tutaj wpisz tylko dodatkowe napiwki spoza kafelka dostaw.|Only enter tips not logged on the delivery card.|Тут лише чайові, не записані в доставках.'):'';
- toggle(r?!!r.only50:!!cfg()?.on)
+ toggle(r?!!r.only50:(window.Hub60?.method()??!!cfg()?.on))
 }
 function durationRow(r){
  if(!simple)return;

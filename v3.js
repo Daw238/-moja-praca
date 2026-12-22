@@ -163,6 +163,7 @@ function switch3(k){
  }
  if(k==='goals')drawGoals();
  if(k==='math')calculator();
+ window.Hub60?.drawNav();
  window.scrollTo(0,0)
 }
 for(const k of ['calendar','stats','goals','math'])$(k+'Btn').onclick=()=>switch3(k);
@@ -176,7 +177,7 @@ function dashboard(mins,pay,tips){
  const u=ui3(),key=period3(),goal=state.look.goals?.[key],num=Object.keys(days).length;
  $('eye').setAttribute('aria-label',masked?loc312("Pokaż kwoty","Show amounts","Показати суми"):loc312("Ukryj kwoty","Hide amounts","Приховати суми"));$('slash').style.display=masked?'':'none';
  for(const k of ['stats','goals','math'])$(k+'Btn').hidden=!active3(k);
- if(page3!=='calendar'&&!active3(page3))switch3('calendar');
+ if(page3!=='calendar'&&!active3(page3)&&!window.Hub60?.navHas(page3))switch3('calendar');
  if(page3==='goals')drawGoals();
  if(page3==='math'){if(masked)$('math3').querySelector('input').value=35;recalc3()}
  const hero=$('hero');hero.querySelector('small').hidden=$('total').hidden=!active3('pay');

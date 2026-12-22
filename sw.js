@@ -1,11 +1,12 @@
-const root=self.registration.scope,cache=root+'v0.5.1-beta';
-const core41=['mood51.js','mood51.css','delivery50.js','delivery50.css','./','index.html','intro13.js','setup20.js','setup20.css','desk40.js','desk40.css','work.css','payroll.js','work.js','home21.css','reminders19.js','reminders19.css','driver.js','driver.css','fun14.js','fun14.css','v3.js','v3.css','languages.js','fx32.js','gallery31.js','spider31.svg','energy41.js','energy41.css','studio33.js','beta.js','beta.css','art01.js','studio33.css','fx32.css','app.js','extras.js','config.js','cloud.js','sdk.js','style.css','layout.css','stats.js','privacy.js','verify31.js','lock31.js','push31.js','releases.js','news.js','manifest.webmanifest','fajranto-180.png','fajranto-192.png','fajranto-512.png','sheet1.webp','sheet2.webp','black.webp','kitty.webp','scene10.webp','scene11.webp','scene12.webp','scene13.webp','scene14.webp','scene15.webp','scene16.webp','scene17.webp'];
+const root=self.registration.scope,cache=root+'v0.6.0-beta';
+const core41=['passport60.js','passport60.css','mood51.js','mood51.css','delivery50.js','delivery50.css','./','index.html','intro13.js','setup20.js','setup20.css','desk40.js','desk40.css','work.css','payroll.js','work.js','home21.css','reminders19.js','reminders19.css','driver.js','driver.css','fun14.js','fun14.css','v3.js','v3.css','languages.js','fx32.js','gallery31.js','spider31.svg','energy41.js','energy41.css','studio33.js','beta.js','beta.css','art01.js','studio33.css','fx32.css','app.js','extras.js','config.js','cloud.js','sdk.js','style.css','layout.css','stats.js','privacy.js','verify31.js','lock31.js','push31.js','releases.js','news.js','manifest.webmanifest','fajranto-180.png','fajranto-192.png','fajranto-512.png','sheet1.webp','sheet2.webp','black.webp','kitty.webp','scene10.webp','scene11.webp','scene12.webp','scene13.webp','scene14.webp','scene15.webp','scene16.webp','scene17.webp'];
 const gallery41=Array.from({length:36},(_,j)=>'g'+(76+j)+'.webp');
 self.addEventListener('install',e=>e.waitUntil((async()=>{
- const c=await caches.open(cache),keys=await caches.keys(),previous=keys.includes(root+'v0.5.0-beta')?root+'v0.5.0-beta':keys.includes(root+'v0.4.3-beta')?root+'v0.4.3-beta':keys.includes(root+'v0.4.2-beta')?root+'v0.4.2-beta':keys.includes(root+'v0.4.1-beta')?root+'v0.4.1-beta':root+'v0.4.0-beta';
+ const c=await caches.open(cache),keys=await caches.keys(),previous=keys.includes(root+'v0.5.2-beta')?root+'v0.5.2-beta':keys.includes(root+'v0.5.1-beta')?root+'v0.5.1-beta':keys.includes(root+'v0.5.0-beta')?root+'v0.5.0-beta':keys.includes(root+'v0.4.3-beta')?root+'v0.4.3-beta':keys.includes(root+'v0.4.2-beta')?root+'v0.4.2-beta':keys.includes(root+'v0.4.1-beta')?root+'v0.4.1-beta':root+'v0.4.0-beta';
  const old=keys.includes(previous)?await caches.open(previous):null;
  const dynamic=core41.filter(x=>!x.endsWith('.webp'));
  await c.addAll(dynamic.map(url=>new Request(url,{cache:'reload'})));
+ const info=await (await c.match('releases.js')).text();if(info.match(/version:'([^']+)'/)?.[1]!==release52)throw Error('Release mismatch');
  await Promise.all([...core41.filter(x=>x.endsWith('.webp')),...gallery41].map(async url=>{
  const saved=old&&await old.match(url);
  if(saved)await c.put(url,saved);
@@ -61,5 +62,23 @@ self.addEventListener('notificationclick',e=>{
  }
  if(win)return win.focus();
  return self.clients.openWindow(root)
+ })())
+});
+
+const release52=cache.slice(root.length+1).replace('-beta',' Beta');
+self.addEventListener('message',e=>{
+ if(e.data==='version52'&&e.ports[0])e.ports[0].postMessage(release52)
+});
+self.addEventListener('message',e=>{
+ if(e.data?.repair60!==release52||!e.ports[0])return;
+ e.waitUntil((async()=>{
+ try{
+ const get=u=>new Request(new URL(u,root),{cache:'reload'});
+ const info=await fetch(get('releases.js'));
+ if((await info.text()).match(/version:'([^']+)'/)?.[1]!==release52)throw Error();
+ const c=await caches.open(cache);await c.addAll(core41.map(get));
+ await Promise.all(gallery41.map(x=>c.delete(x)));
+ e.ports[0].postMessage(true)
+ }catch{e.ports[0].postMessage(false)}
  })())
 });

@@ -77,6 +77,8 @@ function features(){
  action('Zapisz|Save|Зберегти',()=>persist(w))
 }
 function quick(){
+ dlg.classList.remove('quick60');void dlg.offsetHeight;dlg.classList.add('quick60');
+ dlg.addEventListener('close',()=>dlg.classList.remove('quick60'),{once:true});
  screen('shift');h.textContent=$('add').textContent.trim().replace(/^[+]/,'')||'Fajrant!';
  body.append(el('h3','',work().name+' · '+selected));
  const close=fn=>()=>{dlg.close();fn()};
