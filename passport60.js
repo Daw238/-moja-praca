@@ -114,14 +114,18 @@ function passport(){
  let firstAll=start;for(const o of state.look.work30?.others||[])for(const r of o.rows)if(!firstAll||r.day<firstAll)firstAll=r.day;
  line(d,T('Pierwszy dzień w ewidencji|Earliest recorded workday|Перший день в обліку'),fmt(firstAll));
  line(d,T('System osiągnięć od|Achievements tracked since|Досягнення з'),fmt(state.look.beta01?.start));
- line(d,T('Dni aktywności (XP)|Active days (XP)|Дні активності (XP)'),p.visits);line(d,T('Odznaki|Badges|Нагороди'),p.count+' / '+p.total);line(d,T('Odblokowane motywy|Unlocked themes|Відкриті теми'),z.n+' / '+p.all);
+ line(d,T('Dni aktywności (XP)|Active days (XP)|Дні активності (XP)'),p.visits);
+ const daily=B01.daily619();
+ line(d,T('Seria aktywności|Activity streak|Серія активності'),daily.current);
+ line(d,T('Najdłuższa seria|Longest streak|Найдовша серія'),daily.best);
+ d.append(B(T('Codzienne nagrody|Daily rewards|Щоденні нагороди'),()=>{d.close();B01.showDaily619(true)}));line(d,T('Odznaki|Badges|Нагороди'),p.count+' / '+p.total);line(d,T('Odblokowane motywy|Unlocked themes|Відкриті теми'),z.n+' / '+p.all);
  if(z.last)line(d,T('Ostatnia odznaka|Latest badge|Остання нагорода'),z.last);
  if(z.next)line(d,z.next,z.pct+'%');
  if(z.gift)line(d,T('Następny motyw|Next theme|Наступна тема'),z.gift+' · '+z.percent+'%');d.append(E('h3','',T('Aktywne miejsce pracy|Current job|Поточна робота')));
  line(d,T('Pierwszy wpis|First entry|Перший запис'),fmt(start));line(d,T('Zmiany|Shifts|Зміни'),rows.length);line(d,T('Czas pracy|Hours worked|Час роботи'),duration(n));line(d,T('Najdłuższa zmiana|Longest shift|Найдовша зміна'),duration(record));
  const xp=E('details','xp618');xp.append(E('summary','',T('Historia XP|XP history|Історія XP')));
- xp.append(E('p','',T('Odznaka: 100 XP · pierwsza aktywność dnia: 10 XP · pierwszy zapis nowej zmiany tego dnia: 15 XP · pierwszy nowy wpis z napiwkiem: 5 XP.|Badge: 100 XP · first daily activity: 10 XP · first new shift logged that day: 15 XP · first new entry with a tip: 5 XP.|Відзнака: 100 XP · перша активність дня: 10 XP · перша нова зміна дня: 15 XP · перший новий запис з чайовими: 5 XP.')));
- xp.append(E('small','',T('Ostatnie 30 dni z nagrodami. Punkty za aktywność liczymy od tej aktualizacji.|Last 30 rewarded dates. Activity XP starts with this update.|Останні 30 дат з нагородами. XP за активність з цього оновлення.')));
+ xp.append(E('p','',T('Odznaka: 100 XP · pierwsza aktywność dnia: 10 XP · pierwszy zapis nowej zmiany tego dnia: 15 XP · pierwszy nowy wpis z napiwkiem: 5 XP · każde 7 dni serii: 100 XP.|Badge: 100 XP · first daily activity: 10 XP · first new shift logged that day: 15 XP · first new entry with a tip: 5 XP · every 7 consecutive days: 100 XP.|Відзнака: 100 XP · перша активність дня: 10 XP · перша нова зміна дня: 15 XP · перший новий запис з чайовими: 5 XP · кожні 7 днів поспіль: 100 XP.')));
+ xp.append(E('small','',T('Ostatnie 30 dni z nagrodami. Punkty za aktywność liczymy od 0.6.18 Beta.|Last 30 rewarded dates. Activity XP starts with 0.6.18 Beta.|Останні 30 дат з нагородами. XP за активність з 0.6.18 Beta.')));
  xp.ontoggle=()=>{if(!xp.open||xp.dataset.loaded)return;xp.dataset.loaded='1';
  for(const {day,items} of B01.history618()){
   xp.append(E('h4','',fmt(day)));for(const item of items)line(xp,item.label,'+'+item.xp+' XP')

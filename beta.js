@@ -6,7 +6,7 @@ const num=n=>n.toLocaleString(appLang312,{maximumFractionDigits:2}),read=()=>sta
 const prefs=T('Osiągnięcia','Achievements','Досягнення'),all=T('Wszystkie','All','Усі'),lockedName=T('Do odblokowania','To unlock','Розблокування'),left=T('Do zaplanowania','Unallocated','Залишилось'),used=T('Wykorzystane','Used','Використано'),planned=T('Planowane','Planned','Заплановано'),dayWord=T('dni','days','дн.');
 const cats=[
  ['Klasyki Fajranto|Fajranto Classics|Класика Fajranto',[18,19,20,21,26,...Array.from({length:13},(_,i)=>50+i)]],
- ['Motoryzacja|Cars|Авто',[2,5,14,17,29,39,42]],['Miasta|Cities|Міста',[3,5,29,36,38,42]],['Sport|Sports|Спорт',[39,40,41]],['Popkultura|Pop culture|Попкультура',[1,3,4,43,44,45,46]],['Natura|Nature|Природа',[6,7,10,11,12,13,15,22,24,25,27,31,32,33,34,35,37]],['Kosmos|Space|Космос',[8,16,28]],['Sezonowe|Seasonal|Сезонні',[23,30,47,48,49]],['Exclusive|Exclusive|Exclusive',rewards01.map((_,i)=>63+i)]];
+ ['Motoryzacja|Cars|Авто',[2,5,14,17,29,39,42]],['Miasta|Cities|Міста',[3,5,29,36,38,42]],['Sport|Sports|Спорт',[39,40,41]],['Popkultura|Pop culture|Попкультура',[1,3,4,43,44,45,46]],['Natura|Nature|Природа',[6,7,10,11,12,13,15,22,24,25,27,31,32,33,34,35,37]],['Kosmos|Space|Космос',[8,16,28]],['Sezonowe|Seasonal|Сезонні',[23,30,47,48,49]],['Exclusive|Exclusive|Exclusive',[...rewards01.map((_,i)=>63+i),113]]];
 const match=(n,i)=>cats[i][1].includes(n);
 const paper21=$('paper');
 for(const [title,group] of [[T('Galeria','Gallery','Галерея'),-1],['Fajranto',0],[T('Nagrody','Rewards','Нагороди'),8]]){
@@ -23,7 +23,8 @@ const labels=T(
 'Pierwszy krok|Rozgrzewka|Setka|Pół tysiąca|Tysięcznik|Diamentowy staż|Legenda Fajranto|Nieskończoność|Pierwsze 50 zł|Pięćsetka|Pierwsze 5 tysięcy|Dobry kierunek|Złota skarbonka|Duży krok|Imperium|Pół miliona|Miły gest|Drobne się zbierają|Ulubieniec klientów|Złote dłonie|Hojny klient|Mistrz napiwków|Witaj w Fajranto|Nowy miesiąc|Pierwszy kwartał|Pół roku razem|Pierwsze urodziny|Weteran|Stara gwardia|Stylista|Kameleon|Kolekcjoner|Po swojemu|Podróżnik|Planista|Cel osiągnięty|Czas na odpoczynek|Bezpieczna przystań|Podsumowanie|Nocna sowa|Szczęśliwa siódemka|Idealna godzina|Powrót do przeszłości|Odkrywca|Sylwestrowy fajrant|Tajemniczy gość',
 'First step|Warm-up|A hundred|Half a thousand|A thousand|Diamond tenure|Fajranto legend|Infinity|First 50|Five hundred|First five thousand|On track|Golden savings|Big step|Empire|Half a million|Kind gesture|It adds up|Customer favorite|Golden hands|Generous customer|Tip master|Welcome to Fajranto|New month|First quarter|Half a year|First birthday|Veteran|Old guard|Stylist|Chameleon|Collector|My way|Traveler|Planner|Goal achieved|Time off|Safe harbor|Recap|Night owl|Lucky seven|Perfect hour|Back in time|Explorer|New Year’s Eve|Mystery guest',
 'Перший крок|Розминка|Сотня|Пів тисячі|Тисяча|Діамантовий стаж|Легенда Fajranto|Нескінченність|Перші 50|П’ятсот|Перші 5 тисяч|Гарний напрямок|Золота скарбничка|Великий крок|Імперія|Пів мільйона|Приємний жест|Дрібниці накопичуються|Улюбленець клієнтів|Золоті руки|Щедрий клієнт|Майстер чайових|Вітаємо у Fajranto|Новий місяць|Перший квартал|Пів року разом|Перший день народження|Ветеран|Стара гвардія|Стиліст|Хамелеон|Колекціонер|По-своєму|Мандрівник|Планувальник|Мету досягнуто|Час відпочинку|Безпечна гавань|Підсумок|Нічна сова|Щаслива сімка|Ідеальна година|Назад у минуле|Дослідник|Новорічна зміна|Таємничий гість').split('|');
-const bonus=[2,3,4,5,6,7,10,13,36,26,30,-5,-30];
+const bonus=[2,3,4,5,6,7,10,13,36,26,30,-5,-30,-7];
+const dailyTheme619=113,dailyReward619=bonus.length-1,rewardName619=j=>j===dailyReward619?'Golden Night':rewards01[j];
 function finished02(r,now=new Date()){
  const end=new Date(r.day+'T00:00:00');
  end.setMinutes(r.b+(r.b<r.a?1440:0));
@@ -92,9 +93,25 @@ function mergeProgress618(local,remote){
  if(local.xp618||remote.xp618)result.xp618=mergeXP618(local.xp618,remote.xp618);
  return result
 }
+// The weekly reward is derived from unique calendar dates, never stored as a mutable balance.
+const cacheDaily619=new WeakMap();
+function streak619(visits=[]){
+ let found=cacheDaily619.get(visits);if(found)return found;
+ let run=0,best=0,last='',milestones=[];
+ for(const d of [...new Set(visits)].sort()){
+  run=last&&Date.parse(d+'T00:00Z')-Date.parse(last+'T00:00Z')===86400000?run+1:1;
+  best=Math.max(best,run);if(run%7===0)milestones.push(d);last=d;
+ }
+ found={run,best,last,milestones};cacheDaily619.set(visits,found);return found
+}
+function daily619(z,now=today()){
+ const s=streak619(z.xp618?.visits||[]),gap=s.last?(Date.parse(now+'T00:00Z')-Date.parse(s.last+'T00:00Z'))/86400000:Infinity;
+ const current=gap===0||gap===1?s.run:0;
+ return {...s,current,cycle:current?(current-1)%7+1:0,claimed:gap===0,weeklyToday:s.milestones.includes(now),unlocked:s.best>=7}
+}
 function progress618(z){
  const x=z.xp618, badges=Object.keys(z.won||{}).length*100;
- const xp=badges+xpKeys618.reduce((sum,k)=>sum+(x?.[k]?.length||0)*xpKinds618[k],0);
+ const xp=badges+xpKeys618.reduce((sum,k)=>sum+(x?.[k]?.length||0)*xpKinds618[k],0)+streak619(x?.visits||[]).milestones.length*100;
  // Preserve every legacy level exactly at the legacy XP balance.
  const level=Math.min(100,xp<4500?1+Math.floor(xp*49/4500):50+Math.floor((xp-4500)/250));
  const threshold=l=>l<=50?Math.ceil((l-1)*4500/49):4500+(l-50)*250;
@@ -102,7 +119,7 @@ function progress618(z){
  return {xp,level,floor,next,into:xp-floor,span:next-floor,badges,visits:x?.visits?.length||0}
 }
 function valid(z){
- return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&validXP618(z.xp618)&&Array.isArray(z.ids)&&z.ids.length<=113&&z.ids.every(i=>integer(i,112))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,45)&&validDate(d)))
+ return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&validXP618(z.xp618)&&Array.isArray(z.ids)&&z.ids.length<=114&&z.ids.every(i=>integer(i,113))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,45)&&validDate(d)))
 }
 function collect(s,prev={},visit=false,entry=false,tip=false){
  const b=s.look.beta01||{},id=idOf(s.look),now=today();
@@ -132,7 +149,7 @@ function canVisit618(){
 function check(){
  if(busy||!canVisit618())return;
  const result=collect(state,{},true);
- if(JSON.stringify(result.z)!==JSON.stringify(read()))save({})
+ if(JSON.stringify(result.z)!==JSON.stringify(read()))save({});else announce()
 }
 function event(k){
  if(!started01||!synced||read().events?.includes(k)||conflictRow)return;
@@ -142,9 +159,9 @@ function event(k){
 const count=(z=read())=>Object.keys(z.won||{}).length;
 function condition(j){
  const won=read().won||{},b=bonus[j];
- return b>=0?!!won[b]:b===-5?Object.keys(won).filter(i=>+i>=39).length>=5:count()>=30
+ return b===-7?daily619(read()).unlocked:b>=0?!!won[b]:b===-5?Object.keys(won).filter(i=>+i>=39).length>=5:count()>=30
 }
-const locked=i=>i>=63&&i<=75&&!condition(i-63);
+const locked=i=>i===dailyTheme619?!condition(dailyReward619):i>=63&&i<=75&&!condition(i-63);
 const localKey=k=>localName+accountSuffix()+':beta:'+k;
 function get(k){try{return localStorage.getItem(localKey(k))}catch{return null}}
 function put(k,v){try{if(localStorage.getItem(localKey(k))!==String(v))localStorage.setItem(localKey(k),v)}catch{}}
@@ -152,7 +169,41 @@ function dialog(id,title){
  const d=node('dialog','d01');d.id=id;
  const h=node('div','row');h.append(node('b','',title),btn('×',()=>d.close()));h.lastChild.setAttribute('aria-label',T('Zamknij','Close','Закрити'));d.append(h);document.body.append(d);return d
 }
-const album=dialog('album01','🏆 '+prefs),toast=dialog('prize01',prefs);
+const album=dialog('album01','🏆 '+prefs),toast=dialog('prize01',prefs),dailyDialog619=dialog('daily619',T('Codzienna nagroda','Daily reward','Щоденна нагорода'));
+dailyDialog619.setAttribute('aria-label',T('Codzienna nagroda','Daily reward','Щоденна нагорода'));
+let noticed619='';
+function dailyEnabled619(){return get('daily619')!=='no'}
+function blocked619(){return !started01||window.Setup20?.starting||busy||stopped||exiting||conflictRow||document.hidden||document.querySelector('dialog[open]')||document.body.classList.contains('guarded')||!$('thanks').hidden}
+function showDaily619(manual=false){
+ if(manual?document.hidden||document.querySelector('dialog[open]')||document.body.classList.contains('guarded'):blocked619())return false;
+ const now=today(),s=daily619(read(),now),key=accountSuffix()+'|'+now;
+ if(!manual&&(!dailyEnabled619()||!s.claimed||noticed619===key||get('dailySeen619')===now))return false;
+ dailyDialog619.replaceChildren(dailyDialog619.firstChild);
+ const hero=node('div','dailyHero619'),icon=node('div','dailyMedal619',s.weeklyToday?'🏆':'✦');
+ icon.setAttribute('aria-hidden','true');
+ const status=s.claimed?T('Dzisiejsza nagroda zapisana','Today’s reward saved','Сьогоднішню нагороду збережено'):T('Nagroda czeka na zapis aktywności','Reward awaits activity save','Нагорода очікує запису активності');
+ hero.append(icon,node('h2','',s.claimed?T('Dobrze Cię widzieć!','Good to see you!','Раді бачити тебе!'):T('Twoja seria','Your streak','Твоя серія')),node('strong','dailyXP619',s.claimed?'+'+(s.weeklyToday?110:10)+' XP':'10 XP'),node('p','',status),node('p','',T('Dni z rzędu: ','Consecutive days: ','Днів поспіль: ')+s.current+' · '+T('Rekord: ','Best: ','Рекорд: ')+s.best));
+ const grid=node('div','dailyGrid619');
+ for(let i=1;i<=7;i++){const tile=node('div','dailyTile619'+(i<=s.cycle?' done619':''));tile.append(node('small','',String(i)),node('b','',i<=s.cycle?'✓':i===7?'🎁':'·'),node('small','',i===7?'+110':'+10'));grid.append(tile)}
+ const note=node('div','dailyGift619');
+ note.append(node('b','','Golden Night'),node('p','',s.unlocked?T('Motyw odblokowany na stałe.','Theme permanently unlocked.','Тему відкрито назавжди.'):T('Pierwsze 7 dni z rzędu odblokuje ten motyw.','First 7 consecutive days unlock this theme.','Перші 7 днів поспіль відкриють цю тему.')));
+ const art=node('div','dailyArt619');art.innerHTML=scene(dailyTheme619-26,'thumb');note.prepend(art);
+ if(s.unlocked)note.append(btn(T('Zobacz motyw','Preview theme','Переглянути тему'),()=>{
+  dailyDialog619.close();if(!$('prefs').open)$('options').click();$('studioBtn').click();
+  filter33=2;category.value='-1';search.value='';drawGallery33();select33(dailyTheme619);preview33()
+ }));
+
+ dailyDialog619.append(hero,grid,note,node('p','dailyNote619',T('Każdy dzień: 10 XP. Co 7 dni nieprzerwanej serii: dodatkowe 100 XP. Dni bez pracy też się liczą.','Every day: 10 XP. Every 7 consecutive days: an extra 100 XP. Days off count too.','Щодня: 10 XP. Кожні 7 днів поспіль: ще 100 XP. Вихідні теж враховуються.')));
+ const close=btn(T('Kontynuuj','Continue','Продовжити'),()=>dailyDialog619.close());close.className='primary';dailyDialog619.append(close);
+ const power=document.body.dataset.power41;
+ if(!manual&&s.claimed&&!reduced.matches&&power!=='0'&&power!=='eco'&&$('motion').value!=='0'){
+  hero.classList.add('celebrate619');
+  if(s.weeklyToday)for(let i=0;i<12;i++){const conf=node('i','conf01');conf.setAttribute('aria-hidden','true');conf.style.cssText='left:'+i*8+'%;animation-delay:'+i%4*.1+'s;background:var(--a)';hero.append(conf)}
+ }
+ dailyDialog619.showModal();
+ if(s.claimed){noticed619=key;put('dailySeen619',now)}
+ return true
+}
 const body=node('div');album.append(body);
 function systemAlert(){
  if(get('alerts')!=='yes'||globalThis.Notification?.permission!=='granted'||!navigator.serviceWorker)return;
@@ -160,14 +211,15 @@ function systemAlert(){
 }
 function notify(ids,mode){
  if(window.Setup20?.starting)ids=ids.filter(i=>i!==22);
- if(mode==='remote'){synced=false;return;}
+ if(mode==='remote'){synced=false;if(dailyEnabled619()&&get('dailySeen619')!==today()){clearTimeout(timer);timer=setTimeout(announce,550)}return;}
  if(album.open)draw();
- if(!ids.length||get('alerts')==='no')return;
- queue.push(...ids);put('unread','1');badge();systemAlert();clearTimeout(timer);timer=setTimeout(announce,550)
+ if(ids.length&&get('alerts')!=='no'){queue.push(...ids);put('unread','1');badge();systemAlert()}
+ if(queue.length||dailyEnabled619()&&get('dailySeen619')!==today()){clearTimeout(timer);timer=setTimeout(announce,550)}
 }
 function announce(){
+ if(blocked619())return;
+ if(showDaily619())return;
  if(!queue.length||get('alerts')==='no')return;
- if(document.hidden||document.querySelector('dialog[open]')||document.body.classList.contains('guarded')||!$('thanks').hidden)return;
  const ids=queue.splice(0);toast.replaceChildren(toast.firstChild);
  const names=ids.map(i=>masked&&(i>=8&&i<=21||i===40)?'★':labels[i]);
  toast.append(node('div','medal01','🏆'),node('h2','',ids.length===1?names[0]:T('Zdobyte odznaki','Badges earned','Здобуті відзнаки')+' · '+ids.length));
@@ -224,6 +276,7 @@ function controls(){
  const lab=node('label','check01'),box=node('input');box.type='checkbox';box.checked=on;box.id='opt01'+k;box.onchange=()=>{change(box.checked);badge()};lab.append(box,node('span','',title));container.append(lab)
  }
  toggle(flags,'alerts',T('Powiadomienia o osiągnięciach','Achievement alerts','Сповіщення про досягнення'),get('alerts')!=='no',v=>{if(v)requestAlerts();else{queue=[];put('alerts','no')}});
+ toggle(flags,'daily619',T('Okno codziennej nagrody','Daily reward window','Вікно щоденної нагороди'),dailyEnabled619(),v=>{put('daily619',v?'yes':'no')});
  if(get('alerts')==='yes'&&globalThis.Notification?.permission!=='granted')flags.append(node('p','',info.textContent));
  if(get('alerts')!=='yes'||globalThis.Notification?.permission!=='granted')flags.append(btn(T('Zezwól na telefonie','Allow on device','Дозволити на пристрої'),()=>{requestAlerts();controls()}));
  toggle(levelFlags617,'level',T('Pokaż poziom','Show level','Показувати рівень'),get('level')==='1',v=>{put('level',v?'1':'0');if(album.open)draw()})
@@ -243,7 +296,7 @@ function draw(){
  const rank=T('Nowicjusz|Praktykant|Specjalista|Ekspert|Mistrz|Weteran|Legenda','Rookie|Apprentice|Specialist|Expert|Master|Veteran|Legend','Новачок|Стажер|Спеціаліст|Експерт|Майстер|Ветеран|Легенда').split('|')[[1,5,10,20,30,40,50].filter(k=>level>=k).length-1];
  body.replaceChildren();
  const summary=node('div','summary01'),bar=node('progress');bar.max=45;bar.value=n;
- summary.append(node('h2','',n+' / 45 · '+Math.floor(n/45*100)+'%'),bar,node('div','','🎁 '+bonus.filter((_,j)=>condition(j)).length+' / 13 · '+T('Nagrody','Rewards','Нагороди')+''));
+ summary.append(node('h2','',n+' / 45 · '+Math.floor(n/45*100)+'%'),bar,node('div','','🎁 '+bonus.filter((_,j)=>condition(j)).length+' / '+bonus.length+' · '+T('Nagrody','Rewards','Нагороди')+''));
  if(get('level')==='1')summary.append(node('p','',rank+' · '+level+'/100 · '+progress618(z).xp+' XP'));
  body.append(summary);
  const rules=node('details','rules02');
@@ -290,10 +343,11 @@ function order(src){
 }
 function lockedId(i){const v=$('paper').value;return locked(i)?i:/^\d+$/.test(v)&&locked(+v+26)?+v+26:0}
 function lockInfo(i){
- const id=lockedId(i),j=id-63,b=bonus[j];$('done32').disabled=!!id;locknote.hidden=!id;
+ const id=lockedId(i),j=id===dailyTheme619?dailyReward619:id-63,b=bonus[j];$('done32').disabled=!!id;locknote.hidden=!id;
  if(!id)return;
  let rule;
- if(b<0)rule=b===-5?T('5 ukrytych odznak','5 hidden badges','5 прихованих відзнак'):T('30 odznak','30 badges','30 відзнак');
+ if(b===-7)rule=T('7 dni aktywności z rzędu','7 consecutive active days','7 днів активності поспіль')+' · '+Math.min(7,daily619(read()).best)+' / 7';
+ else if(b<0)rule=b===-5?T('5 ukrytych odznak','5 hidden badges','5 прихованих відзнак'):T('30 odznak','30 badges','30 відзнак');
  else{const r=tally(state,read())[b];rule=masked&&r.u==='PLN'?'••••':labels[b]+' · '+r.h+(r.g>1?' '+num(r.v)+' / '+num(r.g)+' '+r.u:'')}
  locknote.textContent='🔒 '+titles33[id]+' · '+rule
 }
@@ -319,16 +373,17 @@ function progress40(){
  const last=Object.keys(won).map(Number).filter(i=>i!==38).sort((a,b)=>won[b].localeCompare(won[a])||b-a)[0];
  const next=rows.map(({v,g},i)=>({i,r:Math.min(1,v/g)||0})).filter(x=>x.i<38&&!won[x.i]).sort((a,b)=>b.r-a.r)[0];
  const n=bonus.filter((_,i)=>condition(i)).length;
- const near=bonus.map((b,j)=>({j,b,r:b>=0?rows[b].v/rows[b].g:b===-5?Object.keys(won).filter(k=>+k>=39).length/5:count()/30})).filter(o=>!condition(o.j)).sort((a,b)=>b.r-a.r)[0];
- return {last:last==null?'':labels[last],date:won[last],next:next?labels[next.i]:'',pct:Math.floor((next?.r??1)*100),n,gift:near?rewards01[near.j]:'',percent:Math.min(100,Math.floor((near?.r??1)*100))}
+ const near=bonus.map((b,j)=>({j,b,r:b===-7?daily619(z).best/7:b>=0?rows[b].v/rows[b].g:b===-5?Object.keys(won).filter(k=>+k>=39).length/5:count()/30})).filter(o=>!condition(o.j)).sort((a,b)=>b.r-a.r)[0];
+ return {last:last==null?'':labels[last],date:won[last],next:next?labels[next.i]:'',pct:Math.floor((next?.r??1)*100),n,gift:near?rewardName619(near.j):'',percent:Math.min(100,Math.floor((near?.r??1)*100))}
 }
 function history618(){
  const z=read(),days=new Map();
  function add(d,label,xp){const a=days.get(d)||[];a.push({label,xp});days.set(d,a)}
  const names={visits:T('Aktywność dzienna','Daily activity','Щоденна активність'),entries:T('Dodanie zmiany','Shift logged','Додано зміну'),tips:T('Zapis napiwków','Tip logged','Записано чайові')};
  for(const k of xpKeys618)for(const d of z.xp618?.[k]||[])add(d,names[k],xpKinds618[k]);
+ for(const d of streak619(z.xp618?.visits||[]).milestones)add(d,T('Seria 7 dni','7-day streak','Серія 7 днів'),100);
  for(const [i,d] of Object.entries(z.won||{}))add(d,masked&&(+i>=8&&+i<=21||+i===40)?prefs:labels[i]||prefs,100);
  return [...days.keys()].sort().reverse().slice(0,30).map(day=>({day,items:days.get(day)}))
 }
-return {passport:()=>({count:count(),won:read().won||{},total:labels.length-1,all:bonus.length,...progress618(read())}),history618,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
+return {passport:()=>({count:count(),won:read().won||{},total:labels.length-1,all:bonus.length,...progress618(read())}),history618,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
 })();
