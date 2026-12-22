@@ -33,6 +33,7 @@ window.Energy41=(()=>{
  const speed=slow?.35:mode==='eco'?.65:1;
  if(a.playbackRate!==speed)a.updatePlaybackRate(speed)
  }
+ window.Performance69?.visibilityChanged?.();
  }
  function refresh(){
  if(m.value==='1'&&eco)m.value='eco';
@@ -60,7 +61,7 @@ window.Energy41=(()=>{
  const el=r.target;el.style.backgroundImage='url('+el.dataset.src41+')';lazy.unobserve(el)
  }},{rootMargin:'160px'});
  refresh();wake(true);
- return {refresh,queue,wake:()=>wake(true),commit(){try{const value=m.value==='eco'?'1':'0';if(localStorage.getItem(key)!==value)localStorage.setItem(key,value)}catch{}},
+ return {refresh,queue,active:()=>!idle&&!document.hidden&&!reduced.matches&&body.dataset.power41!=='0'&&[...shown].some(el=>el.isConnected&&!el.classList.contains('pause41')),wake:()=>wake(true),commit(){try{const value=m.value==='eco'?'1':'0';if(localStorage.getItem(key)!==value)localStorage.setItem(key,value)}catch{}},
  thumb(el,id){if(id>=76&&id<=111){el.dataset.src41='g'+id+'.webp';el.style.backgroundImage='none';lazy.observe(el)}},
  reset(){lazy.disconnect()}}
 })();

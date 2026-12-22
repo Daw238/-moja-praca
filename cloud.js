@@ -11,7 +11,7 @@ function pack(x){
 }
 function statusCloud(label,msg,ok=false){
  $('syncLabel').textContent=label;$('syncLabel').dataset.ok=String(ok);
- $('syncInfo').textContent=msg;
+ $('syncInfo').textContent=msg;try{window.System612?.refresh()}catch{}
 }
 function identityChanged(){
  stopped=true;document.body.style.visibility='hidden';location.replace(new URL('.',location.href).href);
@@ -146,7 +146,7 @@ function acknowledge(sent){
  if(!x||x.rev!==state.rev||x.base!==sent.base){tx.abort();return}
  x.base=sent.token;s.put(x,'all');
  };
- tx.oncomplete=()=>{state.base=sent.token;resolve()};
+ tx.oncomplete=()=>{state.base=sent.token;resolve();try{window.System612?.confirmed()}catch{}};
  tx.onabort=()=>reject(Error('stale'));
  });
 }
@@ -170,7 +170,7 @@ async function syncNow(){
  if(row.token===sent.token){
  if(dirty)await acknowledge(sent);
  }else if(!dirty){
- if(document.querySelector('dialog[open]:not(#account)')){again=true;statusCloud(loc312("Nowe dane w chmurze","New cloud data","Нові дані в хмарі"),loc312("Zamknij formularz, aby pobrać zmiany.","Close the form to download changes.","Закрийте форму, щоб завантажити зміни."));return}
+ if(document.querySelector('dialog[open]:not(#account):not(#sync612)')){again=true;statusCloud(loc312("Nowe dane w chmurze","New cloud data","Нові дані в хмарі"),loc312("Zamknij formularz, aby pobrać zmiany.","Close the form to download changes.","Закрийте форму, щоб завантажити зміни."));return}
  receive(row);return;
  }else if(row.token!==sent.base){
  conflictRow=row;$('clash').hidden=false;showImport();
@@ -192,7 +192,7 @@ async function syncNow(){
  }catch(e){
  window.Hub60?.log('FJR-104');if(!again&&!stopped&&e.message!=='stale')retry41=setTimeout(()=>{if(!document.hidden)syncNow()},Math.min(300000,5000*2**Math.min(fail41++,6)));
  statusCloud(loc312("Brak potwierdzenia zapisu","Save unconfirmed","Збереження не підтверджено"),e.message==='stale'?loc312("Odśwież aplikację.","Refresh the app.","Оновіть застосунок."):loc312("Sprawdź połączenie i konto. Zachowaj kopię JSON. Aplikacja ponowi próbę.","Check your connection and account. Keep a JSON backup. The app will retry.","Перевірте з’єднання й обліковий запис. Збережіть копію JSON. Застосунок повторить спробу."));
- }finally{syncing=false;if(again&&!document.querySelector('dialog[open]:not(#account)'))schedule69(700)}
+ }finally{syncing=false;try{window.System612?.refresh()}catch{}if(again&&!document.querySelector('dialog[open]:not(#account):not(#sync612)'))schedule69(700)}
 }
 
 let live41=false,last41=0,base41=null,snapshot41=null,noPatch41=false,retry41,fail41=0,hint41;
