@@ -25,9 +25,7 @@ main{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
 main .tabs26>button{touch-action:none}main .tabs26{touch-action:auto;z-index:20;isolation:isolate}
 main .tabs26>button:not(#add){min-width:0;flex:1;overflow:hidden;font-size:clamp(9px,2.55vw,12px)}
 .veil60{position:fixed;inset:0;background:#0a07165e;backdrop-filter:blur(4px);z-index:19}
-.tray60{position:absolute;bottom:100%;width:100%;left:0;padding:0 10px;background:var(--shade42,var(--panel));border-radius:23px 23px 0 0;transition:transform .28s cubic-bezier(.22,.85,.29,1);z-index:-1;transform:translateY(calc(100% - 35px));clip-path:inset(0 0 calc(100% - 35px) 0)}
-.tray60.open60,.tray60[style*="translateY"]{clip-path:none;transform:none}
-.tabs26 #handle60{height:35px;min-height:35px;width:100%;padding:0 0 11px;touch-action:none}
+.tray60{position:absolute;bottom:100%;width:100%;left:0;padding:0 10px;background:var(--shade42,var(--panel));border-radius:23px 23px 0 0;z-index:-1}
 
 .menu60{padding:0 0 25px;max-height:55dvh;overflow:auto;overscroll-behavior:contain}
 .gridNav60{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
@@ -115,11 +113,6 @@ main .tabs26 .menu60{touch-action:pan-y}
 #studio:has(#sets62:not([hidden])) #sample32,#studio:has(#sets62:not([hidden])) #full33,#studio:has(#sets62:not([hidden])) #done32{display:none!important}
 
 #calendarCard>.gesture65{display:flex;align-items:center;justify-content:center;height:16px;margin:-5px auto 3px;color:var(--ink);opacity:.73;pointer-events:none}
-main .tabs26 #handle60{display:flex;align-items:center;justify-content:center;background:transparent;color:var(--ink);border:0;box-shadow:none;padding:0 0 10px}
-main .tabs26 #handle60 svg{display:block;width:84px;height:16px;opacity:.81;pointer-events:none}
-main .tabs26 .open60 #handle60 svg{transform:rotate(180deg)}
-main .tabs26 #handle60:active svg{opacity:1}
-@media(prefers-reduced-motion:no-preference){main .tabs26 #handle60 svg{transition:transform .22s ease-out}}
 
 #tools>#ready52{position:sticky;top:0;z-index:5;max-height:62dvh;overflow:auto}
 #tools #updates52 #auto52{flex:0 0 24px}
@@ -166,7 +159,6 @@ main .tabs26 #handle60:active svg{opacity:1}
  body>main .tabs26>button,body>main .tabs26 #add{flex-direction:row;margin:0;min-height:43px;gap:6px;padding:3px 0}
  body>main .tabs26 #orb{width:33px;height:32px;border-radius:11px}
  body>main .tabs26 #add:before{display:none}
- body>main .tabs26 #handle60{padding:0}
  body>main .tabs26 .menu60{max-height:calc(92dvh - 87px - env(safe-area-inset-bottom));padding-bottom:6px}
  body>main .tabs26 .menu60 button{min-height:46px}
  body>main header{min-height:36px}
@@ -260,7 +252,6 @@ body[data-power41="0"] .tray60{transition:none!important}
 /* Passport 0.6.22 — larger collectible card, dashboard and graphic collection. */
 dialog:is(#passport60,#collection621).sheet60{width:min(97vw,680px);max-height:94dvh;padding:0 clamp(12px,3vw,24px) 25px;border-radius:26px}
 #passport60 h3{margin:21px 0 9px;font-size:1.04em}
-.tabs26 .menu60:has(#drawerPassport621){max-height:min(76dvh,calc(100dvh - 135px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));padding:0 3px 17px}
 .tabs26 .menu60 #drawerPassport621{margin:3px 0 15px;border-radius:25px}
 .passportCard621{--foil622:color-mix(in srgb,var(--pc-a) 28%,transparent);--metal622:linear-gradient(135deg,var(--pc-line),var(--pc-a),var(--pc-line));padding:21px;gap:14px;border:3px solid transparent;border-radius:25px;background:linear-gradient(140deg,var(--pc-panel),color-mix(in srgb,var(--pc-a) 17%,var(--pc-panel)) 55%,var(--pc-panel)) padding-box,var(--metal622) border-box;box-shadow:0 5px 16px #0003,inset 0 0 0 1px var(--pc-line);min-height:296px;justify-content:space-between}
 #drawerPassport621 .passportCard621{min-height:clamp(280px,41dvh,365px)}
@@ -331,7 +322,7 @@ dialog:is(#passport60,#collection621).sheet60{width:min(97vw,680px);max-height:9
 @keyframes foilSweep622{0%,12%{transform:translateX(-70%);opacity:0}25%,48%{opacity:1}64%,100%{transform:translateX(70%);opacity:0}}
 @keyframes starFlash622{0%,100%{opacity:.16}45%{opacity:1}}
 @media(max-width:350px){.passportCard621{padding:13px;gap:10px}.passportAvatar621{width:53px;height:53px;font-size:27px}.passportAvatar621 img{width:41px;height:41px}.passportLevel622{min-width:42px;padding:6px}.passportLevel622 b{font-size:20px}.passportStat621 b{font-size:18px}.passportStat621 small{font-size:10px}}
-@media(orientation:landscape) and (max-height:550px){.tabs26 .menu60:has(#drawerPassport621){max-height:calc(92dvh - 87px - env(safe-area-inset-bottom))}#drawerPassport621 .passportCard621{min-height:235px}}
+@media(orientation:landscape) and (max-height:550px){#drawerPassport621 .passportCard621{min-height:235px}}
 /* Edge reflections stay clear of labels; only the outer frame catches light. */
 .passportCard621:not([data-frame=classic])::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,transparent 4%,#fff 13%,var(--glow622) 20%,transparent 36%) top left/100% 3px no-repeat,linear-gradient(90deg,transparent 64%,var(--glow622) 80%,#fff 87%,transparent 96%) bottom right/100% 3px no-repeat;opacity:.8}
 @media(prefers-reduced-motion:no-preference){body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportCard621[data-motion622=on]:not([data-frame=classic])::before{animation:premiumEdge622 3.8s ease-in-out infinite alternate}}
@@ -450,28 +441,27 @@ dialog:is(#passport60,#collection621).sheet60{width:min(97vw,680px);max-height:9
  html:not([data-safe60]) body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) #daily619[open][data-passport625] .dailyMedal619{animation:foilGlow622 2.8s ease-in-out infinite alternate!important}
 }
 
-/* 0.6.26 – brand-led drawer: grab the complete Fajrant! symbol and caption.
-   Animate only the visible menu height, not a second off-screen copy. */
+/* Brand-led drawer: grab the complete Fajrant! symbol and caption. */
 main .tabs26>button:not(#add){touch-action:manipulation}
 main .tabs26 #add{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex-direction:column;gap:4px}
 main .tabs26 #add:active{cursor:grabbing}
 main .tabs26 #word32{display:block;white-space:nowrap;line-height:1.2}
 main .tabs26 #orb,main .tabs26 #word32,main .tabs26 #plus33{pointer-events:none}
-main .tabs26 .tray60{transform:none;clip-path:none;transition:none;padding:0 10px;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px #10071924}
-main .tabs26 #handle60{height:40px;min-height:40px;padding:3px 0 14px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;cursor:ns-resize;touch-action:none}
-main .tabs26 #handle60 svg{width:37px;height:13px}
-main .tabs26 #handle60 .drawerLabel626{font:650 11px/1 system-ui;pointer-events:none;color:var(--ink)}
-main .tabs26 .tray60 .menu60{box-sizing:border-box;max-height:0;padding:0 3px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;transition:max-height .28s cubic-bezier(.22,.85,.29,1)}
+/* 0.6.28: the original logo is the only handle. One lift value controls both elements. */
+main .tabs26{--drawerLift628:0px;--drawerCap628:62px;--drawerSafe628:env(safe-area-inset-top,0px)}
+main .tabs26 #add{z-index:3;transform:translateY(calc(-1 * var(--drawerLift628)));transition:transform .28s cubic-bezier(.22,.85,.29,1)}
+main .tabs26 .tray60{box-sizing:border-box;transform:none;position:absolute;bottom:100%;left:0;width:100%;height:var(--drawerLift628);min-height:0;max-height:none;overflow:hidden;padding:0;border:0;border-radius:22px 22px 0 0;background:var(--shade42,var(--panel));box-shadow:none;visibility:hidden;pointer-events:none;transition:height .28s cubic-bezier(.22,.85,.29,1),visibility 0s linear .28s}
+main .tabs26 .tray60:is(.open60,.drag626){visibility:visible;transition-delay:0s;box-shadow:0 -6px 24px #10071924}
+main .tabs26 .tray60.open60:not(.drag626){pointer-events:auto}
+main .tabs26 .tray60 .menu60{position:absolute;inset:var(--drawerCap628) 10px 0;box-sizing:border-box;height:auto;min-height:0;max-height:none;padding:0 3px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 main .tabs26 .tray60 .menu60 #navEdit60{margin-bottom:14px}
-main .tabs26 .tray60.drag626 .menu60{transition:none!important}
-main .tabs26 .tray60.drag626 #handle60{cursor:grabbing}
-main .tabs26 .tray60[data-stage626="0"]:not(.drag626) .menu60{scrollbar-width:none}
-@media(prefers-reduced-motion:reduce){main .tabs26 .tray60 .menu60{transition:none!important}}
-body[data-power41="0"] main .tabs26 .tray60 .menu60,html[data-safe60] main .tabs26 .tray60 .menu60{transition:none!important}
+main .tabs26.drawerDrag628 #add,main .tabs26 .tray60.drag626{transition:none!important}
+main .tabs26 .tray60:not(.open60):not(.drag626){pointer-events:none}
+@media(prefers-reduced-motion:reduce){main .tabs26 #add,main .tabs26 .tray60{transition:none!important}}
+body[data-power41="0"] main .tabs26 #add,body[data-power41="0"] main .tabs26 .tray60,html[data-safe60] main .tabs26 #add,html[data-safe60] main .tabs26 .tray60{transition:none!important}
 @media(orientation:landscape) and (max-height:550px){
  body>main .tabs26 #add{flex-direction:column;gap:2px;min-height:46px}
  body>main .tabs26 #plus33{top:0;right:calc(50% - 25px)}
- body>main .tabs26 #handle60{height:30px;min-height:30px;padding:0}
 }
 #layoutEdit626{width:100%;margin-top:8px;min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:15px;font-weight:650}
 #layoutEdit626[aria-pressed=true]{background:var(--a);color:var(--on);border-color:var(--a)}
@@ -485,7 +475,6 @@ body[data-power41="0"] main .tabs26 .tray60 .menu60,html[data-safe60] main .tabs
 @media(min-width:620px){#layoutEdit626,.layoutHint626{display:block;max-width:730px;margin-inline:auto}}
 .layoutHint626[hidden],#layoutEdit626[hidden]{display:none!important}
 
-main .tabs26 .tray60[data-stage626="1"] #handle60 svg{transform:none}
 #layoutEdit626{margin-block:5px 10px}
 .layoutHint626{margin-bottom:10px}
 
