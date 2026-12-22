@@ -106,11 +106,11 @@ pane62.append(E('p','',T('Zestawy korzystają z zapisanych ustawień na tym urz�
 // Passport cosmetics are small, validated settings in the existing account payload.
 // Definitions are immutable; the actual unlock state is derived from earned progression.
 const cosmetics621={
- avatar:[['logo','Logo Fajranto',0],['initial','Inicjały|Initials|Ініціали',0],['sun','Słońce|Sun|Сонце',5],['moon','Księżyc|Moon|Місяць',10],['gem','Klejnot|Gem|Коштовність',20],['crown','Korona|Crown|Корона',50]],
- frame:[['classic','Classic',0],['jade','Jade',5],['sapphire','Sapphire',10],['amethyst','Amethyst',20],['gold','Golden Elite',50],['cosmic','Cosmic Legend',100],['champion','Champion Circuit',9,'weekly623']],
- skin:[['theme','Motyw aplikacji|App theme|Тема застосунку',0],['night','Golden Night','daily'],['aurora','Aurora Prism',49,'badge'],['horizon','Sapphire Horizon',57,'badge'],['nebula','Royal Nebula',75,'badge'],['victory','Victory Spectrum',3,'monthly623']],
- title:[['auto','Automatyczna ranga|Automatic rank|Автоматичний ранг',0],['regular','Regularny|Regular|Регулярний',5],['expert','Specjalista|Specialist|Спеціаліст',10],['veteran','Weteran|Veteran|Ветеран',20],['master','Mistrz|Master|Майстер',50],['legend','Legenda Fajranto|Fajranto legend|Легенда Fajranto',100],['challenger','Zdobywca wyzwań|Challenge champion|Переможець викликів',3,'weekly623']],
- effect:[['none','Bez efektu|No effect|Без ефекту',0],['shine','Golden Shine',5],['pulse','Pulse',20],['stars','Starlight',50]]
+ avatar:[['logo','Logo Fajranto',0],['initial','Inicjały|Initials|Ініціали',0],['sun','Słońce|Sun|Сонце',5],['moon','Księżyc|Moon|Місяць',10],['gem','Klejnot|Gem|Коштовність',20],['crown','Korona|Crown|Корона',50],['emerald','Szmaragd|Emerald|Смарагд',15],['sapphire','Szafir|Sapphire|Сапфір',10],['amethyst','Ametyst|Amethyst|Аметист',20],['ruby','Rubin|Ruby|Рубін',30],['citrine','Cytryn|Citrine|Цитрин',35],['diamond','Diament|Diamond|Діамант',50],['obsidian','Obsydian|Obsidian|Обсидіан',70],['opal','Opal|Opal|Опал',90]],
+ frame:[['classic','Classic',0],['jade','Jade',5],['sapphire','Sapphire',10],['amethyst','Amethyst',20],['gold','Golden Elite',50],['cosmic','Cosmic Legend',100],['champion','Champion Circuit',9,'weekly623'],['emerald','Emerald Vault',15],['ruby','Ruby Sovereign',30],['citrine','Citrine Majesty',35],['diamond','Diamond Royale',50],['obsidian','Obsidian Crown',70],['opal','Opal Spectrum',90]],
+ skin:[['theme','Motyw aplikacji|App theme|Тема застосунку',0],['night','Golden Night','daily'],['aurora','Aurora Prism',49,'badge'],['horizon','Sapphire Horizon',57,'badge'],['nebula','Royal Nebula',75,'badge'],['victory','Victory Spectrum',3,'monthly623'],['emerald','Emerald Vault',15],['ruby','Ruby Sovereign',30],['citrine','Citrine Majesty',35],['diamond','Diamond Royale',50],['obsidian','Obsidian Crown',70],['opal','Opal Spectrum',90]],
+ title:[['auto','Automatyczna ranga|Automatic rank|Автоматичний ранг',0],['regular','Regularny|Regular|Регулярний',5],['expert','Specjalista|Specialist|Спеціаліст',10],['veteran','Weteran|Veteran|Ветеран',20],['master','Mistrz|Master|Майстер',50],['legend','Legenda Fajranto|Fajranto legend|Легенда Fajranto',100],['challenger','Zdobywca wyzwań|Challenge champion|Переможець викликів',3,'weekly623'],['jeweler','Kolekcjoner klejnotów|Gem collector|Колекціонер коштовностей',30],['royalty','Diamentowa elita|Diamond elite|Діамантова еліта',50],['eternal','Wieczna legenda|Eternal legend|Вічна легенда',90]],
+ effect:[['none','Bez efektu|No effect|Без ефекту',0],['shine','Golden Shine',5],['pulse','Pulse',20],['stars','Starlight',50],['dust','Diamond Dust',35],['prism','Prism Refraction',70],['royalflare','Royal Flare',90]]
 };
 const statNames621={streak:'Seria dni|Streak|Серія днів',badges:'Odznaki|Badges|Відзнаки',skins:'Motywy|Themes|Теми',visits:'Aktywne dni|Active days|Активні дні',best:'Rekord serii|Best streak|Рекорд серії'};
 const defaults621={nickname:'',avatar:'logo',frame:'classic',avatarFrame:'classic',skin:'theme',title:'auto',effect:'none',stats:['streak','badges','skins'],pins:[]};
@@ -140,23 +140,44 @@ function requirement621(item){
 }
 function collectionTotal623(){return ['avatar','frame','avatarFrame','skin','title','effect'].reduce((n,k)=>n+cosmeticsFor621(k).length,0)}
 function collectionCount621(p,d){return ['avatar','frame','avatarFrame','skin','title','effect'].reduce((a,k)=>a+cosmeticsFor621(k).filter(i=>unlocked621(i,p,d)).length,0)}
+const jewelTypes624=['diamond','sapphire','emerald','amethyst','ruby','citrine','obsidian','opal','crown','gold'];
+const jewelAlias624={gem:'diamond',jade:'emerald',cosmic:'opal',champion:'citrine',night:'gold',aurora:'opal',horizon:'sapphire',nebula:'amethyst',victory:'opal'};
+function jewel624(kind,id){
+ if(!['avatar','avatarFrame','frame','skin'].includes(kind))return '';
+ return jewelTypes624.includes(id)?id:jewelAlias624[id]||''
+}
+function jewelImage624(type,cls='jewelImage624'){
+ const img=E('img',cls);img.src='gems624-'+type+'.webp';img.alt='';img.setAttribute('aria-hidden','true');img.decoding='async';return img
+}
+const sets624=[
+ ['Sapphire Horizon','sapphire','sapphire','horizon'],['Royal Nebula','amethyst','amethyst','nebula'],
+ ['Emerald Vault','emerald','emerald','emerald'],['Ruby Sovereign','ruby','ruby','ruby'],
+ ['Citrine Majesty','citrine','citrine','citrine'],['Diamond Royale','diamond','diamond','diamond'],
+ ['Obsidian Crown','obsidian','obsidian','obsidian'],['Opal Spectrum','opal','opal','opal']
+];
+function setItems624(set){return {avatar:set[1],frame:set[2],avatarFrame:set[2],skin:set[3]}}
+function setUnlocked624(set,p,d){return Object.entries(setItems624(set)).every(([k,id])=>unlocked621(cosmeticsFor621(k).find(i=>i[0]===id),p,d))}
 function card621(v,p,d,{button=false,animate=false}={}){
  const card=E('span','passportCard621');card.dataset.skin=v.skin;card.dataset.frame=v.frame;card.dataset.effect=animate?v.effect:'none';card.dataset.motion622=animate?'on':'off';card.dataset.variant622=button?'drawer':'profile';
  const top=E('span','passportTop621'),brand=E('span','','FAJRANTO PASSPORT'),logo=E('img','passportMini621');logo.src='fajranto-180.png';logo.alt='';
- top.append(brand,logo);
- const foil=E('span','passportFoil622');foil.setAttribute('aria-hidden','true');const level=E('span','passportLevel622');level.append(E('small','','LVL'),E('b','',String(p.level)));
+ const frameJewel=jewel624('frame',v.frame),skinJewel=jewel624('skin',v.skin),avatarJewel=jewel624('avatar',v.avatar);
+ top.append(brand,frameJewel||skinJewel?jewelImage624(frameJewel||skinJewel,'passportSeal624'):logo);
+ const foil=E('span','passportFoil622');foil.setAttribute('aria-hidden','true');if(skinJewel)foil.append(jewelImage624(skinJewel,'passportSkinJewel624'));const level=E('span','passportLevel622');level.append(E('small','','LVL'),E('b','',String(p.level)));
  const who=E('span','passportWho621'),avatar=E('span','passportAvatar621');avatar.dataset.frame=v.avatarFrame;
  const nickname=v.nickname.trim()||T('Mój profil|My profile|Мій профіль');
  if(v.avatar==='logo'){const img=E('img');img.src='fajranto-180.png';img.alt='';avatar.append(img)}
+ else if(avatarJewel)avatar.append(jewelImage624(avatarJewel,'passportAvatarJewel624'));
  else avatar.textContent=v.avatar==='initial'?Array.from(nickname).slice(0,2).join('').toLocaleUpperCase(appLang312):({sun:'☀',moon:'☾',gem:'◆',crown:'♛'})[v.avatar];
  const identity=E('span','passportIdentity621'),title=v.title==='auto'?rank621(p.level):cosmeticName621(cosmetics621.title.find(i=>i[0]===v.title)[1]);
- identity.append(E('strong','',nickname),E('span','passportRank621',T('Poziom |Level |Рівень ')+p.level+' · '+title));who.append(avatar,identity,level);
+ identity.append(E('strong','',nickname),E('span','passportRank621',T('Poziom |Level |Рівень ')+p.level+' · '+title));const mount=E('span','passportAvatarMount624');mount.append(avatar);const avatarFrameJewel=jewel624('avatarFrame',v.avatarFrame);if(avatarFrameJewel)mount.append(jewelImage624(avatarFrameJewel,'passportAvatarStud624'));who.append(mount,identity,level);
  const xp=E('span','passportXP621'),bar=E('span','passportBar621'),fill=E('span');bar.setAttribute('role','progressbar');bar.setAttribute('aria-label',T('Postęp poziomu|Level progress|Прогрес рівня'));bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');
  const percent=p.span?Math.max(0,Math.min(100,Math.round(p.into/p.span*100))):100;bar.setAttribute('aria-valuenow',String(percent));fill.style.width=percent+'%';bar.append(fill);
  xp.append(E('b','',p.xp.toLocaleString(appLang312)+' XP'),E('span','',p.span?T('Do następnego: |To next: |До наступного: ')+(p.next-p.xp)+' XP':T('Maks. poziom|Max level|Макс. рівень')));
  const grid=E('span','passportStats621'),values={streak:d.current,badges:p.count,skins:B01.rewards621().filter(x=>x.unlocked).length,visits:p.visits,best:d.best};
  for(const k of v.stats){const tile=E('span','passportStat621');tile.append(E('b','',String(values[k])),E('small','',T(statNames621[k])));grid.append(tile)}
  card.append(foil,top,who,xp,bar,grid);
+ if(frameJewel){const studs=E('span','passportStuds624');studs.setAttribute('aria-hidden','true');for(let i=0;i<4;i++)studs.append(jewelImage624(frameJewel,'passportStud624'));card.append(studs)}
+ if(['dust','prism','royalflare'].includes(v.effect)&&animate){const fx=E('span','passportJewelFx624');fx.setAttribute('aria-hidden','true');fx.dataset.effect=v.effect;card.append(fx)}
  if(v.pins.length){const pins=E('span','passportPins621');for(const i of v.pins){const a=B01.badgeInfo621(i);pins.append(E('span','passportPin621 tier620-'+a.rarity,'✦ '+a.name))}card.append(pins)}
  if(button)card.append(E('span','passportOpen621',T('Otwórz profil ›|Open profile ›|Відкрити профіль ›')));
  return card
@@ -171,21 +192,28 @@ function collectionPassport621(){
  const name=E('input');name.type='text';name.maxLength=32;name.value=draft.nickname;name.placeholder=T('Twój pseudonim (opcjonalnie)|Your nickname (optional)|Твій псевдонім (необов’язково)');name.autocomplete='off';
  const nameLabel=E('label','passportField621');nameLabel.append(E('span','',T('Pseudonim|Nickname|Псевдонім')),name);dlg.append(nameLabel);
  name.oninput=()=>{draft.nickname=name.value;update()};
+ const setSync=[],choiceSync=[];
+ const sets=E('details','passportCosGroup622'),setGrid=E('div','passportCosGrid622');sets.append(E('summary','',T('Zestawy jubilerskie|Jewellery sets|Ювелірні набори')),setGrid);
+ for(const set of sets624){const on=setUnlocked624(set,p,d),items=setItems624(set),b=B('',()=>{if(!on)return;Object.assign(draft,items);for(const sync of [...choiceSync,...setSync])sync();update()});b.classList.add('passportCos622');b.disabled=!on;const art=E('span','cosSample622 jewelSet624');art.dataset.kind='skin';art.dataset.value=set[3];art.append(jewelImage624(set[1]));b.append(art,E('b','',set[0]),E('small','',on?T('Załóż komplet|Apply set|Обрати комплект'):T('🔒 Odblokuj wszystkie elementy|🔒 Unlock all items|🔒 Відкрий усі елементи')));setSync.push(()=>b.setAttribute('aria-pressed',String(Object.entries(items).every(([k,id])=>draft[k]===id))));setGrid.append(b)}
+ dlg.append(sets);
  for(const [k,title] of [['avatar','Awatar|Avatar|Аватар'],['avatarFrame','Ramka awatara|Avatar frame|Рамка аватара'],['frame','Ramka karty|Card frame|Рамка картки'],['skin','Skórka karty|Card skin|Стиль картки'],['title','Tytuł|Title|Титул'],['effect','Efekt|Effect|Ефект']]){
   const choices=cosmeticsFor621(k),group=E('details','passportCosGroup622'),grid=E('div','passportCosGrid622'),summary=E('summary');
   summary.textContent=T(title)+' · '+choices.filter(i=>unlocked621(i,p,d)).length+'/'+choices.length;
   group.append(summary,grid);group.open=k==='frame'||k==='skin';
   const buttons=[];
   for(const item of choices){
-   const unlocked=unlocked621(item,p,d),b=B('',()=>{if(!unlocked)return;draft[k]=item[0];for(const [id,btn] of buttons)btn.setAttribute('aria-pressed',String(id===draft[k]));update()});
+   const unlocked=unlocked621(item,p,d),b=B('',()=>{if(!unlocked)return;draft[k]=item[0];for(const sync of [...choiceSync,...setSync])sync();update()});
    b.classList.add('passportCos622');b.setAttribute('aria-pressed',String(draft[k]===item[0]));b.disabled=!unlocked;
    const sample=E('span','cosSample622');sample.dataset.kind=k;sample.dataset.value=item[0];
    sample.setAttribute('aria-hidden','true');sample.textContent=k==='avatar'?({logo:'✦',initial:'Aa',sun:'☀',moon:'☾',gem:'◆',crown:'♛'})[item[0]]:k==='title'?'✦':k==='effect'?({none:'—',shine:'✧',pulse:'◉',stars:'✦ ✧ ✦'})[item[0]]:'';
+   const jewel=jewel624(k,item[0]);if(jewel){sample.textContent='';sample.append(jewelImage624(jewel))}
+   if(k==='effect'&&['dust','prism','royalflare'].includes(item[0])){sample.textContent='';sample.append(jewelImage624(item[0]==='dust'?'diamond':item[0]==='prism'?'opal':'citrine'))}
    b.append(sample,E('b','',cosmeticName621(item[1])),E('small','',unlocked?T('Dostępne|Unlocked|Відкрито'):'🔒 '+requirement621(item)));buttons.push([item[0],b]);grid.append(b)
   }
-  dlg.append(group)
+  choiceSync.push(()=>{for(const [id,btn] of buttons)btn.setAttribute('aria-pressed',String(id===draft[k]))});dlg.append(group)
 
  }
+ for(const sync of setSync)sync();
  const statGroup=E('fieldset','passportPick621');statGroup.append(E('legend','',T('Wybierz trzy statystyki|Choose three statistics|Обери три показники')));
  const statChecks={};
  for(const k of Object.keys(statNames621)){const label=E('label'),box=E('input');box.type='checkbox';box.checked=draft.stats.includes(k);statChecks[k]=box;label.append(box,E('span','',T(statNames621[k])));statGroup.append(label);box.onchange=()=>{draft.stats=Object.keys(statChecks).filter(x=>statChecks[x].checked);refreshChecks()}}
@@ -222,7 +250,7 @@ function challengesPassport623(){
  }
  const prizes=E('div','challengePrizeGrid623');
  for(const [label,value,target,kind,style] of [['Zdobywca wyzwań|Challenge champion|Переможець викликів',s.weekly,3,'weekly623','title'],['Champion Circuit',s.weekly,9,'weekly623','frame'],['Victory Spectrum',s.monthly,3,'monthly623','skin']]){
-  const tile=E('div','challengePrize623'),sample=E('span','cosSample622');sample.dataset.kind=style;sample.dataset.value=style==='frame'?'champion':style==='skin'?'victory':'challenger';if(style==='title')sample.textContent='✦';
+  const tile=E('div','challengePrize623'),sample=E('span','cosSample622');sample.dataset.kind=style;sample.dataset.value=style==='frame'?'champion':style==='skin'?'victory':'challenger';if(style==='title')sample.textContent='✦';else sample.append(jewelImage624(style==='frame'?'citrine':'opal'));
   tile.append(sample,E('b','',cosmeticName621(label)),E('small','',Math.min(value,target)+'/'+target+' · '+T(kind==='weekly623'?'Tygodniowe|Weekly|Тижневі':'Miesięczne|Monthly|Місячні')),E('small','',value>=target?T('Odblokowano na stałe|Permanently unlocked|Відкрито назавжди'):T('Zablokowane|Locked|Заблоковано')));prizes.append(tile)
  }
  dlg.append(E('h3','',T('Nagrody specjalne|Special rewards|Особливі нагороди')),prizes);

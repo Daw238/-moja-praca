@@ -35,9 +35,9 @@ const G31=(()=>{
  function rewardArt622(id,format){
  const j=id>=113?id-100:id-63,motif=rewardMotifs622[j];
  if(!motif)return '';
- const [,a,d,b,s,l]=themes[id-26],legacy=id===113?' golden619':id>=114?' reward620-'+id:'';
+ const [,a,d,b,s,l]=themes[id-26],gem=({diamond:'diamond',emerald:'emerald',gold:'gold',night:'gold',black:'obsidian',elite:'crown',aurora:'opal',horizon:'sapphire',nebula:'amethyst'})[motif],legacy=id===113?' golden619':id>=114?' reward620-'+id:'';
  const particles=Array.from({length:format==='thumb'?0:6},(_,k)=>'<i class="rewardSpark622" style="--x622:'+((k*41+id)%91+4)+'%;--y622:'+((k*23+id)%79+6)+'%;--delay622:-'+(k*.83)+'s"></i>').join('');
- return '<div class="scene reward620 premiumScene622'+legacy+(format==='thumb'?' premiumStill622':'')+'" data-motif="'+motif+'" style="--ra622:'+a+';--rd622:'+d+';--rb622:'+b+';--rs622:'+s+';--rl622:'+l+'" aria-hidden="true"><div class="rewardLight622"></div><div class="rewardEmblem622"></div><div class="rewardFacet622"></div>'+particles+'</div>'
+ return '<div class="scene reward620 premiumScene622'+legacy+(format==='thumb'?' premiumStill622':'')+'" data-motif="'+motif+'" style="--ra622:'+a+';--rd622:'+d+';--rb622:'+b+';--rs622:'+s+';--rl622:'+l+'" aria-hidden="true"><div class="rewardLight622"></div><div class="rewardEmblem622"></div>'+(gem?' <img class="rewardJewel624" alt="" src="gems624-'+gem+'.webp">':'')+'<div class="rewardFacet622"></div>'+particles+'</div>'
  }
  function art(id,format){
  if(id>=63&&id<=75||id>=113&&id<=116)return rewardArt622(id,format);

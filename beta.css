@@ -221,3 +221,10 @@ body[data-fx="1"] #hero:has(.premiumScene622){outline:1px solid color-mix(in srg
 #challengeToast623>button{width:100%;margin-top:5px}
 @media(prefers-reduced-motion:no-preference){body:is([data-power41="1"],[data-power41="2"]) #challengeToast623[open] .challengeCelebrate623 .challengeMedal623{animation:challengePop623 .9s ease-out both}
 @keyframes challengePop623{from{transform:scale(.6);opacity:.2}55%{transform:scale(1.13);box-shadow:0 0 32px var(--a)}to{transform:scale(1);opacity:1}}}
+
+/* Jewellery art for existing award themes; no clock, only pre-rendered faceted stones. */
+.premiumScene622:has(.rewardJewel624) .rewardEmblem622{display:none}
+.premiumScene622 .rewardJewel624{position:absolute;right:8%;top:50%;transform:translateY(-50%);width:38%;height:95%;object-fit:contain;filter:drop-shadow(0 0 9px var(--ra622));border-radius:0;pointer-events:none}
+#wall .premiumScene622 .rewardJewel624{width:49%;height:auto;max-width:280px;right:4%;top:38%}
+.premiumScene622:has(.rewardJewel624) .rewardFacet622{opacity:.3}
+.premiumScene622[data-motif=aurora]:has(.rewardJewel624) .rewardEmblem622{display:block;opacity:.8}
