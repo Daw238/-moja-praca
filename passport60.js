@@ -478,11 +478,12 @@ const original=['calendar','stats','goals','math'],icons={
 const names={passport:'Passport',arcade:'Arcade',trophy:T('Odznaki|Badges|Нагороди'),diag:T('Diagnostyka|Diagnostics|Перевірка'),style:T('Wygląd|Style|Вигляд'),prefs:T('Ustawienia|Settings|Опції'),work:T('Praca|Work|Робота'),bell:T('Alarmy|Alerts|Сповіщення'),food:T('Dowozy|Food|Доставка'),driver:T('Kierowca|Driver|Водій')};
 for(const k of original)names[k]=$(k+'Btn').textContent.trim();
 const all=[...original,...Object.keys(icons)];
-const veil=E('div','veil60'),tray=E('div','tray60'),handle=B('',()=>expand(drawerStage626===0?1:drawerStage626===1?2:0),'handle60'),menu=E('div','menu60');
-handle.innerHTML='<svg aria-hidden="true" viewBox="0 0 84 16" width="84" height="16" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path opacity=".38" stroke-width="3" d="M3 9h22m34 0h22"/><path stroke-width="2.6" d="M34 11l8-6 8 6"/></svg>';handle.append(E('span','drawerLabel626',T('Menu|Menu|Меню')));tray.append(handle,menu);bar.before(veil);bar.append(tray);
+const veil=E('div','veil60'),tray=E('div','tray60'),menu=E('div','menu60'),addLogo626=$('add');
+tray.append(menu);bar.before(veil);bar.append(tray);
 let opened=false,drawerStage626=0;
-handle.setAttribute('aria-controls','menu626');menu.id='menu626';
-const addLogo626=$('add');addLogo626.title=T('Kliknij, aby dodać wpis. Przeciągnij w górę, aby otworzyć menu.|Click to add an entry. Drag up to open the menu.|Натисніть, щоб додати запис. Потягніть угору, щоб відкрити меню.');
+menu.id='menu626';addLogo626.setAttribute('aria-controls','menu626');addLogo626.setAttribute('aria-keyshortcuts','ArrowUp ArrowDown');
+const drawerHelp628=T('Kliknij, aby dodać wpis. Przeciągnij całe logo w górę lub w dół, aby sterować menu. Klawiatura: strzałki góra i dół.|Click to add an entry. Drag the entire logo up or down to control the menu. Keyboard: up and down arrows.|Натисніть, щоб додати запис. Потягніть увесь логотип угору або вниз для керування меню. Клавіатура: стрілки вгору й униз.');
+addLogo626.title=drawerHelp628;addLogo626.setAttribute('aria-description',drawerHelp628);
 const header621=document.querySelector('main>header'),headerLogo621=header621.querySelector('img'),headerName621=header621.querySelector(':scope > b'),profileButton621=B('',()=>{expand(false);passport()},'profileButton621');
 profileButton621.setAttribute('aria-label',T('Fajranto – otwórz profil|Fajranto – open profile|Fajranto – відкрити профіль'));
 header621.insertBefore(profileButton621,headerLogo621);const headerText621=E('span','passportHeaderText621');headerText621.append(headerName621,E('small','',T('Mój profil ›|My profile ›|Мій профіль ›')));profileButton621.append(headerLogo621,headerText621);
@@ -504,25 +505,33 @@ function drawerSnap626(stops,stage,dy,elapsed){
  if(stops[1]===stops[2]){if(stage>0&&dy>0&&Math.abs(dy)>=40)target=0;else if(target>0)target=2}
  return target
 }
+// Reserve the space below the raised logo for its caption. The tray itself has zero height when closed.
+function drawerGeometry628(content,barTop,logoTop,logoHeight,safeTop=0){
+ const cap=Math.max(42,Math.ceil(logoTop+logoHeight+12));
+ const available=Math.max(0,Math.floor(barTop-Math.max(0,-logoTop)-16-safeTop));
+ return {cap,stops:drawerStops626(content+cap,available)}
+}
 function getDrawerStops626(){
- return drawerStops626(menu.scrollHeight,Math.max(0,Math.floor(bar.getBoundingClientRect().top-handle.offsetHeight-12)))
+ const safeTop=parseFloat(getComputedStyle(bar).getPropertyValue('--drawerSafe628'))||0;
+ const {cap,stops}=drawerGeometry628(menu.scrollHeight,bar.getBoundingClientRect().top,addLogo626.offsetTop,addLogo626.offsetHeight,safeTop);
+ bar.style.setProperty('--drawerCap628',cap+'px');return stops
 }
 function renderDrawer626(height){
- menu.style.maxHeight=Math.max(0,height)+'px'
+ bar.style.setProperty('--drawerLift628',Math.max(0,height)+'px')
 }
 function expand(v){
  if(v)hideHint33();
  opened=!!v;drawerStage626=v===2?2:v?1:0;
  if(opened)refreshDrawer621(true);
  const stops=getDrawerStops626();if(opened&&stops[1]===stops[2])drawerStage626=2;
- const label=drawerStage626===2?T('Zwiń menu|Close menu|Згорнути меню'):drawerStage626===1?T('Rozwiń menu|Expand menu|Розгорнути меню'):T('Otwórz menu|Open menu|Відкрити меню');
- handle.querySelector('.drawerLabel626').textContent=drawerStage626===2?T('Zwiń|Close|Згорнути'):drawerStage626===1?T('Rozwiń|Expand|Розгорнути'):T('Menu|Menu|Меню');
- handle.setAttribute('aria-label',label);handle.title=label;
- veil.hidden=!v;menu.inert=!v;handle.setAttribute('aria-expanded',String(!!v));tray.classList.toggle('open60',!!v);tray.dataset.stage626=String(drawerStage626);
+ veil.hidden=!v;menu.inert=!v;menu.setAttribute('aria-hidden',String(!v));addLogo626.setAttribute('aria-expanded',String(!!v));tray.classList.toggle('open60',!!v);tray.dataset.stage626=String(drawerStage626);
  if(!v)menu.scrollTop=0;renderDrawer626(stops[drawerStage626]);window.Energy41?.queue()
 }
 veil.onclick=()=>expand(false);expand(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened)expand(false)});
+addLogo626.addEventListener('keydown',e=>{
+ if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const stops=getDrawerStops626();expand(e.key==='ArrowDown'&&drawerStage626===2&&stops[1]===stops[2]?0:Math.max(0,Math.min(2,drawerStage626+(e.key==='ArrowUp'?1:-1))))}
+});
 function action(k){
  expand(false);
  if(original.includes(k))return switch3(k);
@@ -563,32 +572,32 @@ function drawNav(){
 let swipe,swallow=0;
 function startDrawer626(e){
  if(e.button||e.isPrimary===false||swipe)return;
- swallow=0;if(!(handle.contains(e.target)||addLogo626.contains(e.target)))return;
- swipe={pointerType:e.pointerType,x:e.clientX,y:e.clientY,id:e.pointerId,stage:drawerStage626,at:performance.now(),stops:getDrawerStops626(),source:handle.contains(e.target)?handle:addLogo626,moved:false}
+ swallow=0;if(!addLogo626.contains(e.target))return;
+ swipe={pointerType:e.pointerType,x:e.clientX,y:e.clientY,id:e.pointerId,stage:drawerStage626,at:performance.now(),stops:getDrawerStops626(),startHeight:tray.getBoundingClientRect().height,source:addLogo626,moved:false}
 }
 function moveDrawer626(e){
  if(!swipe||swipe.id!==e.pointerId)return;const dy=e.clientY-swipe.y,dx=e.clientX-swipe.x;
  if(!swipe.moved){
-  if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){swipe=null;return}
+  if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){swallow=Date.now()+320;swipe=null;return}
   if(Math.abs(dy)<8)return;
-  swipe.moved=true;tray.classList.add('drag626');try{swipe.source.setPointerCapture(e.pointerId)}catch{}
+  swipe.moved=true;tray.classList.add('drag626');bar.classList.add('drawerDrag628');try{swipe.source.setPointerCapture(e.pointerId)}catch{}
  }
  if(e.cancelable)e.preventDefault();
- const h=Math.max(0,Math.min(swipe.stops[2],swipe.stops[swipe.stage]-dy));
+ const h=Math.max(0,Math.min(swipe.stops[2],swipe.startHeight-dy));
  renderDrawer626(h);veil.hidden=h<=8;
 }
 function finishDrawer626(e,cancelled=false){
  if(!swipe||e&&swipe.id!==e.pointerId)return;
  const g=swipe;swipe=null;
  if(!g.moved)return;
- swallow=Date.now()+320;tray.classList.remove('drag626');
+ swallow=Date.now()+320;tray.classList.remove('drag626');bar.classList.remove('drawerDrag628');
  try{if(g.source.hasPointerCapture(g.id))g.source.releasePointerCapture(g.id)}catch{}
  const stage=cancelled?g.stage:drawerSnap626(g.stops,g.stage,e.clientY-g.y,performance.now()-g.at);
  if(!cancelled&&stage!==g.stage&&g.pointerType==='touch'&&!safe&&!reduced.matches)try{navigator.vibrate?.(8)}catch{}
  expand(stage)
 }
 bar.addEventListener('click',e=>{
- if(Date.now()<swallow&&e.detail!==0){e.stopImmediatePropagation();e.preventDefault();return}
+ if(Date.now()<swallow){e.stopImmediatePropagation();e.preventDefault();return}
  if(!tray.contains(e.target))expand(false)
 },true);
 bar.addEventListener('pointerdown',startDrawer626);
