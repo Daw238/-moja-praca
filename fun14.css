@@ -13,5 +13,7 @@
 #timer14 small{color:var(--sub)}
 #boom14{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;touch-action:none;overflow:hidden;background:#160c244d}
 #boom14 b{background:#ffcf80;color:#301336;font:850 clamp(22px,6vw,34px)/1.17 system-ui;padding:20px 24px;border-radius:22px;max-width:min(82vw,410px);box-shadow:0 7px 0 #e35471,0 16px 54px #130a25aa;text-align:center}
-@media(prefers-reduced-motion:no-preference){.running14 #face14 span{animation:roll14 1.6s ease-in-out infinite alternate}}
-@keyframes roll14{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+/* Stationary timer icon; only its halo breathes. */
+#face14 span{border-radius:50%;padding:8px;background:#ffffff0b}
+@media(prefers-reduced-motion:no-preference){body:is([data-power41="1"],[data-power41="2"]) .running14 #face14 span{animation:timerGlow622 2.8s ease-in-out infinite alternate}}
+@keyframes timerGlow622{from{box-shadow:0 0 0 2px #ffd5aa33}to{box-shadow:0 0 0 6px #ffd5aa22,0 0 18px #ffbd7d88}}

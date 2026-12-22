@@ -69,7 +69,7 @@ body[data-fx="0"] #hero .art:after,#studio #sample32:after,#finish #finalArt:aft
 .boat01,.trail01{animation:sailing01 16s linear infinite}.trail01{animation-duration:3s}
 .flake01,.fire01{animation:petal01 8s linear infinite}.eq01{animation:beat01 .7s ease-in-out infinite alternate}
 .shoot01{animation:shooting01 4s infinite}.shoot01:last-child{animation-delay:-1.6s}
-.ember01{animation:ember01 4s infinite}.scene .disk{animation:drift01 38s ease-in-out infinite alternate}
+.ember01{animation:ember01 4s infinite}.scene .disk{animation:none}
 #finish.animated .fx01 *{animation-duration:2.4s}
 body[data-motion="2"] .fx01 *{animation-duration:2.8s}
 }
@@ -161,3 +161,56 @@ body:is([data-power41="0"],[data-power41="eco"]) .awardHero620 .conf01{display:n
  body:is([data-power41="1"],[data-power41="2"]) :is(#banner,#wall,#sample32) .reward620::after{content:"";position:absolute;inset:-40% -50%;background:linear-gradient(112deg,transparent 39%,#fff2 49%,transparent 59%);pointer-events:none;animation:rewardReveal620 1.8s ease-out both}
 }
 @keyframes rewardReveal620{from{transform:translateX(-45%);opacity:0}40%{opacity:1}to{transform:translateX(45%);opacity:0}}
+
+/* Premium reward gallery — distinct stationary emblems, holographic lighting and bounded particle budget.
+   All existing reward IDs and color preferences remain unchanged. */
+.scene.premiumScene622{--reward-bg:none;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 75% 22%,color-mix(in srgb,var(--rb622) 85%,white),transparent 50%),linear-gradient(145deg,var(--rd622) 2%,var(--rb622) 78%,var(--rl622));}
+.premiumScene622 .rewardLight622,.premiumScene622 .rewardEmblem622,.premiumScene622 .rewardFacet622{position:absolute;pointer-events:none}
+.premiumScene622 .rewardLight622{inset:-25%;background:conic-gradient(from 25deg at 69% 49%,transparent 0deg,var(--ra622) 35deg,transparent 71deg,var(--rs622) 110deg,transparent 155deg,var(--ra622) 235deg,transparent 285deg);opacity:.28;transform:scale(1.05)}
+.premiumScene622 .rewardEmblem622{width:clamp(43px,23%,180px);aspect-ratio:1;right:13%;top:50%;transform:translateY(-50%);border-radius:50%;border:2px solid var(--rs622);background:radial-gradient(circle at 32% 26%,#fff 0%,var(--rs622) 17%,var(--ra622) 45%,var(--rb622) 74%,var(--rd622) 98%);box-shadow:0 0 16px var(--ra622),0 0 45px color-mix(in srgb,var(--ra622) 75%,transparent),inset 0 0 0 5px #fff3}
+.premiumScene622 .rewardFacet622{inset:0;background:repeating-linear-gradient(124deg,transparent 0 35px,#fff2 36px,#fff0 38px 73px);opacity:.55}
+.premiumScene622 i.rewardSpark622{position:absolute;inset:auto;left:var(--x622);top:var(--y622);width:4px;height:4px;border:0;border-radius:50%;transform:none;background:white;box-shadow:0 0 6px var(--ra622),0 0 12px var(--rs622);opacity:.75}
+.premiumScene622[data-motif=sunset]{background:radial-gradient(ellipse at 75% 50%,#f6a05cbb,transparent 50%),linear-gradient(155deg,#1d1028,#682834 55%,#281423)}
+.premiumScene622[data-motif=sunset] .rewardFacet622{background:repeating-linear-gradient(0deg,#ffb76b33 0 1px,transparent 2px 8px);clip-path:polygon(0 60%,100% 52%,100% 100%,0 100%)}
+.premiumScene622[data-motif=moon] .rewardEmblem622{background:radial-gradient(circle at 69% 32%,#0b1937 0 58%,transparent 59%),radial-gradient(circle,#fff,#a8d7ff);border:0;box-shadow:0 0 25px #bde0ff55}
+.premiumScene622[data-motif=gold],.premiumScene622[data-motif=night]{background:radial-gradient(ellipse at 75% 42%,#c5873799,transparent 50%),linear-gradient(135deg,#100b06,#302212,#120e0c)}
+.premiumScene622[data-motif=gold] .rewardEmblem622,.premiumScene622[data-motif=night] .rewardEmblem622{border:3px double #fff4bc;background:conic-gradient(from 35deg,#a87827,#fff4b7,#b97521,#ffe993,#895919,#fff1aa,#a87827);box-shadow:0 0 0 7px #c3892e33,0 0 0 12px #f7d88855,0 0 36px #ffbb39a0}
+.premiumScene622[data-motif=night] .rewardFacet622{background:repeating-conic-gradient(from 10deg at 76% 50%,#f0c05e33 0deg 1deg,transparent 2deg 15deg)}
+.premiumScene622[data-motif=diamond] .rewardEmblem622,.premiumScene622[data-motif=emerald] .rewardEmblem622{border-radius:0;clip-path:polygon(25% 0,75% 0,100% 34%,50% 100%,0 34%);background:conic-gradient(from 15deg,#fff,var(--ra622),var(--rb622),#fff,var(--ra622),var(--rd622),#fff)}
+.premiumScene622[data-motif=diamond] .rewardFacet622{background:repeating-linear-gradient(62deg,#e7faff33 0 2px,transparent 2px 33px),repeating-linear-gradient(118deg,#cbb6ff33 0 1px,transparent 1px 42px)}
+.premiumScene622[data-motif=black]{background:linear-gradient(150deg,#060509,#301d39 55%,#08070b)}
+.premiumScene622[data-motif=black] .rewardEmblem622{background:radial-gradient(circle,#0a090e 55%,#7248ac 67%,#f9d1ff 72%,#110f1b 80%);box-shadow:0 0 35px #b47aff88}
+.premiumScene622[data-motif=infinity] .rewardEmblem622{width:34%;aspect-ratio:2.1;border-radius:50%;background:radial-gradient(ellipse at 25% 50%,transparent 0 37%,#64fbf5 39% 47%,transparent 49%),radial-gradient(ellipse at 75% 50%,transparent 0 37%,#d1a2ff 39% 47%,transparent 49%);border:0;box-shadow:none}
+.premiumScene622[data-motif=emerald]{background:radial-gradient(ellipse at 76% 36%,#2efcbf88,transparent 60%),linear-gradient(145deg,#041c18,#114c36)}
+.premiumScene622[data-motif=platinum] .rewardEmblem622{background:conic-gradient(#101219,#898f9b,#fff,#343d4a,#cbd6e3,#101219);border:3px double #eaf5ff;box-shadow:0 0 30px #dce8ff77}
+.premiumScene622[data-motif=platinum]{background:linear-gradient(130deg,#070911,#39424c,#0d1018)}
+.premiumScene622[data-motif=paradise] .rewardFacet622{background:repeating-linear-gradient(0deg,#baffff33 0 2px,transparent 3px 12px);clip-path:polygon(0 52%,100% 63%,100% 100%,0 100%)}
+.premiumScene622[data-motif=birthday] .rewardEmblem622{border-radius:22%;background:linear-gradient(90deg,transparent 44%,#fff2ad 44% 56%,transparent 56%),linear-gradient(0deg,transparent 43%,#fff2ad 43% 57%,transparent 57%),linear-gradient(135deg,#fbd0ff,#cf58aa,#763dbe)}
+.premiumScene622[data-motif=chameleon] .rewardEmblem622{background:conic-gradient(#71ff9e,#55d8ff,#9464ff,#ff84d6,#fff978,#71ff9e)}
+.premiumScene622[data-motif=chameleon] .rewardFacet622{background:linear-gradient(125deg,#2affbf33,#71b6ff55,#f761dc55,#f4e95b33)}
+.premiumScene622[data-motif=universe],.premiumScene622[data-motif=nebula]{background:radial-gradient(ellipse at 80% 34%,#9f59e4a0,transparent 38%),radial-gradient(ellipse at 18% 84%,#d3378a66,transparent 52%),#120824}
+.premiumScene622:is([data-motif=universe],[data-motif=nebula]) .rewardEmblem622{background:radial-gradient(circle at 37% 29%,#fddfff,#c081f8 15%,#4c1a8e 45%,#14162e 70%);box-shadow:0 0 0 9px #8b5dce48,0 0 26px #f4afff88}
+.premiumScene622:is([data-motif=universe],[data-motif=nebula]) .rewardFacet622{background:radial-gradient(circle,#fff 1px,transparent 1.6px) 2px 3px/27px 31px,radial-gradient(circle,#e5b7ff 1px,transparent 1.5px) 4px 8px/51px 43px}
+.premiumScene622[data-motif=elite] .rewardEmblem622{border-radius:16%;clip-path:polygon(0 24%,23% 43%,50% 0,77% 43%,100% 24%,85% 90%,15% 90%);background:linear-gradient(135deg,#fff2a1,#c47c15,#fff3c0,#99600a)}
+.premiumScene622[data-motif=elite]{background:radial-gradient(ellipse at 75% 30%,#eea83b88,transparent 45%),linear-gradient(145deg,#1b0f1f,#5b2047,#1b111e)}
+.premiumScene622[data-motif=aurora]{background:radial-gradient(ellipse at 75% 24%,#6bf2d58c,transparent 48%),linear-gradient(142deg,#06162c,#064a52,#19183d)}
+.premiumScene622[data-motif=aurora] .rewardEmblem622{width:57%;right:3%;height:65%;border-radius:50%;border:0;background:linear-gradient(125deg,transparent 5%,#0df2baaa 29%,#d3fff2dd 40%,#5f86ff99 56%,#b388ff99 66%,transparent 85%);box-shadow:none;transform:translateY(-50%) skewX(-18deg)}
+.premiumScene622[data-motif=horizon]{background:radial-gradient(ellipse at 74% 40%,#65acff88,transparent 60%),linear-gradient(145deg,#08162d,#123f80,#0a162b)}
+.premiumScene622[data-motif=horizon] .rewardEmblem622{background:radial-gradient(circle at 30% 23%,#e0f9ff,#80c4ff 20%,#2b65b8 66%,#0b2447);box-shadow:0 0 0 8px #80c4ff33,0 0 32px #6cbdff99}
+.premiumScene622[data-motif=horizon] .rewardFacet622{background:repeating-linear-gradient(0deg,#89c5ff55 0 1px,transparent 2px 12px);clip-path:polygon(0 66%,100% 53%,100% 100%,0 100%)}
+body :is(#banner,#wall,#sample32) .scene.premiumScene622::after{content:none;animation:none}
+@media(prefers-reduced-motion:no-preference){
+ body:is([data-power41="1"],[data-power41="2"]) :is(#banner,#wall,#sample32,#finalArt) .premiumScene622:not(.premiumStill622) .rewardLight622{animation:premiumLight622 6s ease-in-out infinite alternate}
+ body:is([data-power41="1"],[data-power41="2"]) :is(#banner,#wall,#sample32,#finalArt) .premiumScene622:not(.premiumStill622) .rewardSpark622{animation:premiumSpark622 4s ease-in-out infinite;animation-delay:var(--delay622)}
+ body[data-power41="2"] :is(#banner,#wall,#sample32,#finalArt) .premiumScene622:not(.premiumStill622) .rewardFacet622{animation:premiumFacet622 8s ease-in-out infinite alternate}
+ body.scroll612 :is(.premiumScene622,.premiumScene622 *){animation-play-state:paused!important}
+}
+@keyframes premiumLight622{0%{opacity:.17;transform:scale(1.02)}100%{opacity:.68;transform:scale(1.13)}}
+@keyframes premiumSpark622{0%,100%{opacity:.15;transform:scale(.75)}45%{opacity:1;transform:scale(1.5)}}
+@keyframes premiumFacet622{from{opacity:.24}to{opacity:.72}}
+/* Keep the actual time/clock framing still, including old non-reward themes. */
+.scene .disk{animation:none}
+#wall .premiumScene622 .rewardEmblem622{width:37%;max-width:280px;right:9%;top:38%}
+#wall .premiumScene622[data-motif=infinity] .rewardEmblem622{width:48%}
+#wall .premiumScene622[data-motif=aurora] .rewardEmblem622{width:70%;height:45%;right:-2%}
+body[data-fx="1"] #hero:has(.premiumScene622){outline:1px solid color-mix(in srgb,var(--a) 65%,transparent);box-shadow:0 3px 22px color-mix(in srgb,var(--a) 22%,transparent),inset 0 0 0 1px #fff3}

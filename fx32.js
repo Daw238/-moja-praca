@@ -14,7 +14,7 @@ const themes=[
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let uid32=0;
 function scene(i,format='card'){
- if(i===1||i>=50)return G31.art(i+26,format);if(i>=24)return sky01(i-24,format);if(i>=12)return art33(i-12);
+ if(i>=37&&i<=49)return G31.art(i+26,format);if(i===1||i>=50)return G31.art(i+26,format);if(i>=24)return sky01(i-24,format);if(i>=12)return art33(i-12);
  const [name,a,dark,sky,sun,land]=themes[i],id='im'+(++uid32),small=format==='card',wide=format==='wall';
  let seed=3187+i*952;
  function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}

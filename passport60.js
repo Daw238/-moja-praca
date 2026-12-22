@@ -138,21 +138,22 @@ function requirement621(item){
 }
 function collectionCount621(p,d){return ['avatar','frame','avatarFrame','skin','title','effect'].reduce((a,k)=>a+cosmeticsFor621(k).filter(i=>unlocked621(i,p,d)).length,0)}
 function card621(v,p,d,{button=false,animate=false}={}){
- const card=E('span','passportCard621');card.dataset.skin=v.skin;card.dataset.frame=v.frame;card.dataset.effect=animate?v.effect:'none';
+ const card=E('span','passportCard621');card.dataset.skin=v.skin;card.dataset.frame=v.frame;card.dataset.effect=animate?v.effect:'none';card.dataset.motion622=animate?'on':'off';card.dataset.variant622=button?'drawer':'profile';
  const top=E('span','passportTop621'),brand=E('span','','FAJRANTO PASSPORT'),logo=E('img','passportMini621');logo.src='fajranto-180.png';logo.alt='';
  top.append(brand,logo);
+ const foil=E('span','passportFoil622');foil.setAttribute('aria-hidden','true');const level=E('span','passportLevel622');level.append(E('small','','LVL'),E('b','',String(p.level)));
  const who=E('span','passportWho621'),avatar=E('span','passportAvatar621');avatar.dataset.frame=v.avatarFrame;
  const nickname=v.nickname.trim()||T('Mój profil|My profile|Мій профіль');
  if(v.avatar==='logo'){const img=E('img');img.src='fajranto-180.png';img.alt='';avatar.append(img)}
  else avatar.textContent=v.avatar==='initial'?Array.from(nickname).slice(0,2).join('').toLocaleUpperCase(appLang312):({sun:'☀',moon:'☾',gem:'◆',crown:'♛'})[v.avatar];
  const identity=E('span','passportIdentity621'),title=v.title==='auto'?rank621(p.level):cosmeticName621(cosmetics621.title.find(i=>i[0]===v.title)[1]);
- identity.append(E('strong','',nickname),E('span','passportRank621',T('Poziom |Level |Рівень ')+p.level+' · '+title));who.append(avatar,identity);
+ identity.append(E('strong','',nickname),E('span','passportRank621',T('Poziom |Level |Рівень ')+p.level+' · '+title));who.append(avatar,identity,level);
  const xp=E('span','passportXP621'),bar=E('span','passportBar621'),fill=E('span');bar.setAttribute('role','progressbar');bar.setAttribute('aria-label',T('Postęp poziomu|Level progress|Прогрес рівня'));bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');
  const percent=p.span?Math.max(0,Math.min(100,Math.round(p.into/p.span*100))):100;bar.setAttribute('aria-valuenow',String(percent));fill.style.width=percent+'%';bar.append(fill);
  xp.append(E('b','',p.xp.toLocaleString(appLang312)+' XP'),E('span','',p.span?T('Do następnego: |To next: |До наступного: ')+(p.next-p.xp)+' XP':T('Maks. poziom|Max level|Макс. рівень')));
  const grid=E('span','passportStats621'),values={streak:d.current,badges:p.count,skins:B01.rewards621().filter(x=>x.unlocked).length,visits:p.visits,best:d.best};
  for(const k of v.stats){const tile=E('span','passportStat621');tile.append(E('b','',String(values[k])),E('small','',T(statNames621[k])));grid.append(tile)}
- card.append(top,who,xp,bar,grid);
+ card.append(foil,top,who,xp,bar,grid);
  if(v.pins.length){const pins=E('span','passportPins621');for(const i of v.pins){const a=B01.badgeInfo621(i);pins.append(E('span','passportPin621 tier620-'+a.rarity,'✦ '+a.name))}card.append(pins)}
  if(button)card.append(E('span','passportOpen621',T('Otwórz profil ›|Open profile ›|Відкрити профіль ›')));
  return card
@@ -163,15 +164,24 @@ function collectionPassport621(){
  const dlg=sheet(T('Kolekcja i wygląd Passport|Passport collection & appearance|Колекція й вигляд Passport'),'collection621'),preview=E('div','passportPreview621');
  const total=['avatar','frame','avatarFrame','skin','title','effect'].reduce((n,k)=>n+cosmeticsFor621(k).length,0);
  dlg.append(preview,E('p','',T('Odblokowane warianty kosmetyczne: |Unlocked cosmetic options: |Відкриті косметичні варіанти: ')+collectionCount621(p,d)+' / '+total));
- function update(){preview.replaceChildren(card621(draft,p,d,{animate:true}))}
+ function update(){preview.replaceChildren(card621(draft,p,d,{animate:true}));window.Energy41?.queue()}
  const name=E('input');name.type='text';name.maxLength=32;name.value=draft.nickname;name.placeholder=T('Twój pseudonim (opcjonalnie)|Your nickname (optional)|Твій псевдонім (необов’язково)');name.autocomplete='off';
  const nameLabel=E('label','passportField621');nameLabel.append(E('span','',T('Pseudonim|Nickname|Псевдонім')),name);dlg.append(nameLabel);
  name.oninput=()=>{draft.nickname=name.value;update()};
  for(const [k,title] of [['avatar','Awatar|Avatar|Аватар'],['avatarFrame','Ramka awatara|Avatar frame|Рамка аватара'],['frame','Ramka karty|Card frame|Рамка картки'],['skin','Skórka karty|Card skin|Стиль картки'],['title','Tytuł|Title|Титул'],['effect','Efekt|Effect|Ефект']]){
-  const label=E('label','passportField621'),select=E('select'),choices=cosmeticsFor621(k);
-  label.append(E('span','',T(title)+' · '+choices.filter(i=>unlocked621(i,p,d)).length+'/'+choices.length),select);
-  for(const item of choices){const unlocked=unlocked621(item,p,d),o=new Option((unlocked?'':'🔒 ')+cosmeticName621(item[1])+(unlocked?'':' · '+requirement621(item)),item[0]);o.disabled=!unlocked;select.add(o)}
-  select.value=draft[k];select.onchange=()=>{const item=choices.find(i=>i[0]===select.value);if(item&&unlocked621(item,p,d)){draft[k]=select.value;update()}};dlg.append(label)
+  const choices=cosmeticsFor621(k),group=E('details','passportCosGroup622'),grid=E('div','passportCosGrid622'),summary=E('summary');
+  summary.textContent=T(title)+' · '+choices.filter(i=>unlocked621(i,p,d)).length+'/'+choices.length;
+  group.append(summary,grid);group.open=k==='frame'||k==='skin';
+  const buttons=[];
+  for(const item of choices){
+   const unlocked=unlocked621(item,p,d),b=B('',()=>{if(!unlocked)return;draft[k]=item[0];for(const [id,btn] of buttons)btn.setAttribute('aria-pressed',String(id===draft[k]));update()});
+   b.classList.add('passportCos622');b.setAttribute('aria-pressed',String(draft[k]===item[0]));b.disabled=!unlocked;
+   const sample=E('span','cosSample622');sample.dataset.kind=k;sample.dataset.value=item[0];
+   sample.setAttribute('aria-hidden','true');sample.textContent=k==='avatar'?({logo:'✦',initial:'Aa',sun:'☀',moon:'☾',gem:'◆',crown:'♛'})[item[0]]:k==='title'?'✦':k==='effect'?({none:'—',shine:'✧',pulse:'◉',stars:'✦ ✧ ✦'})[item[0]]:'';
+   b.append(sample,E('b','',cosmeticName621(item[1])),E('small','',unlocked?T('Dostępne|Unlocked|Відкрито'):'🔒 '+requirement621(item)));buttons.push([item[0],b]);grid.append(b)
+  }
+  dlg.append(group)
+
  }
  const statGroup=E('fieldset','passportPick621');statGroup.append(E('legend','',T('Wybierz trzy statystyki|Choose three statistics|Обери три показники')));
  const statChecks={};
@@ -196,19 +206,30 @@ function passport(){
  const d=sheet('Fajranto Passport','passport60'),{p,d:daily,v}=currentPassport621(),z=B01.progress40(),rows=state.rows;
  d.append(card621(v,p,daily,{animate:true}));
  const logoTap=B('',()=>B01.logoTap621(),'passportLogo621'),logo=E('img');logo.src='fajranto-180.png';logo.alt='';logoTap.append(logo);logoTap.setAttribute('aria-label','Fajranto');d.querySelector('.head60')?.prepend(logoTap);
- const tools=E('div','passportActions621'),collection=B(T('Kolekcja i wygląd|Collection & appearance|Колекція й вигляд'),()=>{d.close();collectionPassport621()});
- tools.append(collection,B(T('Codzienne nagrody|Daily rewards|Щоденні нагороди'),()=>{d.close();B01.showDaily619(true)}));d.append(tools);
+ const tools=E('div','passportActions621');
+ const actionTile=(icon,title,sub,fn)=>{const b=B('',fn);b.append(E('span','passportActionIcon622',icon),E('b','',T(title)),E('small','',sub));return b};
+ tools.append(actionTile('✧','Kolekcja i wygląd|Collection & appearance|Колекція й вигляд',collectionCount621(p,daily)+' / 33',()=>{d.close();collectionPassport621()}),
+ actionTile('☀','Codzienne nagrody|Daily rewards|Щоденні нагороди',String(daily.current)+' · '+T('Seria dni|Day streak|Серія днів'),()=>{d.close();B01.showDaily619(true)}),
+ actionTile('♜','Osiągnięcia|Achievements|Досягнення',p.count+' / '+p.total,()=>{d.close();B01.openAlbum()}));d.append(tools);
  const fmt=v=>v?date(v).toLocaleDateString(appLang312):'—';
  const groups=[rows,...(state.look.work30?.others||[]).map(o=>o.rows)];
  const current=workSummary621([rows]),overall=groups.length>1?workSummary621(groups):current;
- line(d,T('Pierwszy dzień w ewidencji|Earliest recorded workday|Перший день в обліку'),fmt(overall.first));
- line(d,T('System osiągnięć od|Achievements tracked since|Досягнення з'),fmt(state.look.beta01?.start));
- line(d,T('Dni aktywności (XP)|Active days (XP)|Дні активності (XP)'),p.visits);
- line(d,T('Seria aktywności|Activity streak|Серія активності'),daily.current);
- line(d,T('Najdłuższa seria|Longest streak|Найдовша серія'),daily.best);
- line(d,T('Odznaki|Badges|Нагороди'),p.count+' / '+p.total);line(d,T('Odblokowane motywy|Unlocked themes|Відкриті теми'),z.n+' / '+p.all);
- if(z.last)line(d,T('Ostatnia odznaka|Latest badge|Остання нагорода'),z.last+(z.date?' · '+fmt(z.date):''));
- if(z.next)line(d,z.next,z.pct+'%');if(z.gift)line(d,T('Następny motyw|Next theme|Наступна тема'),z.gift+' · '+z.percent+'%');
+ d.append(E('h3','',T('Twoja aktywność|Your activity|Твоя активність')));
+ const metrics=E('div','passportMetrics622');d.append(metrics);
+ line(metrics,T('Pierwszy dzień w ewidencji|Earliest recorded workday|Перший день в обліку'),fmt(overall.first));
+ line(metrics,T('System osiągnięć od|Achievements tracked since|Досягнення з'),fmt(state.look.beta01?.start));
+ line(metrics,T('Dni aktywności (XP)|Active days (XP)|Дні активності (XP)'),p.visits);
+ line(metrics,T('Seria aktywności|Activity streak|Серія активності'),daily.current);
+ line(metrics,T('Najdłuższa seria|Longest streak|Найдовша серія'),daily.best);
+ line(metrics,T('Odznaki|Badges|Нагороди'),p.count+' / '+p.total);line(metrics,T('Odblokowane motywy|Unlocked themes|Відкриті теми'),z.n+' / '+p.all);
+ if(z.last)line(metrics,T('Ostatnia odznaka|Latest badge|Остання нагорода'),z.last+(z.date?' · '+fmt(z.date):''));
+ if(z.next)line(metrics,z.next,z.pct+'%');if(z.gift)line(metrics,T('Następny motyw|Next theme|Наступна тема'),z.gift+' · '+z.percent+'%');
+ const rewards=E('div','passportRewardGrid622'),list=B01.rewards621().filter(r=>r.id!==undefined);
+ if(list.length){
+  const group=E('details','passportRewardSection622');group.append(E('summary','',T('Motywy za nagrody|Reward themes|Теми за нагороди')+' · '+list.filter(r=>r.unlocked).length+'/'+list.length),rewards);
+  group.ontoggle=()=>{if(!group.open||group.dataset.loaded)return;group.dataset.loaded='1';for(const r of list){const tile=E('div','passportRewardTile622'),art=E('div','passportRewardArt622');art.innerHTML=scene(r.id-26,'thumb');tile.append(art,E('b','',r.name),E('small','',r.unlocked?T('Odblokowany|Unlocked|Відкрито'):T('🔒 Zablokowany|🔒 Locked|🔒 Заблоковано')));rewards.append(tile)}};
+  d.append(group)
+ }
  d.append(E('h3','',T('Historia pracy|Work history|Історія роботи')));
  const scope=E('select'),panel=E('div','passportWork621');
  scope.add(new Option(T('Aktywne miejsce pracy|Current job|Поточна робота'),0));scope.add(new Option(T('Wszystkie miejsca pracy|All jobs|Усі місця роботи'),1));scope.value='0';scope.setAttribute('aria-label',T('Zakres statystyk|Statistics scope|Обсяг статистики'));d.append(scope,panel);
@@ -225,7 +246,7 @@ function passport(){
   xp.append(E('h4','',fmt(day)));for(const item of items)line(xp,item.label,'+'+item.xp+' XP')
  }};
  d.append(xp);
- d.append(B(T('Zobacz osiągnięcia|See achievements|Досягнення'),()=>{d.close();B01.openAlbum()}))
+
 }
 const bar=document.querySelector('.tabs26'),main=document.querySelector('main'),navTitle=T('Dostosuj nawigację|Customize navigation|Налаштувати навігацію');
 const original=['calendar','stats','goals','math'],icons={
@@ -249,7 +270,7 @@ const header621=document.querySelector('main>header'),headerLogo621=header621.qu
 profileButton621.setAttribute('aria-label',T('Fajranto – otwórz profil|Fajranto – open profile|Fajranto – відкрити профіль'));
 header621.insertBefore(profileButton621,headerLogo621);const headerText621=E('span','passportHeaderText621');headerText621.append(headerName621,E('small','',T('Mój profil ›|My profile ›|Мій профіль ›')));profileButton621.append(headerLogo621,headerText621);
 let drawerPassport621=null,drawerSignature621='';
-function refreshDrawer621(force=false){if(!drawerPassport621||!opened)return;const {p,d,v}=currentPassport621(),signature=JSON.stringify([v,p.xp,p.count,p.level,d.current,d.best,masked]);if(!force&&signature===drawerSignature621)return;drawerSignature621=signature;drawerPassport621.replaceChildren(card621(v,p,d,{button:true,animate:true}))}
+function refreshDrawer621(force=false){if(!drawerPassport621||!opened)return;const {p,d,v}=currentPassport621(),signature=JSON.stringify([v,p.xp,p.count,p.level,d.current,d.best,masked]);if(!force&&signature===drawerSignature621)return;drawerSignature621=signature;drawerPassport621.replaceChildren(card621(v,p,d,{button:true,animate:true}));window.Energy41?.queue()}
 function expand(v){if(v)hideHint33();opened=v;
  handle.setAttribute('aria-label',v?T('Zwiń skróty|Collapse shortcuts|Згорнути ярлики'):T('Przesuń w górę lub stuknij, aby rozwinąć skróty|Swipe up or tap for shortcuts|Проведіть угору або торкніться для відкриття ярликів'));veil.hidden=!v;menu.inert=!v;handle.setAttribute('aria-expanded',v);tray.style.removeProperty('transform');tray.classList.toggle('open60',v);if(v)refreshDrawer621(true)}
 veil.onclick=()=>expand(false);expand(false);

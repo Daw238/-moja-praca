@@ -31,9 +31,16 @@ const G31=(()=>{
  ['Sapphire Horizon','#a9ceff','#111c36','#3a649a','#d3eaff','#101729'],
  ['Royal Nebula','#dec1ff','#201532','#754b99','#ffe1a9','#180f26']);
  const effects='snow firefly rain stars stars pollen pollen haze firefly snow snow beacon waves bubbles beam speed rain ember stars firefly beam beam speed neon neon neon snow ember sparkle petal leaf sparkle electric petal electric petal'.split(' ');
+ const rewardMotifs622=['sunset','moon','gold','diamond','black','infinity','emerald','platinum','paradise','birthday','chameleon','universe','elite','night','aurora','horizon','nebula'];
+ function rewardArt622(id,format){
+ const j=id>=113?id-100:id-63,motif=rewardMotifs622[j];
+ if(!motif)return '';
+ const [,a,d,b,s,l]=themes[id-26],legacy=id===113?' golden619':id>=114?' reward620-'+id:'';
+ const particles=Array.from({length:format==='thumb'?0:6},(_,k)=>'<i class="rewardSpark622" style="--x622:'+((k*41+id)%91+4)+'%;--y622:'+((k*23+id)%79+6)+'%;--delay622:-'+(k*.83)+'s"></i>').join('');
+ return '<div class="scene reward620 premiumScene622'+legacy+(format==='thumb'?' premiumStill622':'')+'" data-motif="'+motif+'" style="--ra622:'+a+';--rd622:'+d+';--rb622:'+b+';--rs622:'+s+';--rl622:'+l+'" aria-hidden="true"><div class="rewardLight622"></div><div class="rewardEmblem622"></div><div class="rewardFacet622"></div>'+particles+'</div>'
+ }
  function art(id,format){
- if(id===113)return '<div class="scene golden619" aria-hidden="true"><i></i><b></b></div>';
- if(id>=114&&id<=116)return '<div class="scene reward620 reward620-'+id+'" aria-hidden="true"><i></i><b></b></div>';
+ if(id>=63&&id<=75||id>=113&&id<=116)return rewardArt622(id,format);
  const kind=id===27?"petal":effects[id-76];
  const fx=!kind||format==='thumb'?'':'<div class="air31 '+kind+'">'+Array.from({length:['beacon','beam','neon','haze','electric'].includes(kind)?1:kind==='waves'?7:14},(_,j)=>{
  const x=(j*37+id*13)%100,y=(j*47+id*7)%95;
@@ -42,7 +49,7 @@ const G31=(()=>{
  const src=format==="thumb"&&id>=76&&id<=111?"":id===27?'scene13.webp':id===112?'spider31.svg':'g'+id+'.webp';
  return '<div class="scene still31" style="background:center / cover no-repeat url('+src+');background-position:'+(format==='wall'?(id===27?'50%':'78%'):'62%')+' 44%">'+fx+'</div>'
  }
- return {group,categories,active:i=>group(i)>=0,art}
+ return {group,categories,active:i=>group(i)>=0,art,rewardArt622}
 })();
 
 const Fit032=(()=>{
