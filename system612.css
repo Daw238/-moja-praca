@@ -120,3 +120,10 @@ body.light #tools .badge614{color:color-mix(in srgb,var(--tone,#ffac86) 54%,#130
 #tools #pushOptions input[type=time]{width:100%;min-width:0;max-width:100%}
 #tools #off31[hidden],#tools #bellActions button[hidden]{display:none!important}
 @media(forced-colors:active){#tools :is(.flags01,#pushOptions,#updates52) input[type=checkbox]{appearance:auto}#tools input[type=checkbox]:before{display:none!important}}
+
+/* 0.6.16: pin the background until the last dialog closes, including WebKit PWA. */
+html.modal-lock616{overflow:hidden;overscroll-behavior:none}
+html.modal-lock616>body{position:fixed;top:var(--modal-top616,0px);left:var(--modal-left616,0px);right:var(--modal-gap616,0px);width:auto}
+dialog[open]{overscroll-behavior:contain}
+dialog[open]::backdrop{touch-action:none}
+dialog[open] :is(.wb30,.body40,.wchoices,#controls,#many60){overscroll-behavior:contain}
