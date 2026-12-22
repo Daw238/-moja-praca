@@ -23,41 +23,44 @@ window.Energy41=(()=>{
  const blocked=dialog&&!el.closest('dialog[open]')&&!wide;
  const duplicate=el.id==='wall'&&$('paper').value==='auto'&&shown.has($('hero'));
  el.classList.toggle('pause41',!!(off||blocked||duplicate||idle||document.hidden||!shown.has(el)));
- const sparks=el.querySelectorAll('.spark');
- const count=mode==='eco'?40:mode==='1'?80:Infinity;
- sparks.forEach((s,i)=>s.classList.toggle('quiet41',i>=count))
+ const budget=mode==='eco'?12:mode==='1'?36:Infinity;
+ const sparks=el.querySelectorAll('.spark,.fall,.ember01,.rain,.ripple,.water,.neon,.air31 i,.flake01,.fire01,.eq01');
+ let n=0;for(const s of sparks)s.classList.toggle('quiet41',n++>=budget);
  }
  for(const a of document.getAnimations()){
  const t=a.effect?.target;
  if(!t?.closest?.(scope)||t.closest('#finish')||a.effect.getTiming().iterations!==Infinity)continue;
- const speed=slow?.35:1;
+ const speed=slow?.35:mode==='eco'?.65:1;
  if(a.playbackRate!==speed)a.updatePlaybackRate(speed)
  }
  }
  function refresh(){
  if(m.value==='1'&&eco)m.value='eco';
- body.dataset.power41=m.value;body.dataset.motion=m.value==='eco'?'1':m.value;queue()
+ const mode=window.Performance69?.effective();
+ const power=m.value==='0'||mode==='off'?'0':mode==='economy'?'eco':mode==='maximum'?m.value==='eco'?'eco':'2':mode==='balanced'?m.value==='eco'?'eco':'1':m.value;
+ body.dataset.power41=power;body.dataset.motion=power==='eco'?'1':power;queue()
  }
  function wake(force){
  const now=performance.now();
- if(!force&&!slow&&!idle&&now-last<400)return;
+ if(!force&&!slow&&!idle&&now-last<1000)return;
  last=now;clearTimeout(t1);clearTimeout(t2);
  if(slow||idle||force){slow=idle=false;queue()}
  if(document.hidden)return;
- t1=setTimeout(()=>{slow=true;queue()},15000);
- t2=setTimeout(()=>{idle=true;queue()},30000)
+ const mode=window.Performance69?.effective();
+ t1=setTimeout(()=>{slow=true;queue()},mode==='economy'?8000:mode==='maximum'?30000:15000);
+ t2=setTimeout(()=>{idle=true;queue()},mode==='economy'?15000:mode==='maximum'?60000:30000)
  }
  for(const type of ['pointerdown','touchstart','keydown','scroll','wheel'])document.addEventListener(type,()=>wake(false),{capture:true,passive:true});
  document.addEventListener('visibilitychange',()=>{body.classList.toggle('hidden41',document.hidden);wake(true)});
  const changes=new MutationObserver(queue);
- changes.observe(body,{subtree:true,attributes:true,attributeFilter:['open']});
+ changes.observe(body,{subtree:true,attributes:true,attributeFilter:['open','hidden']});
  changes.observe(studio,{attributes:true,attributeFilter:['class']});
  reduced.addEventListener('change',queue);
  const lazy=new IntersectionObserver(entries=>{for(const r of entries)if(r.isIntersecting){
  const el=r.target;el.style.backgroundImage='url('+el.dataset.src41+')';lazy.unobserve(el)
  }},{rootMargin:'160px'});
  refresh();wake(true);
- return {refresh,queue,commit(){try{localStorage.setItem(key,m.value==='eco'?'1':'0')}catch{}},
+ return {refresh,queue,wake:()=>wake(true),commit(){try{const value=m.value==='eco'?'1':'0';if(localStorage.getItem(key)!==value)localStorage.setItem(key,value)}catch{}},
  thumb(el,id){if(id>=76&&id<=111){el.dataset.src41='g'+id+'.webp';el.style.backgroundImage='none';lazy.observe(el)}},
  reset(){lazy.disconnect()}}
 })();

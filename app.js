@@ -55,13 +55,14 @@ function appearance(l){if(window.Hub60?.safe)l=window.Hub60.plain(l);
  }
  paint3(l);b.dataset.pattern=l.pattern;
  if(a!==9)b.style.setProperty('--pos',((a-1)%4)*100/3+'%');
- b.className=[b.classList.contains('guarded')?'guarded':'',l.theme===4?'light':'',['','grid','lines'][l.pattern]].join(' ');
+ b.className=[b.classList.contains('guarded')?'guarded':'',document.hidden?'hidden41':'',l.theme===4?'light':'',['','grid','lines'][l.pattern]].join(' ');
  const lum=l.color.slice(1).match(/../g).reduce((sum,h,i)=>{
  let c=parseInt(h,16)/255;return sum+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)},0);
  b.style.setProperty('--a',l.color);b.style.setProperty('--on',lum>.179?'#000':'#fff');
  b.style.setProperty('--r',[8,20,30][l.radius]+'px');apply32(l);
 }
 const clock=n=>pad(Math.floor(n/60))+':'+pad(n%60);
+let grid69='';
 function render(){
  updatePulse33();
  appearance(state.look);refreshTools();draw26();
@@ -71,9 +72,10 @@ function render(){
  for(const p of state.rows.flatMap(parts))if(p.d.startsWith(base)){
  (days[p.d]??=[]).push(p);mins+=p.n;pay+=p.pay;tips+=p.tip;
  }
- tips=Work30.summary().tips;pay=Work30.summary().net;$('total').textContent=money(pay);
+ const summary69=Work30.summary();tips=summary69.tips;pay=summary69.net;$('total').textContent=money(pay);
  $('metrics').innerHTML=loc312("Czas pracy|Dni pracy|Napiwki","Hours|Days worked|Tips","Час|Робочі дні|Чайові").split('|').map((t,i)=>'<div>'+t+'<b>'+[duration(mins),Object.keys(days).length,money(tips)][i]+'</b></div>').join('');
- const g=$('grid');g.innerHTML=loc312("Pn Wt Śr Cz Pt So Nd","Mo Tu We Th Fr Sa Su","Пн Вт Ср Чт Пт Сб Нд").split(' ').map(t=>'<span>'+t+'</span>').join('');
+ const g=$('grid'),signature69=JSON.stringify([selected,now,Object.keys(days)]);
+ if(grid69!==signature69){grid69=signature69;g.innerHTML=loc312("Pn Wt Śr Cz Pt So Nd","Mo Tu We Th Fr Sa Su","Пн Вт Ср Чт Пт Сб Нд").split(' ').map(t=>'<span>'+t+'</span>').join('');
  for(let i=1;i<=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();i++){
  const s=base+pad(i),b=document.createElement('button');b.textContent=i;
  if(i===1)b.style.gridColumnStart=(first.getDay()+6)%7+1;
@@ -83,6 +85,7 @@ function render(){
  b.setAttribute('aria-label',s+(days[s]?loc312(" — praca"," — work"," — робота"):''));
  b.setAttribute('aria-pressed',s===selected);
  b.onclick=()=>{selected=s;render();Work30.dayMenu()};g.append(b);
+ }
  }
  dashboard(mins,pay,tips);decorate();B01.home();Driver15.home();R19.layout();const entries=(days[selected]||[]).sort((a,b)=>a.a-b.a);
  $('day').textContent=date(selected).toLocaleDateString(loc312("pl-PL","en-GB","uk-UA"),{day:'numeric',month:'long'});
@@ -104,7 +107,7 @@ $('today').onclick=$('month').onclick=()=>{selected=iso(new Date());render()};
 function warning(t){$('alert').textContent=t;$('alert').hidden=false}
 function read(){
  const req=db.transaction('data').objectStore('data').get('all');
- req.onsuccess=()=>{if(req.result)state=req.result;masked=!!state.look.ui?.mask;setupTools();startSync();render();if(!window.Setup20?.boot(!!req.result))showNews();B01.start();$('add').disabled=$('options').disabled=false};
+ req.onsuccess=()=>{if(req.result)state=req.result;masked=!!state.look.ui?.mask;setupTools();startSync();render();window.Performance69?.rendered();if(!window.Setup20?.boot(!!req.result))showNews();B01.start();$('add').disabled=$('options').disabled=false};
  req.onerror=()=>warning(loc312("Nie udało się odczytać danych. Odśwież stronę.","Could not read data. Refresh the page.","Не вдалося прочитати дані. Оновіть сторінку."));
 }
 $('add').disabled=$('options').disabled=true;

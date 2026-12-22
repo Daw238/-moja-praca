@@ -164,7 +164,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  try{
  networkError=false;
  if(manual)deferred=false;
- const online=await remote66().catch(()=>null);
+ const start69=performance.now();const online=await remote66().catch(()=>null);if(online)window.Performance69?.response(performance.now()-start69,'updates');
  server.textContent=t('Serwer · |Server · |Сервер · ')+(online||t('brak odpowiedzi|unavailable|недоступний'));
  if(online){
  put('last',Date.now());last();
@@ -191,7 +191,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  const observer=new MutationObserver(display);observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
  new MutationObserver(display).observe(document.body,{attributes:true,attributeFilter:['class']});
  sw.ready.then(r=>{reg=r;watch(r.installing);r.addEventListener('updatefound',()=>watch(r.installing));version();if(!r.installing)check()});
- setInterval(()=>{if(!document.hidden&&auto.checked&&!ready)check()},60000);
+ window.Performance69?.repeat(()=>{if(auto.checked&&!ready)check()},60000);
  function resume64(){
  if(document.hidden)return;
  display();probe64();check()

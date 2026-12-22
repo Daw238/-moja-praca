@@ -113,7 +113,7 @@ function condition(j){
 const locked=i=>i>=63&&i<=75&&!condition(i-63);
 const localKey=k=>localName+accountSuffix()+':beta:'+k;
 function get(k){try{return localStorage.getItem(localKey(k))}catch{return null}}
-function put(k,v){try{localStorage.setItem(localKey(k),v)}catch{}}
+function put(k,v){try{if(localStorage.getItem(localKey(k))!==String(v))localStorage.setItem(localKey(k),v)}catch{}}
 function dialog(id,title){
  const d=node('dialog','d01');d.id=id;
  const h=node('div','row');h.append(node('b','',title),btn('×',()=>d.close()));h.lastChild.setAttribute('aria-label',T('Zamknij','Close','Закрити'));d.append(h);document.body.append(d);return d
@@ -260,7 +260,7 @@ function lockInfo(i){
  locknote.textContent='🔒 '+titles33[id]+' · '+rule
 }
 const canSave=()=>!lockedId(chosen33());
-$('studioBtn').addEventListener('click',()=>{category.value='-1';search.value='';drawGallery33();preview33()});
+$('studioBtn').addEventListener('click',()=>{category.value='-1';search.value=''},true);
 $('tiles').addEventListener('click',e=>{if(e.target.closest('.choose33')&&locked(chosen33()))locknote.scrollIntoView({block:'nearest'})});
 const cal=$('calendarCard');let touch=null,until=0;
 cal.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
@@ -271,9 +271,9 @@ let taps=0,last=0;
 document.querySelector('header img').addEventListener('click',()=>{const n=Date.now();if(n-last>1800)taps=0;last=n;if(++taps===7)event('logo')});
 function start(){
  started01=true;showOffer();if(!ownerId)ready();controls();
- setInterval(()=>{if(!document.hidden){announce();check()}},60000);
+ window.Performance69?.repeat(()=>{announce();check()},60000);
 }
-document.addEventListener('close',()=>setTimeout(announce,3100),true);
+let announce69;document.addEventListener('close',()=>{clearTimeout(announce69);announce69=setTimeout(announce,3100)},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){check();announce()}});
 new MutationObserver(()=>{if($('thanks').hidden)announce()}).observe($('thanks'),{attributes:true,attributeFilter:['hidden']});
 function progress40(){

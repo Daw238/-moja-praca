@@ -103,12 +103,12 @@ function startSync(){
  readGuest();
  window.addEventListener('online',syncNow);
  window.addEventListener('offline',()=>statusCloud(loc312("Offline · zapisy lokalne","Offline · Saved locally","Без мережі · Збережено локально"),loc312("Otwórz aplikację po powrocie internetu, aby sprawdzić synchronizację.","Reopen the app when online to check sync.","Відкрийте застосунок після відновлення мережі для перевірки синхронізації.")));
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(state.token!==state.base||Date.now()-last41>15000))syncNow()});
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
- document.querySelectorAll('dialog').forEach(el=>el.addEventListener('close',()=>{if(again)setTimeout(syncNow,150)}));
- setInterval(()=>{if(!document.hidden&&!conflictRow&&Date.now()-last41>=(live41?295000:55000))syncNow()},60000);
+ document.addEventListener('close',()=>{if(again)schedule69(150)},true);
+ window.Performance69?.repeat(()=>{if(!conflictRow&&Date.now()-last41>=window.Performance69.syncInterval(live41))syncNow()},30000);
  syncNow();
- api.channel('mp25-'+ownerId).on('postgres_changes',{event:'*',schema:'public',table:'mp25',filter:'owner=eq.'+ownerId},e=>{if(e.new?.token===state.token)return;hint41=e.new;syncNow()}).subscribe(s=>{live41=s==='SUBSCRIBED';if(live41)syncNow()});
+ api.channel('mp25-'+ownerId).on('postgres_changes',{event:'*',schema:'public',table:'mp25',filter:'owner=eq.'+ownerId},e=>{if(e.new?.token===state.token)return;hint41=e.new;syncNow()}).subscribe(s=>{const wasLive=live41;live41=s==='SUBSCRIBED';if(live41&&!wasLive)syncNow()});
 }
 function readGuest(){
  const req=indexedDB.open(localName,1);
@@ -150,7 +150,9 @@ function acknowledge(sent){
  tx.onabort=()=>reject(Error('stale'));
  });
 }
+let deferred69;function schedule69(ms){clearTimeout(deferred69);deferred69=setTimeout(syncNow,ms)}
 async function syncNow(){
+ clearTimeout(deferred69);
  if(!ownerId||stopped)return;
  if(syncing||busy){again=true;return}
  if(!navigator.onLine){statusCloud(loc312("Offline · zapisy lokalne","Offline · Saved locally","Без мережі · Збережено локально"),loc312("Zostaw aplikację otwartą po odzyskaniu połączenia.","Keep the app open when you reconnect.","Після відновлення мережі залиште застосунок відкритим."));return}
@@ -159,7 +161,7 @@ async function syncNow(){
  const table=()=>api.from('mp25');
  statusCloud(loc312("Sprawdzam chmurę…","Checking cloud…","Перевіряємо хмару…"),loc312("Trwa sprawdzanie historii konta.","Checking account history.","Перевіряємо історію облікового запису."));
  try{
- const {data:row,error}=await read41(table,sent);
+ const sentAt69=performance.now();const {data:row,error}=await read41(table,sent);if(!error)window.Performance69?.response(performance.now()-sentAt69,'cloud');
  if(error||stopped)throw Error();
  if(busy||state.rev!==sent.rev){again=true;return}
  known=true;showImport();
@@ -190,7 +192,7 @@ async function syncNow(){
  }catch(e){
  window.Hub60?.log('FJR-104');if(!again&&!stopped&&e.message!=='stale')retry41=setTimeout(()=>{if(!document.hidden)syncNow()},Math.min(300000,5000*2**Math.min(fail41++,6)));
  statusCloud(loc312("Brak potwierdzenia zapisu","Save unconfirmed","Збереження не підтверджено"),e.message==='stale'?loc312("Odśwież aplikację.","Refresh the app.","Оновіть застосунок."):loc312("Sprawdź połączenie i konto. Zachowaj kopię JSON. Aplikacja ponowi próbę.","Check your connection and account. Keep a JSON backup. The app will retry.","Перевірте з’єднання й обліковий запис. Збережіть копію JSON. Застосунок повторить спробу."));
- }finally{syncing=false;if(again&&!document.querySelector('dialog[open]:not(#account)'))setTimeout(syncNow,700)}
+ }finally{syncing=false;if(again&&!document.querySelector('dialog[open]:not(#account)'))schedule69(700)}
 }
 
 let live41=false,last41=0,base41=null,snapshot41=null,noPatch41=false,retry41,fail41=0,hint41;

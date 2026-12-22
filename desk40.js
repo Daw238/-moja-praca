@@ -128,12 +128,15 @@ function jump(k){
 }
 function paint(){
  const u=ui3(),v=u.desk40,root=$('cards'),car=$('driverCard');
- root.querySelectorAll('.dynamic40').forEach(n=>n.remove());
+ const reused69=new Map();
+ for(const n of root.querySelectorAll('.dynamic40')){
+  if(n.classList.contains('tile40')&&n.dataset.tile40)reused69.set(n.dataset.tile40,n);else n.remove()
+ }
  root.classList.toggle('grid40',!!v);
  for(const [k,id] of [['summary','hero'],['cal','calendarCard'],['leave','leave19'],['driver','driverCard']]){
  const node=$(id);hold(node,k);node.removeAttribute('data-size40')
  }
- if(!v)return;
+ if(!v){for(const n of reused69.values())n.remove();return}
  const data=values(),map={summary:$('hero'),cal:$('calendarCard'),driver:car,leave:$('leave19')};
  for(const n of root.querySelectorAll('.extra3'))map[n.dataset.key40]=n;
  if(v.on.includes('latest')&&!map.latest&&!v.hide){
@@ -157,14 +160,20 @@ function paint(){
  if(v.fold.includes(g)&&g!==0){if(node)node.hidden=true;continue}
  if(node&&k==='latest'&&s==='M')Array.from(node.querySelectorAll('button')).slice(1).forEach(b=>b.hidden=true);
  if(!node){
- node=B('',()=>jump(k));node.className='dynamic40 tile40';
+ const signature=JSON.stringify([s,val]);
+ const prev=reused69.get(k);
+ if(prev?.dataset.signature69===signature){node=prev;reused69.delete(k)}
+ else{
+ node=B('',()=>jump(k));node.dataset.signature69=signature;node.className='dynamic40 tile40';
  node.append(E('span','label40',symbol(k)+'  '+names[k]),E('strong','',String(val.v)));
  if(s!=='S'&&val.sub)node.append(E('small','',val.sub));
  if(s==='L'&&val.extra)node.append(E('small','',val.extra));
  if(s==='L'&&badgeKeys.includes(k)&&val.sub.endsWith('%')){const p=E('progress');p.max=100;p.value=parseInt(val.sub);node.append(p)}
  }
+ }
  node.hidden=false;node.dataset.size40=s;node.dataset.tile40=k;root.append(node);hold(node,k)
  }
+ for(const n of reused69.values())n.remove()
 }
 function check(parent,title,on,change,id){
  const l=E('label','check40'),x=E('input');x.type='checkbox';x.checked=on;x.onchange=()=>change(x.checked);if(id)x.id=id;
