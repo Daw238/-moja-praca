@@ -1,5 +1,12 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.6.26 Beta',added:[
+loc312('Menu Fajrant!: przeciągnij całe logo z podpisem, aby rozsunąć panel do dwóch wysokości. Przycisk Menu pozwala przechodzić między pozycjami bez gestu.','Fajrant! menu: drag the full logo and caption to expand the drawer to two heights. The Menu button cycles through positions without a gesture.','Меню Fajrant!: потягніть увесь логотип із підписом, щоб розгорнути панель на дві висоти. Кнопка Меню перемикає положення без жесту.'),
+loc312('Tryb Edytuj układ kafelków: chwytanie myszką bez długiego przytrzymania, widoczne uchwyty, podświetlenie celu i zapis kolejności.','Edit card layout mode: mouse dragging without a long press, visible grips, target highlight and saved order.','Режим редагування карток: перетягування мишею без довгого натискання, видимі ручки, підсвічування цілі та збереження порядку.')],
+changed:[
+loc312('Rozdzielono kliknięcie logo od przeciągania: kliknięcie nadal dodaje wpis, gest rozwija menu. Przewijanie menu nie przesuwa panelu.','Separated logo click from drag: click still adds an entry, drag expands the menu. Scrolling inside does not move the drawer.','Розділено натискання й перетягування логотипа: натискання додає запис, жест відкриває меню. Прокручування всередині не рухає панель.'),
+loc312('Przeciąganie kart działa z osobną obsługą myszy i dotyku, z anulowaniem gestu i przewijaniem przy krawędzi.','Card dragging has separate mouse and touch handling, gesture cancellation and edge scrolling.','Перетягування карток має окрему обробку миші й дотику, скасування жесту та прокручування біля краю.')],removed:[]},
+
 {version:'0.6.25 Beta',added:[
 loc312('Fajranto Seasons: cztery coroczne wydarzenia, 250 XP za pięć różnych dni aktywności i 20 trwałych nagród kosmetycznych. Łącznie 89 wariantów.','Fajranto Seasons: four annual events, 250 XP for five distinct active days and 20 permanent cosmetic rewards. 89 variants total.','Fajranto Seasons: чотири щорічні події, 250 XP за п’ять різних активних днів і 20 постійних косметичних нагород. Загалом 89 варіантів.')],
 changed:[
