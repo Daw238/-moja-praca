@@ -35,7 +35,7 @@ function showNews(manual=false){
  populateNews();newsDialog.showModal();newsDialog.scrollTop=0;
 }
 $('newsVersion').onchange=populateNews;
-$('newsHistory').onclick=()=>showNews(true);
+
 $('newsOk').onclick=()=>{
  try{localStorage.setItem(seenKey,'ok')}catch{}
  const tools=$('tools');
@@ -59,7 +59,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  const checkBtn=node('button','check52',t('Sprawdź aktualizacje|Check for updates|Перевірити оновлення'));
  const history=node('button','history52',$('newsHistory').textContent);history.onclick=()=>showNews(true);
  status.setAttribute('role','status');
- panel.append(summary,stamp,label,checkBtn,history,status);$('personal').after(panel);
+ panel.append(summary,stamp,label,checkBtn,history,status);$('newsHistory').replaceWith(panel);
  function last(){stamp.textContent=get('last')?t('Ostatnie sprawdzenie · |Last checked · |Остання перевірка · ')+new Date(+get('last')).toLocaleString(appLang312):''}
  last();
  if(!sw){status.textContent=t('Aktualizacje offline są niedostępne.|Offline updates unavailable.|Офлайн-оновлення недоступні.');checkBtn.disabled=auto.disabled=true;return}
@@ -76,7 +76,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  let ready='',checking=false,deferred=false,dirty=false,lastCheck=0,reg,loading=false;
  main.addEventListener('input',e=>{if(e.target.matches('input,textarea,select')&&!e.target.closest('dialog'))dirty=true});
  function safe(){
- return !busy&&!syncing&&!conflictRow&&!document.hidden&&!document.body.classList.contains('guarded')&&!document.querySelector('dialog[open]:not(#prefs):not(#health60)')&&!document.activeElement?.matches('input,textarea,select')
+ return !busy&&!syncing&&!conflictRow&&!document.hidden&&!document.body.classList.contains('guarded')&&!document.querySelector('dialog[open]:not(#prefs):not(#health60):not(#tools)')&&!document.activeElement?.matches('input,textarea,select')
  }
  function reload(manual=false){
  if(!ready||loading)return;
@@ -119,10 +119,12 @@ window.addEventListener('DOMContentLoaded',()=>{
  const diagnostic=$('health60');
  if(diagnostic?.open&&$('updateResult67')){
  if(banner.parentNode!==diagnostic)$('updateResult67').after(banner)
+ }else if($('tools').open){
+ if(banner.parentNode!==$('tools'))$('tools').prepend(banner)
  }else if(prefs){
  if(banner.parentNode!==$('prefs'))$('prefs').prepend(banner)
  }else if(banner.parentNode!==document.body)document.body.append(banner);
- banner.hidden=deferred||document.hidden||!!document.querySelector('dialog[open]:not(#prefs):not(#health60)')||document.body.classList.contains('guarded');
+ banner.hidden=deferred||document.hidden||!!document.querySelector('dialog[open]:not(#prefs):not(#health60):not(#tools)')||document.body.classList.contains('guarded');
  checkBtn.textContent=ready?nowText:checkTitle;
  }
  function report(v){
@@ -199,7 +201,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  window.addEventListener('focus',resume64);
  document.addEventListener('visibilitychange',()=>{
  if(document.hidden)return;
- if(deferred&&ready&&!$('health60')?.open){deferred=false;if(safe()&&!dirty&&!$('prefs').open){reload();return}}
+ if(deferred&&ready&&!$('health60')?.open){deferred=false;if(safe()&&!dirty&&!$('prefs').open&&!$('tools').open){reload();return}}
  resume64()
  });
 });

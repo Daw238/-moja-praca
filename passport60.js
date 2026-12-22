@@ -511,3 +511,25 @@ async function diagnose(){
 }
 return {place62,dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
 })();
+
+// Size each row span from the actual card height. Keep the saved DOM order.
+(()=>{
+ const cards=document.getElementById('cards'),wide=matchMedia('(min-width:620px)');
+ if(!cards||!window.ResizeObserver)return;
+ const watched=new Set();
+ const sizes=new ResizeObserver(entries=>{
+  if(!wide.matches)return;
+  for(const entry of entries){
+   const el=entry.target;
+   const h=entry.borderBoxSize?.[0]?.blockSize||el.offsetHeight;
+   if(h)el.style.setProperty('--rows68',Math.ceil((h+16)/4))
+  }
+ });
+ function observe(){
+  const nodes=new Set(wide.matches?cards.children:[]);
+  for(const el of watched)if(!nodes.has(el)){sizes.unobserve(el);watched.delete(el);el.style.removeProperty('--rows68')}
+  for(const el of nodes)if(!watched.has(el)){watched.add(el);sizes.observe(el,{box:'border-box'})}
+ }
+ new MutationObserver(observe).observe(cards,{childList:true});
+ wide.addEventListener('change',observe);observe()
+})();
