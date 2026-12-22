@@ -135,18 +135,37 @@ window.addEventListener('DOMContentLoaded',()=>{
  $('safe').querySelector('summary').after(note);
  const version=prefs.querySelector('small [data-version]')?.parentElement;
  direct('setup','Kreator konfiguracji|Setup wizard|Майстер налаштування','Skonfiguruj aplikację krok po kroku|Set up the app step by step|Налаштуйте застосунок крок за кроком',$('setupBtn20'));
+ group('lang','Język aplikacji|Language|Мова','Polski · English · Українська',$('languages312'));
  group('user','Konto i bezpieczeństwo|Account & security|Обліковий запис і безпека','Logowanie, prywatność i blokada|Sign-in, privacy and lock|Вхід, приватність і блокування',
  action('Konto i logowanie|Account & sign-in|Обліковий запис і вхід',()=>{$('account').showModal()}),
  action('Prywatność i blokada|Privacy & lock|Приватність і блокування',()=>$('privacyBtn').click()));
  group('work','Praca i wynagrodzenie|Work & pay|Робота й оплата','Stawki, profile i pojazdy|Rates, profiles and vehicles|Ставки, профілі й транспорт',$('paySettings30'),action('Profile pracy i skróty|Work profiles & shortcuts|Профілі й ярлики',()=>Desk40.edit('profiles')),$('driverSetup'));
  group('style','Personalizacja|Personalization|Персоналізація','Motywy, tapeta, tekst i efekty|Themes, wallpaper, text and effects|Теми, шпалери, текст та ефекти',$('studioBtn'));
  group('home','Ekran główny i nawigacja|Home & navigation|Головний екран і навігація','Kafelki, układy i dolny pasek|Cards, layouts and bottom bar|Картки, макети й нижня панель',$('personal'),$('custom60'));
- direct('notices','Powiadomienia|Notifications|Сповіщення','Przypomnienia, osiągnięcia i aktualizacje|Reminders, achievements and updates|Нагадування, досягнення та оновлення',action('',()=>tools('push31')));
+ direct('notices','Powiadomienia|Notifications|Сповіщення','Wybierz, jakie alerty otrzymujesz|Choose which alerts you receive|Виберіть, які сповіщення отримувати',action('',()=>tools('push31')));
  const sys=$('systemMenu612');sys.querySelector('h3').hidden=true;
  group('system','System i wydajność|System & performance|Система й продуктивність','Diagnostyka, efekty, chmura i pamięć|Diagnostics, effects, cloud and storage|Діагностика, ефекти, хмара та пам’ять',sys);
- direct('backup','Kopie i odzyskiwanie danych|Backups & recovery|Копії та відновлення','Eksport, import i punkty przywracania|Export, import and restore points|Експорт, імпорт і точки відновлення',action('',()=>tools('safe')));
- group('lang','Język aplikacji|Language|Мова','Polski · English · Українська',$('languages312'));
- group('about','O Fajranto|About Fajranto|Про Fajranto',currentVersion,action('Aktualizacje i historia zmian|Updates & release notes|Оновлення та історія змін',()=>tools('updates52')),$('offline'));
+ const backupLink=action('',()=>tools('safe'));backupLink.id='backupLink617';
+ direct('backup','Kopie i odzyskiwanie danych|Backups & recovery|Копії та відновлення','Eksport, import i punkty przywracania|Export, import and restore points|Експорт, імпорт і точки відновлення',backupLink);
+ const about=$('about617'),backupDialog=$('backup617');
+ function title617(dialog,key,name){const title=T(name);dialog.querySelector('.row b').replaceChildren(badge(key),E('span','',title));dialog.setAttribute('aria-label',title)}
+ title617(about,'about','O Fajranto|About Fajranto|Про Fajranto');
+ title617(backupDialog,'backup','Kopie i odzyskiwanie danych|Backups & recovery|Копії та відновлення');
+ $('safe').querySelector('summary').textContent=T('Zarządzaj kopiami|Manage backups|Керування копіями');
+ direct('about','O Fajranto|About Fajranto|Про Fajranto',currentVersion,action('',()=>{if(!about.open)about.showModal();about.scrollTop=0}));
+ const intro=$('aboutIntro617'),identity=E('div','identity617'),logo=E('img'),label=E('div');
+ logo.src='fajranto-180.png';logo.alt='';logo.width=64;logo.height=64;
+ label.append(E('strong','','Fajranto'),E('small','',currentVersion));identity.append(logo,label);
+ intro.append(identity,E('p','intro617',T('Fajranto to w pełni personalizowana aplikacja do ewidencji czasu pracy i zarobków. Powstała po to, aby każdy mógł dopasować ją do własnych potrzeb, zamiast dostosowywać się do aplikacji.|Fajranto is a fully customizable app for tracking working time and earnings. It is built to fit your needs, rather than making you adapt to the app.|Fajranto — це повністю персоналізований застосунок для обліку робочого часу й заробітку. Він створений, щоб кожен міг налаштувати його під свої потреби, а не підлаштовуватися під застосунок.')));
+ const features=E('div','features617');
+ for(const [key,name,detail] of [
+  ['home','Twój ekran, Twoje zasady|Your screen, your rules|Ваш екран, ваші правила','Wybieraj i układaj kafelki, profile oraz nawigację.|Choose and arrange cards, profiles and navigation.|Вибирайте та розташовуйте картки, профілі й навігацію.'],
+  ['style','Twój własny wygląd|Your own look|Ваш власний вигляд','Motywy, tapety, czcionki, kolory i animacje.|Themes, wallpapers, fonts, colors and animations.|Теми, шпалери, шрифти, кольори й анімації.'],
+  ['work','Praca pod kontrolą|Work at a glance|Робота під контролем','Godziny, wynagrodzenie, cele, urlopy i statystyki.|Hours, pay, goals, leave and statistics.|Години, оплата, цілі, відпустки та статистика.'],
+  ['user','Dane na Twoich urządzeniach|Your data across devices|Дані на ваших пристроях','Praca offline i opcjonalna synchronizacja po zalogowaniu.|Offline use and optional sync after signing in.|Робота офлайн та синхронізація після входу за бажанням.']
+ ]){const item=E('div','feature617'),copy=E('div');copy.append(E('b','',T(name)),E('small','',T(detail)));item.append(badge(key),copy);features.append(item)}
+ intro.append(features);
+ $('updates52').open=true;
  if(version)version.hidden=true;
  prefs.append(menu);
  const d=$('tools'),bar=d.querySelector('.row'),heading=bar.querySelector('b');
@@ -155,13 +174,10 @@ window.addEventListener('DOMContentLoaded',()=>{
  heading.replaceChildren(badge('notices'),E('span','',headingText));d.setAttribute('aria-label',headingText);
  const status=E('div','state615'),indicator=E('i'),message=E('span');status.append(indicator,message);
  const panels=[
- ['push31','clock','Przypomnienia|Reminders|Нагадування','Godziny pracy, cele i podsumowania|Hours, goals and summaries|Робочі години, цілі та підсумки'],
- ['awards615','trophy','Osiągnięcia|Achievements|Досягнення','Odznaki i widoczność poziomu|Badges and level visibility|Відзнаки й видимість рівня'],
- ['updates52','updates','Aktualizacje|Updates|Оновлення','Fajranto · '+currentVersion+'|Fajranto · '+currentVersion+'|Fajranto · '+currentVersion],
- ['safe','backup','Kopie i odzyskiwanie|Backups & recovery|Копії та відновлення','Przypomnienia o kopii, eksport i import|Backup reminders, export and import|Нагадування про копії, експорт та імпорт'],
- ['widgets','home','Widżet na iPhone’a|iPhone widget|Віджет iPhone','Podgląd miesiąca i instalacja|Monthly preview and setup|Огляд місяця та встановлення']
+ ['push31','clock','Powiadomienia na telefon|Device notifications|Сповіщення на телефон','Godziny, cele, podsumowania i nowe wersje|Hours, goals, summaries and new versions|Години, цілі, підсумки й нові версії'],
+ ['awards615','trophy','Osiągnięcia|Achievements|Досягнення','Alerty o nowych odznakach|Alerts for new badges|Сповіщення про нові відзнаки']
  ];
- bar.after(status,$('bellActions'));
+ bar.after(status);
  for(const [id,key,name,sub] of panels){
   const card=$(id);if(!card)continue;
   decorate(card.querySelector('summary'),key,name,sub);d.append(card)

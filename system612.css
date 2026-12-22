@@ -109,17 +109,16 @@ body.light #tools .badge614{color:color-mix(in srgb,var(--tone,#ffac86) 54%,#130
 #tools .flags01{padding:0;border:0;margin:0}
 #tools #pushStatus,#tools #zone31,#tools #zone31+p,#tools #result31{font-size:calc(13px * var(--sz,1));line-height:1.45;color:var(--quiet615)}
 #tools .groupTitle615{font-size:calc(14px * var(--sz,1));margin:18px 0 4px;color:var(--quiet615)}
-#tools :is(.flags01,#pushOptions,#updates52) label:has(input[type=checkbox]){min-height:48px;display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:calc(14px * var(--sz,1));line-height:1.35;color:inherit;margin:0;padding:7px 0;cursor:pointer}
-#tools :is(.flags01,#pushOptions,#updates52) input[type=checkbox]{appearance:none;-webkit-appearance:none;display:block;order:2;flex:0 0 42px;width:42px;height:25px;min-height:25px;margin:0;padding:3px;border:0;border-radius:18px;background:#737681}
-#tools :is(.flags01,#pushOptions,#updates52) input[type=checkbox]:before{display:block;content:'';width:19px;height:19px;border-radius:50%;background:white}
-#tools :is(.flags01,#pushOptions,#updates52) input[type=checkbox]:checked{background:#198269}
-#tools :is(.flags01,#pushOptions,#updates52) input[type=checkbox]:checked:before{transform:translateX(17px)}
-#tools #updates52 #auto52{flex-basis:42px;width:42px;height:25px}
+#tools :is(.flags01,#pushOptions) label:has(input[type=checkbox]){min-height:48px;display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:calc(14px * var(--sz,1));line-height:1.35;color:inherit;margin:0;padding:7px 0;cursor:pointer}
+#tools :is(.flags01,#pushOptions) input[type=checkbox]{appearance:none;-webkit-appearance:none;display:block;order:2;flex:0 0 42px;width:42px;height:25px;min-height:25px;margin:0;padding:3px;border:0;border-radius:18px;background:#737681}
+#tools :is(.flags01,#pushOptions) input[type=checkbox]:before{display:block;content:'';width:19px;height:19px;border-radius:50%;background:white}
+#tools :is(.flags01,#pushOptions) input[type=checkbox]:checked{background:#198269}
+#tools :is(.flags01,#pushOptions) input[type=checkbox]:checked:before{transform:translateX(17px)}
 #tools .inactive615{opacity:.55}
 #tools #week31 button,#tools .week19 button{min-width:0;width:auto;flex:1;padding:0;font-size:calc(12px * var(--sz,1));min-height:40px;border-radius:10px}
 #tools #pushOptions input[type=time]{width:100%;min-width:0;max-width:100%}
-#tools #off31[hidden],#tools #bellActions button[hidden]{display:none!important}
-@media(forced-colors:active){#tools :is(.flags01,#pushOptions,#updates52) input[type=checkbox]{appearance:auto}#tools input[type=checkbox]:before{display:none!important}}
+#tools #off31[hidden],#backup617 #bellActions button[hidden]{display:none!important}
+@media(forced-colors:active){#tools :is(.flags01,#pushOptions) input[type=checkbox]{appearance:auto}#tools input[type=checkbox]:before{display:none!important}}
 
 /* 0.6.16: pin the background until the last dialog closes, including WebKit PWA. */
 html.modal-lock616{overflow:hidden;overscroll-behavior:none}
@@ -127,3 +126,31 @@ html.modal-lock616>body{position:fixed;top:var(--modal-top616,0px);left:var(--mo
 dialog[open]{overscroll-behavior:contain}
 dialog[open]::backdrop{touch-action:none}
 dialog[open] :is(.wb30,.body40,.wchoices,#controls,#many60){overscroll-behavior:contain}
+
+/* 0.6.17 — separate information and data screens. */
+:is(#about617,#backup617){width:min(94vw,540px);max-width:94vw;background:var(--panel);color:var(--ink);padding:0 15px 16px;scroll-padding-top:72px}
+:is(#about617,#backup617)>.row{position:sticky;top:0;z-index:3;padding:12px 0;background:var(--panel);gap:10px}
+:is(#about617,#backup617)>.row b{display:flex;align-items:center;gap:9px;font-size:calc(18px * var(--sz,1));line-height:1.3}
+:is(#about617,#backup617)>.row .close{flex:0 0 42px}
+:is(#about617,#backup617) .badge614{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:var(--line);color:var(--tone,var(--a))}
+body.light :is(#about617,#backup617) .badge614{color:color-mix(in srgb,var(--tone,var(--a)) 40%,#142030)}
+:is(#about617,#backup617) .badge614 svg{display:block;width:22px;height:22px}
+#aboutIntro617{display:grid;gap:14px}
+.identity617{display:flex;gap:14px;align-items:center;border-radius:18px;padding:17px;background:var(--line)}
+.identity617 img{flex:none;border-radius:17px}
+.identity617 strong{margin:0 0 5px;font-size:calc(28px * var(--sz,1));letter-spacing:-.7px;line-height:1.15}
+.identity617 small{font-size:calc(13px * var(--sz,1));letter-spacing:normal;color:var(--sub)}
+.intro617{margin:0;font-size:calc(15px * var(--sz,1));color:var(--ink);line-height:1.55}
+.features617{display:grid;grid-template-columns:1fr;gap:8px}
+.feature617{display:flex;gap:11px;align-items:center;padding:11px;background:var(--line);border-radius:14px;min-width:0}
+.feature617 b,.feature617 small{display:block;letter-spacing:normal;overflow-wrap:anywhere;line-height:1.4}
+.feature617 b{font-size:calc(14px * var(--sz,1))}
+.feature617 small{color:var(--sub);font-weight:450;font-size:calc(12px * var(--sz,1));margin-top:3px}
+#about617 #updates52{background:var(--bg);margin-bottom:0}
+#about617 #updates52 label{min-height:44px}
+#about617 #ready52{position:relative;inset:auto;width:100%;margin:12px 0;max-height:none;box-shadow:none}
+#backup617 #safe{padding:10px;border:1px solid var(--line);border-radius:16px}
+#backup617 #safe>button,#backup617 #history button,#backup617 #bellActions button{width:100%;margin:4px 0}
+#options,#backupLink617{position:relative}
+#options.hasBackup617::after,#backupLink617.hasBackup617::after{content:'';position:absolute;top:4px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--a);border:2px solid var(--bg)}
+@media(min-width:650px){.features617{grid-template-columns:repeat(2,minmax(0,1fr))}}

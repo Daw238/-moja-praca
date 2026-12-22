@@ -240,7 +240,7 @@ $('file').onchange=async e=>{
  try{
  if(f.size>20000000)throw Error();
  const x=JSON.parse(await f.text());validate(x);
- if(confirm(loc312("Kopia zawiera ","Backup contains ","Копія містить ")+x.rows.length+loc312(" zmian. Zastąpi obecne wpisy ("," shifts. It will replace your entries ("," змін. Буде замінено записи (")+state.rows.length+loc312(") i wygląd. Kontynuować?",") and appearance. Continue?",") і вигляд. Продовжити?")))save({rows:x.rows,look:x.look,rate:x.rate},$('tools'),x.rows.map(r=>r.day).sort().pop()||selected,'restore');
+ if(confirm(loc312("Kopia zawiera ","Backup contains ","Копія містить ")+x.rows.length+loc312(" zmian. Zastąpi obecne wpisy ("," shifts. It will replace your entries ("," змін. Буде замінено записи (")+state.rows.length+loc312(") i wygląd. Kontynuować?",") and appearance. Continue?",") і вигляд. Продовжити?")))save({rows:x.rows,look:x.look,rate:x.rate},$('backup617'),x.rows.map(r=>r.day).sort().pop()||selected,'restore');
  }catch{alert(loc312("Nieprawidłowa kopia Fajranto v2.1–3.2. Dane pozostają bez zmian.","Invalid Fajranto backup. Your data is unchanged.","Неправильна копія Fajranto. Дані залишилися без змін."))}
 };
 $('offline').textContent=loc312("Tryb offline niedostępny.","Offline mode unavailable.","Автономний режим недоступний.");

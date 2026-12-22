@@ -42,22 +42,23 @@ body[data-wait13] main{visibility:hidden!important}
 <label>Zaokrąglenia<select id="radius"><option>Małe</option><option>Średnie</option><option>Duże</option></select></label></div>
 <button id="apply" class="primary">Zapisz wygląd</button>
 <h3>Kopia zapasowa</h3><p>Kopie JSON zapisujesz samodzielnie. Regularnie zapisuj kopię w Plikach lub iCloud Drive.</p>
-<button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><input type="file" id="file" hidden accept=".json,application/json"><p id="offline">Sprawdzam dostęp offline…</p><small>Fajranto · <span data-version></span></small></dialog>
-<dialog id="tools"><div class="row"><b>Fajranto · <span data-version></span></b><button class="close" aria-label="Zamknij">×</button></div>
-<button id="newsHistory">Historia aktualizacji</button><div id="bellActions"><button id="undo261" hidden></button><button id="copy261" hidden>Zapisz kopię w iCloud Drive</button></div>
-<details id="push31"><summary>Powiadomienia na telefon</summary><p id="pushStatus" role="status"></p><div id="pushOptions"></div></details><details id="safe"><summary>Kopie i odzyskiwanie</summary>
+<button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><small>Fajranto · <span data-version></span></small></dialog>
+<dialog id="tools"><div class="row"><b>Powiadomienia</b><button class="close" aria-label="Zamknij">×</button></div>
+<details id="push31"><summary>Powiadomienia na telefon</summary><p id="pushStatus" role="status"></p><div id="pushOptions"></div></details>
+</dialog>
+<dialog id="backup617"><div class="row"><b></b><button class="close" aria-label="Zamknij">×</button></div>
+<div id="bellActions"><button id="undo261" hidden></button><button id="copy261" hidden>Zapisz kopię w iCloud Drive</button></div>
+<input type="file" id="file" hidden accept=".json,application/json">
+<details id="safe" open><summary>Kopie i odzyskiwanie</summary>
 <p id="info"></p><button id="export2">Pobierz kopię JSON</button>
 <button id="verified">Potwierdź zapis w Plikach</button>
 <label>Przypominaj o kopii do iCloud Drive<select id="interval"><option value="1">Codziennie</option><option value="7">Co tydzień</option><option value="30">Co 30 dni</option><option value="0">Nigdy</option></select></label>
 <p>Przed zapisem aplikacja zachowuje 5 ostatnich stanów na tym urządzeniu. Przywrócenie zastępuje wpisy i wygląd. Kopię z pliku wczytasz w ustawieniach wyglądu.</p>
 <div id="history"></div></details>
-<details id="widgets"><summary>Widżet na iPhone’a</summary>
-<p>Do podglądu najbliższego alertu wystarczy widżet Kalendarza. Do podsumowania miesiąca zainstaluj Scriptable.</p>
-<div id="widgetSample"></div>
-<label><input type="checkbox" id="withPay"> Pokaż wypłatę bez napiwków</label>
-<button id="copyStats" class="primary">Kopiuj dane miesiąca</button><p id="copyStatus" role="status"></p>
-<p>Odświeżanie ręczne. Skopiuj dane, uruchom skrypt w Scriptable i wybierz „Wklej podsumowanie”. iOS sam ustala moment odświeżenia widżetu.</p>
-<details><summary>Pierwsza instalacja</summary><p>Skopiuj kod, otwórz Scriptable, wybierz +, wklej kod i zapisz jako Fajranto. Dodaj widżet Scriptable na ekranie i w edycji widżetu wybierz ten skrypt. Następnie skopiuj dane miesiąca jak wyżej.</p><button id="copyScript">Kopiuj kod widżetu</button><p id="scriptStatus" role="status"></p></details></details>
+</dialog>
+<dialog id="about617"><div class="row"><b></b><button class="close" aria-label="Zamknij">×</button></div>
+<div id="aboutIntro617"></div><p id="offline">Sprawdzam dostęp offline…</p>
+<button id="newsHistory">Historia aktualizacji</button>
 </dialog>
 <dialog id="account"><div class="row"><b>Konto i chmura</b><button class="close" aria-label="Zamknij">×</button></div>
 <p id="who"></p><p id="syncInfo" role="status"></p>
