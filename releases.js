@@ -1,5 +1,12 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.6.15 Beta',added:[
+loc312('Dzwonek pokazuje stan zgody urządzenia oraz pięć sekcji z ikonami i opisami.','The bell shows device permission and five sections with icons and descriptions.','Дзвіночок показує дозвіл пристрою й п’ять розділів зі значками та описами.'),
+loc312('Przypomnienia mają grupy tematyczne i przełączniki.','Reminders are grouped by topic with switches.','Нагадування згруповано за темами з перемикачами.')],
+changed:[loc312('Dzwonek otwiera przegląd. Z ustawień przejdziesz bezpośrednio do wybranej sekcji.','The bell opens an overview. Settings opens your chosen section directly.','Дзвіночок відкриває огляд, а налаштування відкривають вибраний розділ.')],
+fixed:[loc312('Zamknięcie powiadomień, kopii, aktualizacji, kreatora lub panelu pracy otwartego z ustawień przywraca ustawienia.','Closing notifications, backups, updates, setup or work opened from settings returns to settings.','Закриття сповіщень, копій, оновлень, майстра чи роботи з налаштувань повертає до налаштувань.')],
+removed:[loc312('Usunięto automatyczne rozwijanie formularza przypomnień po dotknięciu dzwonka.','The reminder form no longer expands automatically from the bell.','Форма нагадувань більше не розгортається автоматично з дзвіночка.')]},
+
 {version:'0.6.14 Beta',includes:['0.6.13 Beta'],changed:[
 loc312('Ustawienia Fajranto mają kolorowe ikony i opisy pod nazwami kategorii.','Fajranto settings now have colored icons and descriptions below category names.','Налаштування Fajranto мають кольорові значки та описи під назвами категорій.'),
 loc312('System i wydajność pokazuje cztery kolorowe kafelki w dwóch kolumnach.','System & performance shows four colored tiles in two columns.','Система й продуктивність показує чотири кольорові картки у двох стовпцях.')],

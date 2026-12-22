@@ -370,7 +370,7 @@ function guard(fn){
  if(masked){alert(T('Odkryj kwoty ikoną oka.|Show amounts with the eye icon.|Відкрийте суми значком ока.'));return}
  fn()
 }
-const hub=btn(name('config'),()=>guard(()=>{$('prefs').close();home()}),'paySettings30','primary');
+const hub=btn(name('config'),()=>guard(home),'paySettings30','primary');
 $('personal').after(hub);
 $('add').onclick=()=>masked?openEdit():quick();
 $('date').addEventListener('input',setRate);

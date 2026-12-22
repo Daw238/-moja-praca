@@ -79,3 +79,44 @@ body.light #prefs #systemMenu612 .systemLink612{background:color-mix(in srgb,var
 body.light #prefs #systemMenu612 .systemIcon612{color:color-mix(in srgb,var(--accent614) 51%,#130c26)}
 .systemIcon612 svg{width:26px;height:26px;max-width:26px;max-height:26px}
 @media(max-width:370px){#prefs .badge614{width:34px;height:34px}#prefs .menu613 .item614,#prefs .menu613 #setupBtn20{padding:11px 8px;gap:8px}#prefs #systemMenu612 .systemLink612{padding:10px 7px}#prefs #systemMenu612 b{font-size:calc(13px * var(--sz,1))}}
+/* Notification center */
+#tools{--well615:#36313f;--tile615:#26232e;--sheet615:#16141d;--quiet615:#c1bbc9;background:var(--sheet615);color:#faf8ff;padding:0 13px 14px;border-radius:22px;scroll-padding-top:72px}
+body.light #tools{--well615:#efedf6;--tile615:white;--sheet615:#f3f2f7;--quiet615:#555064;color:#201c2b}
+#tools .head615{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0;padding:12px 0 8px;background:var(--sheet615)}
+#tools .head615 b{display:flex;gap:9px;align-items:center;font-size:calc(19px * var(--sz,1));min-width:0}
+#tools .head615 .close{flex:none}
+#tools .badge614{display:grid;place-items:center;flex:none;width:40px;height:40px;background:var(--well615);border-radius:13px;color:var(--tone,#ffac86)}
+#tools .badge614 svg{width:23px;height:23px}
+#tools .head615 .badge614{background:none;width:27px}
+#tools [data-icon=clock]{--tone:#82baff}
+#tools [data-icon=trophy]{--tone:#ffd37c}
+#tools [data-icon=updates]{--tone:#8be0b3}
+body.light #tools .badge614{color:color-mix(in srgb,var(--tone,#ffac86) 54%,#130c26)}
+#tools .state615{display:flex;gap:9px;align-items:center;font-size:calc(13px * var(--sz,1));color:var(--quiet615);margin:0 4px 16px;line-height:1.35}
+.state615 i{width:9px;height:9px;flex:none;border-radius:50%;background:#eda842}
+.state615[data-mode=granted] i{background:#35b88b}
+.state615[data-mode=denied] i{background:#ef727b}
+#tools>details{background:var(--tile615);border:1px solid var(--line);border-radius:17px;margin:10px 0 0;padding:0 12px}
+#tools>details[open]{padding-bottom:12px}
+#tools>details>summary{display:grid;grid-template-columns:40px minmax(0,1fr) 12px;align-items:center;gap:11px;list-style:none;padding:14px 0}
+#tools>details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+#tools>details>summary::-webkit-details-marker{display:none}
+#tools .label614 strong,#tools .label614 small{display:block;letter-spacing:normal;line-height:1.35}
+#tools .label614 strong{font-size:calc(15.5px * var(--sz,1))}
+#tools .label614 small{font-size:calc(12.5px * var(--sz,1));font-weight:450;color:var(--quiet615);margin-top:3px}
+#tools .arrow614{font:24px/1 system-ui;color:var(--quiet615)}
+#tools details[open]>summary .arrow614{transform:rotate(90deg)}
+#tools .flags01{padding:0;border:0;margin:0}
+#tools #pushStatus,#tools #zone31,#tools #zone31+p,#tools #result31{font-size:calc(13px * var(--sz,1));line-height:1.45;color:var(--quiet615)}
+#tools .groupTitle615{font-size:calc(14px * var(--sz,1));margin:18px 0 4px;color:var(--quiet615)}
+#tools :is(.flags01,#pushOptions,#updates52) label:has(input[type=checkbox]){min-height:48px;display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:calc(14px * var(--sz,1));line-height:1.35;color:inherit;margin:0;padding:7px 0;cursor:pointer}
+#tools :is(.flags01,#pushOptions,#updates52) input[type=checkbox]{appearance:none;-webkit-appearance:none;display:block;order:2;flex:0 0 42px;width:42px;height:25px;min-height:25px;margin:0;padding:3px;border:0;border-radius:18px;background:#737681}
+#tools :is(.flags01,#pushOptions,#updates52) input[type=checkbox]:before{display:block;content:'';width:19px;height:19px;border-radius:50%;background:white}
+#tools :is(.flags01,#pushOptions,#updates52) input[type=checkbox]:checked{background:#198269}
+#tools :is(.flags01,#pushOptions,#updates52) input[type=checkbox]:checked:before{transform:translateX(17px)}
+#tools #updates52 #auto52{flex-basis:42px;width:42px;height:25px}
+#tools .inactive615{opacity:.55}
+#tools #week31 button,#tools .week19 button{min-width:0;width:auto;flex:1;padding:0;font-size:calc(12px * var(--sz,1));min-height:40px;border-radius:10px}
+#tools #pushOptions input[type=time]{width:100%;min-width:0;max-width:100%}
+#tools #off31[hidden],#tools #bellActions button[hidden]{display:none!important}
+@media(forced-colors:active){#tools :is(.flags01,#pushOptions,#updates52) input[type=checkbox]{appearance:auto}#tools input[type=checkbox]:before{display:none!important}}

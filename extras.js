@@ -9,7 +9,7 @@ function setupTools(){
  $('bell').disabled=false;refreshTools();
  };
  tx.onabort=()=>warning(loc312("Nie udało się utworzyć punktu przywracania. Pobierz kopię na dysk.","Could not create a restore point. Download a JSON backup.","Не вдалося створити точку відновлення. Завантажте копію JSON."));
- $('bell').onclick=()=>panel('push31');
+ $('bell').onclick=()=>panel();
  $('export2').onclick=()=>$('backup').click();
  $('interval').onchange=()=>meta({interval:Number($('interval').value)});
  $('verified').onclick=()=>{
@@ -32,7 +32,14 @@ function meta(patch,done){
 function panel(id){
  for(const el of $('tools').querySelectorAll(':scope > details'))el.open=el.id===id;
  $('copyStatus').textContent=$('scriptStatus').textContent='';
- $('tools').showModal();refreshTools();previewWidget();$('tools').scrollTop=0;
+ const d=$('tools');
+ if(!d.open)d.showModal();
+ refreshTools();previewWidget();d.scrollTop=0;
+ window.bellState615?.();
+ if(id)requestAnimationFrame(()=>{
+  const section=$(id);
+  if(d.open&&section?.open)d.scrollTop=Math.max(0,section.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop-d.querySelector('.head615').offsetHeight-18)
+ });
 }
 let undoRev69=-1;
 function refreshTools(){

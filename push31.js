@@ -15,7 +15,9 @@ async function stopExit31(){
  await sub.unsubscribe();
  }catch{}
 }
-$('push31').ontoggle=()=>{if($('push31').open)loadPush31()};
+let pushRun615=0;
+$('push31').ontoggle=()=>{if($('push31').open&&!$('on31')?.disabled)loadPush31()};
+$('tools').addEventListener('close',()=>{pushRun615++;$('push31').open=false});
 async function enablePush613(reg,sub,data,prefs,account){
  if(!account||account!==ownerId)throw Error('account');
  if(sub&&sub.options?.applicationServerKey&&enc31(sub.options.applicationServerKey)!==data.key){
@@ -27,7 +29,7 @@ async function enablePush613(reg,sub,data,prefs,account){
  return sub
 }
 async function loadPush31(){
- const account613=ownerId;
+ const account613=ownerId,run=++pushRun615;
  const box=$('pushOptions');box.replaceChildren();
  if(ios31()&&!appMode31())return report31(loc312("Dodaj Fajranto do ekranu początkowego w Safari i otwórz z ikony. Wymagany iOS 16.4 lub nowszy.","In Safari, add Fajranto to your Home Screen and open it from the icon. Requires iOS 16.4 or later.","Додайте Fajranto на початковий екран у Safari та відкрийте зі значка. Потрібна iOS 16.4 або новіша."));
  if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window))return report31(loc312("To urządzenie nie obsługuje Web Push.","Web Push unavailable.","Web Push недоступний. Скористайтеся нагадуванням Календаря нижче."));
@@ -38,6 +40,7 @@ async function loadPush31(){
  if(!reg?.active)return report31(loc312("Zamknij aplikację po aktualizacji i otwórz ponownie.","Close and reopen the app after updating.","Після оновлення закрийте й знову відкрийте застосунок."));
  let sub=await reg.pushManager.getSubscription();
  const {data,error}=await api.rpc('f31_options',{ep:sub?.endpoint||''});
+ if(run!==pushRun615||account613!==ownerId)return;
  if(error||!data?.key)return report31(loc312("Serwer powiadomień jeszcze nie jest gotowy. Sprawdź konfigurację Supabase i połączenie.","Notification server is not ready yet. Check Supabase and your connection.","Сервер сповіщень ще не готовий. Перевірте Supabase та з’єднання."));
  const pending22=draftPush22(!!data.prefs);
  const p=pending22?.prefs||data.prefs||{daily:true,missing:true,monthly:true,goal:true,updates:true,time:settings.alarm?.time||'21:00',days:settings.alarm?.days||[1,2,3,4,5]};
@@ -54,6 +57,14 @@ async function loadPush31(){
  b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
  $('week31').append(b)
  });
+ const group615=(id,title)=>$('opt31'+id).closest('label').before(make21('h3','groupTitle615',tr21(title)));
+ group615('daily','Czas pracy|Work hours|Робочий час');
+ group615('goal','Cele i wypłata|Goals and pay|Цілі й оплата');
+ group615('weekly','Podsumowania|Summaries|Підсумки');
+ group615('updates','Nowe wersje|New versions|Нові версії');
+ const daily=$('opt31daily'),missing=$('opt31missing');
+ const dependent=()=>{missing.disabled=!daily.checked;missing.closest('label').classList.toggle('inactive615',!daily.checked)};
+ daily.onchange=dependent;dependent();
  const driverPrefs=R19.schedule(p,!!state.look.driver15?.on||!!(pending22&&Object.keys(p.driver||{}).length));
  const on=$('on31'),off=$('off31'),result=$('result31');
  on.textContent=data.prefs?loc312("Zapisz ustawienia","Save settings","Зберегти налаштування"):loc312("Włącz powiadomienia","Enable notifications","Увімкнути сповіщення");off.hidden=!sub;
@@ -71,15 +82,15 @@ async function loadPush31(){
  report31(data.alive?loc312("Włączono na tym urządzeniu.","Enabled on this device.","Увімкнено на цьому пристрої."):loc312("Zapisano, ale sprawdź pracę serwera.","Saved. Check server status.","Збережено. Перевірте стан сервера."));
  data.prefs=prefs;
  }catch{result.textContent=loc312("Nie potwierdzono zapisu. Sprawdź połączenie, uprawnienia i serwer.","Save unconfirmed. Check connection, permissions and server.","Збереження не підтверджено. Перевірте з’єднання, дозволи й сервер.");off.hidden=!sub}
- finally{on.disabled=off.disabled=false}
+ finally{on.disabled=off.disabled=false;window.bellState615?.()}
  };
  off.onclick=async()=>{
  on.disabled=off.disabled=true;
  try{await register31(sub,null);await sub.unsubscribe();clearPush22(pending22);R19.dismiss(true);await loadPush31()}
  catch{result.textContent=loc312("Nie potwierdzono wyłączenia. Ponów próbę lub zablokuj powiadomienia w systemie.","Could not confirm deactivation. Retry or block notifications in system settings.","Вимкнення не підтверджено. Повторіть спробу або заблокуйте сповіщення в системі.")}
- finally{on.disabled=off.disabled=false}
+ finally{on.disabled=off.disabled=false;window.bellState615?.()}
  }
- }catch{report31(loc312("Nie udało się sprawdzić subskrypcji. Spróbuj ponownie.","Could not check subscription. Try again.","Не вдалося перевірити підписку. Спробуйте ще раз."))}
+ }catch{if(run!==pushRun615)return;report31(loc312("Nie udało się sprawdzić subskrypcji. Spróbuj ponownie.","Could not check subscription. Try again.","Не вдалося перевірити підписку. Спробуйте ще раз."))}
 }
 
 function pushKey22(guest=false){return localName+(guest?'':accountSuffix())+':push22'}
