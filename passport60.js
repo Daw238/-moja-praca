@@ -375,16 +375,49 @@ const original=['calendar','stats','goals','math'],icons={
 const names={passport:'Passport',arcade:'Arcade',trophy:T('Odznaki|Badges|Нагороди'),diag:T('Diagnostyka|Diagnostics|Перевірка'),style:T('Wygląd|Style|Вигляд'),prefs:T('Ustawienia|Settings|Опції'),work:T('Praca|Work|Робота'),bell:T('Alarmy|Alerts|Сповіщення'),food:T('Dowozy|Food|Доставка'),driver:T('Kierowca|Driver|Водій')};
 for(const k of original)names[k]=$(k+'Btn').textContent.trim();
 const all=[...original,...Object.keys(icons)];
-const veil=E('div','veil60'),tray=E('div','tray60'),handle=B('',()=>expand(!opened),'handle60'),menu=E('div','menu60');
-handle.innerHTML='<svg aria-hidden="true" viewBox="0 0 84 16" width="84" height="16" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path opacity=".38" stroke-width="3" d="M3 9h22m34 0h22"/><path stroke-width="2.6" d="M34 11l8-6 8 6"/></svg>';tray.append(handle,menu);bar.before(veil);bar.append(tray);
-let opened=false;
+const veil=E('div','veil60'),tray=E('div','tray60'),handle=B('',()=>expand(drawerStage626===0?1:drawerStage626===1?2:0),'handle60'),menu=E('div','menu60');
+handle.innerHTML='<svg aria-hidden="true" viewBox="0 0 84 16" width="84" height="16" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path opacity=".38" stroke-width="3" d="M3 9h22m34 0h22"/><path stroke-width="2.6" d="M34 11l8-6 8 6"/></svg>';handle.append(E('span','drawerLabel626',T('Menu|Menu|Меню')));tray.append(handle,menu);bar.before(veil);bar.append(tray);
+let opened=false,drawerStage626=0;
+handle.setAttribute('aria-controls','menu626');menu.id='menu626';
+const addLogo626=$('add');addLogo626.title=T('Kliknij, aby dodać wpis. Przeciągnij w górę, aby otworzyć menu.|Click to add an entry. Drag up to open the menu.|Натисніть, щоб додати запис. Потягніть угору, щоб відкрити меню.');
 const header621=document.querySelector('main>header'),headerLogo621=header621.querySelector('img'),headerName621=header621.querySelector(':scope > b'),profileButton621=B('',()=>{expand(false);passport()},'profileButton621');
 profileButton621.setAttribute('aria-label',T('Fajranto – otwórz profil|Fajranto – open profile|Fajranto – відкрити профіль'));
 header621.insertBefore(profileButton621,headerLogo621);const headerText621=E('span','passportHeaderText621');headerText621.append(headerName621,E('small','',T('Mój profil ›|My profile ›|Мій профіль ›')));profileButton621.append(headerLogo621,headerText621);
 let drawerPassport621=null,drawerSignature621='';
 function refreshDrawer621(force=false){if(!drawerPassport621||!opened)return;const {p,d,v}=currentPassport621(),signature=JSON.stringify([v,p.xp,p.count,p.level,d.current,d.best,masked]);if(!force&&signature===drawerSignature621)return;drawerSignature621=signature;drawerPassport621.replaceChildren(card621(v,p,d,{button:true,animate:true}));window.Energy41?.queue()}
-function expand(v){if(v)hideHint33();opened=v;
- handle.setAttribute('aria-label',v?T('Zwiń skróty|Collapse shortcuts|Згорнути ярлики'):T('Przesuń w górę lub stuknij, aby rozwinąć skróty|Swipe up or tap for shortcuts|Проведіть угору або торкніться для відкриття ярликів'));veil.hidden=!v;menu.inert=!v;handle.setAttribute('aria-expanded',v);tray.style.removeProperty('transform');tray.classList.toggle('open60',v);if(v)refreshDrawer621(true)}
+// The same branded add button both adds on tap and opens the drawer on a drag.
+function drawerStops626(content,available){
+ const full=Math.max(0,Math.min(content,available)),peek=Math.min(full,Math.max(240,Math.round(available*.68)));
+ return [0,peek,full]
+}
+function drawerSnap626(stops,stage,dy,elapsed){
+ if(Math.abs(dy)<20)return stage;
+ const direction=dy<0?1:-1,projected=stops[stage]-dy;
+ let target=stage;
+ // A decisive flick advances one snap; longer drags can pass through both.
+ if(Math.abs(dy)>=36&&Math.abs(dy)/Math.max(1,elapsed)>.35)target=Math.max(0,Math.min(2,stage+direction));
+ for(let i=0;i<3;i++)if(Math.abs(stops[i]-projected)<Math.abs(stops[target]-projected))target=i;
+ if(target===stage&&Math.abs(dy)>=40)target=Math.max(0,Math.min(2,stage+direction));
+ if(stops[1]===stops[2]){if(stage>0&&dy>0&&Math.abs(dy)>=40)target=0;else if(target>0)target=2}
+ return target
+}
+function getDrawerStops626(){
+ return drawerStops626(menu.scrollHeight,Math.max(0,Math.floor(bar.getBoundingClientRect().top-handle.offsetHeight-12)))
+}
+function renderDrawer626(height){
+ menu.style.maxHeight=Math.max(0,height)+'px'
+}
+function expand(v){
+ if(v)hideHint33();
+ opened=!!v;drawerStage626=v===2?2:v?1:0;
+ if(opened)refreshDrawer621(true);
+ const stops=getDrawerStops626();if(opened&&stops[1]===stops[2])drawerStage626=2;
+ const label=drawerStage626===2?T('Zwiń menu|Close menu|Згорнути меню'):drawerStage626===1?T('Rozwiń menu|Expand menu|Розгорнути меню'):T('Otwórz menu|Open menu|Відкрити меню');
+ handle.querySelector('.drawerLabel626').textContent=drawerStage626===2?T('Zwiń|Close|Згорнути'):drawerStage626===1?T('Rozwiń|Expand|Розгорнути'):T('Menu|Menu|Меню');
+ handle.setAttribute('aria-label',label);handle.title=label;
+ veil.hidden=!v;menu.inert=!v;handle.setAttribute('aria-expanded',String(!!v));tray.classList.toggle('open60',!!v);tray.dataset.stage626=String(drawerStage626);
+ if(!v)menu.scrollTop=0;renderDrawer626(stops[drawerStage626]);window.Energy41?.queue()
+}
 veil.onclick=()=>expand(false);expand(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened)expand(false)});
 function action(k){
@@ -415,7 +448,7 @@ function defaultNav613(a){
 let nav69='';
 function drawNav(){
  const {pins,more}=currentNav(),signature=JSON.stringify([pins,more,page3]);
- if(nav69===signature){for(const k of original)$(k+'Btn').hidden=!pins.includes(k);refreshDrawer621();return}nav69=signature;
+ if(nav69===signature){for(const k of original)$(k+'Btn').hidden=!pins.includes(k);refreshDrawer621();if(opened&&!swipe)renderDrawer626(getDrawerStops626()[drawerStage626]);return}nav69=signature;
  bar.querySelectorAll(':scope > [data-link]').forEach(x=>x.remove());menu.replaceChildren();drawerPassport621=null;drawerSignature621='';
  for(const k of original)$(k+'Btn').hidden=!pins.includes(k);
  pins.forEach((k,i)=>{const b=original.includes(k)?$(k+'Btn'):navBtn(k);b.style.order=i<Math.ceil(pins.length/2)?i:i+4;b.style.gridColumn=String(i<Math.ceil(pins.length/2)?i+3-Math.ceil(pins.length/2):i+4-Math.ceil(pins.length/2));if(!b.parentNode)bar.append(b)});
@@ -424,22 +457,44 @@ function drawNav(){
  const grid=E('div','gridNav60');more.filter(k=>k!=='passport').forEach(k=>grid.append(navBtn(k)));
  if(!pins.includes('calendar')&&!more.includes('calendar')&&page3!=='calendar')grid.prepend(navBtn('calendar'));menu.append(grid,B(navTitle,()=>{expand(false);customNav()},'navEdit60'));expand(false)
 }
-bar.addEventListener('click',e=>{if(!tray.contains(e.target))expand(false)},true);
-let swipe;
-bar.addEventListener('pointerdown',e=>{if(e.button||menu.contains(e.target))return;swipe={y:e.clientY,id:e.pointerId,v:opened}});
-bar.addEventListener('pointermove',e=>{
- if(!swipe||swipe.id!==e.pointerId)return;const dy=e.clientY-swipe.y;
- if(Math.abs(dy)<7&&!swipe.moved)return;
- swipe.moved=true;bar.setPointerCapture(e.pointerId);tray.style.transition='none';
- tray.style.transform='translateY('+Math.max(0,Math.min(menu.offsetHeight,(swipe.v?0:menu.offsetHeight)+dy))+'px)'
-});
-let swallow=0;
-bar.addEventListener('click',e=>{if(Date.now()<swallow){e.stopImmediatePropagation();e.preventDefault()}},true);
-bar.onpointercancel=bar.onpointerup=e=>{
- if(!swipe)return;
- if(swipe.moved){swallow=Date.now()+240;tray.style.transition='';const dy=e.clientY-swipe.y;expand(e.type==='pointercancel'||Math.abs(dy)<24?swipe.v:dy<0)}
- swipe=null
-};
+let swipe,swallow=0;
+function startDrawer626(e){
+ if(e.button||e.isPrimary===false||swipe)return;
+ swallow=0;if(!(handle.contains(e.target)||addLogo626.contains(e.target)))return;
+ swipe={pointerType:e.pointerType,x:e.clientX,y:e.clientY,id:e.pointerId,stage:drawerStage626,at:performance.now(),stops:getDrawerStops626(),source:handle.contains(e.target)?handle:addLogo626,moved:false}
+}
+function moveDrawer626(e){
+ if(!swipe||swipe.id!==e.pointerId)return;const dy=e.clientY-swipe.y,dx=e.clientX-swipe.x;
+ if(!swipe.moved){
+  if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){swipe=null;return}
+  if(Math.abs(dy)<8)return;
+  swipe.moved=true;tray.classList.add('drag626');try{swipe.source.setPointerCapture(e.pointerId)}catch{}
+ }
+ if(e.cancelable)e.preventDefault();
+ const h=Math.max(0,Math.min(swipe.stops[2],swipe.stops[swipe.stage]-dy));
+ renderDrawer626(h);veil.hidden=h<=8;
+}
+function finishDrawer626(e,cancelled=false){
+ if(!swipe||e&&swipe.id!==e.pointerId)return;
+ const g=swipe;swipe=null;
+ if(!g.moved)return;
+ swallow=Date.now()+320;tray.classList.remove('drag626');
+ try{if(g.source.hasPointerCapture(g.id))g.source.releasePointerCapture(g.id)}catch{}
+ const stage=cancelled?g.stage:drawerSnap626(g.stops,g.stage,e.clientY-g.y,performance.now()-g.at);
+ if(!cancelled&&stage!==g.stage&&g.pointerType==='touch'&&!safe&&!reduced.matches)try{navigator.vibrate?.(8)}catch{}
+ expand(stage)
+}
+bar.addEventListener('click',e=>{
+ if(Date.now()<swallow&&e.detail!==0){e.stopImmediatePropagation();e.preventDefault();return}
+ if(!tray.contains(e.target))expand(false)
+},true);
+bar.addEventListener('pointerdown',startDrawer626);
+window.addEventListener('pointermove',moveDrawer626,{passive:false});
+window.addEventListener('pointerup',finishDrawer626);
+window.addEventListener('pointercancel',e=>finishDrawer626(e,true));
+bar.addEventListener('lostpointercapture',e=>finishDrawer626(e,true));
+window.addEventListener('blur',()=>finishDrawer626(null,true));
+window.addEventListener('resize',()=>{if(opened&&!swipe)renderDrawer626(getDrawerStops626()[drawerStage626])});
 const motion61=()=>!reduced.matches&&document.body.dataset.motion!=='0'&&!safe;
 function flip61(nodes,change){
  const pos=new Map(nodes.map(n=>[n,n.getBoundingClientRect()]));change();
@@ -542,7 +597,21 @@ queueMicrotask(()=>$('personal').after(navButton,$('paySettings30')));
  for(const id of ['personal','custom60','paySettings30'])$(id).classList.add('option62');
  $('paySettings30').title=T('Stawki, umowa i rozliczenia|Rates, contract and pay|Ставки, договір і виплати');
 const root=$('cards'),trash=B('🗑  '+T('Ukryj kafelek|Hide card|Сховати картку'),()=>{},'trash60'),addCard=B('＋  '+T('Dodaj kafelki|Add cards|Додати картки'),()=>Desk40.edit('gallery'),'addCard60');
-document.body.append(trash);trash.hidden=true;$('calendar26').append(addCard);
+document.body.append(trash);trash.hidden=true;
+const layoutEdit626=B('',()=>setLayoutEdit626(!editingLayout626),'layoutEdit626'),layoutHint626=E('p','layoutHint626');
+layoutHint626.hidden=true;root.before(layoutEdit626,layoutHint626);$('calendar26').append(addCard);
+let editingLayout626=false;
+function setLayoutEdit626(on){
+ stopDrag();editingLayout626=!!on&&!safe;root.classList.toggle('editing626',editingLayout626);
+ layoutEdit626.textContent=editingLayout626?T('✓ Zakończ edycję układu|✓ Done editing layout|✓ Завершити редагування'):T('⠿ Edytuj układ kafelków|⠿ Edit card layout|⠿ Редагувати картки');
+ layoutEdit626.setAttribute('aria-pressed',String(editingLayout626));layoutHint626.hidden=!editingLayout626;
+ layoutHint626.textContent=T('Przeciągnij kafelki w nowe miejsce. Każde przesunięcie zapisuje układ. Kliknij Zakończ, aby wrócić do normalnego używania.|Drag cards to a new spot. Each move saves the layout. Click Done to use the cards normally.|Перетягуйте картки на нові місця. Кожне переміщення зберігає розкладку. Натисніть Завершити для звичайного користування.');
+ for(const n of root.querySelectorAll(':scope > [data-tile40]')){
+  let grip=n.querySelector(':scope > .dragGrip626');
+  if(editingLayout626&&!grip){grip=E('span','dragGrip626','⠿');grip.setAttribute('aria-hidden','true');n.append(grip)}
+  else if(!editingLayout626&&grip)grip.remove()
+ }
+}
 const extras={food:'food50',mood:'mood51',timer:'fun14'};
 let drag=null,blockClick=0;
 function visible(){return Array.from(root.children).filter(n=>n.dataset.tile40&&!n.hidden&&n.offsetHeight)}
@@ -564,7 +633,7 @@ function hints61(){
  guide.innerHTML='<svg aria-hidden="true" width="56" height="16" viewBox="0 0 56 16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 4 8l5 5M47 3l5 5-5 5"/><path opacity=".55" d="M5 8h46"/><rect x="21" y="5.5" width="14" height="5" rx="2.5" fill="currentColor" stroke="none"/></svg>';
  calendar.prepend(guide)
  }
- add('cards','Przytrzymaj kafelek i przesuń go na nowe miejsce lub do kosza.|Hold a card to move it or drag it to the bin.|Утримуйте картку та перетягніть її на нове місце або в кошик.',addCard);
+ add('cards','Przytrzymaj kafelek na telefonie lub wybierz Edytuj układ na komputerze.|Hold a card on mobile or choose Edit layout on desktop.|Утримуйте картку на телефоні або виберіть редагування на комп’ютері.',addCard);
 }
 function place62(){
  const byKey=new Map(),add=[];
@@ -588,36 +657,43 @@ function paint(){
  stopDrag();drawNav();
  for(const n of root.querySelectorAll('.extra3'))n.dataset.tile40=n.dataset.key40;
  place62();
- addCard.hidden=safe;
+ addCard.hidden=safe;layoutEdit626.hidden=safe;setLayoutEdit626(editingLayout626);
  $('exitSafe60').hidden=!safe;
+}
+function activateDrag626(g){
+ if(drag!==g||busy||document.hidden||document.querySelector('dialog[open]')||Math.abs(scrollY-g.sy)>2)return stopDrag();
+ g.active=true;g.tx=g.ty=0;g.orig=Array.from(root.children);g.base=g.n.getBoundingClientRect();dismiss61('cards');g.n.classList.add('lift60');trash.hidden=false;expand(false);
 }
 function begin(e,p){
  if(safe||busy||drag||document.querySelector('dialog[open]'))return;
  const n=e.target.closest('[data-tile40]');if(!n||n.parentNode!==root||e.target.closest('input,select,textarea,a'))return;
- const g=drag={n,x:p.clientX,y:p.clientY,sy:scrollY,rev:state.rev};
- g.timer=setTimeout(()=>{
- if(drag!==g||busy||document.hidden||document.querySelector('dialog[open]')||Math.abs(scrollY-g.sy)>2)return stopDrag();
- g.active=true;g.tx=g.ty=0;g.orig=Array.from(root.children);g.base=n.getBoundingClientRect();dismiss61('cards');n.classList.add('lift60');trash.hidden=false;expand(false);
- },600)
+ const instant=editingLayout626&&e.pointerType!=='touch'&&e.type==='pointerdown';
+ const g=drag={n,x:p.clientX,y:p.clientY,sy:scrollY,rev:state.rev,instant,pointerId:e.pointerId};
+ if(instant){if(e.cancelable)e.preventDefault();return}
+ g.timer=setTimeout(()=>activateDrag626(g),600)
 }
 function updateDrag(e,p){
  const g=drag;if(!g)return;
  const dx=p.clientX-g.x,dy=p.clientY-g.y;
- if(!g.active){if(Math.hypot(dx,dy)>7)stopDrag();return}
+ if(!g.active){
+  if(g.instant&&Math.hypot(dx,dy)>=4){activateDrag626(g);if(!g.active)return}
+  else {if(!g.instant&&Math.hypot(dx,dy)>7)stopDrag();return}
+ }
  if(e.cancelable)e.preventDefault();
- g.moved ||= Math.hypot(dx,dy)>7;
+ g.moved ||= Math.hypot(dx,dy)>=(g.instant?4:7);g.lastPointer={clientX:p.clientX,clientY:p.clientY};
  const r=trash.getBoundingClientRect();g.remove=p.clientX>=r.left&&p.clientX<=r.right&&p.clientY>=r.top&&p.clientY<=r.bottom;
  trash.classList.toggle('hot60',g.remove);
  if(!g.moved)return;
  if(!g.remove){
- if(p.clientY<65||p.clientY>innerHeight-65)scrollBy(0,p.clientY<65?-14:14);
+ if(!g.auto626&&edge626(p.clientY))g.auto626=requestAnimationFrame(()=>autoScroll626(g));
+ if(!edge626(p.clientY)&&g.auto626){cancelAnimationFrame(g.auto626);g.auto626=0}
  const dest=document.elementFromPoint(p.clientX,p.clientY)?.closest('[data-tile40]');
  if(dest&&dest!==g.n&&dest.parentNode===root){
  const a=visible(),from=a.indexOf(g.n),to=a.indexOf(dest),dir=Math.sign(to-from);
- const delta=g.last?Math.hypot(p.clientX-g.last.x,p.clientY-g.last.y):100;
- const forward=!g.last||dir===g.last.dir||dir*(p.clientY-g.last.y)>12||Math.abs(p.clientX-g.last.x)>30;
+ const delta=g.last?Math.hypot(p.clientX-g.last.x,p.clientY-g.last.y,scrollY-g.last.scroll):100;
+ const forward=!g.last||dir===g.last.dir||dir*(p.clientY-g.last.y+scrollY-g.last.scroll)>12||Math.abs(p.clientX-g.last.x)>30;
  if(from>=0&&to>=0&&delta>13&&forward){
- g.last={x:p.clientX,y:p.clientY,dir};g.target=dest;
+ g.last={x:p.clientX,y:p.clientY,dir,scroll:scrollY};g.target?.classList.remove('target626','after626');g.target=dest;dest.classList.add(dir>0?'after626':'target626');
  const nodes=Array.from(root.children),cut=nodes.indexOf(g.n),end=nodes.indexOf(dest);
  flip61(a.filter(n=>n!==g.n),()=>{
  if(dir>0)g.n.before(...nodes.slice(cut+1,end+1));else g.n.after(...nodes.slice(end,cut))
@@ -629,9 +705,17 @@ function updateDrag(e,p){
  g.tx+=g.base.left+dx-pos.left;g.ty+=g.base.top+dy-pos.top;
  g.n.style.translate=g.tx+'px '+g.ty+'px'
 }
+function edge626(y){return y<72?-1:y>innerHeight-90?1:0}
+function autoScroll626(g){
+ g.auto626=0;if(drag!==g||!g.active||g.remove||!g.lastPointer)return;
+ const direction=edge626(g.lastPointer.clientY);if(!direction)return;
+ const before=scrollY;scrollBy(0,14*direction);
+ if(scrollY!==before)updateDrag({cancelable:false},g.lastPointer)
+}
 function stopDrag(keep=false){
  const g=drag;if(!g)return;clearTimeout(g.timer);drag=null;
  if(!g.active)return;
+ if(g.auto626)cancelAnimationFrame(g.auto626);g.target?.classList.remove('target626','after626');
  blockClick=Date.now()+420;g.n.classList.remove('lift60');g.n.style.translate='';trash.hidden=true;trash.classList.remove('hot60');
  if(keep!==true&&g.target&&g.orig.every(n=>n.parentNode===root))root.append(...g.orig)
 }
@@ -659,15 +743,18 @@ function drop(e){
  save({look})
 }
 root.addEventListener('contextmenu',e=>{if(e.target.closest('[data-tile40]'))e.preventDefault()});
-root.addEventListener('click',e=>{if(drag?.active||Date.now()<blockClick){e.preventDefault();e.stopImmediatePropagation()}},true);
+root.addEventListener('click',e=>{if(editingLayout626&&e.target.closest('[data-tile40]')||drag?.active||Date.now()<blockClick){e.preventDefault();e.stopImmediatePropagation()}},true);
 root.addEventListener('touchstart',e=>e.touches.length===1?begin(e,e.touches[0]):stopDrag(),{passive:true,capture:true});
 root.addEventListener('touchmove',e=>updateDrag(e,e.touches[0]),{passive:false,capture:true});
 root.addEventListener('touchend',e=>{if(drag?.active)e.stopPropagation();drop(e)},{passive:false,capture:true});
 root.addEventListener('touchcancel',stopDrag);
-root.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&!e.button)begin(e,e)});
-window.addEventListener('pointermove',e=>{if(drag&&e.pointerType!=='touch')updateDrag(e,e)});
-window.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')drop(e)});
-window.addEventListener('pointercancel',stopDrag);
+root.addEventListener('dragstart',e=>{if(e.target.closest('[data-tile40]'))e.preventDefault()});
+root.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&!e.button&&e.isPrimary!==false)begin(e,e)});
+window.addEventListener('pointermove',e=>{if(drag&&e.pointerType!=='touch'&&drag.pointerId===e.pointerId)updateDrag(e,e)});
+window.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'&&drag?.pointerId===e.pointerId)drop(e)});
+window.addEventListener('pointercancel',e=>{if(drag?.pointerId===e.pointerId)stopDrag()});
+window.addEventListener('blur',()=>stopDrag());
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editingLayout626)setLayoutEdit626(false)});
 window.addEventListener('scroll',()=>{if(drag&&!drag.active)stopDrag()},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDrag();expand(false)}});
 function log(code){const history=get('errors',[]);if(history[0]?.code===code&&Date.now()-history[0].at<10000)return;put('errors',[{at:Date.now(),code},...history].slice(0,20))}

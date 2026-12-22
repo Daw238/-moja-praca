@@ -449,3 +449,42 @@ dialog:is(#passport60,#collection621).sheet60{width:min(97vw,680px);max-height:9
  html:not([data-safe60]) body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) #seasons625[open] .seasonHero625 .seasonGem625{animation:foilGlow622 4s ease-in-out infinite alternate}
  html:not([data-safe60]) body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) #daily619[open][data-passport625] .dailyMedal619{animation:foilGlow622 2.8s ease-in-out infinite alternate!important}
 }
+
+/* 0.6.26 – brand-led drawer: grab the complete Fajrant! symbol and caption.
+   Animate only the visible menu height, not a second off-screen copy. */
+main .tabs26>button:not(#add){touch-action:manipulation}
+main .tabs26 #add{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex-direction:column;gap:4px}
+main .tabs26 #add:active{cursor:grabbing}
+main .tabs26 #word32{display:block;white-space:nowrap;line-height:1.2}
+main .tabs26 #orb,main .tabs26 #word32,main .tabs26 #plus33{pointer-events:none}
+main .tabs26 .tray60{transform:none;clip-path:none;transition:none;padding:0 10px;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px #10071924}
+main .tabs26 #handle60{height:40px;min-height:40px;padding:3px 0 14px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;cursor:ns-resize;touch-action:none}
+main .tabs26 #handle60 svg{width:37px;height:13px}
+main .tabs26 #handle60 .drawerLabel626{font:650 11px/1 system-ui;pointer-events:none;color:var(--ink)}
+main .tabs26 .tray60 .menu60{box-sizing:border-box;max-height:0;padding:0 3px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;transition:max-height .28s cubic-bezier(.22,.85,.29,1)}
+main .tabs26 .tray60 .menu60 #navEdit60{margin-bottom:14px}
+main .tabs26 .tray60.drag626 .menu60{transition:none!important}
+main .tabs26 .tray60.drag626 #handle60{cursor:grabbing}
+main .tabs26 .tray60[data-stage626="0"]:not(.drag626) .menu60{scrollbar-width:none}
+@media(prefers-reduced-motion:reduce){main .tabs26 .tray60 .menu60{transition:none!important}}
+body[data-power41="0"] main .tabs26 .tray60 .menu60,html[data-safe60] main .tabs26 .tray60 .menu60{transition:none!important}
+@media(orientation:landscape) and (max-height:550px){
+ body>main .tabs26 #add{flex-direction:column;gap:2px;min-height:46px}
+ body>main .tabs26 #plus33{top:0;right:calc(50% - 25px)}
+ body>main .tabs26 #handle60{height:30px;min-height:30px;padding:0}
+}
+#layoutEdit626{width:100%;margin-top:8px;min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:15px;font-weight:650}
+#layoutEdit626[aria-pressed=true]{background:var(--a);color:var(--on);border-color:var(--a)}
+.layoutHint626{font-size:12px;color:var(--sub);margin:7px 4px;line-height:1.4}
+#cards.editing626>[data-tile40]{position:relative;cursor:grab;outline:1px dashed color-mix(in srgb,var(--a) 65%,transparent);outline-offset:-2px}
+#cards.editing626>[data-tile40] :is(button,select,a,input,textarea){cursor:grab}
+#cards .dragGrip626{position:absolute;z-index:5;right:8px;top:7px;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--panel);color:var(--ink);border:1px solid var(--a);font:800 21px/1 system-ui;pointer-events:none;box-shadow:0 1px 5px #0003}
+#cards .target626{outline:2px solid var(--a)!important;outline-offset:3px;box-shadow:0 -4px 0 var(--a)!important}
+#cards .after626{outline:2px solid var(--a)!important;outline-offset:3px;box-shadow:0 4px 0 var(--a)!important}
+#cards .lift60{cursor:grabbing}
+@media(min-width:620px){#layoutEdit626,.layoutHint626{display:block;max-width:730px;margin-inline:auto}}
+.layoutHint626[hidden],#layoutEdit626[hidden]{display:none!important}
+
+main .tabs26 .tray60[data-stage626="1"] #handle60 svg{transform:none}
+#layoutEdit626{margin-block:5px 10px}
+.layoutHint626{margin-bottom:10px}
