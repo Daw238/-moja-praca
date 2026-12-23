@@ -1,11 +1,12 @@
-const root=self.registration.scope,cache=root+'v0.6.47-beta';
-const core41=['badges632.webp','gems624-crown.webp','gems624-gold.webp','gems624-diamond.webp','gems624-emerald.webp','gems624-sapphire.webp','gems624-amethyst.webp','gems624-ruby.webp','gems624-citrine.webp','gems624-obsidian.webp','gems624-opal.webp','modal616.js','system612.js','system612.css','performance69.js','passport60.js','passport60.css','mood51.js','mood51.css','delivery50.js','delivery50.css','./','index.html','intro13.js','setup20.js','setup20.css','desk40.js','desk40.css','work.css','payroll.js','work.js','home21.css','reminders19.js','reminders19.css','driver.js','driver.css','fun14.js','fun14.css','v3.js','v3.css','languages.js','fx32.js','gallery31.js','spider31.svg','energy41.js','energy41.css','studio33.js','beta.js','beta.css','art01.js','studio33.css','fx32.css','app.js','extras.js','config.js','cloud.js','sdk.js','style.css','layout.css','stats.js','privacy.js','verify31.js','lock31.js','push31.js','releases.js','news.js','manifest.webmanifest','fajranto-180.png','fajranto-192.png','fajranto-512.png','sheet1.webp','sheet2.webp','black.webp','kitty.webp','scene10.webp','scene11.webp','scene12.webp','scene13.webp','scene14.webp','scene15.webp','scene16.webp','scene17.webp'];
+const root=self.registration.scope,cache=root+'v0.6.48-beta';
+const core41=['font-ba344451eab25b21.woff2','font-2c8d792869818ecb.woff2','font-06b16db7a969135d.woff2','font-54d9a78b7ff60b68.woff2','font-ddb8c66035104e23.woff2','font-2a2d9c22c9863086.woff2','font-8d230115e58faa2e.woff2','font-4a44e6b11ccc88bc.woff2','font-7607354f1c7c3aff.woff2','font-8bfb02595f5ea5b0.woff2','font-bd73278ee0c50041.woff2','font-7989ccc7770f5aef.woff2','font-2add7d60b1cd2ab8.woff2','font-b5a37861949c4489.woff2','font-b1bef1f03a77a36f.woff2','font-2d603982caea60f1.woff2','font-691cd1d9b4c0cdf3.woff2','font-09472f217ad1ebb6.woff2','font-408f20ae9895ceef.woff2','font-1afa0e5e08c2e1ac.woff2','font-8c2def024c1bf31a.woff2','font-2f7335119075b207.woff2','font-e0c764a8e9e1cce9.woff2','font-42898ad49a6b23f3.woff2','font-18be452724bfdc23.woff2','font-79bfdab9ba467e26.woff2','font-4fbe8dd9c23b1fd6.woff2','font-8ca0880997847953.woff2','font-4a259dde317e08aa.woff2','font-a3b66800e9aa36bd.woff2','badges632.webp','gems624-crown.webp','gems624-gold.webp','gems624-diamond.webp','gems624-emerald.webp','gems624-sapphire.webp','gems624-amethyst.webp','gems624-ruby.webp','gems624-citrine.webp','gems624-obsidian.webp','gems624-opal.webp','modal616.js','system612.js','system612.css','performance69.js','passport60.js','passport60.css','mood51.js','mood51.css','delivery50.js','delivery50.css','./','index.html','intro13.js','setup20.js','setup20.css','desk40.js','desk40.css','work.css','payroll.js','work.js','home21.css','reminders19.js','reminders19.css','driver.js','driver.css','fun14.js','fun14.css','v3.js','v3.css','languages.js','fx32.js','gallery31.js','spider31.svg','energy41.js','energy41.css','studio33.js','beta.js','beta.css','art01.js','studio33.css','fx32.css','app.js','extras.js','config.js','cloud.js','sdk.js','style.css','layout.css','stats.js','privacy.js','verify31.js','lock31.js','push31.js','releases.js','news.js','manifest.webmanifest','fajranto-180.png','fajranto-192.png','fajranto-512.png','sheet1.webp','sheet2.webp','black.webp','kitty.webp','scene10.webp','scene11.webp','scene12.webp','scene13.webp','scene14.webp','scene15.webp','scene16.webp','scene17.webp'];
 const gallery41=[...Array.from({length:36},(_,j)=>'g'+(76+j)+'.webp'),'arcade638-cover.webp','frw639-career.webp','frw639-race.webp','frw639-drive.webp','frw639-garage.webp','frw639-tuning.webp','frw639-spins.webp'];
 const optional639=['fdr641.js'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
- const c=await caches.open(cache),keys=await caches.keys(),previous=keys.includes(root+'v0.6.16-beta')?root+'v0.6.16-beta':keys.includes(root+'v0.6.15-beta')?root+'v0.6.15-beta':keys.includes(root+'v0.6.14-beta')?root+'v0.6.14-beta':keys.includes(root+'v0.6.13-beta')?root+'v0.6.13-beta':keys.includes(root+'v0.6.12-beta')?root+'v0.6.12-beta':keys.includes(root+'v0.6.11-beta')?root+'v0.6.11-beta':keys.includes(root+'v0.6.10-beta')?root+'v0.6.10-beta':keys.includes(root+'v0.6.9-beta')?root+'v0.6.9-beta':keys.includes(root+'v0.6.8-beta')?root+'v0.6.8-beta':keys.includes(root+'v0.6.7-beta')?root+'v0.6.7-beta':keys.includes(root+'v0.6.6-beta')?root+'v0.6.6-beta':keys.includes(root+'v0.6.5-beta')?root+'v0.6.5-beta':keys.includes(root+'v0.6.4-beta')?root+'v0.6.4-beta':keys.includes(root+'v0.6.3-beta')?root+'v0.6.3-beta':keys.includes(root+'v0.6.2-beta')?root+'v0.6.2-beta':keys.includes(root+'v0.6.1-beta')?root+'v0.6.1-beta':keys.includes(root+'v0.6.0-beta')?root+'v0.6.0-beta':keys.includes(root+'v0.5.2-beta')?root+'v0.5.2-beta':keys.includes(root+'v0.5.1-beta')?root+'v0.5.1-beta':keys.includes(root+'v0.5.0-beta')?root+'v0.5.0-beta':keys.includes(root+'v0.4.3-beta')?root+'v0.4.3-beta':keys.includes(root+'v0.4.2-beta')?root+'v0.4.2-beta':keys.includes(root+'v0.4.1-beta')?root+'v0.4.1-beta':root+'v0.4.0-beta';
+ const c=await caches.open(cache),keys=await caches.keys(),previous=keys.filter(k=>k.startsWith(root+'v')&&/^v\d+\.\d+\.\d+-beta$/.test(k.slice(root.length))&&k!==cache).at(-1);
  const old=keys.includes(previous)?await caches.open(previous):null;
- const dynamic=core41.filter(x=>!x.endsWith('.webp'));
+ const fonts=core41.filter(x=>x.endsWith('.woff2'));
+ const dynamic=core41.filter(x=>!x.endsWith('.webp')&&!x.endsWith('.woff2'));
  await Promise.all(dynamic.map(async key=>{
  const address=new URL(key,root);
  address.searchParams.set('build',release52);
@@ -19,6 +20,21 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  if(saved)await c.put(url,saved);
  else if(!gallery41.includes(url))await c.add(url)
  }));
+ // Fonts are content-addressed. Bound concurrent downloads on mobile.
+ let cursor=0;
+ async function cacheFonts(){
+ while(cursor<fonts.length){
+ const url=fonts[cursor++],saved=old&&await old.match(url);
+ if(saved){await c.put(url,saved);continue}
+ const response=await fetch(new URL(url,root));
+ if(!response.ok||response.redirected)throw Error('Missing '+url);
+ const bytes=await response.clone().arrayBuffer();
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)).slice(0,8),n=>n.toString(16).padStart(2,'0')).join('');
+ if(url!=='font-'+hash+'.woff2')throw Error('Invalid font');
+ await c.put(url,response)
+ }
+ }
+ await Promise.all(Array.from({length:4},cacheFonts));
  await self.skipWaiting()
 })()));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(root+'v')&&k!==cache).map(k=>caches.delete(k)))).then(()=>self.clients.claim()).then(async()=>{
