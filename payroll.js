@@ -12,7 +12,8 @@ function valid(w,child=false){
  &&w.hidden.every(str)&&new Set(w.terms.map(x=>x.day)).size===w.terms.length&&w.terms.every(t=>validDate(t.day)&&['hour','fixed','day','piece','sales'].includes(t.mode)&&['job','civil','task'].includes(t.contract)&&num(t.rate)&&(t.mode!=='hour'||t.rate<=9999999)&&['student','young','ppk','sick','gross'].every(k=>typeof t[k]==='boolean')&&integer(t.ot,1440)&&integer(t.mult,1000)&&t.mult>=100&&num(t.night)&&integer(t.start,1439)&&integer(t.end,1439)&&integer(t.norm,744)&&t.norm>0&&integer(t.pct,10000)&&[0,100,150,300].includes(t.pit))
  &&w.items.every(x=>['bonus','minus','advance','paid','piece','sales','correct'].includes(x.kind)&&num(x.amount)&&validDate(x.day)&&monthOK(x.month)&&(!x.until||monthOK(x.until))&&str(x.note)&&integer(x.type,20)&&['gross','negative','repeat'].every(k=>typeof x[k]==='boolean')&&Array.isArray(x.settled)&&x.settled.every(monthOK))
  &&(w.templates649===undefined||Array.isArray(w.templates649)&&w.templates649.length<=24&&w.templates649.every(validTemplate649))
- &&w.plans.every(x=>validDate(x.day)&&integer(x.a,1439)&&integer(x.b,1439)&&x.a!==x.b&&str(x.note)&&(x.color649===undefined||color649(x.color649)))
+ &&w.plans.every(x=>validDate(x.day)&&integer(x.a,1439)&&integer(x.b,1439)&&x.a!==x.b&&str(x.note)&&(x.color649===undefined||color649(x.color649))&&(x.actual651===undefined||integer(x.actual651,Number.MAX_SAFE_INTEGER)))
+ &&new Set(w.plans.filter(p=>p.actual651!==undefined).map(p=>p.actual651)).size===w.plans.filter(p=>p.actual651!==undefined).length
  &&(!child||!w.others.length)&&w.others.every(o=>valid(o.w,true)&&num(o.rate)&&Array.isArray(o.rows)&&o.rows.every(r=>validDate(r.day)&&integer(r.a,1439)&&integer(r.b,1439)&&r.a!==r.b&&num(r.rate)&&num(r.tip)&&integer(r.id,Number.MAX_SAFE_INTEGER)))
 }
 // Grosze. M.P. 2026 poz. 1098. Other assumptions follow the 2026 estimator.
@@ -109,12 +110,21 @@ function book(w,rows,driver){
  return {get,partsByMonth}
 }
 // Keep legacy plans intact. Count each planned minute once, even across midnight.
+function pending651(plans,rows){
+ const ids=new Set(rows.map(r=>r.id));return plans.filter(p=>p.actual651===undefined||!ids.has(p.actual651))
+}
+function linkPlan651(w,rows,i,p,r){
+ if(!p||w.plans[i]!==p||p.actual651!==undefined&&rows.some(x=>x.id===p.actual651)||w.plans.some((x,j)=>i!==j&&x.actual651===r.id)||rows.some(x=>x.id===r.id))return null;
+ return {...w,plans:w.plans.map((x,j)=>j===i?{...x,actual651:r.id}:x)}
+}
 function planProjection(plans,rows=[]){
+ const ids=new Set(rows.map(r=>r.id));
  const ranges=rows.filter(r=>!r.only50).map(range).sort((a,b)=>a[0]-b[0]);
  const untimed=new Set(rows.filter(r=>r.only50).map(r=>r.day));
  const ordered=plans.map(p=>({p,span:range(p)})).sort((a,b)=>a.span[0]-b.span[0]||a.span[1]-b.span[1]);
- const future=[],blocked=new Set();let cursor=0,end=-Infinity;
+ const future=[],blocked=new Set(),confirmed=new Set();let cursor=0,end=-Infinity;
  for(const {p,span:[a,b]} of ordered){
+ if(p.actual651!==undefined&&ids.has(p.actual651)){confirmed.add(p);continue}
  while(cursor<ranges.length&&ranges[cursor][1]<=a)cursor++;
  if(untimed.has(p.day)||p.b<p.a&&p.b>0&&untimed.has(move(p.day,1))||cursor<ranges.length&&ranges[cursor][0]<b){blocked.add(p);continue}
  const start=Math.max(a,end);if(start>=b)continue;
@@ -124,7 +134,7 @@ function planProjection(plans,rows=[]){
  const minute=n=>((n%1440)+1440)%1440;
  future.push({...p,day,a:minute(start),b:minute(b),rate:p.rate??0,tip:0})
  }
- return {rows:future,blocked};
+ return {rows:future,blocked,confirmed};
 }
 // Bulk planning is a one-off expansion into standard plan records, not a recurring job.
 function weekDates650(start,end,weekdays){
@@ -158,5 +168,5 @@ function forecast(w,rows,driver,k){
  const future=planProjection(plans,rows).rows;
  return book(w,rows.concat(future),driver).get(k)
 }
-return {weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+return {pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
 })();
