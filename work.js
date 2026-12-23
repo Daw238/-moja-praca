@@ -269,16 +269,16 @@ function entries(parent){
 }
 function plan(parent){
  const back=()=>plan(parent);screen('plan',parent);nav(back);
- const w=work(),z=summary(),pred=forecast(),plans=w.plans.filter(p=>p.day.startsWith(M())).sort((a,b)=>range(a)[0]-range(b)[0]);
- const durationPlan=w.plans.flatMap(x=>parts({...x,rate:0,tip:0})).filter(p=>p.d.startsWith(M())).reduce((n,p)=>n+p.n,0);
+ const w=work(),z=summary(),pred=forecast(),month=P.planMonth(w,M()),plans=month.plans.sort((a,b)=>range(a)[0]-range(b)[0]);
+ const durationPlan=month.minutes,blocked=P.planProjection(plans,state.rows).blocked;
  pair(T('Zaplanowano|Planned|Заплановано'),duration(durationPlan));
  pair(T('Przepracowano|Worked|Відпрацьовано'),duration(z.minutes));
  const delta=z.minutes-durationPlan;pair(T('Różnica godzin|Hours difference|Різниця часу'),(delta>0?'+':delta<0?'−':'')+duration(Math.abs(delta)));
  pair(T('Prognoza netto|Projected net|Прогноз нетто'),money(pred.net),'strong30');
- note('Do wypłaty z wpisów dodajemy zaplanowane zmiany bez nakładających się godzin pracy. Plany nie zwiększają zarobków ani odznak.|Projection adds planned shifts that do not overlap logged work. Plans earn no pay or badges.|Прогноз додає зміни без перетину з записами. План не додає доходу чи нагород.');
+ note('Prognoza pomija całe plany pokrywające się z wpisami pracy. Nakładające się plany liczymy tylko raz. Plany nie zwiększają rzeczywistych zarobków ani odznak.|Projection skips entire plans overlapping logged work. Overlapping planned minutes count once. Plans earn no actual pay or badges.|Прогноз пропускає цілі плани, які перетинаються з записами роботи. Хвилини планів рахуються лише раз. Плани не додають реального доходу чи нагород.');
  bullet('shift',T('Zaplanuj zmianę|Plan shift|Запланувати зміну'),()=>planEdit(-1,back),'','go30shift');
  for(const p of plans){
- const [a,b]=range(p);const logged=state.rows.some(r=>{const [c,d]=range(r);return a<d&&b>c});
+ const logged=blocked.has(p);
  bullet('plan',p.day+' · '+clock(p.a)+' – '+clock(p.b),()=>planEdit(w.plans.indexOf(p),back),[p.note,logged?T('Pokrywa się z wpisem|Overlaps logged work|Є перетин із записом'):T('Plan|Planned|План')].filter(Boolean).join(' · '))
  }
 }
@@ -286,7 +286,7 @@ function planEdit(i,back){
  screen('plan',back);const w=work(),p=w.plans[i]||{day:selected,a:480,b:960};
  const d=field('day','Data|Date|Дата',p.day,'date'),a=field('a','Od|Start|Від',clock(p.a),'time'),b=field('b','Do|End|До',clock(p.b),'time'),n=field('note','Opis|Note|Опис',p.note);
  function get(){
- const x={day:d.value,a:minutes(a.id),b:minutes(b.id),note:n.value};check(validDate(x.day)&&x.a!==x.b&&a.value&&b.value);
+ const x={day:d.value,a:minutes(a.id),b:minutes(b.id),note:n.value};check(validDate(x.day)&&integer(x.a,1439)&&integer(x.b,1439)&&x.a!==x.b&&a.value&&b.value&&(!(x.b<x.a&&x.b>0)||validDate(move(x.day,1))));
  const [s,e]=range(x);check(!w.plans.some((q,j)=>{const [l,r]=range(q);return i!==j&&l<e&&r>s}));return x
  }
  action('Zapisz plan|Save plan|Зберегти план',()=>{const x=get();update('plans',i,x,x.day)});
@@ -397,10 +397,11 @@ function refresh(){
  const z=summary(),w=work();$('total').textContent=(z.estimated?'≈ ':'')+money(z.net);
  if(w.terms.length||z.items.length||z.fixed)hero.querySelector('small').textContent=T('NETTO BEZ NAPIWKÓW|NET EXCL. TIPS|НЕТТО БЕЗ ЧАЙОВИХ')+'  ›';
  strip.replaceChildren();if(w.others.length)strip.append(btn(w.name,()=>guard(jobs),'switchJob30'));
+ for(const cell of $('grid').querySelectorAll('.planned30')){cell.classList.remove('planned30');if(cell.title===name('plan'))cell.removeAttribute('title')}
  if(on('plan')&&w.plans.length){
- const plans=w.plans.filter(x=>x.day.startsWith(M()));
- for(const x of plans){const cell=$('grid').querySelectorAll('button')[+x.day.slice(8)-1];if(cell){cell.classList.add('planned30');cell.title=name('plan')}}
- strip.append(btn(name('plan')+' · '+plans.length,()=>guard(()=>plan(home)),'planShort30'))
+ const {plans,days}=P.planMonth(w,M()),cells=$('grid').querySelectorAll('button');
+ for(const d of days){const cell=cells[+d.slice(8)-1];if(cell){cell.classList.add('planned30');cell.title=name('plan');cell.setAttribute('aria-label',(cell.getAttribute('aria-label')||d)+' · '+name('plan'))}}
+ if(plans.length)strip.append(btn(name('plan')+' · '+plans.length,()=>guard(()=>plan(home)),'planShort30'))
  }
  strip.hidden=!strip.children.length;
  if(state.look.work30){
