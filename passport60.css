@@ -443,10 +443,11 @@ dialog:is(#passport60,#collection621).sheet60{width:min(97vw,680px);max-height:9
 
 /* Brand-led drawer: grab the complete Fajrant! symbol and caption. */
 main .tabs26>button:not(#add){touch-action:manipulation}
-main .tabs26 #add{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex-direction:column;gap:4px}
+main .tabs26 #add{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex-direction:column;gap:3px;margin-top:-35px}
 main .tabs26 #add:active{cursor:grabbing}
 main .tabs26 #word32{display:block;white-space:nowrap;line-height:1.2}
 main .tabs26 #orb,main .tabs26 #word32,main .tabs26 #plus33{pointer-events:none}
+main .tabs26 .drawerHint629{display:block;color:var(--ink);font:650 10px/1.2 system-ui,sans-serif;white-space:nowrap;cursor:pointer;padding:1px 5px 2px;text-align:center}
 /* 0.6.28: the original logo is the only handle. One lift value controls both elements. */
 main .tabs26{--drawerLift628:0px;--drawerCap628:62px;--drawerSafe628:env(safe-area-inset-top,0px)}
 main .tabs26 #add{z-index:3;transform:translateY(calc(-1 * var(--drawerLift628)));transition:transform .28s cubic-bezier(.22,.85,.29,1)}
@@ -460,7 +461,8 @@ main .tabs26 .tray60:not(.open60):not(.drag626){pointer-events:none}
 @media(prefers-reduced-motion:reduce){main .tabs26 #add,main .tabs26 .tray60{transition:none!important}}
 body[data-power41="0"] main .tabs26 #add,body[data-power41="0"] main .tabs26 .tray60,html[data-safe60] main .tabs26 #add,html[data-safe60] main .tabs26 .tray60{transition:none!important}
 @media(orientation:landscape) and (max-height:550px){
- body>main .tabs26 #add{flex-direction:column;gap:2px;min-height:46px}
+ body>main .tabs26 #add{flex-direction:column;gap:2px;min-height:46px;margin-top:-12px}
+ body>main .tabs26 .drawerHint629{font-size:9px;padding-block:0}
  body>main .tabs26 #plus33{top:0;right:calc(50% - 25px)}
 }
 #layoutEdit626{width:100%;margin-top:8px;min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:15px;font-weight:650}
