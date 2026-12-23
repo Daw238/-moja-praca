@@ -443,18 +443,14 @@ dialog:is(#passport60,#collection621).sheet60{width:min(97vw,680px);max-height:9
 
 /* Brand-led drawer: grab the complete Fajrant! symbol and caption. */
 main .tabs26>button:not(#add){touch-action:manipulation}
-main .tabs26 #add{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex-direction:column;gap:3px;margin-top:-35px}
+main .tabs26 #add{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex-direction:column;gap:3px;margin-top:-46px}
 main .tabs26 #add:active{cursor:grabbing}
 main .tabs26 #word32{display:block;white-space:nowrap;line-height:1.2}
 main .tabs26 #orb,main .tabs26 #word32,main .tabs26 #plus33{pointer-events:none}
 main .tabs26 .drawerHint629{display:block;color:var(--ink);font:650 10px/1.2 system-ui,sans-serif;white-space:nowrap;cursor:pointer;padding:1px 5px 2px;text-align:center}
-/* The swipe demonstration is an overlay on the logo, never a drag handle or a drawer preview. */
-main .tabs26 .drawerSwipe630{display:none;pointer-events:none;position:absolute;z-index:4;left:50%;top:33px;transform:translate(-50%,0);border:1px solid var(--a);border-radius:8px;background:var(--shade42,var(--panel));color:var(--ink);padding:3px 5px;font:700 10px/1.1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px #0005}
-main .tabs26 .drawerSwipe630::before{content:"";position:absolute;left:50%;bottom:100%;width:7px;height:7px;transform:translate(-50%,-3px) rotate(-45deg);border-top:2px solid var(--a);border-right:2px solid var(--a)}
-@keyframes swipeDemo630{0%,100%{opacity:0;transform:translate(-50%,0)}6%{opacity:1;transform:translate(-50%,0)}29%{opacity:1;transform:translate(-50%,-27px)}39%{opacity:0;transform:translate(-50%,-32px)}40%,99%{opacity:0;transform:translate(-50%,0)}}
-@media(prefers-reduced-motion:no-preference){
- html:not([data-safe60]) body:not([data-motion="0"]):not([data-power41="0"]):not(.hidden41):not(:has(dialog[open])) main .tabs26:not(.drawerDrag628) #add[aria-expanded="false"]:not(:active) .drawerSwipe630{display:block;animation:swipeDemo630 5s ease-in-out infinite}
-}
+/* Fixed instruction: part of the clickable Menu label, never an overlay. */
+main .tabs26 .drawerHint629{max-width:100%;box-sizing:border-box;padding-inline:0}
+main .tabs26 .drawerHint629::after{content:attr(data-instruction631);display:block;margin-top:2px;color:var(--sub);font:500 clamp(8px,2.2vw,9px)/1.15 system-ui,sans-serif;white-space:normal}
 /* 0.6.28: the original logo is the only handle. One lift value controls both elements. */
 main .tabs26{--drawerLift628:0px;--drawerCap628:62px;--drawerSafe628:env(safe-area-inset-top,0px)}
 main .tabs26 #add{z-index:3;transform:translateY(calc(-1 * var(--drawerLift628)));transition:transform .28s cubic-bezier(.22,.85,.29,1)}
@@ -468,9 +464,9 @@ main .tabs26 .tray60:not(.open60):not(.drag626){pointer-events:none}
 @media(prefers-reduced-motion:reduce){main .tabs26 #add,main .tabs26 .tray60{transition:none!important}}
 body[data-power41="0"] main .tabs26 #add,body[data-power41="0"] main .tabs26 .tray60,html[data-safe60] main .tabs26 #add,html[data-safe60] main .tabs26 .tray60{transition:none!important}
 @media(orientation:landscape) and (max-height:550px){
- body>main .tabs26 #add{flex-direction:column;gap:2px;min-height:46px;margin-top:-12px}
+ body>main .tabs26 #add{flex-direction:column;gap:2px;min-height:46px;margin-top:-22px}
  body>main .tabs26 .drawerHint629{font-size:9px;padding-block:0}
- body>main .tabs26 .drawerSwipe630{top:23px;font-size:9px;padding:2px 4px}
+ body>main .tabs26 .drawerHint629::after{font-size:8px}
  body>main .tabs26 #plus33{top:0;right:calc(50% - 25px)}
 }
 #layoutEdit626{width:100%;margin-top:8px;min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:15px;font-weight:650}
@@ -481,12 +477,15 @@ body[data-power41="0"] main .tabs26 #add,body[data-power41="0"] main .tabs26 .tr
 #cards .dragGrip626{position:absolute;z-index:5;right:8px;top:7px;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--panel);color:var(--ink);border:1px solid var(--a);font:800 21px/1 system-ui;pointer-events:none;box-shadow:0 1px 5px #0003}
 #cards .target626{outline:2px solid var(--a)!important;outline-offset:3px;box-shadow:0 -4px 0 var(--a)!important}
 #cards .after626{outline:2px solid var(--a)!important;outline-offset:3px;box-shadow:0 4px 0 var(--a)!important}
-#cards .lift60{cursor:grabbing}
+#cards .lift60{cursor:grabbing;rotate:none;scale:1.015}
+@media(prefers-reduced-motion:reduce){#cards .lift60{scale:1}}
+body[data-motion="0"] #cards .lift60{transition:none!important;scale:1}
 @media(min-width:620px){#layoutEdit626,.layoutHint626{display:block;max-width:730px;margin-inline:auto}}
 .layoutHint626[hidden],#layoutEdit626[hidden]{display:none!important}
 
 #layoutEdit626{margin-block:5px 10px}
 .layoutHint626{margin-bottom:10px}
+.layoutHint626.touchHint631{text-align:center;margin:5px auto 10px;padding-inline:8px;font-size:11px;line-height:1.4}
 
 /* Passport Studio 0.6.27 – real preview and one lazily built category gallery. */
 .statIcon627{display:grid;place-items:center;flex:none;color:var(--pc-a,var(--a));width:20px;height:20px}

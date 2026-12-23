@@ -485,7 +485,7 @@ menu.id='menu626';addLogo626.setAttribute('aria-controls','menu626');addLogo626.
 const drawerHelp628=T('Kliknij logo, aby dodać wpis, lub napis Menu, aby otworzyć menu. Przeciągnij całe logo w górę lub w dół, aby sterować menu. Klawiatura: strzałki góra i dół.|Click the logo to add an entry, or Menu to open the drawer. Drag the entire logo up or down to control the menu. Keyboard: up and down arrows.|Натисніть логотип, щоб додати запис, або Меню, щоб відкрити панель. Потягніть увесь логотип угору або вниз для керування меню. Клавіатура: стрілки вгору й униз.');
 addLogo626.title=drawerHelp628;addLogo626.setAttribute('aria-description',drawerHelp628);
 const menuHint629=E('span','drawerHint629');menuHint629.setAttribute('aria-hidden','true');addLogo626.append(menuHint629);
-const swipeHint630=E('span','drawerSwipe630',T('Przesuń ↑|Swipe ↑|Потягни ↑'));swipeHint630.setAttribute('aria-hidden','true');addLogo626.append(swipeHint630);
+menuHint629.setAttribute('data-instruction631',T('Przesuń lub kliknij|Swipe or tap|Потягни або натисни'));
 const header621=document.querySelector('main>header'),headerLogo621=header621.querySelector('img'),headerName621=header621.querySelector(':scope > b'),profileButton621=B('',()=>{expand(false);passport()},'profileButton621');
 profileButton621.setAttribute('aria-label',T('Fajranto – otwórz profil|Fajranto – open profile|Fajranto – відкрити профіль'));
 header621.insertBefore(profileButton621,headerLogo621);const headerText621=E('span','passportHeaderText621');headerText621.append(headerName621,E('small','',T('Mój profil ›|My profile ›|Мій профіль ›')));profileButton621.append(headerLogo621,headerText621);
@@ -716,12 +716,13 @@ const root=$('cards'),trash=B('🗑  '+T('Ukryj kafelek|Hide card|Сховати
 document.body.append(trash);trash.hidden=true;
 const layoutEdit626=B('',()=>setLayoutEdit626(!editingLayout626),'layoutEdit626'),layoutHint626=E('p','layoutHint626');
 layoutHint626.hidden=true;root.before(layoutEdit626,layoutHint626);$('calendar26').append(addCard);
+const layoutTouch631=matchMedia('(hover: none) and (pointer: coarse)');
 let editingLayout626=false;
 function setLayoutEdit626(on){
- stopDrag();editingLayout626=!!on&&!safe;root.classList.toggle('editing626',editingLayout626);
+ stopDrag();const touch=layoutTouch631.matches;editingLayout626=!!on&&!safe&&!touch;layoutEdit626.hidden=safe||touch;root.classList.toggle('editing626',editingLayout626);
  layoutEdit626.textContent=editingLayout626?T('✓ Zakończ edycję układu|✓ Done editing layout|✓ Завершити редагування'):T('⠿ Edytuj układ kafelków|⠿ Edit card layout|⠿ Редагувати картки');
- layoutEdit626.setAttribute('aria-pressed',String(editingLayout626));layoutHint626.hidden=!editingLayout626;
- layoutHint626.textContent=T('Przeciągnij kafelki w nowe miejsce. Każde przesunięcie zapisuje układ. Kliknij Zakończ, aby wrócić do normalnego używania.|Drag cards to a new spot. Each move saves the layout. Click Done to use the cards normally.|Перетягуйте картки на нові місця. Кожне переміщення зберігає розкладку. Натисніть Завершити для звичайного користування.');
+ layoutEdit626.setAttribute('aria-pressed',String(editingLayout626));layoutHint626.hidden=safe||(!touch&&!editingLayout626);layoutHint626.classList.toggle('touchHint631',touch);
+ layoutHint626.textContent=touch?T('Przytrzymaj i przesuń kafelki. Układ zapisuje się automatycznie.|Hold and drag cards. The layout is saved automatically.|Утримуйте й перетягуйте картки. Розкладка зберігається автоматично.'):T('Przeciągnij kafelki w nowe miejsce. Każde przesunięcie zapisuje układ. Kliknij Zakończ, aby wrócić do normalnego używania.|Drag cards to a new spot. Each move saves the layout. Click Done to use the cards normally.|Перетягуйте картки на нові місця. Кожне переміщення зберігає розкладку. Натисніть Завершити для звичайного користування.');
  for(const n of root.querySelectorAll(':scope > [data-tile40]')){
   let grip=n.querySelector(':scope > .dragGrip626');
   if(editingLayout626&&!grip){grip=E('span','dragGrip626','⠿');grip.setAttribute('aria-hidden','true');n.append(grip)}
@@ -730,17 +731,13 @@ function setLayoutEdit626(on){
 }
 const extras={food:'food50',mood:'mood51',timer:'fun14'};
 let drag=null,blockClick=0;
+layoutTouch631.addEventListener?.('change',()=>setLayoutEdit626(false));
 function visible(){return Array.from(root.children).filter(n=>n.dataset.tile40&&!n.hidden&&n.offsetHeight)}
 function dismiss61(k){
  const n=$('tip61'+k);if(n){n.remove();put('tip61'+k,true)}
 }
 function hints61(){
  if(safe)return;
- const add=(k,label,parent)=>{
- if(get('tip61'+k,false)||$('tip61'+k))return;
- const hint=B(T(label)+'   ×',()=>dismiss61(k),'tip61'+k);hint.className='learn61';
- parent.before(hint)
- };
  const calendar=$('calendarCard');
  if(!$('swipe65')){
  const guide=E('div','gesture65');guide.id='swipe65';
@@ -749,7 +746,7 @@ function hints61(){
  guide.innerHTML='<svg aria-hidden="true" width="56" height="16" viewBox="0 0 56 16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 4 8l5 5M47 3l5 5-5 5"/><path opacity=".55" d="M5 8h46"/><rect x="21" y="5.5" width="14" height="5" rx="2.5" fill="currentColor" stroke="none"/></svg>';
  calendar.prepend(guide)
  }
- add('cards','Przytrzymaj kafelek na telefonie lub wybierz Edytuj układ na komputerze.|Hold a card on mobile or choose Edit layout on desktop.|Утримуйте картку на телефоні або виберіть редагування на комп’ютері.',addCard);
+
 }
 function place62(){
  const byKey=new Map(),add=[];
@@ -773,18 +770,19 @@ function paint(){
  stopDrag();drawNav();
  for(const n of root.querySelectorAll('.extra3'))n.dataset.tile40=n.dataset.key40;
  place62();
- addCard.hidden=safe;layoutEdit626.hidden=safe;setLayoutEdit626(editingLayout626);
+ addCard.hidden=safe;setLayoutEdit626(editingLayout626);
  $('exitSafe60').hidden=!safe;
 }
 function activateDrag626(g){
  if(drag!==g||busy||document.hidden||document.querySelector('dialog[open]')||Math.abs(scrollY-g.sy)>2)return stopDrag();
  g.active=true;g.tx=g.ty=0;g.orig=Array.from(root.children);g.base=g.n.getBoundingClientRect();dismiss61('cards');g.n.classList.add('lift60');trash.hidden=false;expand(false);
+ if(g.touch&&!reduced.matches&&document.body.dataset.motion!=='0')try{navigator.vibrate?.(8)}catch{}
 }
 function begin(e,p){
  if(safe||busy||drag||document.querySelector('dialog[open]'))return;
  const n=e.target.closest('[data-tile40]');if(!n||n.parentNode!==root||e.target.closest('input,select,textarea,a'))return;
  const instant=editingLayout626&&e.pointerType!=='touch'&&e.type==='pointerdown';
- const g=drag={n,x:p.clientX,y:p.clientY,sy:scrollY,rev:state.rev,instant,pointerId:e.pointerId};
+ const g=drag={n,x:p.clientX,y:p.clientY,sy:scrollY,rev:state.rev,instant,touch:e.type==='touchstart'||e.pointerType==='touch',pointerId:e.pointerId};
  if(instant){if(e.cancelable)e.preventDefault();return}
  g.timer=setTimeout(()=>activateDrag626(g),600)
 }
@@ -861,7 +859,7 @@ function drop(e){
 root.addEventListener('contextmenu',e=>{if(e.target.closest('[data-tile40]'))e.preventDefault()});
 root.addEventListener('click',e=>{if(editingLayout626&&e.target.closest('[data-tile40]')||drag?.active||Date.now()<blockClick){e.preventDefault();e.stopImmediatePropagation()}},true);
 root.addEventListener('touchstart',e=>e.touches.length===1?begin(e,e.touches[0]):stopDrag(),{passive:true,capture:true});
-root.addEventListener('touchmove',e=>updateDrag(e,e.touches[0]),{passive:false,capture:true});
+root.addEventListener('touchmove',e=>e.touches.length===1?updateDrag(e,e.touches[0]):stopDrag(),{passive:false,capture:true});
 root.addEventListener('touchend',e=>{if(drag?.active)e.stopPropagation();drop(e)},{passive:false,capture:true});
 root.addEventListener('touchcancel',stopDrag);
 root.addEventListener('dragstart',e=>{if(e.target.closest('[data-tile40]'))e.preventDefault()});
