@@ -657,11 +657,32 @@ function arcadeCard636(drawer=false){
  card.append(E('span','arcadeBrand636','FAJRANTO ARCADE'),E('strong','arcadeGame636','Street Rush'),E('small','arcadeSub636',T('Wyścigi uliczne · Garaż|Street racing · Garage|Вуличні перегони · Гараж')),E('small','arcadeState636',drawer?T('W przygotowaniu ›|In development ›|У розробці ›'):T('W przygotowaniu|In development|У розробці')));
  return card
 }
+// Arcade is a static preview until the separate racing engine is ready.
+function arcadeCenter638(){
+ const d=sheet('Fajranto Arcade','arcade60'),center=E('div','arcadeCenter638');
+ const hero=E('section','arcadeHero638'),copy=E('div','arcadeHeroCopy638');
+ const title=E('h2','arcadeTitle638');title.append(E('span','','STREET'),E('span','','RUSH'));
+ copy.append(E('small','arcadeEyebrow638','FAJRANTO'),title,E('p','',T('Ulice budzą się po zmroku.|The streets come alive after dark.|Вулиці оживають після заходу сонця.')),E('span','arcadeStatus638',T('Gra w przygotowaniu|Game in development|Гра в розробці')));
+ hero.append(copy);center.append(hero);
+ const grid=E('div','arcadeGrid638');
+ const previews=[
+  ['route',T('Neon City|Neon City|Neon City'),T('Pierwsza trasa|First track|Перша траса'),T('Plan: nocne miasto, ruch uliczny, nitro i własne rekordy. Sterowanie dotykowe lub klawiaturą.|Planned: night city, traffic, nitro and personal bests. Touch or keyboard controls.|План: нічне місто, рух, нітро та власні рекорди. Керування дотиком або клавіатурою.')],
+  ['garage','Fajranto Garage',T('Samochody i tuning|Cars and tuning|Авто й тюнінг'),T('Plan: kolekcja fikcyjnych samochodów, własne lakiery, felgi i ulepszenia. Bez marek prawdziwych producentów.|Planned: fictional car collection, custom paint, wheels and upgrades. No real manufacturer brands.|План: колекція вигаданих авто, власні кольори, диски та покращення. Без марок реальних виробників.')],
+  ['records',T('Rekordy i nagrody|Records and rewards|Рекорди й нагороди'),T('Postęp w Arcade i Passport|Arcade and Passport progress|Прогрес Arcade та Passport'),T('Plan: rekordy osobiste, wyzwania oraz ograniczone nagrody XP do Passport. Na razie gra nie nalicza XP.|Planned: personal bests, challenges and capped Passport XP rewards. No game XP is awarded yet.|План: особисті рекорди, випробування й обмежені нагороди XP для Passport. Гра ще не нараховує XP.')]
+ ];
+ center.append(E('h3','arcadeSection638',T('Zapowiedź zawartości|Content preview|Анонс вмісту')));
+ for(const [key,name,sub,description] of previews){
+  const tile=E('details','arcadeTile638'),sum=E('summary','arcadeTileHead638'),art=E('span','arcadeTileArt638'),labels=E('span','arcadeTileLabels638'),chevron=E('span','arcadeChevron638','⌄');
+  tile.dataset.preview638=key;art.setAttribute('aria-hidden','true');chevron.setAttribute('aria-hidden','true');
+  labels.append(E('strong','',name),E('small','',sub));sum.append(art,labels,chevron);tile.append(sum,E('p','arcadeTileText638',description));grid.append(tile)
+ }
+ center.append(grid);d.append(center);return d
+}
 function action(k){
  expand(false);
  if(original.includes(k))return switch3(k);
  if(k==='passport')return passport();
- if(k==='arcade'){const d=sheet('Fajranto Arcade','arcade60');d.append(arcadeCard636(),E('p','',T('Fajranto Street Rush jest w przygotowaniu. Gra nie jest jeszcze dostępna.|Fajranto Street Rush is in development. The game is not yet available.|Fajranto Street Rush у розробці. Гра ще недоступна.')));return}
+ if(k==='arcade')return arcadeCenter638()
  if(k==='trophy')return B01.openAlbum();
  if(k==='diag')return diagnose();
  if(k==='food')return state.look.work30?.delivery50?.on?Delivery50.details():Desk40.edit('preset');
