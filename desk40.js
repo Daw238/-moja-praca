@@ -79,7 +79,7 @@ function values(){
  r.latest={empty:!z.pieces.length};
  const put=(k,v,sub='',extra='',empty=false)=>r[k]={v,sub,extra,empty};
  put('shifts',new Set(z.pieces.map(p=>p.r.id)).size,duration(z.minutes),monthLabel(m),!z.pieces.length);
- const next=w.plans.filter(p=>p.day>now||p.day===now&&p.a>new Date().getHours()*60+new Date().getMinutes()).sort((a,b)=>a.day.localeCompare(b.day)||a.a-b.a)[0];
+ const next=Payroll.pending651(w.plans,state.rows).filter(p=>p.day>now||p.day===now&&p.a>new Date().getHours()*60+new Date().getMinutes()).sort((a,b)=>a.day.localeCompare(b.day)||a.a-b.a)[0];
  const {plans,minutes:hours}=W.monthPlan();
  put('plan',plans.length,duration(hours),monthLabel(m),!plans.length);
  put('next',next?dateLabel(next.day):'—',next?clock(next.a)+' – '+clock(next.b):names.plan,masked?'':next?.note||'',!next);

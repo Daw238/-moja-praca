@@ -229,7 +229,7 @@ function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=nu
  store.put(next,'all');
  };
  tx.onabort=()=>{window.Hub60?.log("FJR-103");busy=false;alert(conflict?loc312("Dane zmieniły się w innej karcie. Odśwież stronę przed zapisem.","Data changed in another tab. Refresh before saving.","Дані змінено в іншій вкладці. Оновіть перед збереженням."):loc312("Nie zapisano. Sprawdź wolne miejsce na urządzeniu.","Save failed. Check free space on the device.","Не вдалося зберегти. Перевірте вільне місце на пристрої."))};
- tx.oncomplete=()=>{busy=false;state=next;try{window.System612?.saved()}catch{}if(dialog===$('edit')&&!editing&&mode==='')window.Hub60?.remember(next.rows.at(-1));if(mode==='remote')window.Hub60?.synced();daily41(before41);masked=!!state.look.ui?.mask;selected=day;if(dialog===$('edit'))switch3('calendar');if(dialog===$('studio')){window.Intro13?.commit();window.Energy41?.commit()}if(dialog?.id==='desk40')dialog.returnValue='saved';dialog?.close();if(dialog===$('studio'))$('prefs').close();if(dialog===$('arrange')){Timer21.apply(timerDraft21);$('prefs').close()}render();if(mode==='remote'||before41.token!==next.token||next.token!==next.base)afterLocal(mode);B01.notify(earned01,mode,before41.look.beta01);if(added&&!document.body.classList.contains("guarded"))finish32(false);if(onSaved)onSaved()};
+ tx.oncomplete=()=>{busy=false;state=next;try{window.System612?.saved()}catch{}if(dialog===$('edit')&&!editing&&mode===''&&!dialog?.dataset?.plan651)window.Hub60?.remember(next.rows.at(-1));if(mode==='remote')window.Hub60?.synced();daily41(before41);masked=!!state.look.ui?.mask;selected=day;if(dialog===$('edit'))switch3('calendar');if(dialog===$('studio')){window.Intro13?.commit();window.Energy41?.commit()}if(dialog?.id==='desk40')dialog.returnValue='saved';dialog?.close();if(dialog===$('studio'))$('prefs').close();if(dialog===$('arrange')){Timer21.apply(timerDraft21);$('prefs').close()}render();if(mode==='remote'||before41.token!==next.token||next.token!==next.base)afterLocal(mode);B01.notify(earned01,mode,before41.look.beta01);if(added&&!document.body.classList.contains("guarded"))finish32(false);if(onSaved)onSaved()};
  }catch(e){busy=false;alert(e.message)}
 }
 const amount=id=>{
@@ -253,17 +253,39 @@ function preview(){
  Work30.calcLabel(r);if(r.rate>60000||r.tip>150000)$('calc').textContent+=loc312(' ⚠ Sprawdź kwoty. Stawki powyżej 600 zł/h lub napiwki powyżej 1500 zł nie liczą się do odpowiednich odznak.',' ⚠ Check amounts. Rates over PLN 600/h or tips over PLN 1500 do not count toward their badges.',' ⚠ Перевірте суми. Ставки понад 600 зл/год або чайові понад 1500 зл не враховуються для відповідних відзнак.');
  }catch(e){$('calc').textContent=e.message}
 }
-function openEdit(r){
+let editContext651=null;
+function openEdit(r,context=null){
  if(masked&&!confirm(loc312("W formularzu będą widoczne stawka i napiwki. Otworzyć?","The form will show the rate and tips. Open it?","У формі буде видно ставку та чайові. Відкрити?")))return;
- window.Hub60?.reset(r);editing=r;$('title').textContent=r?loc312("Edytuj zmianę","Edit shift","Редагувати зміну"):loc312("Nowa zmiana","New shift","Нова зміна");$('remove').hidden=!r;
- $('date').value=r?.day??selected;$('start').value=clock(r?.a??480);$('end').value=clock(r?.b??960);
+ editContext651=context;const plan=context?.plan;
+ if(plan)$('edit').dataset.plan651='1';else delete $('edit').dataset.plan651;
+ window.Hub60?.reset(r);if(plan&&$('many60'))$('many60').hidden=true;editing=r;$('title').textContent=r?loc312("Edytuj zmianę","Edit shift","Редагувати зміну"):loc312("Nowa zmiana","New shift","Нова зміна");$('remove').hidden=!r;
+ if(plan)$('title').textContent=loc312('Zatwierdź zmianę z planu','Confirm planned shift','Підтвердити заплановану зміну');
+ $('date').value=r?.day??plan?.day??selected;$('start').value=clock(r?.a??plan?.a??480);$('end').value=clock(r?.b??plan?.b??960);
  $('rate').value=r?r.rate/100:state.rate?state.rate/100:'';$('tip').value=r?r.tip/100:'';
- window.Delivery50?.openTime(r);Work30.setRate();preview();$('edit').showModal();
+ window.Delivery50?.openTime(plan?{}:r);if($('only50'))$('only50').disabled=!!plan;Work30.setRate();preview();$('edit').showModal();
 }
 $('form').oninput=preview;$('add').onclick=()=>openEdit();
 const rest=()=>state.rows.filter(r=>r.id!==editing?.id);
-$('form').onsubmit=e=>{e.preventDefault();try{const r=current();if(window.Hub60?.batch(r))return;save({rows:[...rest(),r],rate:editing||$('rate').disabled||Payroll.term(Work30.work(),r.day)?state.rate:r.rate},$('edit'),r.day)}catch(e){alert(e.message)}};
-$('remove').onclick=()=>{if(editing&&confirm(loc312("Usunąć całą zmianę z ","Delete the entire shift starting on ","Видалити всю зміну за ")+editing.day+'?'))save({rows:rest()},$('edit'),selected,'delete')};
+function editContextCheck651(context){
+ if(context&&context.rev!==state.rev)throw Error(loc312('Dane się zmieniły. Zamknij i otwórz formularz ponownie.','Data changed. Close and reopen the form.','Дані змінилися. Закрийте й відкрийте форму знову.'))
+}
+function submitEdit651(e){
+ e.preventDefault();try{
+ const context=editContext651;editContextCheck651(context);const r=current(),p=context?.plan;
+ const change={rows:[...rest(),r],rate:editing||$('rate').disabled||Payroll.term(Work30.work(),r.day)?state.rate:r.rate};
+ if(p){
+  const w=Payroll.linkPlan651(Work30.work(),state.rows,context.index,p,r);
+  if(!w)throw Error(loc312('Ten plan został zmieniony lub już zatwierdzony.','This plan changed or was already confirmed.','Цей план змінено або вже підтверджено.'));
+  if(r.only50||Payroll.planProjection([r],state.rows).blocked.has(r))throw Error(loc312('Godziny kolidują z zapisanym wpisem. Popraw godziny; niczego nie nadpisano.','Hours overlap a saved entry. Adjust the hours; nothing was overwritten.','Години перетинаються зі збереженим записом. Виправте години; дані не перезаписано.'));
+  change.look={...state.look,work30:w}
+ }else if(window.Hub60?.batch(r))return;
+ save(change,$('edit'),r.day,'',null,null,context?.after)
+ }catch(e){alert(e.message)}
+}
+$('form').onsubmit=submitEdit651;
+$('date').addEventListener('change',()=>{if(editContext651?.plan){Work30.setRate();preview()}});
+$('edit').addEventListener('close',()=>{if(!$('edit').open){editContext651=null;delete $('edit').dataset.plan651;if($('only50'))$('only50').disabled=false;if($('many60'))$('many60').hidden=!!editing}});
+$('remove').onclick=()=>{try{editContextCheck651(editContext651);if(editing&&confirm(loc312("Usunąć całą zmianę z ","Delete the entire shift starting on ","Видалити всю зміну за ")+editing.day+'?'))save({rows:rest()},$('edit'),selected,'delete',null,null,editContext651?.after)}catch(e){alert(e.message)}};
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('pick').onclick=()=>$('photo').click();
 $('photo').onchange=async e=>{

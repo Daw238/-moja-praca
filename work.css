@@ -140,3 +140,9 @@ body>main .tabs26 .menu60 #drawerPlanner649{display:block;width:100%;margin:0 0 
 #work30 .batchPreview650>p{margin:5px 0}
 #work30 .batchPreview650 .plannerInfo649{margin-top:8px;padding:0}
 #work30 #batchNext650:disabled,#work30 #batchSave650:disabled{opacity:.55;cursor:not-allowed}
+
+/* Fajranto Planner: confirmation preserves the original schedule */
+#work30 .plannerShift651{display:grid;gap:3px;padding:4px 0 9px;border-bottom:1px solid var(--line)}
+#work30 .plannerShift651>.entry30{margin:0}
+#work30 .plannerShift651>.plannerConfirm651,#work30 .plannerShift651>.plannerConfirmed651{width:100%;margin:0;padding:9px 12px;border-radius:12px;min-height:44px;font-weight:700}
+#work30 .confirmedMark651{font-size:12px;font-weight:800;line-height:1;color:var(--ink)}
