@@ -250,13 +250,13 @@ function season625(z,now=today()){
  const year=+now.slice(0,4),next=[year,year+1].flatMap(y=>seasonsCatalog625.map(c=>seasonPeriod625(c,y))).filter(e=>e.start>now&&e.start>=seasonStart625).sort((a,b)=>a.start.localeCompare(b.start))[0];
  s={now,done,active,next,unlocked:[...new Set(done.map(e=>e.id))],xp:done.length*seasonReward625};if(arr)cacheSeason625.set(arr,s);return s
 }
+const levelThreshold618=l=>l<=50?Math.ceil((l-1)*4500/49):4500+(l-50)*250;
 function progress618(z){
  const x=z.xp618, badges=Object.keys(z.won||{}).reduce((sum,i)=>sum+badgeXP620(+i),0);
  const challenges=challenge623(z),seasons=season625(z),xp=badges+challenges.xp+seasons.xp+xpKeys618.reduce((sum,k)=>sum+(x?.[k]?.length||0)*xpKinds618[k],0)+streak619(x?.visits||[]).milestones.length*100;
  // Preserve every legacy level exactly at the legacy XP balance.
  const level=Math.min(100,xp<4500?1+Math.floor(xp*49/4500):50+Math.floor((xp-4500)/250));
- const threshold=l=>l<=50?Math.ceil((l-1)*4500/49):4500+(l-50)*250;
- const floor=threshold(level),next=threshold(Math.min(100,level+1));
+ const floor=levelThreshold618(level),next=levelThreshold618(Math.min(100,level+1));
  return {xp,level,floor,next,into:xp-floor,span:next-floor,badges,challenges,seasons,visits:x?.visits?.length||0}
 }
 function valid(z){
@@ -587,6 +587,17 @@ function progress40(){
  const near=bonus.map((b,j)=>({j,b,r:b===-7?daily619(z).best/7:b>=0?rows[b].v/rows[b].g:b===-5?Object.keys(won).filter(k=>hidden620(+k)).length/5:legacyCount620()/30})).filter(o=>!condition(o.j)).sort((a,b)=>b.r-a.r)[0];
  return {last:last==null?'':badgeName620(last),date:won[last],next:next?badgeName620(next.i):'',pct:Math.floor((next?.r??1)*100),n,gift:near?rewardName619(near.j):'',percent:Math.min(100,Math.floor((near?.r??1)*100))}
 }
+// Read-only reward requirements: derived from the same conditions as the theme gallery.
+function rewardPath634(){
+ const z=read(),won=z.won||{},rows=tally(state,z),daily=daily619(z);
+ return bonus.map((b,j)=>{
+  const unlocked=condition(j),r=b>=0?rows[b]:null;
+  const target=b===-7?7:b===-5?5:b===-30?30:r?.g||1;
+  const value=b===-7?daily.best:b===-5?Object.keys(won).filter(i=>hidden620(+i)).length:b===-30?legacyCount620():r?.v||0;
+  const label=b===-7?T('7 dni z rzędu','7 consecutive days','7 днів поспіль'):b===-5?T('5 ukrytych osiągnięć','5 hidden achievements','5 прихованих досягнень'):b===-30?T('30 klasycznych osiągnięć','30 classic achievements','30 класичних досягнень'):badgeName620(b);
+  return {id:rewardIds620[j],name:rewardName619(j),unlocked,label,percent:unlocked?100:masked&&b>=0&&private620(b)?null:Math.max(0,Math.min(100,Math.floor(value/target*100)))}
+ })
+}
 function history618(){
  const z=read(),days=new Map();
  function add(d,label,xp){const a=days.get(d)||[];a.push({label,xp});days.set(d,a)}
@@ -598,5 +609,5 @@ function history618(){
  for(const c of season625(z).done)add(c.day,T('Sezon: ','Season: ','Сезон: ')+c.name,c.xp);
  return [...days.keys()].sort().reverse().slice(0,30).map(day=>({day,items:days.get(day)}))
 }
-return {logoTap621,badgeArt632,badgeInfo621:i=>({name:badgeName620(i),rarity:rarity620(i),xp:badgeXP620(i),earned:!!read().won?.[i]}),rewards621:()=>bonus.map((_,j)=>({name:rewardName619(j),id:rewardIds620[j],unlocked:condition(j)})),passport:()=>({count:count(),won:read().won||{},total:badgeTotal620,all:bonus.length,...progress618(read())}),history618,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
+return {logoTap621,levelThreshold618,rewardPath634,badgeArt632,badgeInfo621:i=>({name:badgeName620(i),rarity:rarity620(i),xp:badgeXP620(i),earned:!!read().won?.[i]}),rewards621:()=>bonus.map((_,j)=>({name:rewardName619(j),id:rewardIds620[j],unlocked:condition(j)})),passport:()=>({count:count(),won:read().won||{},total:badgeTotal620,all:bonus.length,...progress618(read())}),history618,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
 })();

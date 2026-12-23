@@ -235,9 +235,9 @@ main>header>#profileButton621{flex:1 1 0;width:auto!important;min-width:0;displa
 .passportPick621 label{display:flex;align-items:center;gap:8px;padding:6px 0;min-height:35px;font-size:.9em;overflow-wrap:anywhere}.passportPick621 input[type="checkbox"]{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--a)}.passportBadgeList621{max-height:250px;overflow:auto;overscroll-behavior:contain}
 #savePassport621{background:var(--a);color:var(--on);font-weight:700}
 @media(prefers-reduced-motion:no-preference){
- body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportCard621[data-effect="shine"]::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 42%,#fff3 50%,transparent 58%);pointer-events:none;animation:passShine621 1s ease-out both}
- body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportCard621[data-effect="pulse"] .passportAvatar621{animation:passPulse621 .65s ease-out both}
- body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportCard621[data-effect="stars"]::after{content:"✦  ·  ✧  ·  ✦";position:absolute;right:13px;top:44px;pointer-events:none;color:var(--pc-a);animation:passStars621 1.15s ease-out both}
+ body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportCard621[data-effect="shine"]::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 42%,#fff3 50%,transparent 58%);pointer-events:none;animation:passShine621 1s ease-out both}
+ body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportCard621[data-effect="pulse"] .passportAvatar621{animation:passPulse621 .65s ease-out both}
+ body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportCard621[data-effect="stars"]::after{content:"✦  ·  ✧  ·  ✦";position:absolute;right:13px;top:44px;pointer-events:none;color:var(--pc-a);animation:passStars621 1.15s ease-out both}
 }
 @keyframes passShine621{from{transform:translateX(-55%);opacity:0}45%{opacity:1}to{transform:translateX(55%);opacity:0}}
 @keyframes passPulse621{0%,100%{transform:scale(1)}55%{transform:scale(1.09)}}
@@ -246,7 +246,7 @@ main>header>#profileButton621{flex:1 1 0;width:auto!important;min-width:0;displa
 body[data-power41="0"] .tray60{transition:none!important}
 
 @media(prefers-reduced-motion:no-preference){
- html:not([data-safe60]) body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(#passport60,#collection621)[open]{animation:rise60 .28s cubic-bezier(.2,.8,.25,1.1)}
+ html:not([data-safe60]) body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(#passport60,#collection621,#rewardPreview634)[open]{animation:rise60 .28s cubic-bezier(.2,.8,.25,1.1)}
 }
 
 /* Passport 0.6.22 — larger collectible card, dashboard and graphic collection. */
@@ -313,10 +313,10 @@ dialog:is(#passport60,#collection621).sheet60{width:min(97vw,680px);max-height:9
 .cosSample622[data-kind=effect][data-value=pulse]{background:radial-gradient(circle,#fff 6%,#6be6ff 13%,#162945 27%,#82c7ff 31%,#122549 49%)}
 .cosSample622[data-kind=effect][data-value=stars]{background:radial-gradient(circle at 18% 25%,#fff 0 2%,transparent 7%),radial-gradient(circle at 85% 70%,#f7baff 0 2%,transparent 8%),linear-gradient(125deg,#131539,#603e94)}
 @media(prefers-reduced-motion:no-preference){
- body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportCard621[data-motion622=on] .passportFoil622{animation:foilGlow622 4s ease-in-out infinite alternate}
- body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportCard621[data-effect=shine]::after{background:linear-gradient(112deg,transparent 40%,#fff1c977 47%,#fffbd9bb 50%,#fff1c955 53%,transparent 60%);animation:foilSweep622 4.8s linear infinite}
- body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportCard621[data-effect=pulse] .passportAvatar621{animation:foilGlow622 2.8s ease-in-out infinite alternate}
- body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportCard621[data-effect=stars]::after{content:"✦  ✧  ✦  ✧";font-size:25px;top:15px;right:13px;text-shadow:0 0 10px var(--pc-a);animation:starFlash622 3s ease-in-out infinite}
+ body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportCard621[data-motion622=on] .passportFoil622{animation:foilGlow622 4s ease-in-out infinite alternate}
+ body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportCard621[data-effect=shine]::after{background:linear-gradient(112deg,transparent 40%,#fff1c977 47%,#fffbd9bb 50%,#fff1c955 53%,transparent 60%);animation:foilSweep622 4.8s linear infinite}
+ body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportCard621[data-effect=pulse] .passportAvatar621{animation:foilGlow622 2.8s ease-in-out infinite alternate}
+ body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportCard621[data-effect=stars]::after{content:"✦  ✧  ✦  ✧";font-size:25px;top:15px;right:13px;text-shadow:0 0 10px var(--pc-a);animation:starFlash622 3s ease-in-out infinite}
 }
 @keyframes foilGlow622{from{opacity:.55}to{opacity:1}}
 @keyframes foilSweep622{0%,12%{transform:translateX(-70%);opacity:0}25%,48%{opacity:1}64%,100%{transform:translateX(70%);opacity:0}}
@@ -325,7 +325,7 @@ dialog:is(#passport60,#collection621).sheet60{width:min(97vw,680px);max-height:9
 @media(orientation:landscape) and (max-height:550px){#drawerPassport621 .passportCard621{min-height:235px}}
 /* Edge reflections stay clear of labels; only the outer frame catches light. */
 .passportCard621:not([data-frame=classic])::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,transparent 4%,#fff 13%,var(--glow622) 20%,transparent 36%) top left/100% 3px no-repeat,linear-gradient(90deg,transparent 64%,var(--glow622) 80%,#fff 87%,transparent 96%) bottom right/100% 3px no-repeat;opacity:.8}
-@media(prefers-reduced-motion:no-preference){body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportCard621[data-motion622=on]:not([data-frame=classic])::before{animation:premiumEdge622 3.8s ease-in-out infinite alternate}}
+@media(prefers-reduced-motion:no-preference){body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportCard621[data-motion622=on]:not([data-frame=classic])::before{animation:premiumEdge622 3.8s ease-in-out infinite alternate}}
 @keyframes premiumEdge622{from{opacity:.22}to{opacity:1}}
 
 /* Fajranto Challenges — same palette and reward styles as Passport. */
@@ -398,9 +398,9 @@ dialog:is(#passport60,#collection621).sheet60{width:min(97vw,680px);max-height:9
 .cosSample622[data-kind=effect][data-value=prism]{background:linear-gradient(125deg,#152744,#639bdf,#d2b7ff,#c2ffdf,#1b2246)}
 .cosSample622[data-kind=effect][data-value=royalflare]{background:radial-gradient(circle at 50% 40%,#f8bc6f,#633416,#24160d)}
 @media(prefers-reduced-motion:no-preference){
- body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportJewelFx624[data-effect=dust]{animation:jewelTwinkle624 2.8s ease-in-out infinite alternate}
- body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportJewelFx624[data-effect=prism]{animation:jewelPrism624 4.8s ease-in-out infinite}
- body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportJewelFx624[data-effect=royalflare]{animation:jewelTwinkle624 3s ease-in-out infinite alternate}
+ body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportJewelFx624[data-effect=dust]{animation:jewelTwinkle624 2.8s ease-in-out infinite alternate}
+ body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportJewelFx624[data-effect=prism]{animation:jewelPrism624 4.8s ease-in-out infinite}
+ body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportJewelFx624[data-effect=royalflare]{animation:jewelTwinkle624 3s ease-in-out infinite alternate}
 }
 @keyframes jewelTwinkle624{from{opacity:.12}to{opacity:.8}}
 @keyframes jewelPrism624{0%,100%{opacity:0;transform:translateX(-35%)}45%{opacity:.8;transform:translateX(10%)}75%{opacity:0;transform:translateX(45%)}}
@@ -604,6 +604,75 @@ dialog#collection621.sheet60{width:min(97vw,980px);max-height:94dvh;padding-bott
 #collection621 .studioMedal627.badgeArt632{width:68px;height:auto;border:0;border-radius:0;background:transparent url('badges632.webp') no-repeat;background-size:1000% 800%;box-shadow:none}
 @keyframes badgeGleam632{0%,74%,100%{opacity:0;transform:translateX(-70%) rotate(18deg)}80%{opacity:.65}92%{opacity:0;transform:translateX(70%) rotate(18deg)}}
 @media(prefers-reduced-motion:no-preference){
- html:not([data-safe60]) body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportCard621[data-motion622=on] .passportPin621:is(.tier620-2,.tier620-3,.tier620-4) .badgeArt632{overflow:hidden;border-radius:12%}
- html:not([data-safe60]) body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportCard621[data-motion622=on] .passportPin621:is(.tier620-2,.tier620-3,.tier620-4) .badgeArt632::after{content:"";position:absolute;inset:8% 2%;background:linear-gradient(90deg,transparent 35%,#fff9 50%,transparent 65%);pointer-events:none;animation:badgeGleam632 4.5s linear infinite}
+ html:not([data-safe60]) body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportCard621[data-motion622=on] .passportPin621:is(.tier620-2,.tier620-3,.tier620-4) .badgeArt632{overflow:hidden;border-radius:12%}
+ html:not([data-safe60]) body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportCard621[data-motion622=on] .passportPin621:is(.tier620-2,.tier620-3,.tier620-4) .badgeArt632::after{content:"";position:absolute;inset:8% 2%;background:linear-gradient(90deg,transparent 35%,#fff9 50%,transparent 65%);pointer-events:none;animation:badgeGleam632 4.5s linear infinite}
 }
+
+
+/* Reward Center: compact hero, milestone road and on-demand reward previews. */
+dialog#rewardCenter634.sheet60{width:min(97vw,750px);max-height:94dvh;padding-bottom:16px}
+dialog#rewardPreview634.sheet60{width:min(95vw,575px)}
+#rewardPreview634 .passportCard621{width:100%;margin:8px 0}
+.rewardHero634{position:relative;overflow:hidden;border:1px solid var(--a);border-radius:20px;padding:14px;background:radial-gradient(ellipse at 92% 0%,color-mix(in srgb,var(--a) 29%,var(--panel)),var(--panel));color:var(--ink)}
+.rewardStatus634{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.rewardStatus634>span{border:1px solid var(--a);border-radius:10px;padding:5px 9px}
+.rewardHero634 h2{font-size:17px;margin:12px 0 6px}
+.rewardRemaining634{display:block;font-size:clamp(25px,7vw,39px);line-height:1.1;color:var(--ink);font-weight:850;font-variant-numeric:tabular-nums}
+.rewardHero634 small,.rewardCount634{font-size:12px;color:var(--sub)}
+.rewardHero634 progress,.rewardCos634 progress{display:block;width:100%;height:8px;accent-color:var(--a);margin:10px 0 4px}
+.rewardHero634 p{margin:6px 0 0}
+.rewardTabs634,.rewardFilters634{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}
+#rewardCenter634 :is(.rewardTabs634,.rewardFilters634)>.b60{min-width:0;margin:0;padding:7px 3px;min-height:40px;font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+#rewardCenter634 .rewardFilters634>.b60{font-size:11px;min-height:33px}
+#rewardCenter634 :is(.rewardTabs634,.rewardFilters634)>.b60[aria-pressed=true]{background:var(--a);color:var(--on);border-color:var(--a)}
+.rewardBody634{display:grid;gap:12px;margin:12px 0}
+.rewardMilestone634{border:1px solid var(--line);border-radius:17px;padding:9px;background:var(--soft60)}
+.rewardMilestone634[data-next634=true]{border:2px solid var(--a);background:linear-gradient(150deg,color-mix(in srgb,var(--a) 10%,var(--panel)),var(--panel))}
+.rewardMilestoneHead634{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.rewardMilestoneHead634 strong{font-size:17px;white-space:nowrap}
+.rewardMilestoneHead634 small{color:var(--sub);text-align:end;font-size:11px}
+.rewardMilestone634 h3{margin:4px 0 9px}
+.rewardGrid634{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#rewardCenter634 .rewardCos634{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;min-width:0;min-height:120px;padding:7px;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);overflow:hidden;overflow-wrap:anywhere}
+.rewardCos634 .cosSample622,.rewardCos634 .passportRewardArt622{width:100%;height:78px;min-height:78px;margin:0;max-width:100%}
+.rewardCos634 .cosSample622[data-kind=avatarFrame]{width:78px;align-self:center}
+.rewardCos634 b{font-size:12px;line-height:1.25}
+.rewardCos634 small{font-size:10px;color:var(--sub);line-height:1.3}
+.rewardCos634[data-unlocked=true] .rewardLock634{color:var(--ink);font-weight:700}
+.rewardCos634 .rewardLock634{margin-top:auto}
+.rewardRequirement634{border-top:1px solid var(--line);padding-top:5px;width:100%}
+.rewardPreviewNote634{font-size:12px;color:var(--sub)}
+#rewardCenter634>.b60,#rewardPreview634>.b60{width:100%;margin-top:7px}
+@media(min-width:640px){.rewardGrid634{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+:is(.passportCard621[data-skin=copper634],.cosSample622[data-kind=skin][data-value=copper634]){--pc-panel:#271813;--pc-ink:#fff8f4;--pc-a:#ffd0a1;--pc-soft:#442a21;--pc-line:#b5754b;--foil622:#ffb47888}
+:is(.passportCard621,.passportAvatar621)[data-frame=copper634],.cosSample622:is([data-kind=frame],[data-kind=avatarFrame])[data-value=copper634]{--metal622:linear-gradient(132deg,#4d2416,#f3b07b 18%,#ab532b 39%,#fff0c8 53%,#743416 76%,#e0a372);--glow622:#e7ac83;--frame621:#ffd0a1}
+.passportCard621[data-skin=copper634] .passportFoil622{background:radial-gradient(ellipse at 83% 18%,var(--foil622),transparent 58%),repeating-linear-gradient(128deg,transparent 0 18px,#ffeac022 19px 21px,transparent 22px 40px)}
+
+:is(.passportCard621[data-skin=silver634],.cosSample622[data-kind=skin][data-value=silver634]){--pc-panel:#131e26;--pc-ink:#fff8f4;--pc-a:#e5f7ff;--pc-soft:#293946;--pc-line:#9abacc;--foil622:#a9d8fa88}
+:is(.passportCard621,.passportAvatar621)[data-frame=silver634],.cosSample622:is([data-kind=frame],[data-kind=avatarFrame])[data-value=silver634]{--metal622:linear-gradient(132deg,#344957,#f9fdff 18%,#819dad 38%,#fff 52%,#526e7f 77%,#d1e4ee);--glow622:#cde9f7;--frame621:#e5f7ff}
+.passportCard621[data-skin=silver634] .passportFoil622{background:radial-gradient(ellipse at 83% 18%,var(--foil622),transparent 58%),repeating-conic-gradient(from 25deg at 88% 18%,#e1f8ff35 0deg 2deg,transparent 3deg 17deg)}
+
+:is(.passportCard621[data-skin=rose634],.cosSample622[data-kind=skin][data-value=rose634]){--pc-panel:#2a1228;--pc-ink:#fff8f4;--pc-a:#ffd4e9;--pc-soft:#50233f;--pc-line:#d783aa;--foil622:#ff93c888}
+:is(.passportCard621,.passportAvatar621)[data-frame=rose634],.cosSample622:is([data-kind=frame],[data-kind=avatarFrame])[data-value=rose634]{--metal622:linear-gradient(132deg,#67283d,#ffcfe1 18%,#b86a99 36%,#fff0e8 51%,#883d66 74%,#f1aac9);--glow622:#ffbada;--frame621:#ffd4e9}
+.passportCard621[data-skin=rose634] .passportFoil622{background:radial-gradient(ellipse at 83% 18%,var(--foil622),transparent 58%),repeating-linear-gradient(42deg,transparent 0 18px,#ffbbdf24 19px 21px,transparent 22px 44px)}
+
+:is(.passportCard621[data-skin=platinum634],.cosSample622[data-kind=skin][data-value=platinum634]){--pc-panel:#0a152c;--pc-ink:#fff8f4;--pc-a:#dceaff;--pc-soft:#223650;--pc-line:#93bfe5;--foil622:#81bfff99}
+:is(.passportCard621,.passportAvatar621)[data-frame=platinum634],.cosSample622:is([data-kind=frame],[data-kind=avatarFrame])[data-value=platinum634]{--metal622:linear-gradient(132deg,#253e68,#f6fdff 17%,#799bd6 33%,#fff 48%,#5570aa 72%,#ccedff);--glow622:#a9daff;--frame621:#dceaff}
+.passportCard621[data-skin=platinum634] .passportFoil622{background:radial-gradient(ellipse at 83% 18%,var(--foil622),transparent 58%),repeating-linear-gradient(142deg,transparent 0 12px,#c7e9ff35 14px 15px,transparent 17px 37px)}
+
+:is(.passportCard621[data-skin=eclipse634],.cosSample622[data-kind=skin][data-value=eclipse634]){--pc-panel:#120e19;--pc-ink:#fff8f4;--pc-a:#ffdfa0;--pc-soft:#362023;--pc-line:#d49452;--foil622:#fb963d99}
+:is(.passportCard621,.passportAvatar621)[data-frame=eclipse634],.cosSample622:is([data-kind=frame],[data-kind=avatarFrame])[data-value=eclipse634]{--metal622:linear-gradient(132deg,#15101a,#ffcc85 17%,#4c2630 32%,#fff1c8 49%,#8d4827 65%,#211925 82%,#ffb96a);--glow622:#ffbf75;--frame621:#ffdfa0}
+.passportCard621[data-skin=eclipse634] .passportFoil622{background:radial-gradient(ellipse at 83% 18%,var(--foil622),transparent 58%),radial-gradient(ellipse at 83% 18%,#1b111d 0 11%,#f3a44888 12% 13%,transparent 14% 35%)}
+
+.passportJewelFx624[data-effect=comet634]{background:linear-gradient(119deg,transparent 30%,#5abfff22 40%,#dcf7ffb0 48%,#9ee3ff44 51%,transparent 62%);opacity:.25}
+.passportJewelFx624[data-effect=polar634]{background:radial-gradient(ellipse at 15% 28%,#51ffc778,transparent 45%),radial-gradient(ellipse at 85% 70%,#ac85ff88,transparent 55%);opacity:.35}
+.cosSample622[data-value=comet634]{background:linear-gradient(125deg,#142443,#b7edff,#233d75)}
+.cosSample622[data-value=polar634]{background:linear-gradient(125deg,#0b352d,#60dbaa,#9570d8,#16142f)}
+@keyframes comet634{0%,100%{opacity:0;transform:translateX(-34%)}44%{opacity:.9;transform:translateX(12%)}72%{opacity:0;transform:translateX(40%)}}
+@keyframes polar634{0%,100%{opacity:.22;transform:translateX(-9%)}50%{opacity:.88;transform:translateX(9%)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-safe60]) body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportJewelFx624[data-effect=comet634]{animation:comet634 4s ease-in-out infinite}
+ html:not([data-safe60]) body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportJewelFx624[data-effect=polar634]{animation:polar634 5s ease-in-out infinite}
+}
+#passport60 .passportActions621 button:first-child{grid-column:1/-1;min-height:84px;background:linear-gradient(115deg,color-mix(in srgb,var(--a) 25%,var(--panel)),var(--panel))}
