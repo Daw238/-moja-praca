@@ -152,21 +152,36 @@ function taxFields(t){
  opts.student.onchange=contract.onchange=redraw;redraw();
  return ()=>({contract:contract.value,pit:+pit.value,...Object.fromEntries(Object.entries(opts).map(([k,b])=>[k,!b.parentElement.hidden&&b.checked]))})
 }
-function disclaimer(){
- note('Szacunek PL 2026 dla jednej umowy. KUP 250 zł lub 20%, próg 120 tys. zł, ulga do 85 528 zł. Bez zbiegu umów, szczególnych kosztów, ryczałtu do 200 zł i rozliczenia rocznego. PPK pracodawcy liczone w tym samym miesiącu. Sprawdź z paskiem płac.|Polish 2026 estimate for one contract. Standard costs, same-month PPK. No concurrent contracts, special costs, small-contract flat tax or annual settlement. Check your payslip.|Оцінка для Польщі 2026 за одним договором. Стандартні витрати, PPK за цей місяць. Без суміщення, спеціальних витрат і річного перерахунку. Звірте з розрахунковим листом.')
+function estimateLabel(k){
+ const year=+k.slice(0,4),cap=P.capYear(year);
+ return T('Szacunek|Estimate|Оцінка')+' '+year+' · ZUS '+cap+' · PIT 2026'
+}
+function disclaimer(k=M(),target=body){
+ const note=t=>target.append(el('p','',T(t)));
+ const year=+k.slice(0,4);
+ target.append(el('p','',estimateLabel(k)+' · '+T('Roczny limit podstawy składek emerytalnych i rentowych|Annual pension contribution base limit|Річний ліміт бази пенсійних внесків')+' '+money(P.pensionCap(year))));
+ if(year!==2026)note('Prognoza. Poza limitem składek stosujemy założenia z 2026 r.|Projection. Except for the contribution cap, assumptions are from 2026.|Прогноз. Крім ліміту внесків застосовано припущення 2026 року.');
+ note('Szacunek dla jednej umowy. KUP 250 zł lub 20%, próg 120 tys. zł, ulga do 85 528 zł. Bez zbiegu umów, szczególnych kosztów, ryczałtu do 200 zł i rozliczenia rocznego. PPK pracodawcy liczone w tym samym miesiącu. Sprawdź z paskiem płac.|Polish estimate for one contract. Standard costs, same-month PPK. No concurrent contracts, special costs, small-contract flat tax or annual settlement. Check your payslip.|Оцінка для Польщі за одним договором. Стандартні витрати, PPK за цей місяць. Без суміщення, спеціальних витрат і річного перерахунку. Звірте з розрахунковим листом.')
 }
 function breakdown(y){
  for(const [k,s] of Object.entries({gross:'Brutto|Gross|Брутто',zus:'ZUS',health:'Zdrowotna|Health insurance|Медичне страхування',pit:'PIT',ppk:'PPK',net:'Netto|Net|Нетто'}))pair(T(s),money(y[k]),k==='net'?'strong30':'')
 }
 function calculator(parent){
  screen('tax',parent);const amt=field('cash','Kwota miesięczna (zł)|Monthly amount (PLN)|Сума на місяць (зл)',6000,'cash');
+ const year=field('year','Rok obliczeń|Calculation year|Рік розрахунку',M().slice(0,4),{2026:'2026',2027:'2027',[M().slice(0,4)]:M().slice(0,4)});
  const dir=field('dir','Przelicz|Convert|Перерахунок','gross',{gross:'Brutto → netto',net:'Netto → brutto'});
  const read=taxFields(P.term(work(),selected)||P.defaults);
  const prior=field('prior','Dochód opodatkowany od stycznia przed tym miesiącem (zł)|Taxable income before this month (PLN)|Оподаткований дохід до цього місяця (зл)',0,'cash');
  const zusBase=field('zusBase','Podstawa składek emerytalnych od stycznia przed tym miesiącem (zł)|Prior pension contribution base (PLN)|База пенсійних внесків з початку року до цього місяця (зл)',0,'cash');
  const used=field('used','Wykorzystana ulga dla młodych (zł)|Youth relief already used (PLN)|Використана пільга (зл)',0,'cash');
- disclaimer();
- function run(){body.querySelectorAll('.line30').forEach(e=>e.remove());const r=(dir.value==='gross'?P.tax:P.inverse)(num(amt),read(),{base:Math.round(num(prior)/100),z:num(zusBase),free:num(used)});breakdown(r);body.scrollTop=body.scrollHeight}
+ const info=el('div');body.append(info);
+ function updateYear(){
+ body.querySelectorAll('.line30').forEach(e=>e.remove());
+ info.replaceChildren();disclaimer(year.value,info)
+ }
+ updateYear();
+ year.onchange=()=>{prior.value=zusBase.value=used.value='0';updateYear()};
+ function run(){body.querySelectorAll('.line30').forEach(e=>e.remove());const r=(dir.value==='gross'?P.tax:P.inverse)(num(amt),read(),{year:+year.value,base:Math.round(num(prior)/100),z:num(zusBase),free:num(used)});breakdown(r);body.scrollTop=body.scrollHeight}
  action('Oblicz szacunkowo|Estimate|Обчислити',run)
 }
 function rules(idx=-1){
@@ -190,7 +205,8 @@ function rules(idx=-1){
  const mult=field('mult','Łącznie za nadgodzinę (%)|Total overtime rate (%)|Загальна ставка (%)',t.mult,'cash');
  const night=field('night','Dodatek nocny (zł/h)|Night bonus (PLN/h)|Нічна доплата (зл/год)',t.night/100,'cash');
  const start=field('start','Noc od|Night starts|Ніч від',clock(t.start),'time'),end=field('end','Do|Until|До',clock(t.end),'time');
- group('Podatki dla kwot brutto|Tax on gross amounts|Податки для брутто');const read=taxFields(t);disclaimer();
+ group('Podatki dla kwot brutto|Tax on gross amounts|Податки для брутто');const read=taxFields(t);const termsInfo=el('div');body.append(termsInfo);
+ const refreshTerms=()=>{termsInfo.replaceChildren();disclaimer(from.value||M(),termsInfo)};from.addEventListener('change',refreshTerms);refreshTerms();
  note('Nowa godzinówka nie zmieni stawek zapisanych w zmianach. Zmiana modelu lub netto/brutto przeliczy okres od wskazanej daty.|Saved hourly rates stay fixed. Pay model or gross/net changes recalculate from the selected date.|Збережені ставки не зміняться. Зміна типу оплати або нетто/брутто перерахує період від вказаної дати.');
  action('Zapisz warunki|Save terms|Зберегти умови',()=>{
  const x={...read(),day:from.value,mode:mode.value,rate:num(value,mode.value==='hour'?9999999:999999999),gross:!!+tax.value,pct:num(pct,10000),norm:num(norm,744,1),ot:Math.round(num(ot,2400)*.6),mult:num(mult,1000,1),night:num(night),start:minutes(start.id),end:minutes(end.id)};
@@ -295,7 +311,7 @@ function report(parent=null){
  if(on('pdf'))choose('pdf',()=>pdf(z));
  if(on('plan'))choose('plan',()=>plan(back),T('Prognoza|Forecast|Прогноз')+' · '+money(forecast().net));
  if(on('history'))choose('history',history);
- if(z.estimated){group('Kwoty z przeliczenia brutto|Gross conversion|Перерахунок брутто');breakdown(z.tax);note('Kwoty netto podane ręcznie pozostają bez zmian. Przy mieszanych stawkach szacujemy brutto podstawy. Podatek według ostatnich warunków miesiąca.|Manual net amounts stay fixed. For mixed rates we estimate gross base. Last monthly terms apply.|Введені нетто зберігаються. Для змішаних ставок оцінюємо базу брутто за останніми умовами місяця.');disclaimer()}
+ if(z.estimated){group('Kwoty z przeliczenia brutto|Gross conversion|Перерахунок брутто');breakdown(z.tax);note('Kwoty netto podane ręcznie pozostają bez zmian. Przy mieszanych stawkach szacujemy brutto podstawy. Podatek według ostatnich warunków miesiąca.|Manual net amounts stay fixed. For mixed rates we estimate gross base. Last monthly terms apply.|Введені нетто зберігаються. Для змішаних ставок оцінюємо базу брутто за останніми умовами місяця.');disclaimer(z.k)}
  group('Szczegóły|Details|Деталі');itemRows(z,back)
 }
 function history(){
@@ -318,7 +334,7 @@ function pdf(z){
  }
  lines.push([T('Zmiany|Shifts|Зміни'),'',1]);
  for(const x of z.pieces)lines.push([x.d+'    '+(x.r.only50?'':clock(x.a)+' – '+clock(x.b)+'    ')+duration(x.n),money(x.value)+(x.gross?' brutto':' netto')]);
- if(z.estimated)lines.push([T('Szacunek PL 2026|Polish estimate 2026|Оцінка PL 2026'),'',1]);
+ if(z.estimated)lines.push([estimateLabel(z.k),'',1]);
  const pages=[];
  for(let pos=0;pos<lines.length;pos+=31){
  const c=el('canvas');c.width=1240;c.height=1754;const g=c.getContext('2d');
