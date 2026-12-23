@@ -146,3 +146,27 @@ body>main .tabs26 .menu60 #drawerPlanner649{display:block;width:100%;margin:0 0 
 #work30 .plannerShift651>.entry30{margin:0}
 #work30 .plannerShift651>.plannerConfirm651,#work30 .plannerShift651>.plannerConfirmed651{width:100%;margin:0;padding:9px 12px;border-radius:12px;min-height:44px;font-weight:700}
 #work30 .confirmedMark651{font-size:12px;font-weight:800;line-height:1;color:var(--ink)}
+
+/* Goal forecast — shared, lightweight card in Planner and Goals */
+.goalPlanner652{box-sizing:border-box;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:11px;margin:7px 0 12px;overflow-wrap:anywhere}
+.goalHead652,.goalLine652{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.goalHead652>b{font-size:15px}
+.goalPlanner652 .goalAction652{min-height:44px;width:auto;padding:7px 12px;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-weight:650;font-size:13px}
+.goalPlanner652 .goalMetric652{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.goalPlanner652 .goalLine652 small,.goalPlanner652 .goalNumbers652 small,.goalPlanner652 .goalEstimate652{font-size:12px;color:var(--sub)}
+.goalTrack652{position:relative;height:9px;border-radius:20px;overflow:hidden;background:var(--line)}
+.goalTrack652>span{display:block;position:absolute;inset:0 auto 0 0;border-radius:20px}
+.goalTrack652 .goalProjected652{background:var(--a);opacity:.38}
+.goalTrack652 .goalActual652{background:var(--a)}
+.goalNumbers652{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:13px}
+.goalNumbers652>div{display:grid;align-content:start;gap:2px;min-width:0}
+.goalPlanner652 .goalStatus652{font-size:13px;font-weight:650;margin:2px 0;color:var(--ink)}
+.goalPlanner652 .goalStatus652[data-met=true]::before{content:'✓ ';color:var(--ink)}
+.goalPlanner652 .goalEstimate652{display:block;line-height:1.35}
+.goalHint652{margin:8px 0 0;font-size:12px;color:var(--sub)}
+@media(max-width:340px){.goalNumbers652{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.goalDetails652{border-top:1px solid var(--line);margin-top:5px;padding-top:5px}
+.goalSummary652{cursor:pointer;min-height:44px;font-size:13px;overflow-wrap:anywhere;padding:4px 0}
+.goalSummary652>b{font-size:12px;color:var(--sub);font-weight:550}
+.goalCompact652{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin:5px 0}
+.goalCompact652>b{text-align:right}

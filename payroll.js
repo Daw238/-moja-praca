@@ -168,5 +168,23 @@ function forecast(w,rows,driver,k){
  const future=planProjection(plans,rows).rows;
  return book(w,rows.concat(future),driver).get(k)
 }
-return {pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+// The goal uses the same net and projected minutes as the planner (not tips or transfers).
+function goalGuide652(w,k,goal,actual,projected,baseRate,today){
+ const metric=(target,earned,forecast)=>{
+  if(!(target>0))return null;
+  const percent=n=>Math.floor(100*n/target);
+  return {target,earned,forecast,actualPct:percent(earned),forecastPct:percent(forecast),gap:Math.max(0,target-forecast),surplus:Math.max(0,forecast-target),reached:earned>=target}
+ };
+ const pay=metric(goal?.pay,actual.net,projected.net),hours=metric(goal?.n,actual.minutes,projected.minutes);
+ const past=today.slice(0,7)>k;let extra=null;
+ if(pay?.gap&&!past&&!projected.fixed&&!actual.estimated&&!projected.estimated){
+  const first=today.slice(0,7)===k?today:k+'-01';
+  const flat=t=>{if(!t)return baseRate;return t.mode==='hour'&&!t.gross&&!t.ot&&!t.night?t.rate:0};
+  const rate=flat(term(w,first));
+  // Do not guess for gross rates, non-hourly pay, premiums or changing future rates.
+  if(integer(rate,9999999)&&rate>0&&w.terms.every(t=>t.day<=first||!t.day.startsWith(k)||flat(t)===rate))extra={rate,minutes:Math.ceil(pay.gap*60/rate)}
+ }
+ return {pay,hours,extra,past,estimated:!!projected.estimated,actualEstimated:!!actual.estimated}
+}
+return {goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
 })();
