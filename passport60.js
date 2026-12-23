@@ -700,12 +700,13 @@ function drawerLinks636(pins,more,page){
 }
 let nav69='';
 function drawNav(){
- const {pins,more}=currentNav(),signature=JSON.stringify([pins,more,page3]);
+ const {pins,more}=currentNav(),signature=JSON.stringify([pins,more,page3,Work30.plannerEnabled()]);
  if(nav69===signature){for(const k of original)$(k+'Btn').hidden=!pins.includes(k);if(opened&&!swipe)renderDrawer626(getDrawerStops626()[drawerStage626]);return}nav69=signature;
  bar.querySelectorAll(':scope > [data-link]').forEach(x=>x.remove());menu.replaceChildren();
  for(const k of original)$(k+'Btn').hidden=!pins.includes(k);
  pins.forEach((k,i)=>{const b=original.includes(k)?$(k+'Btn'):navBtn(k);b.style.order=i<Math.ceil(pins.length/2)?i:i+4;b.style.gridColumn=String(i<Math.ceil(pins.length/2)?i+3-Math.ceil(pins.length/2):i+4-Math.ceil(pins.length/2));if(!b.parentNode)bar.append(b)});
  $('add').style.order=4;
+ if(Work30.plannerEnabled()){const b=B(T('▦ Fajranto Planner|▦ Fajranto Planner|▦ Fajranto Planner'),()=>{expand(false);Work30.openPlanner()},'drawerPlanner649');menu.append(b)}
  if(more.includes('arcade'))menu.append(arcadeCard636(true));
  const shortcuts=drawerLinks636(pins,more,page3);
  if(shortcuts.length){const grid=E('div','gridNav60');shortcuts.forEach(k=>grid.append(navBtn(k)));menu.append(E('h4','drawerShortcuts636',T('Twoje skróty|Your shortcuts|Ваші ярлики')),grid)}

@@ -89,3 +89,42 @@ body .framed032{position:absolute!important;inset:auto!important;left:var(--f32l
 #work30 .workGroup63 small{margin:2px 0 0;line-height:1.35}
 #work30 .workGroup63 b{color:var(--sub)}
 #work30 .wb30 h3:first-child:has(+.workGroup63){margin-top:5px}
+
+/* Fajranto Planner 0.6.49 */
+#work30 .plannerHero649{display:grid;gap:4px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--bg);margin:5px 0 12px}
+#work30 .plannerHero649>small,#work30 .plannerFigures649 small,#work30 .plannerDetails649>small,#work30 .plannerInfo649{color:var(--sub)}
+#work30 .plannerHero649>strong{font-size:clamp(23px,6vw,32px);line-height:1.15;overflow-wrap:anywhere}
+#work30 .plannerFigures649{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+#work30 .plannerFigures649>div{display:grid;gap:3px;padding:9px;border:1px solid var(--line);border-radius:11px;min-width:0;overflow-wrap:anywhere}
+#work30 .plannerSwitch649{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:15px;padding:4px}
+#work30 .plannerSwitch649 button{border:1px solid transparent;border-radius:11px;background:transparent;color:var(--ink);padding:6px;min-width:0}
+#work30 .plannerSwitch649 button[aria-pressed=true]{border-color:var(--a);background:var(--panel);font-weight:750}
+#work30 .plannerGrid649{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0}
+#work30 .plannerGrid649>span{text-align:center;color:var(--sub);font-size:12px;padding:3px 0}
+#work30 .plannerDay649{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 0;min-width:0;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:600}
+#work30 .plannerDay649[aria-pressed=true]{border:2px solid var(--a);background:var(--panel)}
+#work30 .plannerDay649[data-today=true]{text-decoration:underline;text-underline-offset:3px}
+#work30 .plannerMarks649,#work30 .plannerLegend649,#work30 .plannerLegend649>span{display:flex;align-items:center;gap:5px}
+#work30 .plannerMarks649 i,#work30 .plannerLegend649 i{display:inline-block;width:8px;height:8px;border-radius:50%;box-sizing:border-box;flex:none}
+#work30 .worked649{background:var(--a);border:1px solid var(--ink)}
+#work30 .planned649{border:2px solid var(--ink);background:transparent}
+#work30 .plannerLegend649{flex-wrap:wrap;font-size:12px;color:var(--sub);gap:8px 14px;padding:5px 0}
+#work30 .plannerControls649{display:grid;gap:5px;margin:9px 0}
+#work30 .plannerControls649 button{margin:0}
+#work30 .plannerDetails649{display:grid;gap:5px;padding:10px 0;border-top:1px solid var(--line)}
+#work30 .plannerDetails649>p{margin:5px 0;color:var(--sub)}
+#work30 .plannerDetails649 .entry30{margin:3px 0}
+#work30 .plannerInfo649{padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+#work30 .plannerInfo649>summary{cursor:pointer;min-height:44px;display:list-item;padding:12px 0;box-sizing:border-box}
+#work30 .plannerPresets649{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin:7px 0 14px}
+#work30 .plannerPreset649{display:grid;gap:4px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--planColor649,var(--a));border-radius:13px;padding:10px;min-width:0}
+#work30 .plannerPreset649 small{color:var(--sub);font-size:11px}
+#work30 .plannerPreset649[aria-pressed=true]{outline:2px solid var(--a);outline-offset:-2px}
+#work30 [data-plan-color=violet]{--planColor649:#b28af0}
+#work30 [data-plan-color=blue]{--planColor649:#4ba9e8}
+#work30 [data-plan-color=green]{--planColor649:#44ad7f}
+#work30 .entry30[data-plan-color]{border-left:4px solid var(--planColor649,var(--a))}
+#work30 .plannerTime649{color:var(--sub);margin:6px 0}
+#work30 .plannerDay649:focus-visible,#work30 .plannerPreset649:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+body>main .tabs26 .menu60 #drawerPlanner649{display:block;width:100%;margin:0 0 10px;text-align:left;padding:13px;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--ink);font-weight:750}
+@media(max-width:360px){#work30 .wb30{padding-inline:10px}#work30 .plannerGrid649{gap:3px}}
