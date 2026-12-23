@@ -228,3 +228,30 @@ body[data-fx="1"] #hero:has(.premiumScene622){outline:1px solid color-mix(in srg
 #wall .premiumScene622 .rewardJewel624{width:49%;height:auto;max-width:280px;right:4%;top:38%}
 .premiumScene622:has(.rewardJewel624) .rewardFacet622{opacity:.3}
 .premiumScene622[data-motif=aurora]:has(.rewardJewel624) .rewardEmblem622{display:block;opacity:.8}
+
+
+/* Achievements 3.0: a cached static atlas, original embossed medals and responsive album. */
+.badgeArt632{display:block;flex:none;width:92px;aspect-ratio:1;background-image:url('badges632.webp');background-repeat:no-repeat;background-size:1000% 800%;position:relative;isolation:isolate}
+.badgeArt632.lockedArt632{filter:saturate(.18) brightness(.77);opacity:.74}
+#album01{width:min(94vw,720px)}
+#album01 .summary01{background:radial-gradient(ellipse at 92% 0%,color-mix(in srgb,var(--a) 25%,var(--panel)),var(--panel));color:var(--ink);border:1px solid var(--line)}
+.rarityCounts632{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:12px}
+.rarityCount632{border-top:2px solid var(--tier620);border-radius:8px;padding:7px 2px;background:color-mix(in srgb,var(--tier620) 10%,var(--panel));text-align:center;min-width:0}
+.rarityCount632 b{display:block;font-size:19px;color:var(--ink)}.rarityCount632 small{display:block;font-size:9px;overflow-wrap:anywhere;line-height:1.15;color:var(--ink)}
+.badgeGrid632{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:9px;align-items:stretch}
+#album01 .badgeGrid632 .award01{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border:1px solid var(--line);border-radius:17px;margin:0;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 12%,color-mix(in srgb,var(--tier620) 13%,var(--panel)),var(--panel));line-height:1.35}
+#album01 .badgeGrid632 .award01.won01{border-color:color-mix(in srgb,var(--tier620) 65%,var(--line))}
+#album01 .badgeGrid632 .award01>.badgeArt632{width:min(100%,103px);height:auto;flex:none;border:0;border-radius:0;background:transparent url('badges632.webp') no-repeat;background-size:1000% 800%;min-height:0}
+#album01 .badgeGrid632 .award01>div{width:100%;display:flex;flex:1;flex-direction:column;align-items:center;gap:3px;overflow-wrap:anywhere}
+#album01 .award01 b{font-size:14px}
+#album01 .award01 .rarity620{font-size:10px;padding-left:4px;align-self:center}
+#album01 .award01 progress{margin:5px 0;height:6px;max-width:100%}
+#album01 .award01 .badgeStatus632{margin-top:auto;padding-top:5px;color:var(--sub)}
+#album01 .award01.won01 .badgeStatus632{color:var(--ink);font-weight:600}
+#album01 .award01 .gift01{font-size:10px;overflow-wrap:anywhere}
+.awardHero620 .badgeArt632.medal620{width:135px;height:auto;border:0;border-radius:0;background-color:transparent;box-shadow:none}
+.awardList620 .awardItem620{display:flex;align-items:center;gap:8px}
+.awardList620 .badgeArt632{width:52px}
+.awardDetail632{min-width:0;flex:1}
+@keyframes medalReveal632{0%{transform:scale(.5);opacity:0}55%{transform:scale(1.13);filter:drop-shadow(0 0 15px var(--tier620))}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:no-preference){.awardHero620.celebration620 .badgeArt632.medal620{animation:medalReveal632 1s cubic-bezier(.15,.85,.25,1) both}.awardHero620.celebration620.tier620-4 .badgeArt632.medal620{animation-duration:1.4s}}

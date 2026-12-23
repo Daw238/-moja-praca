@@ -589,3 +589,17 @@ dialog#collection621.sheet60{width:min(97vw,980px);max-height:94dvh;padding-bott
 @media(max-width:799px) and (max-height:739px), (min-width:800px) and (max-height:559px){
  #collection621 .studioFooter627 .studioJump627{display:block}
 }
+
+
+/* Real achievement medals, shared with the album and the reveal dialog. */
+.passportPins621{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}
+.passportPins621 .passportPin621{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:start;padding:4px 3px 6px;min-width:0;border-radius:12px;background:var(--pc-soft)}
+.passportPin621 .badgeArt632{width:min(100%,63px)}
+.passportPinName632{font-size:9px;line-height:1.2;overflow-wrap:anywhere}
+.studioMiniStats627>.badgeArt632{width:29px}
+#collection621 .studioMedal627.badgeArt632{width:68px;height:auto;border:0;border-radius:0;background:transparent url('badges632.webp') no-repeat;background-size:1000% 800%;box-shadow:none}
+@keyframes badgeGleam632{0%,74%,100%{opacity:0;transform:translateX(-70%) rotate(18deg)}80%{opacity:.65}92%{opacity:0;transform:translateX(70%) rotate(18deg)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-safe60]) body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportCard621[data-motion622=on] .passportPin621:is(.tier620-2,.tier620-3,.tier620-4) .badgeArt632{overflow:hidden;border-radius:12%}
+ html:not([data-safe60]) body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open]) .passportCard621[data-motion622=on] .passportPin621:is(.tier620-2,.tier620-3,.tier620-4) .badgeArt632::after{content:"";position:absolute;inset:8% 2%;background:linear-gradient(90deg,transparent 35%,#fff9 50%,transparent 65%);pointer-events:none;animation:badgeGleam632 4.5s linear infinite}
+}
