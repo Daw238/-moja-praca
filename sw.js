@@ -1,6 +1,7 @@
-const root=self.registration.scope,cache=root+'v0.6.38-beta';
+const root=self.registration.scope,cache=root+'v0.6.39-beta';
 const core41=['badges632.webp','gems624-crown.webp','gems624-gold.webp','gems624-diamond.webp','gems624-emerald.webp','gems624-sapphire.webp','gems624-amethyst.webp','gems624-ruby.webp','gems624-citrine.webp','gems624-obsidian.webp','gems624-opal.webp','modal616.js','system612.js','system612.css','performance69.js','passport60.js','passport60.css','mood51.js','mood51.css','delivery50.js','delivery50.css','./','index.html','intro13.js','setup20.js','setup20.css','desk40.js','desk40.css','work.css','payroll.js','work.js','home21.css','reminders19.js','reminders19.css','driver.js','driver.css','fun14.js','fun14.css','v3.js','v3.css','languages.js','fx32.js','gallery31.js','spider31.svg','energy41.js','energy41.css','studio33.js','beta.js','beta.css','art01.js','studio33.css','fx32.css','app.js','extras.js','config.js','cloud.js','sdk.js','style.css','layout.css','stats.js','privacy.js','verify31.js','lock31.js','push31.js','releases.js','news.js','manifest.webmanifest','fajranto-180.png','fajranto-192.png','fajranto-512.png','sheet1.webp','sheet2.webp','black.webp','kitty.webp','scene10.webp','scene11.webp','scene12.webp','scene13.webp','scene14.webp','scene15.webp','scene16.webp','scene17.webp'];
-const gallery41=[...Array.from({length:36},(_,j)=>'g'+(76+j)+'.webp'),'arcade638-cover.webp'];
+const gallery41=[...Array.from({length:36},(_,j)=>'g'+(76+j)+'.webp'),'arcade638-cover.webp','frw639-career.webp','frw639-race.webp','frw639-drive.webp','frw639-garage.webp','frw639-tuning.webp','frw639-spins.webp'];
+const optional639=['frw639.js'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(cache),keys=await caches.keys(),previous=keys.includes(root+'v0.6.16-beta')?root+'v0.6.16-beta':keys.includes(root+'v0.6.15-beta')?root+'v0.6.15-beta':keys.includes(root+'v0.6.14-beta')?root+'v0.6.14-beta':keys.includes(root+'v0.6.13-beta')?root+'v0.6.13-beta':keys.includes(root+'v0.6.12-beta')?root+'v0.6.12-beta':keys.includes(root+'v0.6.11-beta')?root+'v0.6.11-beta':keys.includes(root+'v0.6.10-beta')?root+'v0.6.10-beta':keys.includes(root+'v0.6.9-beta')?root+'v0.6.9-beta':keys.includes(root+'v0.6.8-beta')?root+'v0.6.8-beta':keys.includes(root+'v0.6.7-beta')?root+'v0.6.7-beta':keys.includes(root+'v0.6.6-beta')?root+'v0.6.6-beta':keys.includes(root+'v0.6.5-beta')?root+'v0.6.5-beta':keys.includes(root+'v0.6.4-beta')?root+'v0.6.4-beta':keys.includes(root+'v0.6.3-beta')?root+'v0.6.3-beta':keys.includes(root+'v0.6.2-beta')?root+'v0.6.2-beta':keys.includes(root+'v0.6.1-beta')?root+'v0.6.1-beta':keys.includes(root+'v0.6.0-beta')?root+'v0.6.0-beta':keys.includes(root+'v0.5.2-beta')?root+'v0.5.2-beta':keys.includes(root+'v0.5.1-beta')?root+'v0.5.1-beta':keys.includes(root+'v0.5.0-beta')?root+'v0.5.0-beta':keys.includes(root+'v0.4.3-beta')?root+'v0.4.3-beta':keys.includes(root+'v0.4.2-beta')?root+'v0.4.2-beta':keys.includes(root+'v0.4.1-beta')?root+'v0.4.1-beta':root+'v0.4.0-beta';
  const old=keys.includes(previous)?await caches.open(previous):null;
@@ -26,12 +27,13 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise
 self.addEventListener('fetch',e=>{
  if(e.request.url.startsWith(root+'sw.js?check66='))return;
  if(e.request.url===root+'config.js'){e.respondWith(fetch(e.request,{cache:'no-store'}).then(async r=>{if(r.ok)await (await caches.open(cache)).put(e.request,r.clone());return r}).catch(()=>caches.match(e.request)));return}
- if(e.request.method==='GET'&&gallery41.includes(e.request.url.slice(root.length))&&e.request.url.startsWith(root)){
+ if(e.request.method==='GET'&&(gallery41.includes(e.request.url.slice(root.length))||optional639.includes(e.request.url.slice(root.length)))&&e.request.url.startsWith(root)){
  e.respondWith((async()=>{
  const c=await caches.open(cache),hit=await c.match(e.request);
  if(hit)return hit;
  try{const r=await fetch(e.request);
- if(r.ok&&r.headers.get('content-type')?.startsWith('image/'))await c.put(e.request,r.clone()).catch(()=>{});
+ const type=r.headers.get('content-type')||'';
+ if(r.ok&&!r.redirected&&(type.startsWith('image/')||optional639.includes(e.request.url.slice(root.length))&&/javascript|ecmascript/.test(type)))await c.put(e.request,r.clone()).catch(()=>{});
  return r}catch{return Response.error()}
  })());return
  }
@@ -86,7 +88,7 @@ self.addEventListener('message',e=>{
  const info=await fetch(get('releases.js'));
  if((await info.text()).match(/version:'([^']+)'/)?.[1]!==release52)throw Error();
  const c=await caches.open(cache);await c.addAll(core41.map(get));
- await Promise.all(gallery41.map(x=>c.delete(x)));
+ await Promise.all([...gallery41,...optional639].map(x=>c.delete(x)));
  e.ports[0].postMessage(true)
  }catch{e.ports[0].postMessage(false)}
  })())
