@@ -6,9 +6,24 @@ const blank=name=>({name,terms:[],items:[],plans:[],hidden:[],others:[]});
 const term=(w,d)=>w.terms.filter(t=>t.day<=d).sort((a,b)=>b.day.localeCompare(a.day))[0];
 const color649=c=>['accent','violet','blue','green'].includes(c);
 const validTemplate649=t=>!!t&&typeof t.name==='string'&&t.name.trim().length>0&&t.name.length<=40&&integer(t.a,1439)&&integer(t.b,1439)&&t.a!==t.b&&color649(t.color);
+const cardMetrics655=['minutes','count','tips','hourly','daily','dailyTips','premium','total','base','ot','paid','forecast','goal'];
+function validCard655(c){
+ return c===undefined||!!(c&&['minimal','standard','extended'].includes(c.style)&&typeof c.auto==='boolean'&&typeof c.pay==='boolean'&&Array.isArray(c.metrics)&&c.metrics.length<=3&&new Set(c.metrics).size===c.metrics.length&&c.metrics.every(k=>cardMetrics655.includes(k))&&(c.pay||c.auto||c.metrics.length>0))
+}
+function cardConfig655(w,u){
+ if(w.card655)return {...w.card655,metrics:[...w.card655.metrics]};
+ const legacy=['minutes','count','tips'].filter(k=>u.on.includes(k)),pay=u.on.includes('pay');
+ const auto=pay&&legacy.length===3;
+ return {style:legacy.length<=1?'minimal':'standard',auto,pay,metrics:legacy}
+}
+function cardSelection655(c,fixed,tipped,hasPremium=false,hasPaid=false){
+ if(!c.auto)return [...c.metrics];
+ const keys=fixed?['base','count',hasPremium?'premium':hasPaid?'paid':'minutes']:tipped?['minutes','count','dailyTips']:['minutes','count','hourly'];
+ return keys.slice(0,c.style==='minimal'?2:3)
+}
 function valid(w,child=false){
  const num=n=>integer(n,999999999),str=s=>typeof s==='string'&&s.length<=200;
- return w&&(!w.delivery50||Delivery50.valid(w.delivery50))&&str(w.name)&&['terms','items','plans','hidden','others'].every(k=>Array.isArray(w[k])&&w[k].length<=50000)
+ return w&&validCard655(w.card655)&&(!w.delivery50||Delivery50.valid(w.delivery50))&&str(w.name)&&['terms','items','plans','hidden','others'].every(k=>Array.isArray(w[k])&&w[k].length<=50000)
  &&w.hidden.every(str)&&new Set(w.terms.map(x=>x.day)).size===w.terms.length&&w.terms.every(t=>validDate(t.day)&&['hour','fixed','day','piece','sales'].includes(t.mode)&&['job','civil','task'].includes(t.contract)&&num(t.rate)&&(t.mode!=='hour'||t.rate<=9999999)&&['student','young','ppk','sick','gross'].every(k=>typeof t[k]==='boolean')&&integer(t.ot,1440)&&integer(t.mult,1000)&&t.mult>=100&&num(t.night)&&integer(t.start,1439)&&integer(t.end,1439)&&integer(t.norm,744)&&t.norm>0&&integer(t.pct,10000)&&[0,100,150,300].includes(t.pit))
  &&w.items.every(x=>['bonus','minus','advance','paid','piece','sales','correct'].includes(x.kind)&&num(x.amount)&&validDate(x.day)&&monthOK(x.month)&&(!x.until||monthOK(x.until))&&str(x.note)&&integer(x.type,20)&&['gross','negative','repeat'].every(k=>typeof x[k]==='boolean')&&Array.isArray(x.settled)&&x.settled.every(monthOK))
  &&(w.templates649===undefined||Array.isArray(w.templates649)&&w.templates649.length<=24&&w.templates649.every(validTemplate649))
@@ -214,5 +229,5 @@ function goalGuide652(w,k,goal,actual,projected,baseRate,today){
  }
  return {pay,hours,extra,past,estimated:!!projected.estimated,actualEstimated:!!actual.estimated}
 }
-return {smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+return {cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
 })();

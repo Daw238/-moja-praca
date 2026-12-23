@@ -700,9 +700,66 @@ function refreshSmart654(){
 }
 document.addEventListener('visibilitychange',refreshSmart654);
 window.addEventListener('pageshow',refreshSmart654);
+const cardNames655=Object.fromEntries(Object.entries({
+ minutes:'Czas pracy|Hours worked|Відпрацьовано',count:'Dni pracy|Workdays|Робочі дні',tips:'Napiwki|Tips|Чайові',
+ hourly:'Śr. netto / h|Avg. net / h|Сер. нетто / год',daily:'Śr. netto / dzień|Avg. net / day|Сер. нетто / день',dailyTips:'Śr. dziennie z napiwkami|Avg. day incl. tips|Сер. день з чайовими',
+ premium:'Premie netto|Net bonuses|Премії нетто',total:'Łącznie z napiwkami|Total incl. tips|Разом з чайовими',base:'Podstawa netto|Net base|База нетто',
+ ot:'Nadgodziny|Overtime|Понаднормові',paid:'Otrzymana wypłata|Pay received|Отримана виплата',forecast:'Prognoza netto|Projected net|Прогноз нетто',goal:'Cel finansowy|Pay goal|Фінансова ціль'
+}).map(([k,v])=>[k,T(v)]));
+function payModel655(u=ui3(),w=work()){
+ const c=P.cardConfig655(w,u),z=summary(),k=M(),t=P.term(w,k+'-01'),fixed=!!z.fixed||['fixed','sales'].includes(t?.mode);
+ const tipped=!!(z.tips||w.delivery50?.on||state.rows.some(r=>r.tip>0));
+ const keys=P.cardSelection655(c,fixed,tipped,!!z.premium,!!z.paid),days=z.days.size,goal=u.on.includes('goals')?state.look.goals?.[k]?.pay:0;
+ const amt=n=> (z.estimated&&!masked?'≈ ':'')+money(n);
+ const ratio=(n,d)=>d?amt(Math.round(n/d)):'—';
+ const values={
+  minutes:()=>duration(z.minutes),count:()=>String(days),tips:()=>money(z.tips),hourly:()=>ratio(z.net,z.minutes/60),
+  daily:()=>ratio(z.net,days),dailyTips:()=>ratio(z.net+z.tips,days),premium:()=>amt(z.premium),total:()=>amt(z.net+z.tips),base:()=>amt(z.base),
+  ot:()=>duration(z.ot),paid:()=>money(z.paid),forecast:()=>{const f=forecast();return (f.estimated&&!masked?'≈ ':'')+money(f.net)},
+  goal:()=>goal?(masked?'•••':Math.floor(z.net/goal*100)+'%'):'—'
+ };
+ const metric=keys.map(k=>({key:k,label:cardNames655[k],value:values[k](),...(k==='goal'&&goal&&!masked?{progress:Math.max(0,Math.min(100,z.net/goal*100))}:{})}));
+ const details=[];
+ if(c.pay&&c.auto&&tipped)details.push({label:cardNames655.tips,value:money(z.tips)},{label:cardNames655.total,value:amt(z.net+z.tips)});
+ if(c.pay&&c.style==='extended'&&!masked){
+  const prev=M()>'1900-01'?summary(move(k+'-01',-1).slice(0,7)):null;
+  if(prev&&prev.net>0&&z.net>=0&&(prev.minutes||prev.fixed||prev.items.length||prev.base)){
+   const pct=Math.round((z.net-prev.net)/prev.net*100);
+   details.push({label:T('Wobec całego poprzedniego miesiąca|Vs full previous month|До всього попереднього місяця'),value:(z.estimated||prev.estimated?'≈ ':'')+(pct>0?'+':'')+pct+'%'})
+  }
+  if(!keys.includes('forecast')&&!w.hidden.includes('plan')&&w.plans.length){const f=forecast();if(f.net!==z.net)details.push({label:cardNames655.forecast,value:values.forecast()})}
+  if(goal&&!keys.includes('goal'))details.push({label:cardNames655.goal,value:Math.floor(z.net/goal*100)+'%',progress:Math.max(0,Math.min(100,z.net/goal*100))});
+ }
+ const title=fixed?T('Wyliczone netto · miesięczne|Calculated net · monthly|Розраховане нетто · місяць'):T('Wynagrodzenie netto|Net pay|Зарплата нетто');
+ return {c,keys,metric,details,title:tipped?title+' · '+T('bez napiwków|excl. tips|без чайових'):title,amount:amt(z.net),net:z.net,estimated:z.estimated}
+}
+let payRAF655=0,payLast655='';
+function animatePay655(node,m){
+ if(payRAF655)cancelAnimationFrame(payRAF655);payRAF655=0;
+ const signature=JSON.stringify([M(),work().name,m.amount]);
+ const changed=!!payLast655&&payLast655!==signature;payLast655=signature;
+ if(!changed||masked||!m.c.pay||!m.net||page3!=='calendar'||document.hidden||!['1','2'].includes(document.body.dataset.power41)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const begin=performance.now(),final=m.amount;
+ function tick(now){
+  if(masked||page3!=='calendar'||document.hidden||!['1','2'].includes(document.body.dataset.power41)){node.textContent=masked?money(m.net):final;payRAF655=0;return}
+  const p=Math.min(1,(now-begin)/180);
+  node.textContent=p===1?final:(m.estimated?'≈ ':'')+money(Math.round(m.net*(.85+.15*p)));
+  payRAF655=p===1?0:requestAnimationFrame(tick)
+ }
+ payRAF655=requestAnimationFrame(tick)
+}
+function payCard655(root,u=ui3(),w=work(),animate=false){
+ const m=payModel655(u,w),title=root.querySelector('[data-pay655="title"]')||root.querySelector('small'),total=root.querySelector('[data-pay655="total"]')||root.querySelector('#total'),metrics=root.querySelector('[data-pay655="metrics"]')||root.querySelector('#metrics');
+ let extra=root.querySelector('.payExtra655');
+ if(!extra){extra=el('div','payExtra655');total.after(extra)}
+ root.dataset.paystyle655=m.c.style;title.textContent=m.title;title.hidden=total.hidden=!m.c.pay;total.textContent=m.amount;metrics.replaceChildren();extra.replaceChildren();
+ for(const x of m.metric){const cell=el('div','payMetric655',x.label);cell.append(el('b','',x.value));if(x.progress!==undefined){const bar=el('progress');bar.max=100;bar.value=x.progress;bar.setAttribute('aria-label',x.label);cell.append(bar)}metrics.append(cell)}
+ for(const x of m.details){const row=el('div','payDetail655');row.append(el('span','',x.label),el('b','',x.value));extra.append(row);if(x.progress!==undefined){const bar=el('progress');bar.max=100;bar.value=x.progress;bar.setAttribute('aria-label',x.label);extra.append(bar)}}
+ metrics.hidden=!m.metric.length;extra.hidden=!m.details.length;root.hidden=!m.c.pay&&!m.metric.length;
+ if(animate)animatePay655(total,m);return m
+}
 function refresh(){
- const z=summary(),w=work();$('total').textContent=(z.estimated?'≈ ':'')+money(z.net);
- if(w.terms.length||z.items.length||z.fixed)hero.querySelector('small').textContent=T('NETTO BEZ NAPIWKÓW|NET EXCL. TIPS|НЕТТО БЕЗ ЧАЙОВИХ')+'  ›';
+ const z=summary(),w=work();payCard655(hero,ui3(),w,true);
  strip.replaceChildren();if(w.others.length)strip.append(btn(w.name,()=>guard(jobs),'switchJob30'));
  for(const cell of $('grid').querySelectorAll('.planned30')){cell.classList.remove('planned30');if(cell.title===name('plan'))cell.removeAttribute('title')}
  if(on('plan')){
@@ -777,5 +834,5 @@ function card40(k){
  report()
  })
 }
-return {refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+return {cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();

@@ -72,7 +72,7 @@ function patch(a,l){
  if((state.look.driver15?.on&&Driver15.salary(state.look.driver15,x.day)||a.w.terms.some(t=>t.day===x.day)||state.rows.some(r=>r.day>=x.day))&&!confirm(T('Zmienić zasady od |Change terms from |Змінити умови з ')+x.day+'?'))return false;
  a.w.terms=a.w.terms.filter(t=>t.day!==x.day).concat(x).sort((a,b)=>a.day.localeCompare(b.day))
  }
- l.ui=a.u;if(a.w.mood51||a.w.delivery50||l.work30||a.w.terms.length||a.w.hidden.length)l.work30=a.w;return true
+ l.ui=a.u;if(a.w.card655||a.w.mood51||a.w.delivery50||l.work30||a.w.terms.length||a.w.hidden.length)l.work30=a.w;return true
 }
 function values(){
  const z=W.summary(),w=W.work(),m=period3(),now=iso(new Date()),d=state.look.driver15,s=d?.on?Driver15.totals(d,m):{},r={},amt=money;
@@ -211,7 +211,7 @@ function summary(a,parent){
  parent.replaceChildren();parent.dataset.sample=T('Podgląd · przykład|Preview · example|Приклад');
  for(const k of shown(a,true)){
  const chip=E('span','',symbol(k)+' '+names[k]);
- if(k==='summary'){const parts=metrics.filter(m=>a.u.on.includes(m)).map(m=>({pay:'1 280 zł',minutes:'40 h',count:'5 ×',tips:'+ 30 zł'})[m]);chip.append(E('small','',parts.join('   ·   ')))}chip.dataset.s=extra62.includes(k)?'M':size(a.v,k);parent.append(chip)
+ if(k==='summary'){const model=W.payModel655(a.u,a.w);chip.append(E('small','',[model.c.pay?model.amount:'',...model.metric.map(x=>x.value)].filter(Boolean).join('   ·   ')))}chip.dataset.s=extra62.includes(k)?'M':size(a.v,k);parent.append(chip)
  }
 
 
@@ -277,6 +277,41 @@ function quick(a,box,update){
  for(const k of ks)if(k!=='driver'||a.driver)check(row,W.name(k),!a.w.hidden.includes(k),v=>{set(a.w.hidden,k,!v);update()},'fast40_'+k)
  }
 }
+const styles655={minimal:'Minimalistyczny|Minimal|Мінімальний',standard:'Standardowy|Standard|Стандартний',extended:'Rozbudowany|Extended|Розширений'};
+function payEditor655(a,box,update){
+ const root=E('div','payEditor655');root.id='payEditor655';
+ const title=E('h3','',T('Karta wynagrodzenia|Pay card|Картка зарплати'));
+ const preview=E('div','payPreview655'),label=E('small'),amount=E('strong'),met=E('div','payMetricsPreview655');
+ label.dataset.pay655='title';amount.dataset.pay655='total';met.dataset.pay655='metrics';preview.append(label,amount,met);
+ const styleBox=E('div','payStyles655'),modeBox=E('div','payModes655'),options=E('div','payOptions655'),choice=E('p','hint40'),own=E('div','payCustom655');
+ let c=Payroll.cardConfig655(a.w,a.u);if(!c.pay&&!c.auto&&!c.metrics.length)c.pay=true;
+ const commit=()=>{a.w.card655={...c,metrics:[...c.metrics]};draw();update()};
+ const payCheck=check(root,T('Pokaż główną kwotę netto|Show net amount|Показати суму нетто'),c.pay,v=>{if(!v&&!c.auto&&!c.metrics.length){payCheck.checked=true;return}c.pay=v;commit()},'payAmount655');
+ root.prepend(title,E('p','hint40',T('Ustawienia dotyczą: |Workplace: |Місце роботи: ')+a.w.name),preview,styleBox,modeBox);
+ root.append(own);own.append(choice,options);
+ box.append(root);
+ function draw(){
+  const draft={...a.w,card655:c},model=W.payCard655(preview,a.u,draft);
+  // Keep the preview in the normal scroll flow. Buttons retain focus on refresh.
+  for(const b of styleBox.children)b.setAttribute('aria-pressed',String(b.dataset.style===c.style));
+  for(const b of modeBox.children)b.setAttribute('aria-pressed',String((b.dataset.mode==='auto')===c.auto));
+  own.hidden=c.auto;choice.textContent=T('Wybierz do 3 statystyk|Choose up to 3 metrics|Оберіть до 3 показників')+' · '+c.metrics.length+'/3';
+  for(const b of options.children){const has=c.metrics.includes(b.dataset.metric);b.setAttribute('aria-pressed',String(has));b.lastChild.textContent=has?'✓':'＋';b.disabled=!has&&c.metrics.length>=3}
+  payCheck.checked=c.pay;payCheck.disabled=!c.auto&&!c.metrics.length;
+  return model
+ }
+ for(const [k,v] of Object.entries(styles655)){
+  const b=B(T(v),()=>{c.style=k;commit()});b.dataset.style=k;styleBox.append(b)
+ }
+ for(const [auto,v] of [[true,'Automatycznie|Automatic|Автоматично'],[false,'Własny wybór|Custom|Власний вибір']]){
+  const b=B(T(v),()=>{if(c.auto===auto)return;if(!auto)c.metrics=W.payModel655(a.u,{...a.w,card655:c}).keys;c.auto=auto;commit()});b.dataset.mode=auto?'auto':'custom';modeBox.append(b)
+ }
+ for(const k of Payroll.cardMetrics655){
+  const b=B('',()=>{const has=c.metrics.includes(k);if(!has&&c.metrics.length>=3)return;if(has&&c.metrics.length===1&&!c.pay)c.pay=true;set(c.metrics,k,!has);commit()});
+  b.dataset.metric=k;b.append(E('span','',W.cardNames655[k]),E('b'));options.append(b)
+ }
+ draw()
+}
 function home(a,box,update){
  const advanced=!!box.closest('#desk40');
  if(!advanced)check(box,Delivery50.title,!!a.w.delivery50?.on,on=>{a.w.delivery50={...Delivery50.defaults(),...a.w.delivery50,on};update()},'foodToggle50');
@@ -292,7 +327,7 @@ function home(a,box,update){
  const x=check(row,symbol(k)+'  '+names[k],k==='timer'?a.timer:a.v.on.includes(k),v=>{
  if(k==='timer')a.timer=v;
  else set(a.v.on,k,v);
- if(k==='summary'){parts.hidden=!v;if(v&&!metrics.some(k=>a.u.on.includes(k))){a.u.on.push('pay');parts.querySelector('input').checked=true}}
+ if(k==='summary'){parts.hidden=!v;if(v&&!metrics.some(k=>a.u.on.includes(k)))a.u.on.push('pay')}
  if(k==='payday')day.hidden=!v;
  update()
  },'tile40_'+k);
@@ -300,7 +335,7 @@ function home(a,box,update){
  const parts=E('div','metrics40'),day=E('label','check40');
  if(k==='summary'){
  parts.hidden=!x.checked;row.append(parts);
- for(const j of metrics)check(parts,names[j],a.u.on.includes(j),v=>{set(a.u.on,j,v);if(advanced&&!metrics.some(m=>a.u.on.includes(m))){a.u.on.push(j);$('metric40_'+j).checked=true}x.checked=metrics.some(m=>a.u.on.includes(m));set(a.v.on,k,x.checked);update()},'metric40_'+j)
+ payEditor655(a,parts,update)
  }
  if(k==='payday'){
  const n=E('input');n.type='number';n.min=1;n.max=31;n.value=a.u.day;n.oninput=()=>a.u.day=+n.value;
@@ -439,14 +474,11 @@ function screen62(a){
  const matches=new Map(Array.from($('cards').children).filter(n=>n.dataset.tile40&&!n.hidden).map(n=>[n.dataset.tile40,n]));
  const last=[];
  for(const k of shown(a,true)){
- const current=matches.get(k);let copy;
+ const current=k==='summary'?$('hero'):matches.get(k);let copy;
  if(current){
  copy=current.cloneNode(true);
  if(k==='summary'){
- const met=copy.querySelector('#metrics');
- for(const [i,n] of Array.from(met.children).entries())n.hidden=!a.u.on.includes(metrics[i+1]);
- met.hidden=Array.from(met.children).every(n=>n.hidden);
- copy.querySelector('small').hidden=copy.querySelector('#total').hidden=!a.u.on.includes('pay')
+ W.payCard655(copy,a.u,a.w);copy.hidden=false
  }
  }else{
  copy=E('div','widget61');copy.dataset.widget=k;
@@ -461,9 +493,11 @@ function screen62(a){
  const btn=B(T('Wróć do edycji|Back to editing|До редагування'),()=>d.close());btn.className='primary';d.append(btn);d.showModal();d.scrollTop=0
 }
 
+const payLink655=a=>T(a.v.on.includes('summary')?'Wygląd karty wynagrodzenia|Pay card appearance|Вигляд картки зарплати':'Włącz i ustaw kartę wynagrodzenia|Enable and customize pay card|Увімкнути й налаштувати картку зарплати')+'  ›';
 function edit(tab='home',target){
  const a=start(structuredClone(ui3()));a.tab=tab;const update=()=>{
- summary(a,preview);previewBtn.textContent='▦  '+T('Podgląd ekranu|Screen preview|Перегляд екрана')+'  ·  '+shown(a,true).length+'   ›'
+ summary(a,preview);previewBtn.textContent='▦  '+T('Podgląd ekranu|Screen preview|Перегляд екрана')+'  ·  '+shown(a,true).length+'   ›';
+ const link=body.querySelector('#editPay655');if(link)link.textContent=payLink655(a)
  };
  const previewBtn=B('',()=>screen62(a),'previewBtn62');dialog.querySelector('#previewBtn62')?.remove();nav.after(previewBtn);
  function draw(){
@@ -480,7 +514,10 @@ function edit(tab='home',target){
  for(const [id,text] of [['home','Kafelki|Cards|Картки'],['settings','Opcje|Options|Опції'],['quick','Fajrant!|Fajrant!|Fajrant!'],['order','Układ|Layout|Макет'],['preset','Zestawy|Presets|Набори']]){
  const b=B(T(text),()=>{a.tab=id;draw()},'page40_'+id);b.setAttribute('aria-pressed',a.tab===id);nav.append(b)
  }
- if(a.tab==='home')gallery61(a,body,update);if(a.tab==='settings')home(a,body,update);
+ if(a.tab==='home'){
+ const b=B(payLink655(a),()=>{set(a.v.on,'summary',true);sync(a);a.tab='settings';draw();body.querySelector('#payEditor655')?.scrollIntoView({block:'start'})},'editPay655');b.className='payEditLink655';body.append(b);
+ gallery61(a,body,update)
+ }if(a.tab==='settings')home(a,body,update);
  if(a.tab==='quick')quick(a,body,update);
  if(a.tab==='order')reorder(a,body,update);
  if(a.tab==='preset'){layoutsUI612(a,body,draw);window.Hub60?.profileButton(body);
