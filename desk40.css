@@ -62,3 +62,22 @@
 #cards.grid40 .extra3[data-size40=S] .row b{font-size:1.16em}
 #wizard20 .preview40:before{padding-inline:6px}
 #desk40 .nav40 button,#wizard20 .nav40 button{font-size:clamp(11px,3.2vw,14px)}
+
+.payEditor655{display:grid;gap:10px;min-width:0;padding:8px 0}
+.payEditor655 h3,.payEditor655 p{margin:0}
+.payPreview655{background:var(--a);color:var(--on);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0;overflow:hidden}
+.payPreview655>small{display:block;font-size:.75rem;line-height:1.4;letter-spacing:.3px}
+.payPreview655>strong{font-variant-numeric:tabular-nums;font-size:clamp(23px,6vw,34px);margin:7px 0 12px}
+.payPreview655 .payMetricsPreview655{border-top:1px solid currentColor;padding-top:10px;font-size:.75rem}
+.payPreview655 .payMetric655 b{font-size:.9rem}
+.payStyles655,.payModes655,.payOptions655{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.payModes655,.payOptions655{grid-template-columns:repeat(2,minmax(0,1fr))}
+.payStyles655 button,.payModes655 button,.payOptions655 button{min-height:44px;min-width:0;font:inherit;font-size:.78rem;line-height:1.25;white-space:normal;overflow-wrap:anywhere;padding:8px 6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px}
+.payEditor655 button[aria-pressed=true]{border:2px solid var(--a);background:color-mix(in srgb,var(--a) 13%,var(--panel))}
+.payOptions655 button{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left}
+.payOptions655 button:disabled{opacity:.55}
+.payCustom655{display:grid;gap:8px}
+.payEditLink655{min-height:44px;width:100%;text-align:left;margin-bottom:8px}
+.payEditor655 button:focus-visible,.payEditLink655:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+
+.payPreview655[data-paystyle655=minimal]{padding:10px 12px}.payPreview655[data-paystyle655=minimal]>strong{margin:5px 0 9px}

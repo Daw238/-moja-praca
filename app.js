@@ -71,8 +71,6 @@ function render(){
  const summary69=Work30.summary(),mins=summary69.minutes,pay=summary69.net,tips=summary69.tips;
  days={};
  for(const p of summary69.pieces)(days[p.d]??=[]).push(p);
- $('total').textContent=money(pay);
- $('metrics').innerHTML=loc312("Czas pracy|Dni pracy|Napiwki","Hours|Days worked|Tips","Час|Робочі дні|Чайові").split('|').map((t,i)=>'<div>'+t+'<b>'+[duration(mins),Object.keys(days).length,money(tips)][i]+'</b></div>').join('');
  const g=$('grid'),signature69=JSON.stringify([selected,now,Object.keys(days)]);
  if(grid69!==signature69){grid69=signature69;g.innerHTML=loc312("Pn Wt Śr Cz Pt So Nd","Mo Tu We Th Fr Sa Su","Пн Вт Ср Чт Пт Сб Нд").split(' ').map(t=>'<span>'+t+'</span>').join('');
  for(let i=1;i<=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();i++){

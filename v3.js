@@ -180,10 +180,7 @@ function dashboard(mins,pay,tips){
  if(page3!=='calendar'&&!active3(page3)&&!window.Hub60?.navHas(page3))switch3('calendar');
  if(page3==='goals')drawGoals();
  if(page3==='math'){if(masked)$('math3').querySelector('input').value=35;recalc3()}
- const hero=$('hero');hero.querySelector('small').hidden=$('total').hidden=!active3('pay');
- [...$('metrics').children].forEach((el,i)=>el.hidden=!active3(['minutes','count','tips'][i]));
- $('metrics').hidden=![...$('metrics').children].some(el=>!el.hidden);
- hero.hidden=$('metrics').hidden&&$('total').hidden;
+ const hero=$('hero');
  const cards=$('cards'),cal=$('calendarCard');
  cards.querySelectorAll('.extra3').forEach(el=>el.remove());
  const now=new Date(),today=iso(now),cur=today.slice(0,7);
