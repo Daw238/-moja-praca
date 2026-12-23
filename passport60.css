@@ -710,3 +710,21 @@ dialog#levelUp635.sheet60{width:min(95vw,620px);max-height:94dvh;padding-bottom:
  .levelHero635[data-animate635=true]:is([data-tier635="2"],[data-tier635="3"],[data-tier635="4"],[data-tier635="5"])::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(115deg,transparent 34%,var(--level-accent635) 49%,transparent 65%);animation:levelFlash635 1.3s ease-out both}
 }
 body[data-power41="0"] .levelHero635 *,body[data-motion="0"] .levelHero635 *,html[data-safe60] .levelHero635 *{animation:none!important}
+
+/* 0.6.36 — Arcade cover: shared, static artwork, no running game or animation. */
+.arcadeFeature636,body>main .tabs26 .menu60 #drawerArcade636{
+ position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;
+ width:100%;min-height:clamp(150px,23dvh,190px);padding:16px;box-sizing:border-box;overflow:hidden;
+ border:1px solid #477fa6;border-radius:22px;background:#0b192c;color:#f5fbff;text-align:start;
+ font:inherit;line-height:1.2;isolation:isolate
+}
+body>main .tabs26 .menu60 #drawerArcade636{margin:0 0 12px}
+body>main .tabs26 .tray60:is(.open60,.drag626) #drawerArcade636,#arcade60 .arcadeFeature636{
+ background:linear-gradient(90deg,#081526ef 0%,#081526dc 31%,#08152680 60%,#08152619 100%),url('g92.webp') 75% 59%/cover no-repeat,#0b192c
+}
+.arcadeFeature636 .arcadeBrand636{font-size:10px;font-weight:800;letter-spacing:.13em;color:#9be7ff}
+.arcadeFeature636 .arcadeGame636{font-size:clamp(24px,6.1vw,36px);font-weight:850;letter-spacing:-.04em;text-shadow:0 2px 6px #000b}
+.arcadeFeature636 .arcadeSub636{font-size:12px;font-weight:600;color:#e3f2ff}
+.arcadeFeature636 .arcadeState636{margin-top:7px;padding:6px 9px;border-radius:8px;background:#0a1a2de6;border:1px solid #6ab6db80;color:#b9eaff;font-size:11px;font-weight:700}
+#drawerArcade636:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.drawerShortcuts636{margin:10px 0 7px;font-size:13px;color:var(--ink)}

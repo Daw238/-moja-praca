@@ -1,5 +1,9 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.6.36 Beta',added:[
+loc312('Fajranto Arcade: duża karta zapowiadająca Fajranto Street Rush w menu Fajrant! oraz odświeżony ekran Arcade. Gra jest jeszcze w przygotowaniu.','Fajranto Arcade: a large Fajranto Street Rush preview card in the Fajrant! drawer and refreshed Arcade screen. The game is still in development.','Fajranto Arcade: велика картка анонсу Fajranto Street Rush у меню Fajrant! та оновлений екран Arcade. Гра ще в розробці.')],changed:[
+loc312('Domyślne wysuwane menu zawiera Passport i Arcade. Dodatkowe skróty można nadal dowolnie konfigurować; zapisane układy pozostają bez zmian.','The default drawer contains Passport and Arcade. Extra shortcuts remain customizable; saved layouts are unchanged.','У меню за замовчуванням є Passport та Arcade. Додаткові ярлики можна налаштовувати; збережені макети не змінено.')],removed:[]},
+
 {version:'0.6.35 Beta',added:[
 loc312('Level Up Experience: animowany awans od poprzedniego do nowego poziomu, specjalne celebracje progów 10, 25, 50, 75 i 100, a także oryginalna fanfara odtwarzana na żądanie.','Level Up Experience: animated promotion from previous to new level, special celebrations at levels 10, 25, 50, 75 and 100, plus an original on-demand fanfare.','Level Up Experience: анімоване підвищення від попереднього до нового рівня, особливі святкування рівнів 10, 25, 50, 75 і 100 та оригінальні фанфари за запитом.'),
 loc312('Wszystkie nowo odblokowane kosmetyki z przekroczonych poziomów w jednym oknie. Podgląd nagrody i opcja Wypróbuj w kolekcji bez automatycznego zapisywania wyglądu.','All newly unlocked cosmetics from crossed levels in one window. Reward preview and Try in collection without automatically saving the look.','Усі нові косметичні нагороди з пройдених рівнів в одному вікні. Перегляд нагороди та Спробуй у колекції без автоматичного збереження вигляду.')],changed:[
