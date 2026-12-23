@@ -105,15 +105,33 @@ function book(w,rows,driver){
  }
  return {get,partsByMonth}
 }
-function forecast(w,rows,driver,k){
- const ranges=rows.filter(r=>!r.only50).map(range),untimed=new Set(rows.filter(r=>r.only50).map(r=>r.day));
- const future=[];
- for(const p of w.plans){
- const [a,b]=range(p);
- if(untimed.has(p.day)||ranges.some(([c,d])=>a<d&&b>c))continue;
- future.push({...p,rate:term(w,p.day)?.rate??state.rate,tip:0})
+// Keep legacy plans intact. Count each planned minute once, even across midnight.
+function planProjection(plans,rows=[]){
+ const ranges=rows.filter(r=>!r.only50).map(range).sort((a,b)=>a[0]-b[0]);
+ const untimed=new Set(rows.filter(r=>r.only50).map(r=>r.day));
+ const ordered=plans.map(p=>({p,span:range(p)})).sort((a,b)=>a.span[0]-b.span[0]||a.span[1]-b.span[1]);
+ const future=[],blocked=new Set();let cursor=0,end=-Infinity;
+ for(const {p,span:[a,b]} of ordered){
+ while(cursor<ranges.length&&ranges[cursor][1]<=a)cursor++;
+ if(untimed.has(p.day)||p.b<p.a&&p.b>0&&untimed.has(move(p.day,1))||cursor<ranges.length&&ranges[cursor][0]<b){blocked.add(p);continue}
+ const start=Math.max(a,end);if(start>=b)continue;
+ end=b;
+ // A clipped plan retains its original start-date rate, just like an overnight shift.
+ const day=new Date(start*60000).toISOString().slice(0,10);
+ const minute=n=>((n%1440)+1440)%1440;
+ future.push({...p,day,a:minute(start),b:minute(b),rate:p.rate??0,tip:0})
  }
+ return {rows:future,blocked};
+}
+function planMonth(w,k){
+ const plans=w.plans.filter(p=>p.day.startsWith(k)||p.b<p.a&&p.b>0&&move(p.day,1).startsWith(k));
+ const pieces=planProjection(plans).rows.flatMap(parts).filter(p=>p.d.startsWith(k));
+ return {plans,minutes:pieces.reduce((n,p)=>n+p.n,0),days:new Set(pieces.map(p=>p.d))}
+}
+function forecast(w,rows,driver,k){
+ const plans=w.plans.map(p=>({...p,rate:term(w,p.day)?.rate??state.rate}));
+ const future=planProjection(plans,rows).rows;
  return book(w,rows.concat(future),driver).get(k)
 }
-return {capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+return {planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
 })();
