@@ -96,7 +96,7 @@ function values(){
  put('ot',duration(z.ot),amt(z.overtimePay),monthLabel(m),!z.ot);put('night',duration(z.night),amt(z.nightPay),monthLabel(m),!z.night);
  const t=Payroll.term(w,m+'-31')||Payroll.defaults;
  const taxable=z.base+z.premium+z.commission+z.extra;
- const gross=z.gross40??(taxable>0?Payroll.inverse(taxable,t).gross:0);
+ const gross=z.gross40??(taxable>0?Payroll.inverse(taxable,t,z.prior).gross:0);
  put('gross','≈ '+amt(gross),T('Przed korektami i potrąceniami|Before adjustments and deductions|До коригувань і відрахувань'),monthLabel(m),!gross);
  put('balance',amt(z.balance),names.paid+' · '+amt(z.paid),names.advance+' · '+amt(z.advance),!z.balance);
  for(const k of ['report','history','tax','pdf'])put(k,k==='tax'?'⇄':k==='pdf'?'PDF':amt(z.net),monthLabel(m),w.name);

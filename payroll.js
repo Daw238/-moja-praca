@@ -12,10 +12,12 @@ function valid(w,child=false){
  &&w.plans.every(x=>validDate(x.day)&&integer(x.a,1439)&&integer(x.b,1439)&&x.a!==x.b&&str(x.note))
  &&(!child||!w.others.length)&&w.others.every(o=>valid(o.w,true)&&num(o.rate)&&Array.isArray(o.rows)&&o.rows.every(r=>validDate(r.day)&&integer(r.a,1439)&&integer(r.b,1439)&&r.a!==r.b&&num(r.rate)&&num(r.tip)&&integer(r.id,Number.MAX_SAFE_INTEGER)))
 }
-// Amounts in grosze. Polish monthly estimate using 2026 parameters.
+// Grosze. M.P. 2026 poz. 1098. Other assumptions follow the 2026 estimator.
+const capYear=year=>Number(year)>=2027?2027:2026;
+const pensionCap=year=>capYear(year)===2027?30099000:28260000;
 function tax(g,t,prior={}){
  const civil=t.contract==='civil',task=t.contract==='task',insured=!(task||civil&&t.student);
- const cap=Math.min(g,Math.max(0,28260000-(prior.z||0)));
+ const cap=Math.min(g,Math.max(0,pensionCap(prior.year)-(prior.z||0)));
  const zus=insured?round(cap*.0976)+round(cap*.015)+(civil&&!t.sick?0:round(g*.0245)):0;
  const health=insured?round((g-zus)*.09):0,ppk=insured&&t.ppk?round(g*.02):0,employer=insured&&t.ppk?round(g*.015):0;
  const exempt=!task&&t.young?Math.min(g+employer,Math.max(0,8552800-(prior.free||0))):0;
@@ -45,7 +47,7 @@ function prep(rows,w){
 }
 function calc(k,w,list,driver,prior={}){
  const fixed=driver?.on?Driver15.salary(driver,k):0;
- const z={k,minutes:0,tips:0,ot:0,night:0,days:new Set(),base:0,overtimePay:0,nightPay:0,extra:0,premium:0,commission:0,minus:0,advance:0,paid:0,correct:0,separate:0,items:entries(w,k),pieces:[],fixed,byDay:{}};
+ const z={k,prior:{...prior},minutes:0,tips:0,ot:0,night:0,days:new Set(),base:0,overtimePay:0,nightPay:0,extra:0,premium:0,commission:0,minus:0,advance:0,paid:0,correct:0,separate:0,items:entries(w,k),pieces:[],fixed,byDay:{}};
  const t=term(w,k+'-31')||defaults,first=term(w,k+'-01')||defaults;
  const sums={base:[0,0],overtimePay:[0,0],nightPay:[0,0],premium:[0,0],commission:[0,0]};
  const add=(key,value,gross=false)=>{sums[key][gross?1:0]+=value};
@@ -92,7 +94,7 @@ function book(w,rows,driver){
  const partsByMonth=prep(rows,w),cache=new Map();
  function get(k){
  if(!cache.has(k)){
- const prior={base:0,z:0,free:0};
+ const prior={year:+k.slice(0,4),base:0,z:0,free:0};
  for(let i=1;i<=Number(k.slice(5));i++){
  const m=k.slice(0,5)+pad(i);
  if(!cache.has(m))cache.set(m,calc(m,w,partsByMonth.get(m)||[],driver,prior));
@@ -113,5 +115,5 @@ function forecast(w,rows,driver,k){
  }
  return book(w,rows.concat(future),driver).get(k)
 }
-return {book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+return {capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
 })();
