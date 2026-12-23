@@ -485,6 +485,7 @@ menu.id='menu626';addLogo626.setAttribute('aria-controls','menu626');addLogo626.
 const drawerHelp628=T('Kliknij logo, aby dodać wpis, lub napis Menu, aby otworzyć menu. Przeciągnij całe logo w górę lub w dół, aby sterować menu. Klawiatura: strzałki góra i dół.|Click the logo to add an entry, or Menu to open the drawer. Drag the entire logo up or down to control the menu. Keyboard: up and down arrows.|Натисніть логотип, щоб додати запис, або Меню, щоб відкрити панель. Потягніть увесь логотип угору або вниз для керування меню. Клавіатура: стрілки вгору й униз.');
 addLogo626.title=drawerHelp628;addLogo626.setAttribute('aria-description',drawerHelp628);
 const menuHint629=E('span','drawerHint629');menuHint629.setAttribute('aria-hidden','true');addLogo626.append(menuHint629);
+const swipeHint630=E('span','drawerSwipe630',T('Przesuń ↑|Swipe ↑|Потягни ↑'));swipeHint630.setAttribute('aria-hidden','true');addLogo626.append(swipeHint630);
 const header621=document.querySelector('main>header'),headerLogo621=header621.querySelector('img'),headerName621=header621.querySelector(':scope > b'),profileButton621=B('',()=>{expand(false);passport()},'profileButton621');
 profileButton621.setAttribute('aria-label',T('Fajranto – otwórz profil|Fajranto – open profile|Fajranto – відкрити профіль'));
 header621.insertBefore(profileButton621,headerLogo621);const headerText621=E('span','passportHeaderText621');headerText621.append(headerName621,E('small','',T('Mój profil ›|My profile ›|Мій профіль ›')));profileButton621.append(headerLogo621,headerText621);
