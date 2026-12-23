@@ -246,8 +246,11 @@ function studioSelection627(draft,category){
  if(category==='sets')return [...sets624,...seasonSets625].find(set=>Object.entries(setItems624(set)).every(([k,id])=>draft[k]===id));
  return null
 }
-function collectionPassport621(){
+function collectionPassport621(initialCategory='frame',initialChoice=null){
  const {p,d,v}=currentPassport621(),draft={...v,stats:[...v.stats],pins:[...v.pins]},values=statValues627(p,d);
+ if(!studioFields627.some(([k])=>k===initialCategory))initialCategory='frame';
+ const initial=cosmeticsFor621(initialCategory)?.find(x=>x[0]===initialChoice);
+ if(initial&&unlocked621(initial,p,d))draft[initialCategory]=initialChoice;
  const dlg=sheet(T('Kolekcja i wygląd Passport|Passport collection & appearance|Колекція й вигляд Passport'),'collection621'),layout=E('div','studioLayout627'),previewPane=E('section','studioPreviewPane627'),preview=E('div','passportPreview621'),editor=E('section','studioEditor627'),categories=E('div','studioCategories627'),gallery=E('section','studioGallery627'),galleryTitle=E('h3'),filterBar=E('div','studioFilters627'),galleryBody=E('div','studioGalleryBody627');
  categories.id='studioCats627';gallery.id='studioGallery627';gallery.setAttribute('aria-labelledby','studioGalleryTitle627');galleryTitle.id='studioGalleryTitle627';
  const total=collectionTotal623(),previewHead=E('div','studioPreviewHead627');previewHead.append(E('b','',T('Podgląd na żywo|Live preview|Живий перегляд')),E('small','',collectionCount621(p,d)+' / '+total+' '+T('wariantów|variants|варіантів')));
@@ -271,7 +274,7 @@ function collectionPassport621(){
  gallery.append(header,filterBar,galleryBody);
  editor.append(nameLabel,E('h3','',T('Personalizacja|Customization|Персоналізація')),categories,gallery);
  layout.append(previewPane,editor);dlg.append(layout,footer);
- let category='frame',filter='all',syncGallery=()=>{},categoryTiles=new Map(),previewSignature='';
+ let category=initialCategory,filter='all',syncGallery=()=>{},categoryTiles=new Map(),previewSignature='';
  function update(){
   const sig=JSON.stringify(draft);if(sig!==previewSignature){previewSignature=sig;preview.replaceChildren(card621(draft,p,d,{animate:true,preview:true,values}));window.Energy41?.queue()}
   saveBtn.disabled=draft.stats.length!==3;footer.dataset.valid633=String(!saveBtn.disabled);
@@ -368,7 +371,41 @@ function rewardPreview634(row,p,d,v){
  const dlg=sheet(cosmeticName621(row.item[1]),'rewardPreview634');
  dlg.append(E('p','rewardPreviewNote634',rewardKind634(row.kind)+' · '+requirement621(row.item)),card621({...v,[row.kind]:row.item[0]},p,d,{animate:true,preview:true}));
  dlg.append(E('p','',row.unlocked?T('Odblokowano. Możesz wybrać ten wygląd w kolekcji.|Unlocked. Choose this look in the collection.|Відкрито. Обери цей вигляд у колекції.'):T('Tylko podgląd. Nagroda stanie się dostępna po spełnieniu warunku.|Preview only. Earn the reward to use it.|Лише перегляд. Нагорода доступна після виконання умови.')));
+ if(row.unlocked)dlg.append(B(T('Wypróbuj w kolekcji|Try in collection|Спробуй у колекції'),()=>{if(!document.getElementById('collection621')?.open)collectionPassport621(row.kind,row.item[0])}));
  dlg.append(B(T('Wróć do nagród|Back to rewards|Назад до нагород'),()=>dlg.close()));window.Energy41?.queue()
+}
+// The presentation tier follows crossed milestones, including skipped levels in a single save.
+function levelExperience635(from,to,p,d){
+ const milestone=[10,25,50,75,100].filter(n=>n>from&&n<=to).at(-1)||0;
+ const tier=milestone===100?5:milestone===75?4:milestone===50?3:milestone===25?2:milestone===10?1:0;
+ const rewards=rewardCatalog634(p,d).milestones.filter(m=>m.level>from&&m.level<=to).flatMap(m=>m.items.filter(x=>x.unlocked).map(row=>({...row,level:m.level})));
+ return {from,to,milestone,tier,rewards}
+}
+function showLevel635(from,to){
+ if(busy||exiting||document.hidden||document.body.classList.contains('guarded')||document.querySelector('dialog[open]'))return false;
+ const {p,d,v}=currentPassport621();if(to>p.level||from>=to)return false;
+ const event=levelExperience635(from,to,p,d),dlg=sheet(T('Nowy poziom!|Level up!|Новий рівень!'),'levelUp635');
+ const hero=E('section','levelHero635');hero.dataset.tier635=String(event.tier);
+ const animated=!!B01.levelMotion635()&&!safe&&!reduced.matches&&document.body.dataset.motion!=='0'&&document.body.dataset.power41!=='0';
+ hero.dataset.animate635=String(animated);
+ const art=E('div','levelEmblem635'),jewel=jewelImage624(['gold','sapphire','amethyst','crown','opal','diamond'][event.tier],'levelGem635'),ring=E('span','levelRing635');ring.setAttribute('aria-hidden','true');
+ art.append(ring,jewel,E('b','levelNumber635',String(to)));hero.append(art,E('h2','',event.milestone?T('Kamień milowy|Milestone reached|Важливий рубіж')+' · '+event.milestone:T('Awans!|Level up!|Підвищення!')));
+ hero.append(E('strong','levelDelta635','LVL '+from+' → '+to),E('p','',p.xp.toLocaleString(appLang312)+' XP · '+T('Łącznie|Total|Усього')));
+ if(animated&&document.body.dataset.power41!=='eco'){
+  const sparks=[4,8,12,16,20,24][event.tier];for(let i=0;i<sparks;i++){const spark=E('i','levelSpark635');spark.setAttribute('aria-hidden','true');spark.style.cssText='--x635:'+((i*37)%95+2)+'%;--delay635:'+(i%6*.08)+'s;--drift635:'+((i%3-1)*32)+'px';hero.append(spark)}
+ }
+ dlg.append(hero);
+ if(event.rewards.length){
+  dlg.append(E('h3','',T('Nowe nagrody|New rewards|Нові нагороди')+' · '+event.rewards.length));
+  const grid=E('div','rewardGrid634 levelRewardGrid635');
+  for(const row of event.rewards){const tile=B('',()=>rewardPreview634(row,p,d,v));tile.classList.add('rewardCos634');tile.dataset.unlocked='true';tile.append(studioSample627(row.kind,row.item[0],v),E('b','',cosmeticName621(row.item[1])),E('small','',rewardKind634(row.kind)),E('small','rewardLock634','LVL '+row.level+' · '+T('✓ Zdobyto|✓ Earned|✓ Здобуто')));grid.append(tile)}
+  dlg.append(grid,E('p','',T('Nagrody są już odblokowane. Dotknij wybranej, aby ją obejrzeć lub wypróbować w kolekcji.|Rewards are already unlocked. Tap one to preview or try it in the collection.|Нагороди вже відкриті. Натисни, щоб переглянути або спробувати в колекції.')))
+ }else{
+  const next=rewardCatalog634(p,d).next;
+  if(next)dlg.append(E('p','',T('Następna nagroda · LVL |Next reward · LVL |Наступна нагорода · LVL ')+next.level+' · '+Math.max(0,B01.levelThreshold618(next.level)-p.xp).toLocaleString(appLang312)+' XP'))
+ }
+ if(window.AudioContext||window.webkitAudioContext)dlg.append(B(T('Odtwórz fanfarę|Play fanfare|Відтворити фанфари'),()=>B01.playFanfare635(event.tier,dlg)));
+ const close=B(T('Super!|Great!|Чудово!'),()=>dlg.close());close.classList.add('primary');dlg.append(close);window.Energy41?.queue();return true
 }
 function rewardsPassport634(){
  const {p,d,v}=currentPassport621(),catalog=rewardCatalog634(p,d),next=catalog.next,dlg=sheet(T('Fajranto Reward Center|Fajranto Reward Center|Fajranto Reward Center'),'rewardCenter634');
@@ -1052,7 +1089,7 @@ async function diagnose(){
  }
  out.append(E('p','',T('Uruchom kontrolę, aby sprawdzić dane i połączenie. Raport nie zawiera wpisów ani tokenów.|Run checks to inspect data and connection. The report excludes entries and tokens.|Запустіть перевірку даних і підключення. Звіт не містить записів чи токенів.')));
 }
-return {validPassport621,editNav:customNav,commitNav(a){if(a.nav613===undefined)return;if(!put('nav',a.nav613))return alert(bad);drawNav();if(page3!=='calendar'&&!this.navHas(page3))switch3('calendar')},place62,diagnose,dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
+return {validPassport621,showLevel635,editNav:customNav,commitNav(a){if(a.nav613===undefined)return;if(!put('nav',a.nav613))return alert(bad);drawNav();if(page3!=='calendar'&&!this.navHas(page3))switch3('calendar')},place62,diagnose,dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
 })();
 
 // Size each row span from the actual card height. Keep the saved DOM order.

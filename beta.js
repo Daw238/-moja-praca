@@ -378,17 +378,52 @@ function showChallenges623(){
  const active=season625(read()).active;seenMemory623=new Set([...seen].filter(k=>k.startsWith(s.week+':')||k.startsWith(s.month+':')||active&&k.startsWith(active.start+':season-')));put('challengeSeen623',[...seenMemory623].join(','));
  return true
 }
-function notify(ids,mode){
+// Per-account, per-device notice high-water mark. XP remains derived and is never modified.
+function validLevelNotice635(x){
+ return !!(x&&Number.isInteger(x.seen)&&x.seen>=1&&x.seen<=100&&(x.pending===null||x.pending&&Number.isInteger(x.pending.from)&&Number.isInteger(x.pending.to)&&x.pending.from>=1&&x.pending.from<x.pending.to&&x.pending.to<=x.seen))
+}
+function advanceLevelNotice635(saved,before,after,{silent=false,enabled=true}={}){
+ const old=validLevelNotice635(saved)?saved:{seen:before,pending:null};
+ const seen=Math.max(old.seen,before,after);let pending=old.pending;
+ if(!enabled||pending&&pending.to>after)pending=null;
+ if(enabled&&!silent&&after>Math.max(old.seen,before))pending={from:pending?.from??Math.max(old.seen,before),to:after};
+ return {seen,pending}
+}
+const levelFallback635=new Map();
+function readLevelNotice635(){
+ const account=accountSuffix();if(levelFallback635.has(account))return levelFallback635.get(account);
+ try{const x=JSON.parse(get('levelNotice635'));return validLevelNotice635(x)?x:null}catch{return null}
+}
+function writeLevelNotice635(x){
+ const account=accountSuffix(),str=JSON.stringify(x);put('levelNotice635',str);
+ if(get('levelNotice635')===str)levelFallback635.delete(account);else levelFallback635.set(account,x)
+}
+function recordLevel635(previous,mode){
+ const saved=readLevelNotice635(),before=progress618(previous||{}).level,after=progress618(read()).level;
+ const next=advanceLevelNotice635(saved,before,after,{silent:mode==='remote'||mode==='restore',enabled:get('levelAlerts635')!=='no'&&!window.Setup20?.starting});
+ if(JSON.stringify(saved)!==JSON.stringify(next))writeLevelNotice635(next)
+}
+function showLevel635(){
+ const n=readLevelNotice635();if(!n?.pending)return false;
+ if(get('levelAlerts635')==='no'||n.pending.to>progress618(read()).level){writeLevelNotice635({...n,pending:null});return false}
+ if(!window.Hub60?.showLevel635)return false;
+ try{if(window.Hub60.showLevel635(n.pending.from,n.pending.to)){writeLevelNotice635({...n,pending:null});return true}}
+ catch{const dlg=document.getElementById('levelUp635');if(dlg?.open)dlg.close();window.Hub60?.log('FJR-101')}
+ return false
+}
+function notify(ids,mode,previous){
+ recordLevel635(previous,mode);
  if(window.Setup20?.starting)ids=ids.filter(i=>i!==22);
- if(mode==='remote'){synced=false;if(unseenChallenges623().length||dailyEnabled619()&&get('dailySeen619')!==today()){clearTimeout(timer);timer=setTimeout(announce,550)}return;}
+ if(mode==='remote'){synced=false;if(readLevelNotice635()?.pending||unseenChallenges623().length||dailyEnabled619()&&get('dailySeen619')!==today()){clearTimeout(timer);timer=setTimeout(announce,550)}return;}
  if(album.open)draw();
  if(ids.length&&get('alerts')!=='no'){queue.push(...ids);put('unread','1');badge();systemAlert(ids)}
- if(queue.length||unseenChallenges623().length||dailyEnabled619()&&get('dailySeen619')!==today()){clearTimeout(timer);timer=setTimeout(announce,550)}
+ if(readLevelNotice635()?.pending||queue.length||unseenChallenges623().length||dailyEnabled619()&&get('dailySeen619')!==today()){clearTimeout(timer);timer=setTimeout(announce,550)}
 }
 function announce(){
  if(blocked619())return;
  if(showDaily619())return;
  if(showChallenges623())return;
+ if(showLevel635())return;
  if(!queue.length||get('alerts')==='no')return;
  const ids=[...new Set(queue.splice(0))];toast.replaceChildren(toast.firstChild);
  const tier=Math.max(...ids.map(rarity620)),total=ids.reduce((sum,i)=>sum+badgeXP620(i),0);
@@ -416,17 +451,18 @@ function announce(){
 // Explicit user tap avoids autoplay restrictions; a short original chime, no music file or looping audio.
 let audio620=false,activeAudio620=null;
 toast.addEventListener('close',()=>{if(activeAudio620){activeAudio620.close().catch(()=>{});activeAudio620=null;audio620=false}});
-async function fanfare620(tier){
- if(audio620||document.hidden||!toast.open)return;
+async function fanfare620(tier,source=toast){
+ if(audio620||document.hidden||!source.open)return;
  audio620=true;let ctx;
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;ctx=new Audio();activeAudio620=ctx;
+  if(source!==toast)source.addEventListener('close',()=>{if(activeAudio620===ctx){ctx.close().catch(()=>{});activeAudio620=null;audio620=false}},{once:true});
   if(ctx.state==='suspended')await ctx.resume();
-  if(!toast.open||document.hidden){await ctx.close();if(activeAudio620===ctx){activeAudio620=null;audio620=false}return}
+  if(!source.open||document.hidden){await ctx.close();if(activeAudio620===ctx){activeAudio620=null;audio620=false}return}
   const out=ctx.createGain();out.gain.value=.08;out.connect(ctx.destination);
-  const notes=[523.25,659.25,783.99,1046.5].slice(0,tier>=2?4:3),at=ctx.currentTime;
+  const notes=[523.25,659.25,783.99,1046.5,1318.51,1567.98].slice(0,source===toast?(tier>=2?4:3):tier>=4?6:tier>=2?4:3),at=ctx.currentTime;
   for(let i=0;i<notes.length;i++){const o=ctx.createOscillator(),g=ctx.createGain(),start=at+i*.11;o.type='sine';o.frequency.value=notes[i];o.connect(g);g.connect(out);g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(.7,start+.025);g.gain.exponentialRampToValueAtTime(.001,start+.28);o.start(start);o.stop(start+.3)}
-  setTimeout(()=>{if(activeAudio620===ctx){ctx.close().catch(()=>{});activeAudio620=null;audio620=false}},800)
+  setTimeout(()=>{if(activeAudio620===ctx){ctx.close().catch(()=>{});activeAudio620=null;audio620=false}},1000)
  }catch{if(ctx)ctx.close().catch(()=>{});if(!ctx||activeAudio620===ctx){activeAudio620=null;audio620=false}}
 }
 const trophy=btn('',openAlbum,'trophy01');
@@ -475,6 +511,7 @@ function controls(){
  const lab=node('label','check01'),box=node('input');box.type='checkbox';box.checked=on;box.id='opt01'+k;box.onchange=()=>{change(box.checked);badge()};lab.append(box,node('span','',title));container.append(lab)
  }
  toggle(flags,'alerts',T('Powiadomienia o osiągnięciach','Achievement alerts','Сповіщення про досягнення'),get('alerts')!=='no',v=>{if(v)requestAlerts();else{queue=[];put('alerts','no')}});
+ toggle(flags,'levelAlerts635',T('Okno awansu na poziom','Level-up window','Вікно підвищення рівня'),get('levelAlerts635')!=='no',v=>{put('levelAlerts635',v?'yes':'no');if(!v){const n=readLevelNotice635();if(n)writeLevelNotice635({...n,pending:null})}});
  toggle(flags,'celebration620',T('Animowane fanfary osiągnięć','Animated achievement celebrations','Анімовані святкування досягнень'),get('celebration620')!=='no',v=>put('celebration620',v?'yes':'no'));
  toggle(flags,'challengeAlerts623',T('Okno ukończonego wyzwania lub sezonu','Challenge or season completion window','Вікно завершеного виклику або сезону'),get('challengeAlerts623')!=='no',v=>put('challengeAlerts623',v?'yes':'no'));
  toggle(flags,'daily619',T('Okno codziennej nagrody','Daily reward window','Вікно щоденної нагороди'),dailyEnabled619(),v=>{put('daily619',v?'yes':'no')});
@@ -609,5 +646,5 @@ function history618(){
  for(const c of season625(z).done)add(c.day,T('Sezon: ','Season: ','Сезон: ')+c.name,c.xp);
  return [...days.keys()].sort().reverse().slice(0,30).map(day=>({day,items:days.get(day)}))
 }
-return {logoTap621,levelThreshold618,rewardPath634,badgeArt632,badgeInfo621:i=>({name:badgeName620(i),rarity:rarity620(i),xp:badgeXP620(i),earned:!!read().won?.[i]}),rewards621:()=>bonus.map((_,j)=>({name:rewardName619(j),id:rewardIds620[j],unlocked:condition(j)})),passport:()=>({count:count(),won:read().won||{},total:badgeTotal620,all:bonus.length,...progress618(read())}),history618,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
+return {logoTap621,playFanfare635:fanfare620,levelMotion635:()=>get('celebration620')!=='no',levelThreshold618,rewardPath634,badgeArt632,badgeInfo621:i=>({name:badgeName620(i),rarity:rarity620(i),xp:badgeXP620(i),earned:!!read().won?.[i]}),rewards621:()=>bonus.map((_,j)=>({name:rewardName619(j),id:rewardIds620[j],unlocked:condition(j)})),passport:()=>({count:count(),won:read().won||{},total:badgeTotal620,all:bonus.length,...progress618(read())}),history618,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
 })();
