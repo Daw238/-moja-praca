@@ -482,8 +482,9 @@ const veil=E('div','veil60'),tray=E('div','tray60'),menu=E('div','menu60'),addLo
 tray.append(menu);bar.before(veil);bar.append(tray);
 let opened=false,drawerStage626=0;
 menu.id='menu626';addLogo626.setAttribute('aria-controls','menu626');addLogo626.setAttribute('aria-keyshortcuts','ArrowUp ArrowDown');
-const drawerHelp628=T('Kliknij, aby dodać wpis. Przeciągnij całe logo w górę lub w dół, aby sterować menu. Klawiatura: strzałki góra i dół.|Click to add an entry. Drag the entire logo up or down to control the menu. Keyboard: up and down arrows.|Натисніть, щоб додати запис. Потягніть увесь логотип угору або вниз для керування меню. Клавіатура: стрілки вгору й униз.');
+const drawerHelp628=T('Kliknij logo, aby dodać wpis, lub napis Menu, aby otworzyć menu. Przeciągnij całe logo w górę lub w dół, aby sterować menu. Klawiatura: strzałki góra i dół.|Click the logo to add an entry, or Menu to open the drawer. Drag the entire logo up or down to control the menu. Keyboard: up and down arrows.|Натисніть логотип, щоб додати запис, або Меню, щоб відкрити панель. Потягніть увесь логотип угору або вниз для керування меню. Клавіатура: стрілки вгору й униз.');
 addLogo626.title=drawerHelp628;addLogo626.setAttribute('aria-description',drawerHelp628);
+const menuHint629=E('span','drawerHint629');menuHint629.setAttribute('aria-hidden','true');addLogo626.append(menuHint629);
 const header621=document.querySelector('main>header'),headerLogo621=header621.querySelector('img'),headerName621=header621.querySelector(':scope > b'),profileButton621=B('',()=>{expand(false);passport()},'profileButton621');
 profileButton621.setAttribute('aria-label',T('Fajranto – otwórz profil|Fajranto – open profile|Fajranto – відкрити профіль'));
 header621.insertBefore(profileButton621,headerLogo621);const headerText621=E('span','passportHeaderText621');headerText621.append(headerName621,E('small','',T('Mój profil ›|My profile ›|Мій профіль ›')));profileButton621.append(headerLogo621,headerText621);
@@ -522,6 +523,7 @@ function renderDrawer626(height){
 function expand(v){
  if(v)hideHint33();
  opened=!!v;drawerStage626=v===2?2:v?1:0;
+ menuHint629.textContent=opened?T('Zwiń ↓|Close ↓|Згорнути ↓'):T('Menu ↑|Menu ↑|Меню ↑');
  if(opened)refreshDrawer621(true);
  const stops=getDrawerStops626();if(opened&&stops[1]===stops[2])drawerStage626=2;
  veil.hidden=!v;menu.inert=!v;menu.setAttribute('aria-hidden',String(!v));addLogo626.setAttribute('aria-expanded',String(!!v));tray.classList.toggle('open60',!!v);tray.dataset.stage626=String(drawerStage626);
@@ -598,6 +600,7 @@ function finishDrawer626(e,cancelled=false){
 }
 bar.addEventListener('click',e=>{
  if(Date.now()<swallow){e.stopImmediatePropagation();e.preventDefault();return}
+ if(menuHint629.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();expand(opened?0:1);return}
  if(!tray.contains(e.target))expand(false)
 },true);
 bar.addEventListener('pointerdown',startDrawer626);
