@@ -246,22 +246,27 @@ function collectionPassport621(){
  previewPane.append(previewHead,preview);
  const name=E('input');name.type='text';name.maxLength=32;name.value=draft.nickname;name.placeholder=T('Twój pseudonim (opcjonalnie)|Your nickname (optional)|Твій псевдонім (необов’язково)');name.autocomplete='off';
  const nameLabel=E('label','passportField621');nameLabel.append(E('span','',T('Pseudonim|Nickname|Псевдонім')),name);
- const header=E('div','studioGalleryHead627'),back=B(T('Kategorie ↑|Categories ↑|Категорії ↑'),()=>categories.scrollIntoView?.({block:'start'}));header.append(galleryTitle,back);
+ let previewReturn633=null;
+ function resetPreviewJump633(){previewReturn633=null;jump.textContent=T('Podgląd ↑|Preview ↑|Перегляд ↑');jump.setAttribute('aria-pressed','false')}
+ const header=E('div','studioGalleryHead627'),back=B(T('Kategorie ↑|Categories ↑|Категорії ↑'),()=>{resetPreviewJump633();categories.scrollIntoView?.({block:'start'})});header.append(galleryTitle,back);
  const footer=E('div','studioFooter627'),footerHead=E('div','studioFooterHead627'),status=E('small','studioStatus627');status.setAttribute('role','status');
- const jump=B(T('Podgląd ↑|Preview ↑|Перегляд ↑'),()=>previewPane.scrollIntoView?.({block:'start'}));jump.classList.add('studioJump627');footerHead.append(status,jump);
+ const jump=B(T('Podgląd ↑|Preview ↑|Перегляд ↑'),()=>{
+  if(previewReturn633!==null){const y=previewReturn633;resetPreviewJump633();dlg.scrollTop=y;return}
+  previewReturn633=dlg.scrollTop||0;previewPane.scrollIntoView?.({block:'start'});jump.textContent=T('Wróć ↓|Return ↓|Назад ↓');jump.setAttribute('aria-pressed','true')
+ });jump.classList.add('studioJump627');jump.setAttribute('aria-pressed','false');footerHead.append(status);
  const cancelBtn=B(cancel,()=>dlg.close()),saveBtn=B(saveText,()=>{
   if(busy||exiting||draft.stats.length!==3)return;
   const input={...draft,nickname:draft.nickname.trim()};if(!validPassport621(input))return alert(bad);
   const cleaned=profile621(input,B01.passport(),B01.daily619());save({look:{...state.look,passport621:cleaned}},dlg)
  },'savePassport621');
- footer.append(footerHead,cancelBtn,saveBtn);
+ footer.append(footerHead,cancelBtn,jump,saveBtn);
  gallery.append(header,filterBar,galleryBody);
  editor.append(nameLabel,E('h3','',T('Personalizacja|Customization|Персоналізація')),categories,gallery);
  layout.append(previewPane,editor);dlg.append(layout,footer);
  let category='frame',filter='all',syncGallery=()=>{},categoryTiles=new Map(),previewSignature='';
  function update(){
   const sig=JSON.stringify(draft);if(sig!==previewSignature){previewSignature=sig;preview.replaceChildren(card621(draft,p,d,{animate:true,preview:true,values}));window.Energy41?.queue()}
-  saveBtn.disabled=draft.stats.length!==3;
+  saveBtn.disabled=draft.stats.length!==3;footer.dataset.valid633=String(!saveBtn.disabled);
   status.textContent=draft.stats.length===3?T('Zmiany zapisujesz przyciskiem Zapisz.|Changes are applied when you save.|Зміни застосовуються після збереження.'):T('Wybierz dokładnie 3 statystyki. |Choose exactly 3 statistics. |Обери рівно 3 показники. ')+draft.stats.length+'/3';
   for(const [k,{b,art,value}] of categoryTiles){
    b.setAttribute('aria-pressed',String(k===category));
@@ -278,7 +283,7 @@ function collectionPassport621(){
  }
  name.oninput=()=>{draft.nickname=name.value;update()};
  for(const [k,label] of studioFields627){
-  const b=B('',()=>{category=k;filter='all';render();update();gallery.scrollIntoView?.({block:'start'})}),art=E('span','studioCurrentArt627'),value=E('small','studioCurrentValue627');
+  const b=B('',()=>{resetPreviewJump633();category=k;filter='all';render();update();gallery.scrollIntoView?.({block:'start'})}),art=E('span','studioCurrentArt627'),value=E('small','studioCurrentValue627');
   b.classList.add('studioCategory627');b.dataset.category627=k;b.setAttribute('aria-controls','studioGallery627');b.append(art,E('b','',T(label)),value);categories.append(b);categoryTiles.set(k,{b,art,value})
  }
  const filterLabels=[['all','Wszystkie|All|Усі'],['unlocked','Zdobyte|Unlocked|Здобуті'],['locked','Zablokowane|Locked|Заблоковані'],['season','Sezonowe|Seasonal|Сезонні']];

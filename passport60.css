@@ -572,10 +572,6 @@ dialog#collection621.sheet60{width:min(97vw,980px);max-height:94dvh;padding-bott
  #collection621 .passportPreview621 .passportPins621{gap:3px}
  #collection621 .passportPreview621 .passportPin621{font-size:10px;padding:3px 5px}
 }
-@media(max-width:799px) and (min-height:740px){
- .studioPreviewPane627{position:sticky;top:74px;z-index:4}
- .studioGallery627,.studioCategories627{scroll-margin-top:355px}
-}
 @media(max-width:350px){
  #collection621 .studioCategory627{padding:5px;min-height:110px}
  .studioCategory627 b,.studioCurrentValue627{font-size:10px}
@@ -586,8 +582,16 @@ dialog#collection621.sheet60{width:min(97vw,980px);max-height:94dvh;padding-bott
 .studioFooterHead627{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .studioFooterHead627 .studioStatus627{flex:1}
 #collection621 .studioFooter627 .studioJump627{width:auto;min-height:32px;padding:4px 8px;font-size:11px;white-space:nowrap;display:none}
-@media(max-width:799px) and (max-height:739px), (min-width:800px) and (max-height:559px){
- #collection621 .studioFooter627 .studioJump627{display:block}
+/* On narrow or short screens, the live preview scrolls away. One compact action row
+   provides instant preview access and return without obstructing the gallery. */
+@media(max-width:799px), (max-height:559px){
+ #collection621 .studioPreviewPane627{position:static;z-index:auto}
+ #collection621 .studioGallery627,#collection621 .studioCategories627{scroll-margin-top:65px}
+ #collection621 .studioFooter627{grid-template-columns:1fr 1.15fr 1fr;gap:6px;padding:6px 0 max(6px,env(safe-area-inset-bottom))}
+ #collection621 .studioFooter627 .studioJump627{display:block;width:100%;min-height:44px;font-size:12px;padding:5px 3px;white-space:normal}
+ #collection621 .studioFooter627 .studioJump627[aria-pressed=true]{border-color:var(--a);color:var(--a)}
+ #collection621 .studioFooter627[data-valid633=true] .studioFooterHead627{display:none}
+ #collection621 .studioFooter627>.b60{min-width:0;font-size:clamp(11px,3.2vw,14px);padding-inline:3px;overflow-wrap:anywhere}
 }
 
 

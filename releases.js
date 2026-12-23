@@ -1,5 +1,9 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.6.33 Beta',added:[
+loc312('Szybki przycisk Podgląd w dolnym pasku personalizacji. Wróć przywraca poprzednią pozycję przewijania.','Quick Preview button in the customization action bar. Return restores the previous scroll position.','Швидка кнопка Перегляд у нижній панелі персоналізації. Назад відновлює попередню позицію прокручування.')],changed:[
+loc312('Na telefonie i krótkich ekranach podgląd Passport przewija się wraz z treścią, nie zasłania galerii. Anuluj, Podgląd i Zapisz mieszczą się w jednym rzędzie. Na komputerze z wysokim ekranem pozostaje podgląd obok galerii.','On phones and short screens the Passport preview scrolls with the content instead of obscuring the gallery. Cancel, Preview and Save share one row. On large, tall screens the side-by-side preview stays.','На телефонах і невисоких екранах перегляд Passport прокручується разом із вмістом і не затуляє галерею. Скасувати, Перегляд і Зберегти розміщені в одному ряду. На великих високих екранах збережено перегляд поруч із галереєю.')],removed:[]},
+
 {version:'0.6.32 Beta',added:[
 loc312('Achievements 3.0: 75 tematycznych medali z pięcioma poziomami rzadkości. Jedna grafika WebP zawiera wszystkie odznaki, w tym zastępcze symbole prywatne i ukryte.','Achievements 3.0: 75 themed medals with five rarity tiers. One WebP atlas contains all badges, including private and secret placeholders.','Achievements 3.0: 75 тематичних медалей із п’ятьма рівнями рідкісності. Один WebP-атлас містить усі відзнаки, зокрема замінники приватних і прихованих.'),
 loc312('Graficzne medale na Passport, w studiu personalizacji oraz w oknie zdobywania osiągnięć.','Illustrated medals on Passport, in customization studio and in the achievement reveal.','Графічні медалі у Passport, студії персоналізації та вікні здобуття відзнак.')],changed:[
