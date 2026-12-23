@@ -887,12 +887,40 @@ dialog#arcade60.sheet60[data-frw-page=race][open]{
 .fdrShiftLights640 i{width:clamp(7px,1vw,14px);height:6px;border-radius:3px;background:#303e4a;border:1px solid #65737d}
 .fdrShiftLights640[data-level="1"] i:nth-child(-n+1),.fdrShiftLights640[data-level="2"] i:nth-child(-n+2),.fdrShiftLights640[data-level="3"] i:nth-child(-n+3),.fdrShiftLights640[data-level="4"] i:nth-child(-n+4),.fdrShiftLights640[data-level="5"] i:nth-child(-n+5),.fdrShiftLights640[data-level="6"] i{background:#75ffb5;border-color:#beffdc;box-shadow:0 0 7px #6aff9a}
 .fdrShiftLights640[data-level="6"] i:nth-child(n+5){background:#ff6262;box-shadow:0 0 7px #f55}
-.fdrOverlay640,.fdrRotate640{position:absolute;inset:0;display:grid;place-items:center;z-index:5;padding:max(8px,env(safe-area-inset-top)) 15px max(8px,env(safe-area-inset-bottom));background:#050910aa;touch-action:manipulation}
+.fdrOverlay640{position:absolute;inset:0;display:grid;place-items:center;z-index:5;padding:max(8px,env(safe-area-inset-top)) 15px max(8px,env(safe-area-inset-bottom));background:#050910aa;touch-action:manipulation}
 .fdrOverlayCard640{display:grid;gap:9px;justify-items:center;text-align:center;width:min(90%,420px);color:#fafcff;background:#0d1523ed;border:1px solid #74879d;border-radius:20px;padding:14px 18px;box-shadow:0 8px 35px #0009}
 .fdrOverlayCard640 strong{font:850 clamp(16px,3vw,24px)/1.2 system-ui,sans-serif;color:white}
 .fdrDetails640,#arcade60 .fdrOverlayCard640 p{font-size:clamp(11px,1.6vw,14px);line-height:1.35;color:#cedcec;margin:0}
 #arcade60 .fdrOverlayCard640 button{min-height:44px;width:min(100%,260px);margin:0;padding:8px;color:#fff;background:#212f41;border-color:#55758e}
 #arcade60 .fdrOverlayCard640 .frwPrimary639{background:linear-gradient(135deg,#c3324c,#99203d);border-color:#fb657b}
-.fdrRotate640{display:none;z-index:8;background:#080e18}
-@media(orientation:portrait) and (max-width:900px){.fdrRotate640{display:grid}}
 @media(max-height:350px) and (orientation:landscape){.fdrStage640{grid-template-rows:minmax(0,1fr) 122px}.fdrOverlayCard640{gap:5px;padding:9px 14px}.fdrFPS640{display:none}}
+
+/* FDR 641: truly viewport-filling landscape surface even with portrait lock.
+ * Native fullscreen is optional; the iPhone fallback rotates only the game,
+ * never the work app. Values follow VisualViewport when browser chrome moves. */
+dialog#arcade60.sheet60[data-frw-page=race][open]{
+ position:fixed;top:var(--fdr-vy,0px);left:var(--fdr-vx,0px);right:auto;bottom:auto;
+ width:var(--fdr-vw,100vw);height:var(--fdr-vh,100dvh);min-width:0;min-height:0;max-width:none;max-height:none;
+ box-sizing:border-box;transform:none!important;margin:0!important;
+}
+#arcade60[data-frw-page=race]>.frwHost639{position:relative;overflow:hidden;background:#080b11}
+#arcade60[data-frw-page=race] .frwHost639:fullscreen{width:100%;height:100%;padding:0;margin:0;background:#080b11}
+#arcade60[data-frw-page=race] .frwHost639:-webkit-full-screen{width:100%;height:100%;padding:0;margin:0;background:#080b11}
+.fdrStage640[data-fdr-rotated="true"]{
+ position:absolute;left:50%;top:50%;width:var(--fdr-vh,100dvh);height:var(--fdr-vw,100vw);
+ max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;
+ grid-template-rows:minmax(0,1fr) clamp(115px,36%,245px);
+}
+.fdrStage640[data-fdr-rotated="true"] .fdrTop640{
+ inset:max(5px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) auto max(8px,env(safe-area-inset-top));
+}
+.fdrStage640[data-fdr-rotated="true"] .fdrCockpit640{
+ padding:3px max(16px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-top));
+}
+.fdrStage640[data-fdr-rotated="true"] .fdrProgress640{top:calc(max(5px,env(safe-area-inset-right)) + 49px)}
+.fdrStage640[data-fdr-rotated="true"] .fdrOverlay640{padding:10px max(18px,env(safe-area-inset-bottom)) 10px max(18px,env(safe-area-inset-top))}
+#arcade60 .fdrExit640[aria-pressed="false"]{opacity:.7;color:#9badbe}
+@media (orientation:portrait) and (max-width:900px){
+ .fdrStage640[data-fdr-rotated="true"] .fdrRaceActions640{gap:4px}
+ .fdrStage640[data-fdr-rotated="true"] .fdrFPS640{display:none}
+}
