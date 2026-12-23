@@ -235,3 +235,15 @@ body>main .tabs26 .menu60 #drawerPlanner649{display:block;width:100%;margin:0 0 
 .payMetric655 progress{display:block;width:100%;height:6px;margin-top:6px;accent-color:currentColor}
 
 #hero[data-paystyle655=minimal] .payExtra655{padding:7px 10px;margin-bottom:8px}
+
+/* Two separate accessible actions; no nested button roles. */
+#hero .payActions656{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+#hero .payActions656 button{min-height:44px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:13px;font-size:calc(12px * var(--sz,1));padding:6px 12px}
+#hero #payEdit656{width:44px;min-width:44px;padding:0;display:grid;place-items:center;flex:none}
+#hero .payActions656 button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+body[data-scene=yes] #hero #metrics{margin-bottom:0}
+body[data-scene=yes] #hero .art{bottom:120px}
+body[data-scene=yes] #hero:has(#metrics[hidden]) .art{bottom:52px}
+body[data-fx="1"] #hero #banner{height:calc(100% - 55px * var(--sz) - 52px)}
+body[data-fx="1"] #hero:has(#metrics[hidden]) #banner{height:calc(100% - 52px)}
+#hero #payReport656{min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:6px 8px}

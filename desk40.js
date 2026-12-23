@@ -278,9 +278,9 @@ function quick(a,box,update){
  }
 }
 const styles655={minimal:'Minimalistyczny|Minimal|Мінімальний',standard:'Standardowy|Standard|Стандартний',extended:'Rozbudowany|Extended|Розширений'};
-function payEditor655(a,box,update){
+function payEditor655(a,box,update,standalone=false){
  const root=E('div','payEditor655');root.id='payEditor655';
- const title=E('h3','',T('Karta wynagrodzenia|Pay card|Картка зарплати'));
+ const title=E('h3','',T('Karta wynagrodzenia|Pay card|Картка зарплати'));title.hidden=standalone;
  const preview=E('div','payPreview655'),label=E('small'),amount=E('strong'),met=E('div','payMetricsPreview655');
  label.dataset.pay655='title';amount.dataset.pay655='total';met.dataset.pay655='metrics';preview.append(label,amount,met);
  const styleBox=E('div','payStyles655'),modeBox=E('div','payModes655'),options=E('div','payOptions655'),choice=E('p','hint40'),own=E('div','payCustom655');
@@ -494,16 +494,24 @@ function screen62(a){
 }
 
 const payLink655=a=>T(a.v.on.includes('summary')?'Wygląd karty wynagrodzenia|Pay card appearance|Вигляд картки зарплати':'Włącz i ustaw kartę wynagrodzenia|Enable and customize pay card|Увімкнути й налаштувати картку зарплати')+'  ›';
+// Direct edit saves just the active workplace's pay-card preferences, never its layout or records.
+function payPatch656(a){
+ if(stamp()!==a.rev){alert(T('Dane się zmieniły. Otwórz ponownie.|Data changed. Reopen setup.|Дані змінилися. Відкрийте знову.'));return false}
+ const c=a.w.card655;if(!c||JSON.stringify(c)===JSON.stringify(W.work().card655))return null;
+ if(!Payroll.validCard655(c))return false;
+ return {look:{...state.look,work30:{...W.work(),card655:structuredClone(c)}}}
+}
 function edit(tab='home',target){
- const a=start(structuredClone(ui3()));a.tab=tab;const update=()=>{
+ const a=start(structuredClone(ui3()));a.tab=tab;saveBtn.textContent=tab==='pay'?T('Zapisz|Save|Зберегти'):T('Zapisz układ|Save layout|Зберегти');const update=()=>{
  summary(a,preview);previewBtn.textContent='▦  '+T('Podgląd ekranu|Screen preview|Перегляд екрана')+'  ·  '+shown(a,true).length+'   ›';
  const link=body.querySelector('#editPay655');if(link)link.textContent=payLink655(a)
  };
  const previewBtn=B('',()=>screen62(a),'previewBtn62');dialog.querySelector('#previewBtn62')?.remove();nav.after(previewBtn);
  function draw(){
  body.replaceChildren();nav.replaceChildren();update();
- const gallery=a.tab==='gallery';preview.hidden=true;nav.hidden=gallery||a.tab==='profiles';
+ const gallery=a.tab==='gallery';preview.hidden=true;nav.hidden=gallery||a.tab==='profiles'||a.tab==='pay';
  top.firstChild.textContent=gallery?T('Dodaj kafelki|Add cards|Додати картки'):$('personal').textContent;
+ if(a.tab==='pay'){top.firstChild.textContent=T('Wygląd karty wynagrodzenia|Pay card appearance|Вигляд картки зарплати');payEditor655(a,body,update,true);body.scrollTop=0;return}
  if(a.tab==='profiles'){
  top.firstChild.textContent=T('Profile pracy i skróty|Work profiles & shortcuts|Профілі й ярлики');
  body.append(E('p','hint40',T('Profil ustawia skróty Fajrant! i moduły pracy. Nie zmienia stawek ani kolejności kafelków.|Profiles set shortcuts and modules. Rates and card order stay unchanged.|Профіль змінює ярлики й модулі. Ставки та порядок карток зберігаються.')));
@@ -526,11 +534,12 @@ function edit(tab='home',target){
  body.scrollTop=0
  }
  saveBtn.onclick=()=>{
+ if(a.tab==='pay'){const change=payPatch656(a);if(change===false)return;if(change===null){dialog.close('cancel');return}save(change,dialog);return}
  const l={...state.look};if(!patch(a,l))return;
  if(a.driver&&!l.driver15?.on)driverOn(l);
  save({look:l},dialog)
  };
- dialog.onclose=()=>{body.replaceChildren();if(dialog.returnValue==='saved'){rememberLayout612(a);Timer21.apply(a.timer);window.Hub60?.place62();$('prefs').close()}};
+ dialog.onclose=()=>{body.replaceChildren();if(dialog.returnValue==='saved'&&a.tab!=='pay'){rememberLayout612(a);Timer21.apply(a.timer);window.Hub60?.place62();$('prefs').close()}};
  dialog.returnValue='';draw();dialog.showModal();
  if(target){const row=body.querySelector('[data-row="'+target+'"]');if(row){row.classList.add('focus40');row.scrollIntoView({block:'center'})}}
 }
