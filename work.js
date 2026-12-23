@@ -310,13 +310,79 @@ function plan(parent=null,view='month',focus=selected){
  }body.append(grid);
  const legend=el('div','plannerLegend649');for(const [cls,label] of [['worked649','Przepracowane|Worked|Відпрацьовано'],['planned649','Zaplanowane|Planned|Заплановано']]){const e=el('span');e.append(el('i',cls),el('span','',T(label)));legend.append(e)}body.append(legend);
  }
- const controls=el('div','plannerControls649');const add=btn(T('+ Zaplanuj zmianę|+ Plan shift|+ Запланувати зміну'),()=>planEdit(-1,back,chosen,()=>plan(parent,view,selected)),'go30shift','primary');const manage=btn(T('Szablony zmian|Shift templates|Шаблони змін'),()=>templateList649(back),'templates649','soft30');controls.append(add,manage);body.append(controls);
+ const controls=el('div','plannerControls649');const add=btn(T('+ Zaplanuj zmianę|+ Plan shift|+ Запланувати зміну'),()=>planEdit(-1,back,chosen,()=>plan(parent,view,selected)),'go30shift','primary');const manage=btn(T('Szablony zmian|Shift templates|Шаблони змін'),()=>templateList649(back),'templates649','soft30');const bulk=btn(T('Zaplanuj wiele dni|Plan multiple days|Запланувати кілька днів'),()=>batchPicker650(chosen,back,d=>plan(parent,view,d)),'batch650','soft30');controls.append(add,bulk,manage);body.append(controls);
  const section=el('section','plannerDetails649');section.append(el('b','',view==='month'?dateLabel(chosen):T('Zmiany w miesiącu|Shifts this month|Зміни за місяць')));body.append(section);
  const list=view==='month'?onDate.get(chosen)||[]:plans;
  if(view==='month'&&z.days.has(chosen)){const minutes=z.pieces.filter(p=>p.d===chosen).reduce((n,p)=>n+p.n,0);section.append(el('small','',T('Przepracowano|Worked|Відпрацьовано')+' · '+duration(minutes)))}
  if(!list.length)section.append(el('p','',T('Brak zaplanowanych zmian.|No planned shifts.|Немає запланованих змін.')));
  for(const p of list){const b=bullet('plan',(view==='list'||p.day!==chosen?dateLabel(p.day)+' · ':'')+clock(p.a)+' – '+clock(p.b),()=>planEdit(w.plans.indexOf(p),back,p.day,()=>plan(parent,view,selected)),[p.note,blocked.has(p)?T('Pokrywa się z wpisem|Overlaps logged work|Є перетин із записом'):T('Plan|Planned|План')].filter(Boolean).join(' · '));b.dataset.planColor=p.color649||'accent';section.append(b)}
  const details=el('details','plannerInfo649');details.append(el('summary','',T('Jak liczymy prognozę?|How is the forecast calculated?|Як розраховано прогноз?')),el('p','',T('Prognoza pomija całe plany pokrywające się z wpisami pracy. Nakładające się plany liczymy tylko raz. Plany nie zwiększają rzeczywistych zarobków ani odznak.|Projection skips entire plans overlapping logged work. Overlapping planned minutes count once. Plans earn no actual pay or badges.|Прогноз пропускає цілі плани, які перетинаються з записами роботи. Хвилини планів рахуються лише раз. Плани не додають реального доходу чи нагород.')));const diff=z.minutes-month.minutes;details.append(el('small','',T('Różnica godzin|Hours difference|Різниця часу')+' · '+(diff>0?'+':diff<0?'−':'')+duration(Math.abs(diff))));body.append(details)
+}
+function batchPicker650(focus,back,after,draft=null){
+ if(!draft)draft={mode:'days',month:focus.slice(0,7),days:new Set(),week:new Set(),start:focus,end:focus.slice(0,7)+'-'+pad(new Date(date(focus).getFullYear(),date(focus).getMonth()+1,0).getDate())};
+ const reopen=()=>batchPicker650(focus,back,after,draft);
+ screen('plan',back);h.textContent=T('Zaplanuj wiele dni|Plan multiple days|Запланувати кілька днів');
+ const switches=el('div','plannerSwitch649');
+ for(const [mode,label] of [['days','Wybierz dni|Select days|Вибрати дні'],['week','Powtarzaj co tydzień|Repeat weekly|Повторювати щотижня']]){
+  const b=btn(T(label),()=>{draft.mode=mode;reopen()},'batchMode650'+mode);b.setAttribute('aria-pressed',String(draft.mode===mode));switches.append(b)
+ }body.append(switches);
+ const count=el('p','batchCount650');count.id='batchCount650';count.setAttribute('aria-live','polite');
+ const next=btn(T('Dalej: godziny zmiany|Next: shift hours|Далі: години зміни'),()=>{const days=chosen();if(days?.length)batchEdit650(days,reopen,after)},'batchNext650','primary');
+ const chosen=()=>draft.mode==='days'?[...draft.days].sort():P.weekDates650(draft.start,draft.end,draft.week);
+ const update=()=>{const ds=chosen();count.textContent=ds===null?T('Wybierz poprawny zakres do 366 dni.|Choose a valid range of up to 366 days.|Виберіть коректний період до 366 днів.'):T('Wybrane dni|Selected days|Вибрані дні')+': '+ds.length;next.disabled=!ds?.length};
+ if(draft.mode==='days'){
+  note('Dotknij dowolnych dni. Możesz przejść do innego miesiąca bez utraty wyboru.|Tap any dates. You can move to another month without losing your selection.|Торкніться дат. Можна перейти до іншого місяця без втрати вибору.');
+  const jump=n=>{const d=date(draft.month+'-01');d.setMonth(d.getMonth()+n);if(validDate(iso(d))){draft.month=iso(d).slice(0,7);reopen()}};
+  const line=el('div','month30'),previous=btn('‹',()=>jump(-1),'batchPrevMonth650'),following=btn('›',()=>jump(1),'batchNextMonth650');
+  previous.setAttribute('aria-label',T('Poprzedni miesiąc|Previous month|Попередній місяць'));following.setAttribute('aria-label',T('Następny miesiąc|Next month|Наступний місяць'));
+  line.append(previous,el('b','',monthLabel(draft.month)),following);body.append(line);
+  const grid=el('div','plannerGrid649'),first=date(draft.month+'-01'),marks=P.planMonth(work(),draft.month).days,worked=summary(draft.month).days;
+  for(const name of T('Pn Wt Śr Cz Pt So Nd|Mo Tu We Th Fr Sa Su|Пн Вт Ср Чт Пт Сб Нд').split(' '))grid.append(el('span','',name));
+  for(let i=0;i<(first.getDay()+6)%7;i++)grid.append(el('span'));
+  for(let i=1;i<=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();i++){
+   const d=draft.month+'-'+pad(i),b=btn(String(i),()=>{if(draft.days.has(d))draft.days.delete(d);else if(draft.days.size<366)draft.days.add(d);else return alert(T('Maksymalnie 366 dni na raz.|Maximum 366 days at once.|Максимум 366 днів за раз.'));b.setAttribute('aria-pressed',String(draft.days.has(d)));update()},'batchDay650-'+d,'plannerDay649 batchDay650');
+   b.setAttribute('aria-pressed',String(draft.days.has(d)));b.setAttribute('aria-label',dateLabel(d)+(worked.has(d)?' · '+T('Praca|Worked|Робота'):'')+(marks.has(d)?' · '+T('Plan|Planned|План'):''));
+   if(worked.has(d)||marks.has(d)){const mark=el('span','plannerMarks649');if(worked.has(d))mark.append(el('i','worked649'));if(marks.has(d))mark.append(el('i','planned649'));b.append(mark)}grid.append(b)
+  }body.append(grid);
+  const legend=el('div','plannerLegend649');for(const [cls,label] of [['worked649','Przepracowane|Worked|Відпрацьовано'],['planned649','Zaplanowane|Planned|Заплановано']]){const e=el('span');e.append(el('i',cls),el('span','',T(label)));legend.append(e)}body.append(legend);
+  body.append(btn(T('Wyczyść wszystkie zaznaczenia|Clear all selections|Очистити весь вибір'),()=>{draft.days.clear();reopen()},'batchClear650','soft30'))
+ }else{
+  note('Wybierz okres i dni tygodnia. Zapiszemy konkretne zmiany w tym okresie.|Choose a period and weekdays. Shifts will be created for that period.|Виберіть період і дні тижня. Зміни буде створено в цьому періоді.');
+  const a=field('batchStart','Od dnia|From date|З дати',draft.start,'date'),b=field('batchEnd','Do dnia (włącznie)|Through date (inclusive)|До дати (включно)',draft.end,'date');
+  const grid=el('div','plannerGrid649 batchWeek650');
+  const labels=T('Pn Wt Śr Cz Pt So Nd|Mo Tu We Th Fr Sa Su|Пн Вт Ср Чт Пт Сб Нд').split(' '),long=T('Poniedziałek Wtorek Środa Czwartek Piątek Sobota Niedziela|Monday Tuesday Wednesday Thursday Friday Saturday Sunday|Понеділок Вівторок Середа Четвер П’ятниця Субота Неділя').split(' ');
+  for(let i=0;i<7;i++){const e=btn(labels[i],()=>{if(draft.week.has(i))draft.week.delete(i);else draft.week.add(i);refreshWeek()},'batchWeek650-'+i,'plannerDay649 batchDay650');e.setAttribute('aria-label',long[i]);grid.append(e)}
+  const refreshWeek=()=>{for(const [i,e] of [...grid.children].entries())e.setAttribute('aria-pressed',String(draft.week.has(i)));update()};
+  body.append(grid);
+  const quick=el('div','batchQuick650');for(const [label,days] of [['Pn–Pt|Mon–Fri|Пн–Пт',[0,1,2,3,4]],['Weekend|Weekend|Вихідні',[5,6]],['Wszystkie|All|Усі',[0,1,2,3,4,5,6]]])quick.append(btn(T(label),()=>{draft.week=new Set(days);refreshWeek()},'batchQuick650-'+days.length,'soft30'));body.append(quick);
+  for(const input of [a,b])input.addEventListener('input',()=>{draft.start=a.value;draft.end=b.value;update()});
+  refreshWeek()
+ }
+ body.append(count,next);update()
+}
+function batchEdit650(dates,back,after){
+ screen('plan',back);h.textContent=T('Ustaw godziny zmian|Set shift hours|Встановити години змін');
+ const presets=el('div','plannerPresets649');body.append(presets);
+ const a=field('batchA','Od|Start|Від','08:00','time'),b=field('batchB','Do|End|До','16:00','time'),n=field('batchNote','Opis (opcjonalnie)|Note (optional)|Опис (необов’язково)','');n.maxLength=200;
+ let color='accent',appliedName='';
+ const status=el('section','batchPreview650'),info=el('p','plannerTime649'),result=el('strong'),warning=el('p'),details=el('details','plannerInfo649'),title=el('summary'),accepted=el('p'),rejected=el('p');
+ result.setAttribute('aria-live','polite');warning.setAttribute('aria-live','polite');title.textContent=T('Zobacz daty|Show dates|Переглянути дати');details.append(title,accepted,rejected);status.append(info,result,warning,details);body.append(status);
+ const compute=()=>P.planBatch650(work(),state.rows,dates,{a:minutes(a.id),b:minutes(b.id),note:n.value,color649:color});
+ const submit=btn(T('Zapisz zmiany|Save shifts|Зберегти зміни'),()=>{try{
+  const x=compute();if(!a.value||!b.value||!x?.add.length||x.full)return;
+  const w=structuredClone(work());w.plans.push(...x.add);planSave649(w,x.add[0].day,()=>after(selected))
+ }catch(e){alert(e.message)}},'batchSave650','primary');body.append(submit);
+ const refresh=()=>{
+  const x=a.value&&b.value?compute():null,y=x?.add.length||0,skips=x?.blocked.length||0;
+  info.textContent=x?clock(minutes(a.id))+' – '+clock(minutes(b.id))+(minutes(b.id)<minutes(a.id)?' · '+T('Koniec następnego dnia|Ends next day|Кінець наступного дня'):''):T('Sprawdź godziny zmiany.|Check shift hours.|Перевірте години зміни.');
+  result.textContent=T('Nowe zmiany|New shifts|Нові зміни')+': '+y+(x?' · '+duration(y*((minutes(b.id)-minutes(a.id)+1440)%1440)):'');
+  warning.textContent=x?.full?T('Osiągnięto limit zapisanych planów.|Saved plan limit reached.|Досягнуто ліміту збережених планів.'):skips?T('Pominięte dni (kolizje lub zakres dat)|Skipped days (overlap or date limit)|Пропущені дні (перетин або межа дат)')+': '+skips+'. '+T('Istniejące wpisy pozostaną bez zmian.|Existing entries stay unchanged.|Наявні записи не зміняться.'):'';
+  accepted.textContent=x?.add.length?T('Do zapisania|To save|До збереження')+': '+x.add.map(p=>p.day).join(', '):'';
+  rejected.textContent=skips?T('Pominięte|Skipped|Пропущено')+': '+x.blocked.map(p=>p.day).join(', '):'';
+  submit.disabled=!y||x.full;submit.textContent=T('Zapisz zmiany|Save shifts|Зберегти зміни')+' ('+y+')'+(skips?' · '+T('Pomiń|Skip|Пропустити')+' '+skips:'')
+ };
+ for(const t of templates649(work())){const e=btn(t.name,()=>{a.value=clock(t.a);b.value=clock(t.b);if(!n.value||n.value===appliedName)n.value=t.name;appliedName=t.name;color=t.color;for(const p of presets.children)p.setAttribute('aria-pressed',String(p===e));refresh()},undefined,'plannerPreset649');e.dataset.planColor=t.color;e.setAttribute('aria-pressed','false');e.append(el('small','',clock(t.a)+' – '+clock(t.b)));presets.append(e)}
+ for(const e of [a,b])e.addEventListener('input',()=>{for(const p of presets.children)p.setAttribute('aria-pressed','false');refresh()});refresh()
 }
 function templateList649(back){
  screen('plan',back);h.textContent=T('Szablony zmian|Shift templates|Шаблони змін');
