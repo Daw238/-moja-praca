@@ -1,0 +1,225 @@
+/* FDR643: one landscape canvas for the entire game, inspired by the approved FDR concept. */
+:root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;background:#07090d;color:#f5f7fa;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#07090d;overscroll-behavior:none}
+button,select{font:inherit}
+button{color:#f2f6ff;cursor:pointer;background:#101725;border:1px solid #485c79;border-radius:10px;padding:8px 12px;min-height:44px;touch-action:manipulation}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible{outline:2px solid #93f3ff;outline-offset:-3px}
+#racingApp642{
+ --frw-bg:#080b10;--frw-ink:#f2f6ff;--frw-sub:#b7c9df;
+ --safe-t:env(safe-area-inset-top,0px);--safe-r:env(safe-area-inset-right,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);
+ position:fixed;inset:0;width:100%;height:100%;width:100dvw;height:100dvh;
+ display:flex;flex-direction:column;container-type:size;
+ background:radial-gradient(ellipse at 9% 0%,#293347 0,transparent 58%),linear-gradient(125deg,#0d131e,#05070a 64%);
+ color:var(--frw-ink);padding:max(5px,var(--safe-t)) max(8px,var(--safe-r)) max(6px,var(--safe-b)) max(8px,var(--safe-l));
+ overflow:hidden;overscroll-behavior:none;border:0;border-radius:0;margin:0;
+}
+@media (orientation:portrait){
+ #racingApp642{
+  --safe-t:env(safe-area-inset-right,0px);--safe-r:env(safe-area-inset-bottom,0px);--safe-b:env(safe-area-inset-left,0px);--safe-l:env(safe-area-inset-top,0px);
+  inset:auto;left:50%;top:50%;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center
+ }
+}
+#racingApp642 [hidden]{display:none!important}
+#racingApp642[data-frw-page=race]{overflow:hidden;padding:0;background:#080b11;touch-action:none}
+#racingApp642[data-frw-page=race]>.head60{display:none}
+#racingApp642[data-frw-page=race]>.frwHost639{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden;background:#080b11}
+#racingApp642 .head60{
+ flex:none;display:flex;align-items:center;gap:clamp(5px,1.3cqw,18px);padding:4px 2px 7px;margin:0 0 2px;
+ border-bottom:1px solid #a92b36;background:linear-gradient(90deg,#131821aa,transparent);min-height:48px
+}
+#racingApp642 .head60>strong{
+ display:flex;flex-direction:column;flex:0 1 32%;min-width:0;gap:2px;line-height:.96;font:950 italic clamp(15px,3.8cqw,44px)/.95 system-ui,sans-serif;letter-spacing:-.045em;
+ text-shadow:0 1px 1px #fff3,0 4px 10px #000;white-space:nowrap;
+}
+.frwBrand639{color:#f8fafd;background:linear-gradient(#fff 22%,#a7b3c1 85%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.frwWord639{color:#f8faff;font-size:.73em;letter-spacing:.015em}
+.frwWord639 em{color:#ff334b;font-style:inherit}
+#racingApp642 .head60 .b60{flex:none;padding:6px 9px;margin:0;min-height:44px;min-width:44px;color:#f9fbff;background:linear-gradient(130deg,#1d2735,#0b0e13);border:1px solid #566477;font-weight:800}
+#racingApp642 #frwBack639{font-size:27px}
+#racingApp642 .head60 .fdrLeave642{font-size:clamp(9px,1.5cqw,14px);white-space:nowrap}
+.frwWallet639{display:flex;flex:1;align-items:center;justify-content:flex-end;gap:clamp(3px,.75cqw,13px);min-width:0}
+.frwMetric639{display:flex;align-items:center;gap:clamp(3px,.6cqw,9px);min-width:0;flex:1;max-width:215px;padding:4px clamp(4px,.75cqw,12px);background:linear-gradient(140deg,#192333,#070a10 72%);border:1px solid #566374;border-radius:10px;box-shadow:inset 0 1px #cce4ff15}
+.frwMetricIcon643{display:grid;place-items:center;flex:none;width:clamp(20px,3.8cqw,45px);aspect-ratio:1;border:1px solid #c7a048;border-radius:50%;color:#ffe59b;background:radial-gradient(#574015,#171819 65%);font:900 italic clamp(9px,1.8cqw,21px)/1 system-ui,sans-serif}
+.frwMetric639:last-child .frwMetricIcon643{color:#d5a9ff;border-color:#a86fdf;background:radial-gradient(#4b2c64,#111522 70%)}
+.frwMetricValue643{display:grid;min-width:0;gap:2px}
+.frwMetricValue643 small{font-size:clamp(8px,1.35cqw,14px);color:#e2e8f2;line-height:1.04;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frwMetricValue643 strong{font:850 italic clamp(12px,2.1cqw,23px)/1.05 system-ui,sans-serif;color:white}
+.frwHost639{flex:1;min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(5px,1.5cqh,14px);overflow:hidden}
+.frwGrid639{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(3,minmax(64px,1fr));gap:clamp(5px,.85cqw,14px);min-height:0;overflow:auto;padding:3px}
+#racingApp642 .frwTile639{
+ --tone:#6ac7ff;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:clamp(2px,.55cqh,5px);min-width:0;min-height:0;width:100%;margin:0;padding:clamp(7px,1.25cqw,21px);text-align:left;
+ border:1.5px solid var(--tone);border-radius:clamp(9px,1.35cqw,23px);
+ background:linear-gradient(130deg,#080b12f0 0%,#090e16c2 30%,#090e1640 70%),linear-gradient(0deg,#080b12b0,transparent 60%),var(--frw-art) 80% 60%/cover no-repeat,#131a28;
+ overflow:hidden;color:white;box-shadow:inset 0 0 14px color-mix(in srgb,var(--tone) 28%,transparent),0 0 5px color-mix(in srgb,var(--tone) 35%,transparent)
+}
+#racingApp642 .frwTile639[data-tone=red],.frwPreview639[data-tone=red]{--tone:#ff5160}
+#racingApp642 .frwTile639[data-tone=violet],.frwPreview639[data-tone=violet]{--tone:#c693ff}
+#racingApp642 .frwTile639[data-frw-page=career]{grid-column:1/7;grid-row:1/3;--tone:#ff4254;border-width:2px;background:linear-gradient(180deg,#0b0b13da 0%,#090d1744 34%,transparent 62%),linear-gradient(0deg,#080a10c4,transparent 43%),var(--frw-art) center 61%/cover no-repeat,#131a28;box-shadow:inset 0 0 20px #ff3f4b52,0 0 11px #ff253f83;}
+#racingApp642 .frwTile639[data-frw-page=race]{grid-column:7/10;grid-row:1;--tone:#68d6ff;border-width:2px;box-shadow:inset 0 0 12px #61cfff44,0 0 9px #35bfff6b}
+#racingApp642 .frwTile639[data-frw-page=events]{grid-column:10/13;grid-row:1}
+#racingApp642 .frwTile639[data-frw-page=garage]{grid-column:7/10;grid-row:2}
+#racingApp642 .frwTile639[data-frw-page=tuning]{grid-column:10/13;grid-row:2}
+#racingApp642 .frwTile639[data-frw-page=dealer]{grid-column:1/5;grid-row:3;--tone:#f68aaa;background-position:center,center,80% 56%}
+#racingApp642 .frwTile639[data-frw-page=spins]{grid-column:5/9;grid-row:3;--tone:#ff7487}
+#racingApp642 .frwTile639[data-frw-page=night]{grid-column:9/13;grid-row:3;--tone:#bba5ff;background-position:center,center,100% 80%}
+.frwTileLabel643{display:flex;gap:clamp(4px,.8cqw,12px);align-items:center;color:#fff;max-width:100%}
+.frwIcon643{display:inline-flex;flex:none;align-items:center;justify-content:center;width:clamp(17px,2.7cqw,34px);height:clamp(17px,2.7cqw,34px);filter:drop-shadow(0 1px 2px #0009)}
+.frwIcon643 svg{width:100%;height:100%}
+.frwTileTitle639{font:950 italic clamp(12px,min(2.25cqw,5cqh),30px)/1.02 system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.025em;text-shadow:0 2px 5px #000;overflow-wrap:anywhere}
+[data-frw-page=career] .frwTileTitle639{font-size:clamp(19px,min(4.5cqw,9cqh),52px)}
+[data-frw-page=career] .frwIcon643{width:clamp(24px,4cqw,54px);height:clamp(24px,4cqw,54px)}
+.frwTileSub639{font:600 italic clamp(9px,min(1.55cqw,3.4cqh),17px)/1.16 system-ui,sans-serif;color:#f0f3f9;text-shadow:0 1px 5px #000;max-width:95%}
+[data-frw-page=career] .frwTileSub639{font-size:clamp(11px,2.0cqw,22px)}
+.frwTileState639{font:800 clamp(8px,min(1.1cqw,2.6cqh),12px)/1.04 system-ui,sans-serif;letter-spacing:.035em;color:#e3eaf5;background:#070b13c9;border:1px solid #8494ac88;border-radius:4px;padding:3px 6px;align-self:flex-start;margin-top:auto}
+[data-frw-page=race] .frwTileState639{background:#096c9c;color:white;border-color:#98e6ff;font-size:clamp(9px,1.35cqw,15px)}
+[data-frw-page=career] .frwTileState639{background:#7d1625;border-color:#ff6370}
+.frwNav639{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;background:linear-gradient(155deg,#151b25,#07090c 68%);border:1px solid #566478;box-shadow:inset 0 1px #b4cbe224;border-radius:clamp(9px,1.3cqw,22px);padding:3px;min-height:0}
+#racingApp642 .frwNavBtn639{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:44px;margin:0;padding:3px 2px;border-radius:8px;background:transparent;border:1px solid transparent;color:#eef3f8;font:750 clamp(9px,min(1.5cqw,3.2cqh),16px)/1.02 system-ui,sans-serif;text-align:center;overflow-wrap:anywhere}
+.frwNavBtn639 .frwIcon643{width:clamp(17px,min(2.8cqw,5.9cqh),36px);height:clamp(17px,min(2.8cqw,5.9cqh),36px)}
+#racingApp642 .frwNavBtn639[aria-current=page]{background:linear-gradient(145deg,#8c1426,#38090f);border-color:#ff5969;box-shadow:inset 0 0 10px #ff384a55,0 0 6px #ff384a5c;color:white}
+.frwPreview639{--tone:#6dcbff;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:7px;overflow:auto;padding:clamp(12px,2.5cqw,30px);border:1px solid var(--tone);border-radius:15px;background:linear-gradient(0deg,#080b12f5,#080b12df 35%,#080b1240),var(--frw-art) center 60%/cover no-repeat,#101c2c}
+.frwPreview639 .frwTileState639{margin-top:0}
+.frwPreview639 h2,.frwSettings639 h2{margin:0;font:900 italic clamp(15px,2.6cqw,30px)/1.06 system-ui,sans-serif;text-transform:uppercase;color:#fff}
+.frwPreview639 p,.frwSettings639 p{font-size:clamp(11px,1.7cqw,17px);line-height:1.35;color:#e6edf9;margin:0;max-width:55ch}
+#racingApp642 .frwPrimary639{background:linear-gradient(135deg,#d43b55,#a21e40);color:white;border-color:#ff697b;min-height:44px;font-weight:800}
+.frwSettings639{display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:minmax(min-content,1fr) minmax(min-content,1fr);gap:8px;overflow:auto;min-height:0;padding:3px}
+.frwSettingCard643{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:clamp(9px,1.5cqw,18px);border:1px solid #6b819b;border-radius:12px;background:linear-gradient(135deg,#1b2636,#0b111c);min-width:0}
+.frwQualityOptions643{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#racingApp642 .frwOption643{display:grid;place-content:center;text-align:center;gap:3px;min-width:0;padding:6px 4px;background:#101725;border-color:#526276;overflow-wrap:anywhere;font-size:clamp(11px,1.6cqw,16px)}
+#racingApp642 .frwOption643[aria-pressed=true]{border-color:#ff6778;color:white;background:linear-gradient(140deg,#793047,#28121d);box-shadow:0 0 7px #ff435833}
+.frwSettingCard643 small{color:#c3cede;font-size:clamp(9px,1.2cqw,12px)}
+.frwSettingCard643 select{color:#f0f7ff;background:#172438;border:1px solid #6983a1;border-radius:8px;min-height:44px;padding:7px 8px;max-width:100%}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){#racingApp642 .frwTile639,#racingApp642 .frwNavBtn639{transition:filter .15s,box-shadow .15s}#racingApp642 .frwTile639:hover,#racingApp642 .frwNavBtn639:hover{filter:brightness(1.17)}}
+@container (max-height:340px){
+ #racingApp642 .head60{padding:1px 1px 3px}
+ #racingApp642 .frwTile639{padding:6px}
+ .frwTileSub639{font-size:9px}
+ .frwGrid639{grid-template-rows:repeat(3,minmax(57px,1fr))}
+}
+@container (max-width:620px){
+ .frwMetricIcon643{display:none}
+ .frwTileLabel643{gap:3px}
+ .frwTileLabel643 .frwIcon643{width:15px;height:15px}
+ .frwMetricValue643 small{font-size:9px}
+}
+
+.fdrStage640{position:relative;display:grid;grid-template-rows:minmax(0,1fr) clamp(115px,36%,245px);width:100%;height:100%;isolation:isolate;overflow:hidden;background:#090d14;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+.fdrScene640{position:relative;min-height:0;overflow:hidden}
+.fdrCanvas640{display:block;width:100%;height:100%;background:#151d27}
+.fdrTop640{position:absolute;inset:max(5px,var(--safe-t)) max(8px,var(--safe-r)) auto max(8px,var(--safe-l));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:7px;pointer-events:none;color:#f6f7fa}
+.fdrRaceLabel640,.fdrRaceActions640{display:flex;align-items:center;gap:7px;font:800 clamp(9px,1.7cqw,15px)/1 system-ui,sans-serif;white-space:nowrap;letter-spacing:.08em}
+.fdrRaceActions640{justify-content:flex-end;color:#d0def0}
+#racingApp642 .fdrExit640{margin:0;padding:0;min-width:44px;width:44px;height:44px;min-height:44px;font:800 21px/1 system-ui,sans-serif;color:white;background:#091320db;border:1px solid #6c8499;border-radius:12px;pointer-events:auto}
+.fdrTime640{padding:5px 12px;color:#fff;background:#08121bd9;border-bottom:2px solid #dfeefa;letter-spacing:.05em;font:900 clamp(14px,2.4cqw,25px)/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.fdrProgress640{position:absolute;top:calc(max(5px,var(--safe-t)) + 49px);left:50%;transform:translateX(-50%);width:min(35%,350px);display:grid;gap:3px;pointer-events:none;text-align:center;color:#fff}
+.fdrProgress640 progress{display:block;width:100%;height:4px;accent-color:#75dafe;border:0}
+.fdrProgress640 progress:nth-child(2){accent-color:#ff6969}
+.fdrDist640{font-size:10px;font-weight:700}
+.fdrCue640{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);color:#eaffff;text-shadow:0 2px 6px #000,0 0 15px #00d9ff;font:950 italic clamp(20px,4cqw,55px)/1 system-ui,sans-serif;letter-spacing:.02em;pointer-events:none;white-space:nowrap}
+.fdrCockpit640{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);align-items:center;gap:clamp(7px,2cqw,24px);padding:3px max(16px,var(--safe-r)) max(7px,var(--safe-b)) max(16px,var(--safe-l));overflow:hidden;
+ background:radial-gradient(ellipse at 50% -25%,#3b434e 0%,transparent 55%),repeating-linear-gradient(45deg,#16191e 0 3px,#1c1f24 3px 6px);border-top:3px solid #7e8996;border-radius:28% 28% 0 0/14% 14% 0 0;box-shadow:inset 0 10px 24px #0009,inset 0 -12px 30px #000b}
+.fdrCockpit640::before{content:"";position:absolute;inset:5px 3% auto;height:1px;background:linear-gradient(90deg,transparent,#58badf,transparent,#58badf,transparent);pointer-events:none}
+.fdrShifts640,.fdrPedals640{height:92%;display:flex;gap:clamp(6px,1.8cqw,22px);justify-content:center;align-items:center;min-height:0;min-width:0}
+.fdrShifts640{flex-direction:column;gap:4px}
+.fdrPaddles640{display:flex;gap:9px;min-height:0;height:52%;width:100%;justify-content:center}
+#racingApp642 .fdrControl640{touch-action:none;user-select:none;-webkit-touch-callout:none;position:relative;padding:0;min-height:44px;min-width:44px;margin:0;transition:transform .07s linear,filter .07s linear;font:900 clamp(16px,2.4cqw,28px)/1 system-ui,sans-serif;color:#f4faff}
+#racingApp642 .fdrPaddle640{width:38%;height:100%;max-width:90px;border:1px solid #aeb8c2;border-radius:12px 12px 24px 24px;background:linear-gradient(105deg,#333d49,#c3ccd5 23%,#677583 40%,#363f48 68%,#81909d);box-shadow:0 5px 9px #000,inset 0 1px 2px #e6edf7;text-shadow:0 2px 2px #000}
+#racingApp642 .fdrPaddle640:last-child{border-color:#b4edff;color:#e5fbff}
+#racingApp642 .fdrNitro640{height:36%;width:min(80%,125px);border-radius:50% / 28%;font-size:clamp(12px,1.7cqw,19px);border:1px solid #63c8f9;background:radial-gradient(ellipse at 50% 20%,#2b8aaf,#102d45 65%,#030f19);box-shadow:0 0 8px #61d0ff44,inset 0 0 8px #06121f}
+.fdrTank640{height:4px;max-width:100px;width:70%;accent-color:#6adeff;flex:none}
+.fdrPedals640{align-items:flex-end;padding-bottom:3px}
+#racingApp642 .fdrGas640,#racingApp642 .fdrBrake640{background:repeating-linear-gradient(0deg,#242a30 0 4px,#acb8c2 5px 9px,#515e6b 10px 13px);border:2px solid #b3c0c9;border-radius:15px 15px 9px 9px;box-shadow:0 4px 10px #000b,inset 0 0 8px #16212dee;font-size:clamp(9px,1.2cqw,14px);text-shadow:0 1px 3px #000,0 0 4px #000,0 0 5px #000}
+#racingApp642 .fdrGas640{width:43%;height:96%;max-width:110px;border-color:#76dece;border-radius:22px 12px 11px 11px;transform:skewY(-3deg)}
+#racingApp642 .fdrBrake640{width:38%;height:67%;max-width:100px;border-radius:12px 12px 8px 8px}
+#racingApp642 .fdrControl640[data-held=true]{transform:translateY(3px) scale(.96);filter:brightness(1.35);box-shadow:inset 0 2px 8px #0008,0 0 12px #80d5ff55}
+.fdrInstrument640{height:100%;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(39px,1fr) minmax(0,2.7fr) minmax(39px,1fr);grid-template-rows:minmax(0,1fr) 12px;gap:3px;align-items:center;justify-items:center}
+.fdrDial640{position:relative;aspect-ratio:1;max-width:100%;max-height:100%;height:100%;width:auto;border:3px solid #a9b5c3;border-radius:50%;box-sizing:border-box;background:radial-gradient(circle,#111823 0 58%,transparent 59%),conic-gradient(from 224deg,#738398 0deg,#abbbcf 191deg,#f36b57 218deg,#fe455b 267deg,#111823 268deg);box-shadow:0 2px 12px #000,inset 0 0 12px #000;overflow:hidden}
+.fdrDial640::before{content:"";position:absolute;inset:8%;border-radius:50%;background:repeating-conic-gradient(from -135deg,#d9e3eb 0 1deg,transparent 1deg 7.5deg);mask-image:radial-gradient(circle,transparent 65%,#000 67% 77%,transparent 79%);-webkit-mask-image:radial-gradient(circle,transparent 65%,#000 67% 77%,transparent 79%)}
+.fdrTick640{position:absolute;transform:translate(-50%,-50%);font:800 clamp(8px,1.2cqw,16px)/1 system-ui,sans-serif;color:#f4f6fb;text-shadow:0 1px 2px #000}
+.fdrNeedle640{position:absolute;top:11%;left:calc(50% - 1.5px);height:39%;width:3px;transform-origin:50% 100%;transform:rotate(-105deg);background:linear-gradient(#fff,#ff465e);border-radius:4px;box-shadow:0 0 5px #ff445d;z-index:2}
+.fdrDial640::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:8%;aspect-ratio:1;border:1px solid #778493;border-radius:50%;background:#2c333d;z-index:3}
+.fdrRPM640{position:absolute;left:50%;top:73%;transform:translateX(-50%);white-space:nowrap;color:#c5d0dc;font:700 clamp(7px,1cqw,12px)/1 system-ui,sans-serif}
+.fdrSpeedBox640,.fdrGearBox640{min-width:0;display:flex;flex-direction:column;align-items:center;padding:5px 3px;color:#d9f9ff;text-shadow:0 0 7px #62d4fe6b;font-variant-numeric:tabular-nums}
+.fdrSpeedBox640 strong,.fdrGearBox640 strong{font:800 clamp(16px,3cqw,34px)/1 monospace;color:#e1faff}
+.fdrSpeedBox640 small,.fdrGearBox640 small{font-size:clamp(7px,.9cqw,11px);font-weight:750;white-space:nowrap}
+.fdrShiftLights640{grid-column:1/-1;display:flex;gap:5px;align-items:center}
+.fdrShiftLights640 i{width:clamp(7px,1cqw,14px);height:6px;border-radius:3px;background:#303e4a;border:1px solid #65737d}
+.fdrShiftLights640[data-level="1"] i:nth-child(-n+1),.fdrShiftLights640[data-level="2"] i:nth-child(-n+2),.fdrShiftLights640[data-level="3"] i:nth-child(-n+3),.fdrShiftLights640[data-level="4"] i:nth-child(-n+4),.fdrShiftLights640[data-level="5"] i:nth-child(-n+5),.fdrShiftLights640[data-level="6"] i{background:#75ffb5;border-color:#beffdc;box-shadow:0 0 7px #6aff9a}
+.fdrShiftLights640[data-level="6"] i:nth-child(n+5){background:#ff6262;box-shadow:0 0 7px #f55}
+.fdrOverlay640{position:absolute;inset:0;display:grid;place-items:center;z-index:5;padding:max(8px,var(--safe-t)) 15px max(8px,var(--safe-b));background:#050910aa;touch-action:manipulation}
+.fdrOverlayCard640{display:grid;gap:9px;justify-items:center;text-align:center;width:min(90%,420px);color:#fafcff;background:#0d1523ed;border:1px solid #74879d;border-radius:20px;padding:14px 18px;box-shadow:0 8px 35px #0009}
+.fdrOverlayCard640 strong{font:850 clamp(16px,3cqw,24px)/1.2 system-ui,sans-serif;color:white}
+.fdrDetails640,#racingApp642 .fdrOverlayCard640 p{font-size:clamp(11px,1.6cqw,14px);line-height:1.35;color:#cedcec;margin:0}
+#racingApp642 .fdrOverlayCard640 button{min-height:44px;width:min(100%,260px);margin:0;padding:8px;color:#fff;background:#212f41;border-color:#55758e}
+#racingApp642 .fdrOverlayCard640 .frwPrimary639{background:linear-gradient(135deg,#c3324c,#99203d);border-color:#fb657b}
+@container (max-height:350px){.fdrStage640{grid-template-rows:minmax(0,1fr) 122px}.fdrOverlayCard640{gap:5px;padding:9px 14px}.fdrFPS640{display:none}}
+
+
+#racingApp642 .fdrExit640[aria-pressed="false"]{opacity:.7;color:#9badbe}
+@media (prefers-reduced-motion:reduce){#racingApp642 .fdrControl640{transition:none}}
+
+/* FDR644: racing cockpit; native touch targets and physical control behaviour are retained. */
+.fdrStage640{grid-template-rows:minmax(0,1fr) clamp(140px,44%,310px)}
+.fdrCockpit640{
+ grid-template-columns:minmax(0,1fr) minmax(0,1.27fr) minmax(0,1fr);gap:clamp(7px,1.9cqw,26px);
+ padding:8px max(16px,var(--safe-r)) max(8px,var(--safe-b)) max(16px,var(--safe-l));
+ border-top:4px solid #66717c;border-radius:26% 26% 0 0/14% 14% 0 0;
+ background:radial-gradient(ellipse at 50% -10%,#45475063,transparent 64%),linear-gradient(0deg,#06070a99,#06070a11),repeating-linear-gradient(45deg,#16191e 0 2px,#292c32 2px 4px,#171b21 4px 6px);
+ box-shadow:inset 0 6px 6px #000b,inset 0 0 25px #000c
+}
+.fdrCockpit640::before{inset:6px 3% auto;height:0;border-top:1px dashed #e75050;box-shadow:0 1px 5px #ff3b3155;background:none}
+.fdrShifts640{display:grid;grid-template-columns:minmax(44px,1.05fr) minmax(44px,1fr);grid-template-rows:minmax(44px,1fr) minmax(44px,1fr) 5px;gap:4px;align-items:stretch;justify-items:center;max-width:235px;justify-self:center;width:100%;height:100%;padding:0 1px}
+.fdrPaddles640{display:contents}
+#racingApp642 .fdrPaddle640{
+ width:100%;height:100%;max-width:110px;border:2px solid #c5cbcf;
+ background:linear-gradient(110deg,#3b4047,#d1d6db 19%,#87939d 23%,#c9d0d5 52%,#6e7c86 80%,#343c46 97%);
+ color:#101318;text-shadow:0 1px 1px #fff;box-shadow:inset 0 0 4px #f4f6fb,0 5px 8px #000,0 0 7px #ff4d4555;
+ font:950 italic clamp(25px,4.4cqw,45px)/1 system-ui,sans-serif
+}
+#racingApp642 .fdrPaddle640[data-fdr-key=up]{grid-column:1;grid-row:1/3;border-radius:35% 18% 16% 30%/24% 15% 20% 28%;transform:skewY(-7deg);color:#17191d}
+#racingApp642 .fdrPaddle640[data-fdr-key=down]{grid-column:2;grid-row:2;border-radius:12px 25px 24px 12px;color:#17191d}
+#racingApp642 .fdrNitro640{grid-column:2;grid-row:1;width:100%;height:100%;max-width:110px;border:2px solid #9af9ff;border-radius:10px 24px 10px 24px;background:linear-gradient(135deg,#126782,#00a9c5 45%,#114762);color:#eaffff;box-shadow:0 0 12px #00d9ff77,inset 0 0 7px #00131e;font-weight:950;font-style:italic;min-height:44px}
+.fdrTank640{grid-column:1/-1;grid-row:3;align-self:center;max-width:145px;width:75%;height:4px;accent-color:#00cfe3}
+.fdrPedals640{height:100%;align-items:flex-end;gap:clamp(5px,1.5cqw,22px);padding-bottom:3px;max-width:235px;width:100%;justify-self:center}
+#racingApp642 .fdrGas640,#racingApp642 .fdrBrake640{
+ background:radial-gradient(circle at center,#090b10 0 18%,#252a31 20% 26%,#dadfe2 28% 30%,transparent 33%) center/19px 19px,linear-gradient(110deg,#53616c,#e1e3e5 20%,#969fa7 48%,#c7cdd1 76%,#48515a);
+ border:2px solid #dfe4e7;box-shadow:0 6px 11px #000c,inset 0 0 4px #f3f5f7,0 0 9px #ff4f353d;min-width:44px
+}
+#racingApp642 .fdrGas640{width:45%;height:99%;max-width:104px;border-color:#cdd6da;border-radius:22px 18px 12px 12px;transform:skewY(-3deg)}
+#racingApp642 .fdrBrake640{width:43%;height:64%;max-width:102px;border-radius:16px 16px 9px 9px}
+#racingApp642 .fdrGas640 .fdrControlLabel644,#racingApp642 .fdrBrake640 .fdrControlLabel644{display:inline-block;background:#11171ce8;border:1px solid #8e9ba8;border-radius:5px;padding:4px 3px;color:#fff;text-shadow:none;font-size:clamp(8px,1.24cqw,13px);line-height:1;max-width:100%;overflow-wrap:anywhere}
+#racingApp642 .fdrControl640[data-held=true]{transform:translateY(3px) scale(.96);filter:brightness(1.25);box-shadow:inset 0 2px 8px #0008,0 0 10px #80d5ff55}
+.fdrInstrument640{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 7px;gap:2px;max-width:100%;min-height:0}
+.fdrDial640{
+ border:4px solid transparent;background:radial-gradient(circle at 50% 45%,#1d222b,#07090c 68%,#252932 69%) padding-box,
+ conic-gradient(from -35deg,#48545e,#e3e8ec 45deg,#677780 100deg,#181d24 162deg,#e1e5e9 224deg,#5b6872 278deg,#e0e4e6 320deg,#48545e) border-box;
+ box-shadow:0 1px 4px #000,0 0 3px #dce5eb,0 0 8px #ff363f55,inset 0 0 10px #000
+}
+.fdrDial640::before{
+ inset:6%;background:repeating-conic-gradient(from 225deg,#edf4fa 0 1.1deg,transparent 1.1deg 7.5deg),conic-gradient(from 225deg,#3a474f 0 208deg,#41ed6a 208deg 240deg,#f74553 240deg 270deg,transparent 270deg);
+ mask-image:radial-gradient(circle,transparent 65%,#000 66% 79%,transparent 81%);
+ -webkit-mask-image:radial-gradient(circle,transparent 65%,#000 66% 79%,transparent 81%)
+}
+.fdrTick640{font:850 italic clamp(8px,1.65cqw,20px)/1 system-ui,sans-serif;color:#f6f7fa}
+.fdrNeedle640{height:39%;top:11%;width:3px;background:linear-gradient(#fff4c4,#fa292e 38%,#ff343c);box-shadow:0 0 6px #ff271e}
+.fdrRPM640{top:60%;font-size:clamp(7px,1.0cqw,11px);font-weight:750;color:#cbd4df}
+.fdrReadouts644{position:absolute;bottom:7%;left:14%;right:14%;display:grid;grid-template-columns:1.55fr 1fr;gap:2px;padding:2px 0;background:#030608df;border:1px solid #a93c42;border-radius:7px;box-shadow:inset 0 0 7px #ff36382b}
+.fdrSpeedBox640,.fdrGearBox640{min-width:0;padding:1px 2px;gap:0;justify-content:center;text-shadow:0 0 6px #bcf6fc78;color:white}
+.fdrGearBox640{border-left:1px solid #8d2932}
+.fdrSpeedBox640 strong,.fdrGearBox640 strong{font:900 italic clamp(15px,3.0cqw,34px)/.95 ui-monospace,monospace;color:#f9fbff;font-variant-numeric:tabular-nums}
+.fdrSpeedBox640 small,.fdrGearBox640 small{font-size:clamp(6px,.8cqw,10px);line-height:1;letter-spacing:.025em}
+.fdrShiftLights640{gap:4px}.fdrShiftLights640 i{height:5px}
+#racingApp642 .fdrExit640{border-color:#a2abb7;background:linear-gradient(145deg,#2c3440e8,#06090ee8);box-shadow:0 2px 6px #0007;border-radius:10px}
+.fdrTime640{border-bottom-color:#b3e8ff;background:linear-gradient(155deg,#252c39c9,#080c14e0);text-shadow:0 1px 4px #000}
+.fdrOverlay640{background:#05080d63}
+.fdrOverlayCard640{border-color:#b0bbc8;background:linear-gradient(145deg,#131e2bea,#070b12f2);box-shadow:0 6px 25px #000b,0 0 9px #8792a444}
+#racingApp642 .fdrOverlayCard640 .frwPrimary639{box-shadow:0 0 10px #e6354a44;background:linear-gradient(135deg,#e34454,#922137)}
+@container (max-height:350px){
+ .fdrStage640{grid-template-rows:minmax(0,1fr) 43%}
+ .fdrCockpit640{padding-top:5px;padding-bottom:max(4px,var(--safe-b))}
+ .fdrShifts640{gap:3px}
+ .fdrReadouts644{bottom:5%;left:12%;right:12%}
+ .fdrSpeedBox640 strong,.fdrGearBox640 strong{font-size:16px}
+}
