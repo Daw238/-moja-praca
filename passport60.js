@@ -654,35 +654,128 @@ addLogo626.addEventListener('keydown',e=>{
 function arcadeCard636(drawer=false){
  const card=drawer?B('',()=>action('arcade'),'drawerArcade636'):E('div');
  card.classList.add('arcadeFeature636');
- card.append(E('span','arcadeBrand636','FAJRANTO ARCADE'),E('strong','arcadeGame636','Street Rush'),E('small','arcadeSub636',T('Wyścigi uliczne · Garaż|Street racing · Garage|Вуличні перегони · Гараж')),E('small','arcadeState636',drawer?T('W przygotowaniu ›|In development ›|У розробці ›'):T('W przygotowaniu|In development|У розробці')));
+ card.append(E('span','arcadeBrand636','FAJRANTO ARCADE'),E('strong','arcadeGame636','Racing World'),E('small','arcadeSub636',T('Otwarty świat · Garaż|Open world · Garage|Відкритий світ · Гараж')),E('small','arcadeState636',drawer?T('Zagraj w demo ›|Play demo ›|Грати в демо ›'):T('Demo techniczne|Tech demo|Технічне демо')));
  return card
 }
-// Arcade is a static preview until the separate racing engine is ready.
-function arcadeCenter638(){
- const d=sheet('Fajranto Arcade','arcade60'),center=E('div','arcadeCenter638');
- const hero=E('section','arcadeHero638'),copy=E('div','arcadeHeroCopy638');
- const title=E('h2','arcadeTitle638');title.append(E('span','','STREET'),E('span','','RUSH'));
- copy.append(E('small','arcadeEyebrow638','FAJRANTO'),title,E('p','',T('Ulice budzą się po zmroku.|The streets come alive after dark.|Вулиці оживають після заходу сонця.')),E('span','arcadeStatus638',T('Gra w przygotowaniu|Game in development|Гра в розробці')));
- hero.append(copy);center.append(hero);
- const grid=E('div','arcadeGrid638');
- const previews=[
-  ['route',T('Neon City|Neon City|Neon City'),T('Pierwsza trasa|First track|Перша траса'),T('Plan: nocne miasto, ruch uliczny, nitro i własne rekordy. Sterowanie dotykowe lub klawiaturą.|Planned: night city, traffic, nitro and personal bests. Touch or keyboard controls.|План: нічне місто, рух, нітро та власні рекорди. Керування дотиком або клавіатурою.')],
-  ['garage','Fajranto Garage',T('Samochody i tuning|Cars and tuning|Авто й тюнінг'),T('Plan: kolekcja fikcyjnych samochodów, własne lakiery, felgi i ulepszenia. Bez marek prawdziwych producentów.|Planned: fictional car collection, custom paint, wheels and upgrades. No real manufacturer brands.|План: колекція вигаданих авто, власні кольори, диски та покращення. Без марок реальних виробників.')],
-  ['records',T('Rekordy i nagrody|Records and rewards|Рекорди й нагороди'),T('Postęp w Arcade i Passport|Arcade and Passport progress|Прогрес Arcade та Passport'),T('Plan: rekordy osobiste, wyzwania oraz ograniczone nagrody XP do Passport. Na razie gra nie nalicza XP.|Planned: personal bests, challenges and capped Passport XP rewards. No game XP is awarded yet.|План: особисті рекорди, випробування й обмежені нагороди XP для Passport. Гра ще не нараховує XP.')]
- ];
- center.append(E('h3','arcadeSection638',T('Zapowiedź zawartości|Content preview|Анонс вмісту')));
- for(const [key,name,sub,description] of previews){
-  const tile=E('details','arcadeTile638'),sum=E('summary','arcadeTileHead638'),art=E('span','arcadeTileArt638'),labels=E('span','arcadeTileLabels638'),chevron=E('span','arcadeChevron638','⌄');
-  tile.dataset.preview638=key;art.setAttribute('aria-hidden','true');chevron.setAttribute('aria-hidden','true');
-  labels.append(E('strong','',name),E('small','',sub));sum.append(art,labels,chevron);tile.append(sum,E('p','arcadeTileText638',description));grid.append(tile)
+let frwEngine639=null;
+function loadFrw639(){
+ if(window.FRWorld639)return Promise.resolve(window.FRWorld639);
+ if(frwEngine639)return frwEngine639;
+ frwEngine639=new Promise((resolve,reject)=>{
+  const script=E('script');script.src='frw639.js';script.async=true;
+  script.onload=()=>{script.remove();window.FRWorld639?resolve(window.FRWorld639):reject(Error('FRW'))};
+  script.onerror=()=>{script.remove();reject(Error('FRW'))};document.head.append(script)
+ }).catch(e=>{frwEngine639=null;throw e});
+ return frwEngine639
+}
+function frwCatalog639(){
+ return [
+ ['drive',T('Swobodna jazda|Free drive|Вільна їзда'),T('Neon City · Zagraj w demo|Neon City · Play demo|Neon City · Грати в демо'),T('Otwarta dzielnica, autorski samochód i kamera zza pojazdu. Jedź, skręcaj i odkrywaj ulice.|An open district, an original car and chase camera. Drive, turn and explore the streets.|Відкритий район, оригінальне авто й камера позаду. Їдьте, повертайте й досліджуйте вулиці.'),'frw639-drive.webp','cyan'],
+ ['career',T('Kariera|Career|Кар’єра'),T('Twoja droga do legendy|Your road to legend|Ваш шлях до легенди'),T('Planowany rozwój od aut startowych do supersamochodów. Street REP otworzy nowe klasy i wydarzenia, a Fajro Coins pozwolą kupować pojazdy i części.|Planned progression from starter cars to supercars. Street REP will open classes and events; Fajro Coins will buy cars and parts.|Планований розвиток від стартових авто до суперкарів. Street REP відкриватиме класи й події, а Fajro Coins — авто та деталі.'),'frw639-career.webp','red'],
+ ['race',T('Szybki wyścig|Quick race|Швидкі перегони'),T('Sprint · Drift · Drag|Sprint · Drift · Drag|Спринт · Дрифт · Дрег'),T('Planowane wyścigi i rekordy w mieście. Na tym etapie dostępna jest swobodna jazda bez przeciwników i nagród.|Planned city races and personal records. This version offers free driving without rivals or rewards.|Заплановані перегони й рекорди в місті. У цій версії є вільна їзда без суперників і нагород.'),'frw639-race.webp','cyan'],
+ ['garage',T('Garaż|Garage|Гараж'),'Fajranto Garage',T('Tu znajdzie się kolekcja fikcyjnych samochodów, ich specyfikacje i podgląd. Samochód FRW Prototype 01 dostępny jest w demonstracji jazdy.|Your collection of fictional cars, specifications and previews will appear here. FRW Prototype 01 is available in the driving demo.|Тут буде колекція вигаданих авто, характеристики та перегляд. FRW Prototype 01 доступне в демо їзди.'),'frw639-garage.webp','cyan'],
+ ['tuning',T('Tuning|Tuning|Тюнінг'),T('Osiągi · Wygląd|Performance · Style|Характеристики · Стиль'),T('Plan: lakiery, felgi i nadwozie oraz części wpływające na rzeczywiste osiągi. W tej wersji nie ma jeszcze modyfikacji.|Planned: paint, wheels and bodywork plus parts affecting actual performance. No upgrades in this version.|План: кольори, диски, кузов та деталі, що впливатимуть на характеристики. У цій версії модифікацій ще немає.'),'frw639-tuning.webp','red'],
+ ['dealer',T('Salon aut|Car dealer|Автосалон'),T('Kupuj · Sprzedawaj|Buy · Sell|Купуйте · Продавайте'),T('Plan: auta w zbalansowanych przedziałach cenowych, kupno i sprzedaż za Fajro Coins. Bez płatności prawdziwymi pieniędzmi.|Planned: balanced price ranges, buying and selling for Fajro Coins. No real-money payments.|План: збалансовані ціни, купівля й продаж за Fajro Coins. Без платежів реальними грошима.'),'arcade638-cover.webp','violet'],
+ ['spins','Fajranto Spins',T('Nagrody · Edycje specjalne|Rewards · Special editions|Нагороди · Спецвидання'),T('Plan: zdobywane podczas gry losowania z jawnymi szansami i nagrodami dopasowanymi do kariery. Spiny nie będą sprzedawane za realne pieniądze ani monety gry.|Planned: earned spins with disclosed odds and career-balanced rewards. Spins will not be sold for real money or game currency.|План: розіграші, зароблені у грі, з відкритими шансами й збалансованими нагородами. Без продажу за гроші чи ігрову валюту.'),'frw639-spins.webp','violet']
+ ]
+}
+// FRW is isolated in the existing modal stack. No economy writes in this demo.
+function arcadeCenter639(){
+ const d=sheet('Fajranto Racing World','arcade60'),host=E('div','frwHost639'),catalog=frwCatalog639();
+ const head=d.firstElementChild,brand=head.firstElementChild;
+ brand.replaceChildren(E('span','frwBrand639','FAJRANTO'),E('span','frwWord639','RACING WORLD'));
+ const back=B('‹',()=>show('home'),'frwBack639');back.hidden=true;back.setAttribute('aria-label',T('Wróć do menu FRW|Back to FRW menu|Назад до меню FRW'));head.insertBefore(back,brand);
+ let epoch=0,game=null,page='',quality=get('frwQuality639', 'balanced');
+ if(!['eco','balanced','ultra'].includes(quality))quality='balanced';
+ d.append(host);
+ function dispose(){epoch++;if(game){game.dispose();game=null}}
+ d.addEventListener('close',dispose,{once:true});
+ d.addEventListener('cancel',e=>{if(page==='home')return;e.preventDefault();if(page==='drive'&&game)game.pause(true);else show('home')});
+ function button(label,fn,cls=''){const b=B(label,fn);if(cls)b.classList.add(cls);return b}
+ function qualityControl(onChange){
+  const row=E('label','frwQuality639'),select=E('select');
+  const note=E('small','frwSaveNote639');note.hidden=true;
+  row.append(E('span','',T('Grafika|Graphics|Графіка')),select,note);
+  for(const [v,name] of [['eco','Eco · 30 FPS'],['balanced','Balanced · 60 FPS'],['ultra','Ultra · 60 FPS']]){
+   const o=E('option','',name);o.value=v;select.append(o)
+  }
+  select.value=quality;select.onchange=()=>{quality=select.value;const saved=put('frwQuality639',quality);note.hidden=saved!==false;note.textContent=saved===false?T('Ustawiono na tę sesję.|Set for this session.|Встановлено на цей сеанс.'):'';onChange?.(quality)};return row
  }
- center.append(grid);d.append(center);return d
+ function nav(){
+  const n=E('nav','frwNav639');n.setAttribute('aria-label',T('Menu FRW|FRW menu|Меню FRW'));
+  for(const [k,name] of [['home',T('Start|Home|Старт')],['drive',T('Jazda|Drive|Їзда')],['garage',T('Garaż|Garage|Гараж')],['dealer',T('Salon|Dealer|Салон')],['spins','Spins'],['settings',T('Ustawienia|Settings|Налаштування')]]){
+   const b=button(name,()=>show(k),'frwNavBtn639');if(page===k)b.setAttribute('aria-current','page');n.append(b)
+  }return n
+ }
+ function tile(entry){
+  const [k,title,sub,desc,art,tone]=entry,b=button('',()=>show(k),'frwTile639');
+  b.dataset.frwPage=k;b.dataset.tone=tone;b.style.setProperty('--frw-art','url("'+art+'")');
+  b.append(E('span','frwTileTitle639',title),E('span','frwTileSub639',sub),E('span','frwTileState639',k==='drive'?T('Graj ›|Play ›|Грати ›'):T('Zapowiedź ›|Preview ›|Анонс ›')));
+  return b
+ }
+ function home(){
+  const top=E('div','frwTop639'),status=E('div','frwDemoBadge639',T('DEMO TECHNICZNE|TECH DEMO|ТЕХНІЧНЕ ДЕМО')),wallet=E('div','frwWallet639');
+  for(const [label,value] of [['Street REP','—'],['Fajro Coins','— FC'],['Spins','—']]){const n=E('div','frwMetric639');n.append(E('small','',label),E('strong','',value));wallet.append(n)}
+  top.append(status,wallet);
+  const grid=E('div','frwGrid639');for(const entry of catalog)grid.append(tile(entry));
+  host.append(top,grid,nav())
+ }
+ function preview(k){
+  const entry=catalog.find(x=>x[0]===k);
+  if(!entry)return show('home');
+  const panel=E('section','frwPreview639'),[id,title,sub,desc,art,tone]=entry;panel.dataset.tone=tone;panel.style.setProperty('--frw-art','url("'+art+'")');
+  panel.append(E('span','frwTileState639',T('W przygotowaniu|In development|У розробці')),E('h2','',title),E('p','',desc));
+  host.append(panel,button(T('Zagraj w dostępne demo|Play the available demo|Грати в доступне демо'),()=>show('drive'),'frwPrimary639'),nav())
+ }
+ function settings(){
+  const panel=E('section','frwSettings639');panel.append(E('h2','',T('Grafika i sterowanie|Graphics and controls|Графіка й керування')),qualityControl(),E('p','',T('Eco ogranicza liczbę klatek do 30. Balanced i Ultra celują w 60 FPS i dostosowują rozdzielczość, gdy urządzenie nie nadąża. Faktyczna płynność zależy od sprzętu.|Eco limits rendering to 30 FPS. Balanced and Ultra target 60 FPS and adapt resolution under pressure. Actual performance depends on the device.|Eco обмежує частоту до 30 FPS. Balanced і Ultra націлені на 60 FPS і адаптують роздільність. Плавність залежить від пристрою.')),E('p','',T('Klawiatura: WASD lub strzałki, spacja/Shift — nitro. Dotyk: przytrzymaj przyciski jazdy. Demo nie przyznaje waluty ani XP.|Keyboard: WASD or arrows, Space/Shift for nitro. Touch: hold the driving buttons. The demo awards no currency or XP.|Клавіатура: WASD або стрілки, пробіл/Shift — нітро. Дотик: утримуйте кнопки. Демо не нараховує валюту чи XP.')));
+  host.append(panel,nav())
+ }
+ function driving(){
+  const token=epoch,stage=E('section','frwStage639'),canvas=E('canvas','frwCanvas639'),hud=E('div','frwHUD639'),map=E('div','frwMap639'),marker=E('span','frwMarker639');
+  canvas.setAttribute('aria-label',T('Widok jazdy 3D|3D driving view|Вид їзди 3D'));canvas.tabIndex=0;
+  const speed=E('strong','frwSpeed639','0'),unit=E('small','','km/h'),nitro=E('progress','frwNitro639');nitro.max=1;nitro.value=1;nitro.setAttribute('aria-label','Nitro');
+  const meters=E('div','frwMeters639'),diag=E('small','frwDiag639','FPS —'),place=E('div','frwPlace639','NEON CITY · FRW Prototype 01');
+  meters.append(speed,unit,E('small','','NITRO'),nitro);map.setAttribute('aria-hidden','true');map.append(marker);hud.append(place,diag,map,meters);
+  const controls=E('div','frwControls639'),left=E('div','frwControlGroup639'),right=E('div','frwControlGroup639');
+  for(const [key,text,label] of [['left','◀',T('Skręć w lewo|Steer left|Ліворуч')],['right','▶',T('Skręć w prawo|Steer right|Праворуч')],['down','▼',T('Hamuj / cofaj|Brake / reverse|Гальмо / назад')],['up','▲',T('Przyspiesz|Accelerate|Газ')],['boost','N₂O','Nitro']]){
+   const b=button(text,()=>{},'frwDriveBtn639');b.dataset.frwKey=key;b.setAttribute('aria-label',label);(key==='left'||key==='right'?left:right).append(b)
+  }
+  controls.append(left,right);
+  const overlay=E('div','frwGameOverlay639'),message=E('strong','',T('Ładowanie silnika 3D…|Loading the 3D engine…|Завантаження 3D-рушія…'));
+  const resume=button(T('Wznów jazdę|Resume driving|Продовжити їзду'),()=>game?.pause(false),'frwPrimary639');resume.hidden=true;
+  const returnBtn=button(T('Wróć do menu|Back to menu|Назад до меню'),()=>show('home'));
+  overlay.append(message,resume,returnBtn);
+  const toolbar=E('div','frwGameBar639'),pause=button(T('Pauza|Pause|Пауза'),()=>game?.pause(true)),reset=button(T('Reset auta|Reset car|Скинути авто'),()=>game?.reset());
+  pause.disabled=reset.disabled=true;toolbar.append(pause,reset,qualityControl(q=>game?.setQuality(q)));
+  stage.append(canvas,hud,controls,overlay);host.append(stage,toolbar,E('p','frwHint639',T('Przytrzymaj przyciski lub użyj WASD/strzałek. Nitro: spacja lub Shift. Szczegółowość i fizyka będą rozwijane. Demo bez nagród FC i XP.|Hold the buttons or use WASD/arrows. Nitro: Space or Shift. Visual detail and physics will develop further. Demo without FC or XP rewards.|Утримуйте кнопки або WASD/стрілки. Нітро: пробіл або Shift. Деталізація та фізика розвиватимуться. Демо без FC та XP.')));
+  function fail(){
+   if(token!==epoch||!d.open)return;
+   if(game){game.dispose();game=null}
+   overlay.hidden=false;resume.hidden=true;pause.disabled=reset.disabled=true;
+   message.textContent=T('Nie udało się uruchomić 3D. Sprawdź obsługę WebGL lub połączenie internetowe i spróbuj ponownie.|3D could not start. Check WebGL support or your connection and try again.|Не вдалося запустити 3D. Перевірте WebGL або з’єднання та спробуйте ще раз.')
+  }
+  loadFrw639().then(api=>{
+   if(token!==epoch||!d.open||!stage.isConnected)return;
+   game=api.mount({canvas,stage,preset:quality,
+    isActive:()=>d.open&&!document.body.classList.contains('guarded')&&(!window.Modal616?.top()||window.Modal616.top()===d),
+    onStats:s=>{speed.textContent=String(Math.round(Math.abs(s.speed)*3.6));nitro.value=s.nitro;diag.textContent=(s.fps?s.fps:'—')+' FPS · '+s.width+'×'+s.height;marker.style.left=(50-s.x/264*100)+'%';marker.style.top=(50-s.z/264*100)+'%';marker.style.transform='translate(-50%,-50%) rotate('+(-s.heading)+'rad)'},
+    onPause:v=>{overlay.hidden=!v;resume.hidden=!v;message.textContent=T('Jazda wstrzymana|Driving paused|Їзду призупинено');if(!v)canvas.focus({preventScroll:true})},onError:fail
+   });
+   overlay.hidden=true;pause.disabled=reset.disabled=false;canvas.focus({preventScroll:true});
+  }).catch(fail)
+ }
+ function show(k){
+  dispose();page=k;d.dataset.frwPage=k;back.hidden=k==='home';host.replaceChildren();d.scrollTop=0;
+  if(k==='home')home();else if(k==='drive')driving();else if(k==='settings')settings();else preview(k);
+ }
+ show('home');return d
 }
 function action(k){
  expand(false);
  if(original.includes(k))return switch3(k);
  if(k==='passport')return passport();
- if(k==='arcade')return arcadeCenter638()
+ if(k==='arcade')return arcadeCenter639()
  if(k==='trophy')return B01.openAlbum();
  if(k==='diag')return diagnose();
  if(k==='food')return state.look.work30?.delivery50?.on?Delivery50.details():Desk40.edit('preset');
