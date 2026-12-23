@@ -654,43 +654,42 @@ addLogo626.addEventListener('keydown',e=>{
 function arcadeCard636(drawer=false){
  const card=drawer?B('',()=>action('arcade'),'drawerArcade636'):E('div');
  card.classList.add('arcadeFeature636');
- card.append(E('span','arcadeBrand636','FAJRANTO ARCADE'),E('strong','arcadeGame636','Racing World'),E('small','arcadeSub636',T('Otwarty świat · Garaż|Open world · Garage|Відкритий світ · Гараж')),E('small','arcadeState636',drawer?T('Zagraj w demo ›|Play demo ›|Грати в демо ›'):T('Demo techniczne|Tech demo|Технічне демо')));
+ card.append(E('span','arcadeBrand636','FAJRANTO ARCADE'),E('strong','arcadeGame636','Drag Racing'),E('small','arcadeSub636',T('Drag 402 m · Garaż|Drag 402 m · Garage|Дрег 402 м · Гараж')),E('small','arcadeState636',drawer?T('Zagraj w demo ›|Play demo ›|Грати в демо ›'):T('Demo techniczne|Tech demo|Технічне демо')));
  return card
 }
 let frwEngine639=null;
 function loadFrw639(){
- if(window.FRWorld639)return Promise.resolve(window.FRWorld639);
+ if(window.FDR640)return Promise.resolve(window.FDR640);
  if(frwEngine639)return frwEngine639;
  frwEngine639=new Promise((resolve,reject)=>{
-  const script=E('script');script.src='frw639.js';script.async=true;
-  script.onload=()=>{script.remove();window.FRWorld639?resolve(window.FRWorld639):reject(Error('FRW'))};
-  script.onerror=()=>{script.remove();reject(Error('FRW'))};document.head.append(script)
+  const script=E('script');script.src='fdr640.js';script.async=true;
+  script.onload=()=>{script.remove();window.FDR640?resolve(window.FDR640):reject(Error('FDR'))};
+  script.onerror=()=>{script.remove();reject(Error('FDR'))};document.head.append(script)
  }).catch(e=>{frwEngine639=null;throw e});
  return frwEngine639
 }
 function frwCatalog639(){
  return [
- ['drive',T('Swobodna jazda|Free drive|Вільна їзда'),T('Neon City · Zagraj w demo|Neon City · Play demo|Neon City · Грати в демо'),T('Otwarta dzielnica, autorski samochód i kamera zza pojazdu. Jedź, skręcaj i odkrywaj ulice.|An open district, an original car and chase camera. Drive, turn and explore the streets.|Відкритий район, оригінальне авто й камера позаду. Їдьте, повертайте й досліджуйте вулиці.'),'frw639-drive.webp','cyan'],
- ['career',T('Kariera|Career|Кар’єра'),T('Twoja droga do legendy|Your road to legend|Ваш шлях до легенди'),T('Planowany rozwój od aut startowych do supersamochodów. Street REP otworzy nowe klasy i wydarzenia, a Fajro Coins pozwolą kupować pojazdy i części.|Planned progression from starter cars to supercars. Street REP will open classes and events; Fajro Coins will buy cars and parts.|Планований розвиток від стартових авто до суперкарів. Street REP відкриватиме класи й події, а Fajro Coins — авто та деталі.'),'frw639-career.webp','red'],
- ['race',T('Szybki wyścig|Quick race|Швидкі перегони'),T('Sprint · Drift · Drag|Sprint · Drift · Drag|Спринт · Дрифт · Дрег'),T('Planowane wyścigi i rekordy w mieście. Na tym etapie dostępna jest swobodna jazda bez przeciwników i nagród.|Planned city races and personal records. This version offers free driving without rivals or rewards.|Заплановані перегони й рекорди в місті. У цій версії є вільна їзда без суперників і нагород.'),'frw639-race.webp','cyan'],
- ['garage',T('Garaż|Garage|Гараж'),'Fajranto Garage',T('Tu znajdzie się kolekcja fikcyjnych samochodów, ich specyfikacje i podgląd. Samochód FRW Prototype 01 dostępny jest w demonstracji jazdy.|Your collection of fictional cars, specifications and previews will appear here. FRW Prototype 01 is available in the driving demo.|Тут буде колекція вигаданих авто, характеристики та перегляд. FRW Prototype 01 доступне в демо їзди.'),'frw639-garage.webp','cyan'],
+ ['race',T('Szybki wyścig|Quick race|Швидкі перегони'),T('402 m · Zagraj w demo|402 m · Play demo|402 м · Грати в демо'),T('Wyścig na 402 m, manualna skrzynia i nitro. Test mechaniki bez nagród.|402 m race, manual gears and nitro. Gameplay test without rewards.|Перегони на 402 м, ручна коробка й нітро. Тест без нагород.'),'frw639-race.webp','cyan'],
+ ['career',T('Kariera|Career|Кар’єра'),T('Twoja droga do legendy|Your road to legend|Ваш шлях до легенди'),T('Planowany rozwój od aut startowych do supersamochodów. Racing REP otworzy nowe klasy i wydarzenia, a Fajro Coins pozwolą kupować pojazdy i części.|Planned progression from starter cars to supercars. Racing REP will open classes and events; Fajro Coins will buy cars and parts.|Планований розвиток від стартових авто до суперкарів. Racing REP відкриватиме класи й події, а Fajro Coins — авто та деталі.'),'frw639-career.webp','red'],
+ ['garage',T('Garaż|Garage|Гараж'),'Fajranto Garage',T('Tu znajdzie się kolekcja fikcyjnych samochodów, ich specyfikacje i podgląd. FDR Prototype 01 dostępny jest w demonstracji wyścigu.|Your collection of fictional cars, specifications and previews will appear here. FDR Prototype 01 is available in the race demo.|Тут буде колекція вигаданих авто, характеристики та перегляд. FDR Prototype 01 доступне в демо перегонів.'),'frw639-garage.webp','cyan'],
  ['tuning',T('Tuning|Tuning|Тюнінг'),T('Osiągi · Wygląd|Performance · Style|Характеристики · Стиль'),T('Plan: lakiery, felgi i nadwozie oraz części wpływające na rzeczywiste osiągi. W tej wersji nie ma jeszcze modyfikacji.|Planned: paint, wheels and bodywork plus parts affecting actual performance. No upgrades in this version.|План: кольори, диски, кузов та деталі, що впливатимуть на характеристики. У цій версії модифікацій ще немає.'),'frw639-tuning.webp','red'],
  ['dealer',T('Salon aut|Car dealer|Автосалон'),T('Kupuj · Sprzedawaj|Buy · Sell|Купуйте · Продавайте'),T('Plan: auta w zbalansowanych przedziałach cenowych, kupno i sprzedaż za Fajro Coins. Bez płatności prawdziwymi pieniędzmi.|Planned: balanced price ranges, buying and selling for Fajro Coins. No real-money payments.|План: збалансовані ціни, купівля й продаж за Fajro Coins. Без платежів реальними грошима.'),'arcade638-cover.webp','violet'],
  ['spins','Fajranto Spins',T('Nagrody · Edycje specjalne|Rewards · Special editions|Нагороди · Спецвидання'),T('Plan: zdobywane podczas gry losowania z jawnymi szansami i nagrodami dopasowanymi do kariery. Spiny nie będą sprzedawane za realne pieniądze ani monety gry.|Planned: earned spins with disclosed odds and career-balanced rewards. Spins will not be sold for real money or game currency.|План: розіграші, зароблені у грі, з відкритими шансами й збалансованими нагородами. Без продажу за гроші чи ігрову валюту.'),'frw639-spins.webp','violet']
  ]
 }
-// FRW is isolated in the existing modal stack. No economy writes in this demo.
+// FDR is isolated in the existing modal stack. No economy writes in this demo.
 function arcadeCenter639(){
- const d=sheet('Fajranto Racing World','arcade60'),host=E('div','frwHost639'),catalog=frwCatalog639();
+ const d=sheet('Fajranto Drag Racing','arcade60'),host=E('div','frwHost639'),catalog=frwCatalog639();
  const head=d.firstElementChild,brand=head.firstElementChild;
- brand.replaceChildren(E('span','frwBrand639','FAJRANTO'),E('span','frwWord639','RACING WORLD'));
- const back=B('‹',()=>show('home'),'frwBack639');back.hidden=true;back.setAttribute('aria-label',T('Wróć do menu FRW|Back to FRW menu|Назад до меню FRW'));head.insertBefore(back,brand);
- let epoch=0,game=null,page='',quality=get('frwQuality639', 'balanced');
+ brand.replaceChildren(E('span','frwBrand639','FAJRANTO'),E('span','frwWord639','DRAG RACING'));
+ const back=B('‹',()=>show('home'),'frwBack639');back.hidden=true;back.setAttribute('aria-label',T('Wróć do menu FDR|Back to FDR menu|Назад до меню FDR'));head.insertBefore(back,brand);
+ let epoch=0,game=null,page='',fullElement=null,quality=get('frwQuality639', 'balanced');
  if(!['eco','balanced','ultra'].includes(quality))quality='balanced';
  d.append(host);
- function dispose(){epoch++;if(game){game.dispose();game=null}}
+ function dispose(){epoch++;if(game){game.dispose();game=null}if(fullElement){const el=fullElement;fullElement=null;if(document.fullscreenElement===el){try{window.screen?.orientation?.unlock()}catch{}document.exitFullscreen?.().catch(()=>{})}}}
  d.addEventListener('close',dispose,{once:true});
- d.addEventListener('cancel',e=>{if(page==='home')return;e.preventDefault();if(page==='drive'&&game)game.pause(true);else show('home')});
+ d.addEventListener('cancel',e=>{if(page==='home')return;e.preventDefault();show('home')});
  function button(label,fn,cls=''){const b=B(label,fn);if(cls)b.classList.add(cls);return b}
  function qualityControl(onChange){
   const row=E('label','frwQuality639'),select=E('select');
@@ -702,20 +701,20 @@ function arcadeCenter639(){
   select.value=quality;select.onchange=()=>{quality=select.value;const saved=put('frwQuality639',quality);note.hidden=saved!==false;note.textContent=saved===false?T('Ustawiono na tę sesję.|Set for this session.|Встановлено на цей сеанс.'):'';onChange?.(quality)};return row
  }
  function nav(){
-  const n=E('nav','frwNav639');n.setAttribute('aria-label',T('Menu FRW|FRW menu|Меню FRW'));
-  for(const [k,name] of [['home',T('Start|Home|Старт')],['drive',T('Jazda|Drive|Їзда')],['garage',T('Garaż|Garage|Гараж')],['dealer',T('Salon|Dealer|Салон')],['spins','Spins'],['settings',T('Ustawienia|Settings|Налаштування')]]){
+  const n=E('nav','frwNav639');n.setAttribute('aria-label',T('Menu FDR|FDR menu|Меню FDR'));
+  for(const [k,name] of [['home',T('Start|Home|Старт')],['race',T('Wyścig|Race|Перегони')],['garage',T('Garaż|Garage|Гараж')],['dealer',T('Salon|Dealer|Салон')],['spins','Spins'],['settings',T('Ustawienia|Settings|Налаштування')]]){
    const b=button(name,()=>show(k),'frwNavBtn639');if(page===k)b.setAttribute('aria-current','page');n.append(b)
   }return n
  }
  function tile(entry){
   const [k,title,sub,desc,art,tone]=entry,b=button('',()=>show(k),'frwTile639');
   b.dataset.frwPage=k;b.dataset.tone=tone;b.style.setProperty('--frw-art','url("'+art+'")');
-  b.append(E('span','frwTileTitle639',title),E('span','frwTileSub639',sub),E('span','frwTileState639',k==='drive'?T('Graj ›|Play ›|Грати ›'):T('Zapowiedź ›|Preview ›|Анонс ›')));
+  b.append(E('span','frwTileTitle639',title),E('span','frwTileSub639',sub),E('span','frwTileState639',k==='race'?T('Graj ›|Play ›|Грати ›'):T('Zapowiedź ›|Preview ›|Анонс ›')));
   return b
  }
  function home(){
   const top=E('div','frwTop639'),status=E('div','frwDemoBadge639',T('DEMO TECHNICZNE|TECH DEMO|ТЕХНІЧНЕ ДЕМО')),wallet=E('div','frwWallet639');
-  for(const [label,value] of [['Street REP','—'],['Fajro Coins','— FC'],['Spins','—']]){const n=E('div','frwMetric639');n.append(E('small','',label),E('strong','',value));wallet.append(n)}
+  for(const [label,value] of [['Racing REP','—'],['Fajro Coins','— FC'],['Spins','—']]){const n=E('div','frwMetric639');n.append(E('small','',label),E('strong','',value));wallet.append(n)}
   top.append(status,wallet);
   const grid=E('div','frwGrid639');for(const entry of catalog)grid.append(tile(entry));
   host.append(top,grid,nav())
@@ -725,49 +724,86 @@ function arcadeCenter639(){
   if(!entry)return show('home');
   const panel=E('section','frwPreview639'),[id,title,sub,desc,art,tone]=entry;panel.dataset.tone=tone;panel.style.setProperty('--frw-art','url("'+art+'")');
   panel.append(E('span','frwTileState639',T('W przygotowaniu|In development|У розробці')),E('h2','',title),E('p','',desc));
-  host.append(panel,button(T('Zagraj w dostępne demo|Play the available demo|Грати в доступне демо'),()=>show('drive'),'frwPrimary639'),nav())
+  host.append(panel,button(T('Zagraj w dostępne demo|Play the available demo|Грати в доступне демо'),()=>show('race'),'frwPrimary639'),nav())
  }
  function settings(){
-  const panel=E('section','frwSettings639');panel.append(E('h2','',T('Grafika i sterowanie|Graphics and controls|Графіка й керування')),qualityControl(),E('p','',T('Eco ogranicza liczbę klatek do 30. Balanced i Ultra celują w 60 FPS i dostosowują rozdzielczość, gdy urządzenie nie nadąża. Faktyczna płynność zależy od sprzętu.|Eco limits rendering to 30 FPS. Balanced and Ultra target 60 FPS and adapt resolution under pressure. Actual performance depends on the device.|Eco обмежує частоту до 30 FPS. Balanced і Ultra націлені на 60 FPS і адаптують роздільність. Плавність залежить від пристрою.')),E('p','',T('Klawiatura: WASD lub strzałki, spacja/Shift — nitro. Dotyk: przytrzymaj przyciski jazdy. Demo nie przyznaje waluty ani XP.|Keyboard: WASD or arrows, Space/Shift for nitro. Touch: hold the driving buttons. The demo awards no currency or XP.|Клавіатура: WASD або стрілки, пробіл/Shift — нітро. Дотик: утримуйте кнопки. Демо не нараховує валюту чи XP.')));
+  const panel=E('section','frwSettings639');panel.append(E('h2','',T('Grafika i sterowanie|Graphics and controls|Графіка й керування')),qualityControl(),E('p','',T('Eco celuje w 30 FPS. Balanced i Ultra celują w 60 FPS z różną rozdzielczością. Faktyczna płynność zależy od sprzętu.|Eco targets 30 FPS. Balanced and Ultra target 60 FPS at different resolutions. Actual performance depends on the device.|Eco націлений на 30 FPS. Balanced і Ultra — на 60 FPS із різною роздільністю. Плавність залежить від пристрою.')),E('p','',T('Klawiatura: W – gaz, S – hamulec, E/Q – biegi, spacja – nitro. Dotyk: pedały i łopatki. Demo nie przyznaje waluty ani XP.|Keyboard: W – gas, S – brake, E/Q – shift, Space – nitro. Touch: pedals and paddles. No currency or XP in the demo.|Клавіатура: W – газ, S – гальмо, E/Q – передачі, пробіл – нітро. Дотик: педалі й пелюстки. Без валюти чи XP у демо.')));
   host.append(panel,nav())
  }
  function driving(){
-  const token=epoch,stage=E('section','frwStage639'),canvas=E('canvas','frwCanvas639'),hud=E('div','frwHUD639'),map=E('div','frwMap639'),marker=E('span','frwMarker639');
-  canvas.setAttribute('aria-label',T('Widok jazdy 3D|3D driving view|Вид їзди 3D'));canvas.tabIndex=0;
-  const speed=E('strong','frwSpeed639','0'),unit=E('small','','km/h'),nitro=E('progress','frwNitro639');nitro.max=1;nitro.value=1;nitro.setAttribute('aria-label','Nitro');
-  const meters=E('div','frwMeters639'),diag=E('small','frwDiag639','FPS —'),place=E('div','frwPlace639','NEON CITY · FRW Prototype 01');
-  meters.append(speed,unit,E('small','','NITRO'),nitro);map.setAttribute('aria-hidden','true');map.append(marker);hud.append(place,diag,map,meters);
-  const controls=E('div','frwControls639'),left=E('div','frwControlGroup639'),right=E('div','frwControlGroup639');
-  for(const [key,text,label] of [['left','◀',T('Skręć w lewo|Steer left|Ліворуч')],['right','▶',T('Skręć w prawo|Steer right|Праворуч')],['down','▼',T('Hamuj / cofaj|Brake / reverse|Гальмо / назад')],['up','▲',T('Przyspiesz|Accelerate|Газ')],['boost','N₂O','Nitro']]){
-   const b=button(text,()=>{},'frwDriveBtn639');b.dataset.frwKey=key;b.setAttribute('aria-label',label);(key==='left'||key==='right'?left:right).append(b)
+  const token=epoch,stage=E('section','fdrStage640'),scene=E('div','fdrScene640'),canvas=E('canvas','fdrCanvas640');
+  canvas.setAttribute('aria-label',T('Boczny widok wyścigu|Side view of the race|Бічний вид перегонів'));
+  const top=E('div','fdrTop640'),left=E('div','fdrRaceLabel640'),right=E('div','fdrRaceActions640');
+  left.append(button('‹',()=>show('home'),'fdrExit640'),E('span','','FDR · 402 M'));
+  left.firstElementChild.setAttribute('aria-label',T('Wróć do menu|Back to menu|Назад до меню'));
+  const time=E('strong','fdrTime640','00.00 s'),dist=E('small','fdrDist640','0 / 402 m'),fps=E('small','fdrFPS640','— FPS');
+  const pause=button('Ⅱ',()=>game?.pause(true),'fdrExit640');pause.setAttribute('aria-label',T('Pauza|Pause|Пауза'));pause.disabled=true;
+  function enterFull(){
+   if(!stage.requestFullscreen||document.fullscreenElement===stage)return;
+   fullElement=stage;
+   try{stage.requestFullscreen().then(()=>{if(token!==epoch){if(document.fullscreenElement===stage)document.exitFullscreen?.().catch(()=>{});return}try{window.screen?.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}}).catch(()=>{if(fullElement===stage)fullElement=null})}catch{if(fullElement===stage)fullElement=null}
   }
-  controls.append(left,right);
-  const overlay=E('div','frwGameOverlay639'),message=E('strong','',T('Ładowanie silnika 3D…|Loading the 3D engine…|Завантаження 3D-рушія…'));
-  const resume=button(T('Wznów jazdę|Resume driving|Продовжити їзду'),()=>game?.pause(false),'frwPrimary639');resume.hidden=true;
-  const returnBtn=button(T('Wróć do menu|Back to menu|Назад до меню'),()=>show('home'));
-  overlay.append(message,resume,returnBtn);
-  const toolbar=E('div','frwGameBar639'),pause=button(T('Pauza|Pause|Пауза'),()=>game?.pause(true)),reset=button(T('Reset auta|Reset car|Скинути авто'),()=>game?.reset());
-  pause.disabled=reset.disabled=true;toolbar.append(pause,reset,qualityControl(q=>game?.setQuality(q)));
-  stage.append(canvas,hud,controls,overlay);host.append(stage,toolbar,E('p','frwHint639',T('Przytrzymaj przyciski lub użyj WASD/strzałek. Nitro: spacja lub Shift. Szczegółowość i fizyka będą rozwijane. Demo bez nagród FC i XP.|Hold the buttons or use WASD/arrows. Nitro: Space or Shift. Visual detail and physics will develop further. Demo without FC or XP rewards.|Утримуйте кнопки або WASD/стрілки. Нітро: пробіл або Shift. Деталізація та фізика розвиватимуться. Демо без FC та XP.')));
-  function fail(){
-   if(token!==epoch||!d.open)return;
-   if(game){game.dispose();game=null}
-   overlay.hidden=false;resume.hidden=true;pause.disabled=reset.disabled=true;
-   message.textContent=T('Nie udało się uruchomić 3D. Sprawdź obsługę WebGL lub połączenie internetowe i spróbuj ponownie.|3D could not start. Check WebGL support or your connection and try again.|Не вдалося запустити 3D. Перевірте WebGL або з’єднання та спробуйте ще раз.')
+  const full=button('⛶',enterFull,'fdrExit640');
+  full.hidden=!stage.requestFullscreen;full.setAttribute('aria-label',T('Pełny ekran|Full screen|На весь екран'));
+  right.append(fps,full,pause);top.append(left,time,right);
+  const progress=E('div','fdrProgress640'),bar=E('progress'),rivalBar=E('progress');bar.max=rivalBar.max=402.336;bar.value=rivalBar.value=0;
+  bar.setAttribute('aria-label',T('Twój dystans|Your distance|Ваша дистанція'));rivalBar.setAttribute('aria-label',T('Dystans rywala|Rival distance|Дистанція суперника'));
+  progress.append(bar,rivalBar,dist);
+  const cue=E('div','fdrCue640'),cockpit=E('div','fdrCockpit640');
+  const shifts=E('div','fdrShifts640'),pedals=E('div','fdrPedals640'),instrument=E('div','fdrInstrument640');
+  function control(key,label,title,cls){
+   const b=button(label,()=>{},'fdrControl640');b.classList.add(cls);b.dataset.fdrKey=key;b.setAttribute('aria-label',title);return b
   }
+  const up=control('up','+ ',T('Wyższy bieg (E)|Shift up (E)|Вища передача (E)'),'fdrPaddle640'),down=control('down','−',T('Niższy bieg (Q)|Shift down (Q)|Нижча передача (Q)'),'fdrPaddle640');
+  const nitro=control('nitro','N₂O',T('Nitro (spacja)|Nitro (Space)|Нітро (пробіл)'),'fdrNitro640');
+  const tank=E('progress','fdrTank640');tank.max=1;tank.value=1;tank.setAttribute('aria-label','Nitro');
+  const paddleGroup=E('div','fdrPaddles640');paddleGroup.append(down,up);
+  shifts.append(paddleGroup,nitro,tank);
+  const brake=control('brake',T('HAMULEC|BRAKE|ГАЛЬМО'),T('Hamulec (S)|Brake (S)|Гальмо (S)'),'fdrBrake640');
+  const gas=control('gas',T('GAZ|GAS|ГАЗ'),T('Gaz (W)|Gas (W)|Газ (W)'),'fdrGas640');
+  pedals.append(brake,gas);
+  const dial=E('div','fdrDial640'),needle=E('i','fdrNeedle640'),rpm=E('small','fdrRPM640','900 RPM');
+  for(let n=0;n<=8;n++){
+   const tick=E('span','fdrTick640',String(n)),angle=-135+n*33.75,rad=angle*Math.PI/180;
+   tick.style.left=(50+37*Math.sin(rad))+'%';tick.style.top=(50-37*Math.cos(rad))+'%';dial.append(tick)
+  }
+  const speed=E('strong','fdrSpeed640','0'),speedBox=E('div','fdrSpeedBox640'),gear=E('strong','fdrGear640','1'),gearBox=E('div','fdrGearBox640'),lights=E('div','fdrShiftLights640');
+  for(let n=0;n<6;n++)lights.append(E('i'));
+  speedBox.append(speed,E('small','','km/h'));gearBox.append(gear,E('small','',T('BIEG|GEAR|ПЕРЕДАЧА')));
+  dial.append(needle,rpm);instrument.append(speedBox,dial,gearBox,lights);cockpit.append(shifts,instrument,pedals);
+  const overlay=E('div','fdrOverlay640'),card=E('div','fdrOverlayCard640'),message=E('strong','',''),details=E('div','fdrDetails640'),actionBtn=button(T('Start|Start|Старт'),()=>{},'frwPrimary639');
+  const quit=button(T('Wróć do menu|Back to menu|Назад до меню'),()=>show('home'));
+  card.append(message,details,actionBtn,quit);overlay.append(card);
+  const rotate=E('div','fdrRotate640'),rotateCard=E('div','fdrOverlayCard640');
+  rotateCard.append(E('strong','',T('Obróć telefon poziomo|Turn your phone sideways|Поверніть телефон горизонтально')),E('p','',T('Wyścig jest zaprojektowany do sterowania dwoma kciukami.|The race is designed for two-thumb controls.|Перегони розраховані на керування двома великими пальцями.')),button(T('Wróć do menu|Back to menu|Назад до меню'),()=>show('home')));rotate.append(rotateCard);
+  scene.append(canvas,top,progress,cue);stage.append(scene,cockpit,overlay,rotate);host.append(stage);
+  const portrait=()=>window.matchMedia?.('(orientation: portrait) and (max-width: 900px)')?.matches===true;
+  function showOverlay(title,body,label,fn){overlay.hidden=false;message.textContent=title;details.textContent=body;actionBtn.hidden=!fn;actionBtn.textContent=label||'';actionBtn.onclick=fn||(()=>{})}
+  function ready(){pause.disabled=true;cue.textContent='';showOverlay(T('402 M · Gotowy do wyścigu?|402 M · Ready to race?|402 М · Готові до перегонів?'),T('Przytrzymaj gaz podczas odliczania. Zmieniaj biegi, gdy zapalą się lampki. W/S · E/Q · Space. Demo bez FC i XP.|Hold gas during the countdown. Shift when the lights turn on. W/S · E/Q · Space. No FC or XP in this demo.|Утримуйте газ під час відліку. Перемикайте передачі, коли засвітяться лампочки. W/S · E/Q · Space. Без FC та XP.'),T('Start wyścigu|Start race|Почати перегони'),()=>{if(portrait())return;overlay.hidden=true;pause.disabled=false;enterFull();game?.start();actionBtn.blur?.()})}
+  function fail(){if(token!==epoch||!d.open)return;if(game){game.dispose();game=null}pause.disabled=true;showOverlay(T('Nie udało się uruchomić gry|Could not start the game|Не вдалося запустити гру'),T('Sprawdź połączenie lub spróbuj ponownie.|Check your connection or try again.|Перевірте з’єднання або спробуйте ще раз.'),T('Spróbuj ponownie|Retry|Повторити'),()=>show('race'))}
+  function stats(s,info){
+   const p=s.player;
+   speed.textContent=String(Math.round(p.speed*3.6));gear.textContent=String(p.gear);rpm.textContent=Math.round(p.rpm)+' RPM';needle.style.transform='rotate('+(-135+Math.min(8000,p.rpm)/8000*270)+'deg)';
+   lights.dataset.level=String(Math.max(0,Math.min(6,Math.floor((p.rpm-4500)/400))));
+   tank.value=p.nitro;bar.value=p.distance;rivalBar.value=s.rival.distance;time.textContent=(p.finish??s.time).toFixed(2)+' s';dist.textContent=Math.floor(p.distance)+' / 402 m';fps.textContent=(info.fps||'—')+' FPS';
+   cue.textContent=s.phase==='countdown'?String(Math.max(1,Math.ceil(s.countdown))):s.phase==='race'&&p.feedbackTime>0?({launch:T('IDEALNY START|PERFECT LAUNCH|ІДЕАЛЬНИЙ СТАРТ'),weak:T('SŁABY START|SLOW LAUNCH|СЛАБКИЙ СТАРТ'),perfect:T('IDEALNA ZMIANA|PERFECT SHIFT|ІДЕАЛЬНА ПЕРЕДАЧА'),early:T('ZA WCZEŚNIE|TOO EARLY|ЗАРАНО'),late:T('ZA PÓŹNO|TOO LATE|ЗАПІЗНО'),down:T('REDUKCJA|DOWNSHIFT|ЗНИЖЕННЯ')})[p.feedback]||'':'';
+   if(s.phase==='finished'&&s.result){
+    const r=s.result,fmt=v=>v===null?'—':v.toFixed(3)+' s';
+    pause.disabled=true;
+    showOverlay(r.tie?T('Remis|Draw|Нічия'):r.win?T('Wygrana!|Victory!|Перемога!'):r.player===null?T('Nie ukończono|Did not finish|Не фінішували'):T('Rywal wygrał|Rival wins|Суперник переміг'),T('Twój czas|Your time|Ваш час')+' '+fmt(r.player)+' · '+T('Rywal|Rival|Суперник')+' '+fmt(r.rival)+' · '+T('Idealne zmiany|Perfect shifts|Ідеальні перемикання')+' '+r.perfect,T('Jedź ponownie|Race again|Ще раз'),()=>{game?.reset();ready()})
+   }
+  }
+  showOverlay(T('Ładowanie wyścigu…|Loading race…|Завантаження перегонів…'),'','',null);
   loadFrw639().then(api=>{
    if(token!==epoch||!d.open||!stage.isConnected)return;
-   game=api.mount({canvas,stage,preset:quality,
-    isActive:()=>d.open&&!document.body.classList.contains('guarded')&&(!window.Modal616?.top()||window.Modal616.top()===d),
-    onStats:s=>{speed.textContent=String(Math.round(Math.abs(s.speed)*3.6));nitro.value=s.nitro;diag.textContent=(s.fps?s.fps:'—')+' FPS · '+s.width+'×'+s.height;marker.style.left=(50-s.x/264*100)+'%';marker.style.top=(50-s.z/264*100)+'%';marker.style.transform='translate(-50%,-50%) rotate('+(-s.heading)+'rad)'},
-    onPause:v=>{overlay.hidden=!v;resume.hidden=!v;message.textContent=T('Jazda wstrzymana|Driving paused|Їзду призупинено');if(!v)canvas.focus({preventScroll:true})},onError:fail
-   });
-   overlay.hidden=true;pause.disabled=reset.disabled=false;canvas.focus({preventScroll:true});
+   game=api.mount({canvas,stage,preset:quality,isActive:()=>d.open&&!portrait()&&!document.body.classList.contains('guarded')&&(!window.Modal616?.top()||window.Modal616.top()===d),
+    onStats:stats,onPause:v=>{if(token!==epoch)return;const s=game?.getState();if(!s||s.phase==='ready'||s.phase==='finished')return;if(v)showOverlay(T('Wyścig wstrzymany|Race paused|Перегони призупинено'),'',T('Wznów|Resume|Продовжити'),()=>{if(!portrait()){game?.pause(false);actionBtn.blur?.()}});else overlay.hidden=true},onError:fail});
+   ready()
   }).catch(fail)
  }
  function show(k){
   dispose();page=k;d.dataset.frwPage=k;back.hidden=k==='home';host.replaceChildren();d.scrollTop=0;
-  if(k==='home')home();else if(k==='drive')driving();else if(k==='settings')settings();else preview(k);
+  if(k==='home')home();else if(k==='race')driving();else if(k==='settings')settings();else preview(k);
  }
  show('home');return d
 }
