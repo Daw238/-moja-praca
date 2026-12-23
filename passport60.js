@@ -209,7 +209,7 @@ function card621(v,p,d,{button=false,animate=false,preview=false,values=null}={}
  card.append(foil,top,who,xp,bar,grid);
  if(frameJewel){const studs=E('span','passportStuds624');studs.setAttribute('aria-hidden','true');for(let i=0;i<4;i++)studs.append(jewelImage624(frameJewel,'passportStud624'));card.append(studs)}
  if(['dust','prism','royalflare'].includes(v.effect)&&animate){const fx=E('span','passportJewelFx624');fx.setAttribute('aria-hidden','true');fx.dataset.effect=v.effect;card.append(fx)}
- if(v.pins.length){const pins=E('span','passportPins621');for(const i of v.pins){const a=B01.badgeInfo621(i);pins.append(E('span','passportPin621 tier620-'+a.rarity,'✦ '+a.name))}card.append(pins)}
+ if(v.pins.length){const pins=E('span','passportPins621');for(const i of v.pins){const a=B01.badgeInfo621(i);const pin=E('span','passportPin621 tier620-'+a.rarity);pin.append(B01.badgeArt632(i),E('span','passportPinName632',a.name));pins.append(pin)}card.append(pins)}
  if(button)card.append(E('span','passportOpen621',T('Otwórz profil ›|Open profile ›|Відкрити профіль ›')));
  return card
 }
@@ -272,7 +272,7 @@ function collectionPassport621(){
    if(item){art.replaceChildren(studioSample627(k,item[0],draft));value.textContent=k==='title'&&item[0]==='auto'?rank621(p.level):cosmeticName621(item[1])}
    else if(k==='sets'){art.replaceChildren(studioSample627('skin',set?set[3]:'theme',draft));value.textContent=set?set[0]:T('Własny zestaw|Custom set|Власний набір')}
    else if(k==='stats'){const icons=E('span','studioMiniStats627');for(let i=0;i<3;i++)icons.append(statIcon627(draft.stats[i]));art.replaceChildren(icons);value.textContent=draft.stats.length+'/3'}
-   else {const symbols=E('span','studioMiniStats627');for(let i=0;i<3;i++){const id=draft.pins[i],icon=E('span','studioPinGlyph627'+(id===undefined?'':' tier620-'+B01.badgeInfo621(id).rarity),id===undefined?'○':'✦');symbols.append(icon)}art.replaceChildren(symbols);value.textContent=draft.pins.length+'/3'}
+   else {const symbols=E('span','studioMiniStats627');for(let i=0;i<3;i++){const id=draft.pins[i],icon=id===undefined?E('span','studioPinGlyph627','○'):B01.badgeArt632(id);symbols.append(icon)}art.replaceChildren(symbols);value.textContent=draft.pins.length+'/3'}
   }
   syncGallery()
  }
@@ -329,7 +329,7 @@ function collectionPassport621(){
   const hint=E('p','',T('Wybierz maksymalnie trzy zdobyte odznaki. Podgląd od razu pokaże przypięte odznaki.|Choose up to three earned badges. The preview immediately shows pinned badges.|Обери до трьох здобутих відзнак. Перегляд одразу покаже закріплені відзнаки.'));
   const grid=E('div','studioPinGrid627'),buttons=[];galleryBody.append(hint,grid);
   for(const i of Object.keys(p.won).map(Number).filter(x=>x!==38).sort((a,b)=>a-b)){
-   const info=B01.badgeInfo621(i),b=B('',()=>{if(draft.pins.includes(i))draft.pins=draft.pins.filter(x=>x!==i);else if(draft.pins.length<3)draft.pins=[...draft.pins,i];update()}),medal=E('span','studioMedal627 tier620-'+info.rarity,'✦'),mark=E('small');
+   const info=B01.badgeInfo621(i),b=B('',()=>{if(draft.pins.includes(i))draft.pins=draft.pins.filter(x=>x!==i);else if(draft.pins.length<3)draft.pins=[...draft.pins,i];update()}),medal=B01.badgeArt632(i),mark=E('small');medal.classList.add('studioMedal627');
    b.dataset.pinChoice627=String(i);b.classList.add('studioPinChoice627');medal.setAttribute('aria-hidden','true');b.append(medal,E('b','',info.name),mark);grid.append(b);buttons.push({i,b,mark})
   }
   if(!buttons.length)galleryBody.append(E('p','studioEmpty627',T('Najpierw zdobądź odznakę.|Earn a badge first.|Спочатку здобудь відзнаку.')));
