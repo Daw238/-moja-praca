@@ -1,6 +1,6 @@
 /* FDR has a separate cache and scope. No work entries, accounts or main app cache are read. */
-const root=self.registration.scope,prefix='fdr:'+root+':',cache=prefix+'0.6.42';
-const assets=['./','index.html','manifest.webmanifest','racing642.css','racing642.js','icon-192.png','icon-512.png','../fdr641.js','../frw639-race.webp','../frw639-career.webp','../frw639-garage.webp','../frw639-tuning.webp','../arcade638-cover.webp','../frw639-spins.webp'];
+const root=self.registration.scope,prefix='fdr:'+root+':',cache=prefix+'0.6.43';
+const assets=['./','index.html','manifest.webmanifest','racing643.css','racing643.js','icon-192.png','icon-512.png','../fdr641.js','../frw639-race.webp','../frw639-career.webp','../frw639-garage.webp','../frw639-tuning.webp','../arcade638-cover.webp','../frw639-spins.webp','../frw639-drive.webp'];
 const urls=assets.map(x=>new URL(x,root).href),known=new Set(urls);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(cache);await c.addAll(urls.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting();
