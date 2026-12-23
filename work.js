@@ -15,7 +15,7 @@ let parentView,rev,cache,source;
 const book=()=>{if(source!==state){source=state;cache=P.book(work(),state.rows,state.look.driver15)}return cache};
 const summary=(k=M())=>book().get(k);
 let forecastSource649,forecastMonth649,forecastCache649;
-function forecast(){const k=M();if(forecastSource649!==state||forecastMonth649!==k){forecastCache649=P.forecast(work(),state.rows,state.look.driver15,k);forecastSource649=state;forecastMonth649=k}return forecastCache649}
+function forecast(){const k=M();if(forecastSource649!==state||forecastMonth649!==k){const w=work();forecastCache649=w.plans.length?P.forecast(w,state.rows,state.look.driver15,k):summary(k);forecastSource649=state;forecastMonth649=k}return forecastCache649}
 let planSource648,month648,planCache648;
 function monthPlan(){
  const k=M();
@@ -287,6 +287,79 @@ function planSave649(w,d,after){
  if(rev!==state.rev)throw Error(T('Dane się zmieniły. Otwórz ponownie.|Data changed. Reopen this panel.|Дані змінилися. Відкрийте знову.'));
  save({look:{...state.look,work30:w}},null,d,'',null,null,()=>{if(dlg.open){rev=state.rev;after()}})
 }
+let goalSource652,goalMonth652,goalDay652,goalCache652;
+function goalModel652(){
+ const k=M(),today=day();
+ if(goalSource652!==state||goalMonth652!==k||goalDay652!==today){
+  goalCache652=P.goalGuide652(work(),k,state.look.goals?.[k],summary(k),forecast(),state.rate,today);
+  goalSource652=state;goalMonth652=k;goalDay652=today
+ }return goalCache652
+}
+function editPlannerGoals652(back){
+ screen('plan',back);h.textContent=T('Cele miesiąca|Monthly goals|Цілі місяця');
+ const k=M(),g=state.look.goals?.[k]||{pay:0,n:0};
+ note('Pozostaw pole puste, aby wyłączyć cel.|Leave a field blank to disable that goal.|Залиште поле порожнім, щоб вимкнути ціль.');
+ const a=field('goalPay652','Cel netto bez napiwków (zł)|Net pay goal excluding tips (PLN)|Ціль нетто без чайових (зл)',g.pay?String(g.pay/100):'','cash');
+ const b=field('goalHours652','Cel godzinowy (h)|Hours goal (h)|Ціль у годинах',g.n?String(Number((g.n/60).toFixed(2))):'','cash');
+ action('Zapisz cele|Save goals|Зберегти цілі',()=>{
+  if(masked||rev!==state.rev||M()!==k)throw Error(T('Dane się zmieniły. Otwórz ponownie.|Data changed. Reopen this panel.|Дані змінилися. Відкрийте знову.'));
+  const pay=a.value.trim()?num(a,999999900):0,hours=b.value.trim()?num(b,74400):0,n=Math.round(hours*60/100);
+  const goals={...state.look.goals,[k]:{pay,n}};
+  save({look:{...state.look,goals}},null,selected,'',null,null,()=>{if(dlg.open){rev=state.rev;back()}})
+ },'saveGoal652')
+}
+function goalCard652(mode,back){
+ if(masked||!on('plan')||!active3('goals'))return null;
+ const g=state.look.goals?.[M()],planner=mode==='planner';
+ if(!g?.pay&&!g?.n&&!planner)return null;
+ const card=el('section','goalPlanner652'),head=el('div','goalHead652');
+ head.append(el('b','',planner?T('Cele miesiąca|Monthly goals|Цілі місяця'):T('Prognoza z grafiku|Schedule forecast|Прогноз за графіком')));
+ const edit=btn(planner?(g?.pay||g?.n?T('Edytuj|Edit|Редагувати'):T('Ustaw cele|Set goals|Встановити цілі')):T('Otwórz planer|Open planner|Відкрити планер'),planner?()=>editPlannerGoals652(back):()=>guard(()=>plan()),planner?'editGoal652':'openPlannerGoal652','goalAction652');
+ head.append(edit);card.append(head);
+ if(!g?.pay&&!g?.n)return card;
+ const model=goalModel652();
+ const details=planner?el('details','goalDetails652'):null,metrics=details||card;
+ if(details){
+  const summary=el('summary','goalSummary652');summary.append(el('b','',T('Szczegóły prognozy|Forecast details|Деталі прогнозу')));
+  for(const [m,financial] of [[model.pay,true],[model.hours,false]])if(m){
+   const line=el('span','goalCompact652'),approx=financial&&model.estimated?'≈ ':'',unit=financial?money:duration;
+   const name=financial?T('Finansowy|Pay|Фінансова'):T('Godzinowy|Hours|У годинах');
+   const result=m.gap?T('Brakuje|Remaining|Бракує')+' '+approx+unit(m.gap):m.reached?T('Osiągnięty|Reached|Досягнуто'):T('W zasięgu|Within reach|Досяжна');
+   line.append(el('span','',name+' · '+approx+m.forecastPct+'%'),el('b','',result));summary.append(line)
+  }
+  if(model.extra)summary.append(el('small','goalEstimate652',T('Dodatkowo orientacyjnie|Estimated extra time|Орієнтовно додатково')+' '+duration(model.extra.minutes)));
+  details.append(summary);card.append(details)
+ }
+ const metric=(m,financial)=>{
+  if(!m)return;
+  const unit=financial?money:duration,approx=financial&&model.estimated?'≈ ':'',actualApprox=financial&&model.actualEstimated?'≈ ':'',section=el('div','goalMetric652');
+  const label=financial?T('Finansowy · netto bez napiwków|Pay · net excluding tips|Фінансова · нетто без чайових'):T('Godzinowy|Hours|У годинах');
+  const title=el('div','goalLine652');title.append(el('small','',label),el('b','',T('Prognoza|Forecast|Прогноз')+' '+m.forecastPct+'%'));section.append(title);
+  const track=el('div','goalTrack652'),f=el('span','goalProjected652'),a=el('span','goalActual652');
+  const pct=v=>Math.max(0,Math.min(100,v));
+  f.style.width=pct(m.forecastPct)+'%';a.style.width=pct(m.actualPct)+'%';
+  track.setAttribute('aria-hidden','true');track.append(f,a);section.append(track);
+  const numbers=el('div','goalNumbers652');
+  const part=(name,value)=>{const cell=el('div');cell.append(el('small','',T(name)),el('b','',value));numbers.append(cell)};
+  part('Zrealizowano|Recorded|Виконано',actualApprox+unit(m.earned));part('Prognoza|Forecast|Прогноз',approx+unit(m.forecast));part('Cel|Goal|Ціль',unit(m.target));section.append(numbers);
+  const status=m.gap?T('Z grafiku brakuje|Schedule falls short by|За графіком бракує')+' '+approx+unit(m.gap):m.reached?T('Cel osiągnięty|Goal reached|Цілі досягнуто'):T('Grafik wystarczy do celu|Schedule meets goal|Графіка достатньо для цілі');
+  const line=el('p','goalStatus652',status+(m.surplus?' · '+T('Nadwyżka|Surplus|Надлишок')+' '+approx+unit(m.surplus):''));line.dataset.met=String(!m.gap);section.append(line);
+  if(!planner)section.append(el('small','goalEstimate652',T('Faktyczny postęp|Actual progress|Фактичний прогрес')+' '+m.actualPct+'%'+(m.reached?' · '+T('Cel osiągnięty|Goal reached|Цілі досягнуто'):' · '+T('Pozostało faktycznie|Actual remaining|Фактично залишилося')+' '+actualApprox+unit(m.target-m.earned))));
+  if(financial&&m.gap){
+   const text=model.extra?T('Orientacyjnie dodatkowo|Estimated additional time|Орієнтовно додатково')+' '+duration(model.extra.minutes)+' · '+money(model.extra.rate)+T('/h netto|/h net|/год нетто'):model.past?T('Okres zakończony — pokazujemy różnicę, nie dodatkowe godziny.|Period ended — showing the gap, not additional hours.|Період завершено — показано різницю, не додаткові години.'):T('Nie szacujemy dodatkowych godzin przy zmiennej stawce lub innym niż prosty godzinowy sposobie rozliczeń.|No extra-hours estimate for variable rates or more complex pay arrangements.|Не оцінюємо додаткові години за змінної ставки або складнішої оплати.');
+   section.append(el('small','goalEstimate652',text));
+   if(model.extra)section.append(el('small','goalEstimate652',T('Zakłada stałą stawkę, bez sprawdzania dostępności dni.|Assumes a constant rate without checking available dates.|Припускає сталу ставку без перевірки доступних днів.')))
+  }metrics.append(section)
+ };
+ metric(model.pay,true);metric(model.hours,false);return card
+}
+function goalHint652(k){
+ if(masked||!on('plan')||!active3('goals')||!work().plans.length)return '';
+ const g=state.look.goals?.[M()];if(!g?.[k==='goal'?'pay':'n'])return '';
+ const model=goalModel652(),m=k==='goal'?model.pay:model.hours;
+ if(!m||m.forecast===m.earned)return '';
+ return T('Z grafiku|From schedule|За графіком')+': '+(k==='goal'&&model.estimated?'≈ ':'')+m.forecastPct+'% · '+(m.gap?T('Brakuje|Remaining|Бракує')+' '+(k==='goal'&&model.estimated?'≈ ':'')+(k==='goal'?money(m.gap):duration(m.gap)):m.reached?T('Cel osiągnięty|Goal reached|Цілі досягнуто'):T('Cel w zasięgu|Goal within reach|Ціль досяжна'))
+}
 function plan(parent=null,view='month',focus=selected){
  const k=M(),chosen=focus.startsWith(k)?focus:selected,back=()=>plan(parent,view,chosen);
  screen('plan',parent);h.textContent='Fajranto Planner';
@@ -296,6 +369,7 @@ function plan(parent=null,view='month',focus=selected){
  const figures=el('div','plannerFigures649');
  const stat=(label,value)=>{const box=el('div');box.append(el('small','',T(label)),el('b','',value));figures.append(box)};
  stat('Zarobione|Earned|Зароблено',(z.estimated?'≈ ':'')+money(z.net));stat('Z planu (różnica)|From schedule (difference)|З плану (різниця)',money(pred.net-z.net));stat('Przepracowano|Worked|Відпрацьовано',duration(z.minutes));stat('Zaplanowano|Scheduled|Заплановано',duration(month.minutes));hero.append(figures);body.append(hero);
+ const goals=goalCard652('planner',back);if(goals)body.append(goals);
  const switches=el('div','plannerSwitch649');for(const [v,label] of [['month','Miesiąc|Month|Місяць'],['list','Lista zmian|Shift list|Список змін']]){const b=btn(T(label),()=>plan(parent,v,chosen),'planner649'+v);b.setAttribute('aria-pressed',String(v===view));switches.append(b)}body.append(switches);
  nav(()=>plan(parent,view,selected));
  const onDate=new Map();for(const p of plans)for(const part of parts({...p,rate:0,tip:0})){if(part.d.startsWith(k)){const list=onDate.get(part.d)||[];list.push(p);onDate.set(part.d,list)}}
@@ -607,5 +681,5 @@ function card40(k){
  report()
  })
 }
-return {plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+return {goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();
