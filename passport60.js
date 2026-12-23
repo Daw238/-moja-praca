@@ -608,8 +608,6 @@ menuHint629.setAttribute('data-instruction631',T('Przesuń lub kliknij|Swipe or 
 const header621=document.querySelector('main>header'),headerLogo621=header621.querySelector('img'),headerName621=header621.querySelector(':scope > b'),profileButton621=B('',()=>{expand(false);passport()},'profileButton621');
 profileButton621.setAttribute('aria-label',T('Fajranto – otwórz profil|Fajranto – open profile|Fajranto – відкрити профіль'));
 header621.insertBefore(profileButton621,headerLogo621);const headerText621=E('span','passportHeaderText621');headerText621.append(headerName621,E('small','',T('Mój profil ›|My profile ›|Мій профіль ›')));profileButton621.append(headerLogo621,headerText621);
-let drawerPassport621=null,drawerSignature621='';
-function refreshDrawer621(force=false){if(!drawerPassport621||!opened)return;const {p,d,v}=currentPassport621(),signature=JSON.stringify([v,p.xp,p.count,p.level,d.current,d.best,masked]);if(!force&&signature===drawerSignature621)return;drawerSignature621=signature;drawerPassport621.replaceChildren(card621(v,p,d,{button:true,animate:true}));window.Energy41?.queue()}
 // The same branded add button both adds on tap and opens the drawer on a drag.
 function drawerStops626(content,available){
  const full=Math.max(0,Math.min(content,available)),peek=Math.min(full,Math.max(240,Math.round(available*.68)));
@@ -644,7 +642,6 @@ function expand(v){
  if(v)hideHint33();
  opened=!!v;drawerStage626=v===2?2:v?1:0;
  menuHint629.textContent=opened?T('Zwiń ↓|Close ↓|Згорнути ↓'):T('Menu ↑|Menu ↑|Меню ↑');
- if(opened)refreshDrawer621(true);
  const stops=getDrawerStops626();if(opened&&stops[1]===stops[2])drawerStage626=2;
  veil.hidden=!v;menu.inert=!v;menu.setAttribute('aria-hidden',String(!v));addLogo626.setAttribute('aria-expanded',String(!!v));tray.classList.toggle('open60',!!v);tray.dataset.stage626=String(drawerStage626);
  if(!v)menu.scrollTop=0;renderDrawer626(stops[drawerStage626]);window.Energy41?.queue()
@@ -679,11 +676,15 @@ function navBtn(k){
 }
 function currentNav(){
  const x=get('nav',null);
- if(x)return x;
+ if(x)return drawerNav637(x);
  return defaultNav613()
 }
 function defaultNav613(a){
- return {pins:original.filter(k=>k==='calendar'||(a?a.u.on.includes(k):active3(k))),more:['passport','arcade']}
+ return {pins:original.filter(k=>k==='calendar'||(a?a.u.on.includes(k):active3(k))),more:['arcade']}
+}
+// Ignore the retired drawer link even in older saved layouts, without rewriting stored data.
+function drawerNav637(nav){
+ return {...nav,more:nav.more.filter(k=>k!=='passport')}
 }
 function drawerLinks636(pins,more,page){
  const links=more.filter(k=>k!=='passport'&&k!=='arcade');
@@ -693,12 +694,11 @@ function drawerLinks636(pins,more,page){
 let nav69='';
 function drawNav(){
  const {pins,more}=currentNav(),signature=JSON.stringify([pins,more,page3]);
- if(nav69===signature){for(const k of original)$(k+'Btn').hidden=!pins.includes(k);refreshDrawer621();if(opened&&!swipe)renderDrawer626(getDrawerStops626()[drawerStage626]);return}nav69=signature;
- bar.querySelectorAll(':scope > [data-link]').forEach(x=>x.remove());menu.replaceChildren();drawerPassport621=null;drawerSignature621='';
+ if(nav69===signature){for(const k of original)$(k+'Btn').hidden=!pins.includes(k);if(opened&&!swipe)renderDrawer626(getDrawerStops626()[drawerStage626]);return}nav69=signature;
+ bar.querySelectorAll(':scope > [data-link]').forEach(x=>x.remove());menu.replaceChildren();
  for(const k of original)$(k+'Btn').hidden=!pins.includes(k);
  pins.forEach((k,i)=>{const b=original.includes(k)?$(k+'Btn'):navBtn(k);b.style.order=i<Math.ceil(pins.length/2)?i:i+4;b.style.gridColumn=String(i<Math.ceil(pins.length/2)?i+3-Math.ceil(pins.length/2):i+4-Math.ceil(pins.length/2));if(!b.parentNode)bar.append(b)});
  $('add').style.order=4;
- if(more.includes('passport')){drawerPassport621=B('',()=>action('passport'),'drawerPassport621');drawerPassport621.setAttribute('aria-label',T('Otwórz Fajranto Passport|Open Fajranto Passport|Відкрити Fajranto Passport'));menu.append(drawerPassport621);const {p,d,v}=currentPassport621();drawerPassport621.append(card621(v,p,d,{button:true}))}
  if(more.includes('arcade'))menu.append(arcadeCard636(true));
  const shortcuts=drawerLinks636(pins,more,page3);
  if(shortcuts.length){const grid=E('div','gridNav60');shortcuts.forEach(k=>grid.append(navBtn(k)));menu.append(E('h4','drawerShortcuts636',T('Twoje skróty|Your shortcuts|Ваші ярлики')),grid)}
@@ -754,7 +754,7 @@ function flip61(nodes,change){
  }
 }
 function customNav(draft=null){
- const d=sheet(navTitle,'customNav60'),{pins,more}=structuredClone(draft?.nav613===undefined?currentNav():draft.nav613??defaultNav613(draft)),groups=[pins,more,all.filter(k=>!pins.includes(k)&&!more.includes(k))];
+ const d=sheet(navTitle,'customNav60'),{pins,more}=structuredClone(drawerNav637(draft?.nav613===undefined?currentNav():draft.nav613??defaultNav613(draft))),groups=[pins,more,all.filter(k=>!pins.includes(k)&&!more.includes(k))];
  const labels=[T('Pasek · maks. 4|Bar · max 4|Панель · до 4'),T('Po rozwinięciu|Expanded|Розгорнуті'),T('Ukryte|Hidden|Приховані')];
  const box=E('div','navBox61'),tools=E('div','edit61'),nodes={},zones=[],center=E('div','center61'),logo=E('img');
  logo.src='fajranto-180.png';logo.alt='';center.append(logo,E('span','',$('word32').textContent||'Fajrant!'));
@@ -762,6 +762,9 @@ function customNav(draft=null){
  d.append(E('p','',T('Przytrzymaj ikonę i przeciągnij lub stuknij, żeby wybrać miejsce.|Hold and drag an icon or tap to choose its position.|Утримуйте та перетягніть значок або торкніться для вибору місця.')),box);
  labels.forEach((s,j)=>{const zone=E('div','zone61');zone.dataset.zone=j;zones.push(zone);box.append(E('h4','',s),zone);if(!j){zone.append(center);box.append(tools)}});
  function draw(){
+ // A full bar can swap its Passport pin into the drawer; send that pin to Hidden instead.
+ const passportIndex=groups[1].indexOf('passport');
+ if(passportIndex>=0){groups[1].splice(passportIndex,1);groups[2].push('passport')}
  groups.forEach((g,j)=>{
  zones[j].classList.toggle('empty61',!g.length);
  g.forEach((k,i)=>{
@@ -775,10 +778,11 @@ function customNav(draft=null){
  tools.append(E('b','',names[k]));
  const step=(s,index)=>{const b=B(s,()=>moveKey(k,j,index));b.disabled=index<0||index>=groups[j].length;tools.append(b)};
  step('←',i-1);step('→',i+1);
- [T('Pasek|Bar|Панель'),T('Menu|Menu|Меню'),T('Ukryj|Hide|Сховати')].forEach((s,z)=>{if(z!==j)tools.append(B(s,()=>moveKey(k,z,groups[z].length)))})
+ [T('Pasek|Bar|Панель'),T('Menu|Menu|Меню'),T('Ukryj|Hide|Сховати')].forEach((s,z)=>{if(z!==j&&(k!=='passport'||z!==1))tools.append(B(s,()=>moveKey(k,z,groups[z].length)))})
  }
  }
  function moveKey(k,j,i){
+ if(k==='passport'&&j===1)return;
  if(grab?.ghost&&grab.back[0].length===4&&!grab.back[0].includes(k)){
  const snap=grab.back.map(a=>[...a]),src=snap.find(a=>a.includes(k)),index=src.indexOf(k);
  src.splice(index,1);
