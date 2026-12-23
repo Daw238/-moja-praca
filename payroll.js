@@ -136,6 +136,34 @@ function planProjection(plans,rows=[]){
  }
  return {rows:future,blocked,confirmed};
 }
+// Contextual suggestions are read-only and use the same civil-time ranges as payroll.
+function smartShift654(w,rows,marks,today,minute){
+ const base=offset(today),now=base+minute,first=base-1440,last=base+1440,earliest=move(today,-2);
+ const candidates=[];
+ for(let index=0;index<w.plans.length;index++){
+  const p=w.plans[index];if(p.day<earliest||p.day>today)continue;
+  const span=range(p);if(span[1]>first&&span[0]<last)candidates.push({p,index,span})
+ }
+ if(!candidates.length)return {suggestion:null,nextMinute:1440};
+ candidates.sort((a,b)=>a.span[0]-b.span[0]||a.span[1]-b.span[1]);
+ const linked=new Set(candidates.filter(({p})=>p.actual651!==undefined).map(({p})=>p.actual651));
+ const lo=move(earliest,-1),hi=move(today,1);
+ const {blocked,confirmed}=planProjection(candidates.map(x=>x.p),rows.filter(r=>r.day>=lo&&r.day<=hi||linked.has(r.id)));
+ let previousEnd=-Infinity,nextMinute=1440;
+ const review=[],active=[],upcoming=[];
+ for(let i=0;i<candidates.length;i++){
+  const {p,index,span:[a,b]}=candidates[i];
+  const ambiguous=a<previousEnd||i+1<candidates.length&&candidates[i+1].span[0]<b;
+  previousEnd=Math.max(previousEnd,b);
+  if(ambiguous||blocked.has(p)||confirmed.has(p)||marks?.[p.day]||p.b<p.a&&p.b>0&&marks?.[move(p.day,1)])continue;
+  for(const boundary of [a,b])if(boundary>now&&boundary<last)nextMinute=Math.min(nextMinute,boundary-base);
+  const x={plan:p,index,a,b};
+  if(b<=now)review.push(x);else if(a<=now)active.push(x);else upcoming.push(x)
+ }
+ review.sort((a,b)=>a.b-b.b||a.a-b.a);
+ const x=review[0]||active[0]||upcoming[0];
+ return {suggestion:x?{kind:review.length?'review':active.length?'active':'upcoming',plan:x.plan,index:x.index}:null,nextMinute}
+}
 // Bulk planning is a one-off expansion into standard plan records, not a recurring job.
 function weekDates650(start,end,weekdays){
  if(!validDate(start)||!validDate(end)||end<start||offset(end)-offset(start)>365*1440)return null;
@@ -186,5 +214,5 @@ function goalGuide652(w,k,goal,actual,projected,baseRate,today){
  }
  return {pay,hours,extra,past,estimated:!!projected.estimated,actualEstimated:!!actual.estimated}
 }
-return {goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+return {smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
 })();

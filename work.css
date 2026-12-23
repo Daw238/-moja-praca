@@ -207,3 +207,12 @@ body>main .tabs26 .menu60 #drawerPlanner649{display:block;width:100%;margin:0 0 
 #work30 .plannerRows653 .plannerShift651 .entry30>span{min-width:0;overflow-wrap:anywhere}
 #work30 .plannerRows653 .plannerShift651 .entry30 i{width:26px;height:26px}
 #work30 .plannerRows653 .plannerShift651>.plannerConfirm651,#work30 .plannerRows653 .plannerShift651>.plannerConfirmed651{padding:7px;font-size:13px;overflow-wrap:anywhere}}
+
+.smart654[hidden]{display:none!important}
+.smart654{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-left:3px solid var(--a);border-radius:16px;background:var(--panel);color:var(--ink);text-align:left}
+.smartBody654{flex:1;min-width:0;display:grid;gap:5px}
+.smartBody654 small{font-size:.77rem;line-height:1.35;overflow-wrap:anywhere}
+.smartBody654 b{font-size:.95rem;line-height:1.35}
+.smartBody654 button{justify-self:start;min-height:44px;padding:7px 12px;max-width:100%;white-space:normal}
+#smartDismiss654{flex:none;padding:0;width:44px;height:44px;font-size:1.25rem}
+#smartSetting654{min-height:44px;width:100%;white-space:normal}
