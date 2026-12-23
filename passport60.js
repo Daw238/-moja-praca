@@ -654,11 +654,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened)expand(false
 addLogo626.addEventListener('keydown',e=>{
  if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const stops=getDrawerStops626();expand(e.key==='ArrowDown'&&drawerStage626===2&&stops[1]===stops[2]?0:Math.max(0,Math.min(2,drawerStage626+(e.key==='ArrowUp'?1:-1))))}
 });
+function arcadeCard636(drawer=false){
+ const card=drawer?B('',()=>action('arcade'),'drawerArcade636'):E('div');
+ card.classList.add('arcadeFeature636');
+ card.append(E('span','arcadeBrand636','FAJRANTO ARCADE'),E('strong','arcadeGame636','Street Rush'),E('small','arcadeSub636',T('Wyścigi uliczne · Garaż|Street racing · Garage|Вуличні перегони · Гараж')),E('small','arcadeState636',drawer?T('W przygotowaniu ›|In development ›|У розробці ›'):T('W przygotowaniu|In development|У розробці')));
+ return card
+}
 function action(k){
  expand(false);
  if(original.includes(k))return switch3(k);
  if(k==='passport')return passport();
- if(k==='arcade'){const d=sheet('Fajranto Arcade','arcade60');d.append(E('div','arc60','✦   ◇   ✦'),E('h2','',T('W przygotowaniu|Coming soon|У розробці')));return}
+ if(k==='arcade'){const d=sheet('Fajranto Arcade','arcade60');d.append(arcadeCard636(),E('p','',T('Fajranto Street Rush jest w przygotowaniu. Gra nie jest jeszcze dostępna.|Fajranto Street Rush is in development. The game is not yet available.|Fajranto Street Rush у розробці. Гра ще недоступна.')));return}
  if(k==='trophy')return B01.openAlbum();
  if(k==='diag')return diagnose();
  if(k==='food')return state.look.work30?.delivery50?.on?Delivery50.details():Desk40.edit('preset');
@@ -677,7 +683,12 @@ function currentNav(){
  return defaultNav613()
 }
 function defaultNav613(a){
- return {pins:original.filter(k=>k==='calendar'||(a?a.u.on.includes(k):active3(k))),more:Object.keys(icons).filter(k=>k==='food'?(a?a.w.delivery50?.on:state.look.work30?.delivery50?.on):k==='driver'?(a?a.driver:state.look.driver15?.on):true)}
+ return {pins:original.filter(k=>k==='calendar'||(a?a.u.on.includes(k):active3(k))),more:['passport','arcade']}
+}
+function drawerLinks636(pins,more,page){
+ const links=more.filter(k=>k!=='passport'&&k!=='arcade');
+ if(!pins.includes('calendar')&&!more.includes('calendar')&&page!=='calendar')links.unshift('calendar');
+ return links
 }
 let nav69='';
 function drawNav(){
@@ -688,8 +699,10 @@ function drawNav(){
  pins.forEach((k,i)=>{const b=original.includes(k)?$(k+'Btn'):navBtn(k);b.style.order=i<Math.ceil(pins.length/2)?i:i+4;b.style.gridColumn=String(i<Math.ceil(pins.length/2)?i+3-Math.ceil(pins.length/2):i+4-Math.ceil(pins.length/2));if(!b.parentNode)bar.append(b)});
  $('add').style.order=4;
  if(more.includes('passport')){drawerPassport621=B('',()=>action('passport'),'drawerPassport621');drawerPassport621.setAttribute('aria-label',T('Otwórz Fajranto Passport|Open Fajranto Passport|Відкрити Fajranto Passport'));menu.append(drawerPassport621);const {p,d,v}=currentPassport621();drawerPassport621.append(card621(v,p,d,{button:true}))}
- const grid=E('div','gridNav60');more.filter(k=>k!=='passport').forEach(k=>grid.append(navBtn(k)));
- if(!pins.includes('calendar')&&!more.includes('calendar')&&page3!=='calendar')grid.prepend(navBtn('calendar'));menu.append(grid,B(navTitle,()=>{expand(false);customNav()},'navEdit60'));expand(false)
+ if(more.includes('arcade'))menu.append(arcadeCard636(true));
+ const shortcuts=drawerLinks636(pins,more,page3);
+ if(shortcuts.length){const grid=E('div','gridNav60');shortcuts.forEach(k=>grid.append(navBtn(k)));menu.append(E('h4','drawerShortcuts636',T('Twoje skróty|Your shortcuts|Ваші ярлики')),grid)}
+ menu.append(B(navTitle,()=>{expand(false);customNav()},'navEdit60'));expand(false)
 }
 let swipe,swallow=0;
 function startDrawer626(e){
