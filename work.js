@@ -13,7 +13,9 @@ const head=el('div','wh30'),h=el('b'),body=el('div','wb30'),prev=btn('‹',()=>p
 h.id='heading30';prev.setAttribute('aria-label',T('Wstecz|Back|Назад'));exit.setAttribute('aria-label',T('Zamknij|Close|Закрити'));head.append(prev,h,exit);dlg.append(head,body);
 let parentView,rev,cache,source;
 const book=()=>{if(source!==state){source=state;cache=P.book(work(),state.rows,state.look.driver15)}return cache};
-const summary=(k=M())=>book().get(k),forecast=()=>P.forecast(work(),state.rows,state.look.driver15,M());
+const summary=(k=M())=>book().get(k);
+let forecastSource649,forecastMonth649,forecastCache649;
+function forecast(){const k=M();if(forecastSource649!==state||forecastMonth649!==k){forecastCache649=P.forecast(work(),state.rows,state.look.driver15,k);forecastSource649=state;forecastMonth649=k}return forecastCache649}
 let planSource648,month648,planCache648;
 function monthPlan(){
  const k=M();
@@ -275,31 +277,72 @@ function entries(parent){
  const back=()=>entries(parent);screen('list',parent);nav(back);itemRows(summary(),back);group('Dodaj|Add|Додати');
  for(const k of ['bonus','minus','advance','piece','sales','paid','correct'])choose(k,()=>item(k,-1,back))
 }
-function plan(parent){
- const back=()=>plan(parent);screen('plan',parent);nav(back);
- const w=work(),z=summary(),pred=forecast(),month=monthPlan(),plans=month.plans.slice().sort((a,b)=>range(a)[0]-range(b)[0]);
- const durationPlan=month.minutes,blocked=P.planProjection(plans,state.rows).blocked;
- pair(T('Zaplanowano|Planned|Заплановано'),duration(durationPlan));
- pair(T('Przepracowano|Worked|Відпрацьовано'),duration(z.minutes));
- const delta=z.minutes-durationPlan;pair(T('Różnica godzin|Hours difference|Різниця часу'),(delta>0?'+':delta<0?'−':'')+duration(Math.abs(delta)));
- pair(T('Prognoza netto|Projected net|Прогноз нетто'),money(pred.net),'strong30');
- note('Prognoza pomija całe plany pokrywające się z wpisami pracy. Nakładające się plany liczymy tylko raz. Plany nie zwiększają rzeczywistych zarobków ani odznak.|Projection skips entire plans overlapping logged work. Overlapping planned minutes count once. Plans earn no actual pay or badges.|Прогноз пропускає цілі плани, які перетинаються з записами роботи. Хвилини планів рахуються лише раз. Плани не додають реального доходу чи нагород.');
- bullet('shift',T('Zaplanuj zmianę|Plan shift|Запланувати зміну'),()=>planEdit(-1,back),'','go30shift');
- for(const p of plans){
- const logged=blocked.has(p);
- bullet('plan',p.day+' · '+clock(p.a)+' – '+clock(p.b),()=>planEdit(w.plans.indexOf(p),back),[p.note,logged?T('Pokrywa się z wpisem|Overlaps logged work|Є перетин із записом'):T('Plan|Planned|План')].filter(Boolean).join(' · '))
- }
+function templates649(w){
+ return w.templates649??[
+ {name:T('Poranna|Morning|Ранкова'),a:360,b:840,color:'accent'},
+ {name:T('Popołudniowa|Afternoon|Денна'),a:840,b:1320,color:'violet'},
+ {name:T('Nocna|Night|Нічна'),a:1320,b:360,color:'blue'}]
 }
-function planEdit(i,back){
- screen('plan',back);const w=work(),p=w.plans[i]||{day:selected,a:480,b:960};
- const d=field('day','Data|Date|Дата',p.day,'date'),a=field('a','Od|Start|Від',clock(p.a),'time'),b=field('b','Do|End|До',clock(p.b),'time'),n=field('note','Opis|Note|Опис',p.note);
- function get(){
- const x={day:d.value,a:minutes(a.id),b:minutes(b.id),note:n.value};check(validDate(x.day)&&integer(x.a,1439)&&integer(x.b,1439)&&x.a!==x.b&&a.value&&b.value&&(!(x.b<x.a&&x.b>0)||validDate(move(x.day,1))));
- const [s,e]=range(x);check(!w.plans.some((q,j)=>{const [l,r]=range(q);return i!==j&&l<e&&r>s}));return x
+function planSave649(w,d,after){
+ if(rev!==state.rev)throw Error(T('Dane się zmieniły. Otwórz ponownie.|Data changed. Reopen this panel.|Дані змінилися. Відкрийте знову.'));
+ save({look:{...state.look,work30:w}},null,d,'',null,null,()=>{if(dlg.open){rev=state.rev;after()}})
+}
+function plan(parent=null,view='month',focus=selected){
+ const k=M(),chosen=focus.startsWith(k)?focus:selected,back=()=>plan(parent,view,chosen);
+ screen('plan',parent);h.textContent='Fajranto Planner';
+ const w=work(),z=summary(),pred=forecast(),month=monthPlan(),plans=month.plans.slice().sort((a,b)=>range(a)[0]-range(b)[0]);
+ const blocked=month.blocked649??=P.planProjection(plans,state.rows).blocked;
+ const hero=el('section','plannerHero649');hero.append(el('small','',w.name),el('small','',T('Prognoza netto bez napiwków|Projected net excluding tips|Прогноз нетто без чайових')),el('strong','',(pred.estimated?'≈ ':'')+money(pred.net)));
+ const figures=el('div','plannerFigures649');
+ const stat=(label,value)=>{const box=el('div');box.append(el('small','',T(label)),el('b','',value));figures.append(box)};
+ stat('Zarobione|Earned|Зароблено',(z.estimated?'≈ ':'')+money(z.net));stat('Z planu (różnica)|From schedule (difference)|З плану (різниця)',money(pred.net-z.net));stat('Przepracowano|Worked|Відпрацьовано',duration(z.minutes));stat('Zaplanowano|Scheduled|Заплановано',duration(month.minutes));hero.append(figures);body.append(hero);
+ const switches=el('div','plannerSwitch649');for(const [v,label] of [['month','Miesiąc|Month|Місяць'],['list','Lista zmian|Shift list|Список змін']]){const b=btn(T(label),()=>plan(parent,v,chosen),'planner649'+v);b.setAttribute('aria-pressed',String(v===view));switches.append(b)}body.append(switches);
+ nav(()=>plan(parent,view,selected));
+ const onDate=new Map();for(const p of plans)for(const part of parts({...p,rate:0,tip:0})){if(part.d.startsWith(k)){const list=onDate.get(part.d)||[];list.push(p);onDate.set(part.d,list)}}
+ const showDay=d=>{const scroll=body.scrollTop;plan(parent,view,d);body.scrollTop=scroll;$('planner649-'+d)?.focus({preventScroll:true})};
+ if(view==='month'){
+ const grid=el('div','plannerGrid649');const first=date(k+'-01');for(const label of T('Pn Wt Śr Cz Pt So Nd|Mo Tu We Th Fr Sa Su|Пн Вт Ср Чт Пт Сб Нд').split(' '))grid.append(el('span','',label));
+ for(let i=0;i<(first.getDay()+6)%7;i++)grid.append(el('span'));
+ for(let i=1;i<=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();i++){
+ const d=k+'-'+pad(i),worked=z.days.has(d),planned=onDate.has(d),b=btn(String(i),()=>showDay(d),'planner649-'+d,'plannerDay649');
+ b.dataset.worked=String(worked);b.dataset.planned=String(planned);b.dataset.today=String(d===day());b.setAttribute('aria-pressed',String(d===chosen));b.setAttribute('aria-label',dateLabel(d)+(worked?' · '+T('Praca|Worked|Робота'):'')+(planned?' · '+T('Plan|Planned|План'):''));
+ if(worked||planned){const marks=el('span','plannerMarks649');if(worked)marks.append(el('i','worked649'));if(planned)marks.append(el('i','planned649'));b.append(marks)}grid.append(b)
+ }body.append(grid);
+ const legend=el('div','plannerLegend649');for(const [cls,label] of [['worked649','Przepracowane|Worked|Відпрацьовано'],['planned649','Zaplanowane|Planned|Заплановано']]){const e=el('span');e.append(el('i',cls),el('span','',T(label)));legend.append(e)}body.append(legend);
  }
- action('Zapisz plan|Save plan|Зберегти план',()=>{const x=get();update('plans',i,x,x.day)});
- if(i>=0)action('Wpisz faktyczne godziny|Log actual hours|Записати фактичні години',()=>{const x=get();dlg.close();openEdit();Delivery50.openTime({});$('date').value=x.day;$('start').value=clock(x.a);$('end').value=clock(x.b);setRate();preview()},'actual30','soft30');
- remove('plans',i)
+ const controls=el('div','plannerControls649');const add=btn(T('+ Zaplanuj zmianę|+ Plan shift|+ Запланувати зміну'),()=>planEdit(-1,back,chosen,()=>plan(parent,view,selected)),'go30shift','primary');const manage=btn(T('Szablony zmian|Shift templates|Шаблони змін'),()=>templateList649(back),'templates649','soft30');controls.append(add,manage);body.append(controls);
+ const section=el('section','plannerDetails649');section.append(el('b','',view==='month'?dateLabel(chosen):T('Zmiany w miesiącu|Shifts this month|Зміни за місяць')));body.append(section);
+ const list=view==='month'?onDate.get(chosen)||[]:plans;
+ if(view==='month'&&z.days.has(chosen)){const minutes=z.pieces.filter(p=>p.d===chosen).reduce((n,p)=>n+p.n,0);section.append(el('small','',T('Przepracowano|Worked|Відпрацьовано')+' · '+duration(minutes)))}
+ if(!list.length)section.append(el('p','',T('Brak zaplanowanych zmian.|No planned shifts.|Немає запланованих змін.')));
+ for(const p of list){const b=bullet('plan',(view==='list'||p.day!==chosen?dateLabel(p.day)+' · ':'')+clock(p.a)+' – '+clock(p.b),()=>planEdit(w.plans.indexOf(p),back,p.day,()=>plan(parent,view,selected)),[p.note,blocked.has(p)?T('Pokrywa się z wpisem|Overlaps logged work|Є перетин із записом'):T('Plan|Planned|План')].filter(Boolean).join(' · '));b.dataset.planColor=p.color649||'accent';section.append(b)}
+ const details=el('details','plannerInfo649');details.append(el('summary','',T('Jak liczymy prognozę?|How is the forecast calculated?|Як розраховано прогноз?')),el('p','',T('Prognoza pomija całe plany pokrywające się z wpisami pracy. Nakładające się plany liczymy tylko raz. Plany nie zwiększają rzeczywistych zarobków ani odznak.|Projection skips entire plans overlapping logged work. Overlapping planned minutes count once. Plans earn no actual pay or badges.|Прогноз пропускає цілі плани, які перетинаються з записами роботи. Хвилини планів рахуються лише раз. Плани не додають реального доходу чи нагород.')));const diff=z.minutes-month.minutes;details.append(el('small','',T('Różnica godzin|Hours difference|Різниця часу')+' · '+(diff>0?'+':diff<0?'−':'')+duration(Math.abs(diff))));body.append(details)
+}
+function templateList649(back){
+ screen('plan',back);h.textContent=T('Szablony zmian|Shift templates|Шаблони змін');
+ for(const [i,t] of templates649(work()).entries()){const b=bullet('plan',t.name,()=>templateEdit649(i,back),clock(t.a)+' – '+clock(t.b)+' · '+duration((t.b-t.a+1440)%1440));b.dataset.planColor=t.color}
+ action('+ Nowy szablon|+ New template|+ Новий шаблон',()=>templateEdit649(-1,back),'newTemplate649')
+}
+function templateEdit649(i,back){
+ const list=()=>templateList649(back);screen('plan',list);h.textContent=T('Edytuj szablon|Edit template|Редагувати шаблон');
+ const all=templates649(work()),t=all[i]||{name:'',a:480,b:960,color:'accent'};
+ const n=field('templateName','Nazwa|Name|Назва',t.name),a=field('templateA','Od|Start|Від',clock(t.a),'time'),b=field('templateB','Do|End|До',clock(t.b),'time');n.maxLength=40;
+ const c=field('templateColor','Kolor|Color|Колір',t.color,{accent:T('Kolor motywu|Theme accent|Колір теми'),violet:T('Fioletowy|Purple|Фіолетовий'),blue:T('Niebieski|Blue|Синій'),green:T('Zielony|Green|Зелений')});
+ action('Zapisz szablon|Save template|Зберегти шаблон',()=>{const x={name:n.value.trim(),a:minutes(a.id),b:minutes(b.id),color:c.value};check(a.value&&b.value&&P.validTemplate649(x)&&(!all.some((v,j)=>j!==i&&v.name.toLowerCase()===x.name.toLowerCase()))&&(i>=0||all.length<24));const w=structuredClone(work());w.templates649=structuredClone(all);if(i<0)w.templates649.push(x);else w.templates649[i]=x;planSave649(w,selected,list)},'saveTemplate649');
+ if(i>=0)action('Usuń szablon|Delete template|Видалити шаблон',()=>{if(!confirm(T('Usunąć szablon? Zapisane plany pozostaną bez zmian.|Delete template? Saved plans stay unchanged.|Видалити шаблон? Збережені плани не зміняться.')))return;const w=structuredClone(work());w.templates649=all.filter((_,j)=>j!==i);planSave649(w,selected,list)},'deleteTemplate649','danger30')
+}
+function planEdit(i,back,initial=selected,after=null){
+ screen('plan',back);h.textContent=i<0?T('Zaplanuj zmianę|Plan shift|Запланувати зміну'):T('Edytuj plan|Edit plan|Редагувати план');const w=work(),p=w.plans[i]||{day:initial,a:480,b:960};let color=p.color649||'accent',appliedName='';
+ const presets=el('div','plannerPresets649');body.append(presets);
+ const d=field('day','Data|Date|Дата',p.day,'date'),a=field('a','Od|Start|Від',clock(p.a),'time'),b=field('b','Do|End|До',clock(p.b),'time'),n=field('note','Opis (opcjonalnie)|Note (optional)|Опис (необов’язково)',p.note);n.maxLength=200;
+ const info=el('p','plannerTime649');body.append(info);
+ const showDuration=()=>{const x=minutes(a.id),y=minutes(b.id);info.textContent=a.value&&b.value&&x!==y?duration((y-x+1440)%1440)+(y<x?' · '+T('Koniec następnego dnia|Ends next day|Кінець наступного дня'):''):''};
+ for(const t of templates649(w)){const button=btn(t.name,()=>{a.value=clock(t.a);b.value=clock(t.b);if(!n.value||n.value===appliedName)n.value=t.name;appliedName=t.name;color=t.color;for(const e of presets.children)e.setAttribute('aria-pressed',String(e===button));showDuration()},undefined,'plannerPreset649');button.dataset.planColor=t.color;button.setAttribute('aria-pressed','false');button.append(el('small','',clock(t.a)+' – '+clock(t.b)));presets.append(button)}
+ for(const e of [a,b])e.addEventListener('input',()=>{for(const t of presets.children)t.setAttribute('aria-pressed','false');showDuration()});showDuration();
+ function get(){const x={day:d.value,a:minutes(a.id),b:minutes(b.id),note:n.value,color649:color};check(validDate(x.day)&&integer(x.a,1439)&&integer(x.b,1439)&&x.a!==x.b&&a.value&&b.value&&(!(x.b<x.a&&x.b>0)||validDate(move(x.day,1))));const [s,e]=range(x);if(w.plans.some((q,j)=>{const [l,r]=range(q);return i!==j&&l<e&&r>s}))throw Error(T('Ten plan pokrywa się z inną zmianą.|This plan overlaps another shift.|Цей план перетинається з іншою зміною.'));return x}
+ function apply(x){if(!after)return update('plans',i,x,x?.day||selected);const next=structuredClone(work());if(i<0)next.plans.push(x);else if(x)next.plans[i]=x;else next.plans.splice(i,1);planSave649(next,x?.day||selected,after)}
+ action('Zapisz plan|Save plan|Зберегти план',()=>apply(get()));
+ if(i>=0){action('Wpisz faktyczne godziny|Log actual hours|Записати фактичні години',()=>{const x=get();dlg.close();openEdit();Delivery50.openTime({});$('date').value=x.day;$('start').value=clock(x.a);$('end').value=clock(x.b);setRate();preview()},'actual30','soft30');action('Usuń plan|Delete plan|Видалити план',()=>{if(confirm(T('Usunąć plan?|Delete plan?|Видалити план?')))apply(null)},'delete30','danger30')}
 }
 function rows(z){
  return [
@@ -406,10 +449,10 @@ function refresh(){
  if(w.terms.length||z.items.length||z.fixed)hero.querySelector('small').textContent=T('NETTO BEZ NAPIWKÓW|NET EXCL. TIPS|НЕТТО БЕЗ ЧАЙОВИХ')+'  ›';
  strip.replaceChildren();if(w.others.length)strip.append(btn(w.name,()=>guard(jobs),'switchJob30'));
  for(const cell of $('grid').querySelectorAll('.planned30')){cell.classList.remove('planned30');if(cell.title===name('plan'))cell.removeAttribute('title')}
- if(on('plan')&&w.plans.length){
+ if(on('plan')){
  const {plans,days}=monthPlan(),cells=$('grid').querySelectorAll('button');
  for(const d of days){const cell=cells[+d.slice(8)-1];if(cell){cell.classList.add('planned30');cell.title=name('plan');cell.setAttribute('aria-label',(cell.getAttribute('aria-label')||d)+' · '+name('plan'))}}
- if(plans.length)strip.append(btn(name('plan')+' · '+plans.length,()=>guard(()=>plan(home)),'planShort30'))
+ strip.append(btn(T('Planner|Planner|Планер')+(plans.length?' · '+plans.length:''),()=>guard(()=>plan()),'planShort30'))
  }
  strip.hidden=!strip.children.length;
  if(state.look.work30){
@@ -473,5 +516,5 @@ function card40(k){
  report()
  })
 }
-return {monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+return {plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();
