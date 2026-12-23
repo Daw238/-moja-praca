@@ -105,9 +105,76 @@ function month(n){let d=date(selected.slice(0,8)+'01');d.setMonth(d.getMonth()+n
 $('prev').onclick=()=>month(-1);$('next').onclick=()=>month(1);
 $('today').onclick=$('month').onclick=()=>{selected=iso(new Date());render()};
 function warning(t){$('alert').textContent=t;$('alert').hidden=false}
+let recovering645=false;
+const snapshotKeys645=['conflict645','start25','start24','start23',...Array.from({length:5},(_,i)=>'previous'+i),...Array.from({length:7},(_,i)=>'daily41-'+i)];
+function summary645(x){
+ const profiles=[{rows:x.rows,w:x.look.work30},...(x.look.work30?.others||[])];
+ const rows=profiles.reduce((n,p)=>n+p.rows.length,0),plans=profiles.reduce((n,p)=>n+(p.w?.plans?.length||0),0);
+ return loc312('Profile','Profiles','Профілі')+' '+profiles.length+' · '+loc312('wpisy','entries','записи')+' '+rows+' · '+loc312('plany','plans','плани')+' '+plans
+}
+function compare645(a,b){
+ return loc312('Obecnie','Current','Зараз')+' — '+summary645(a)+'\n'+loc312('Po zmianie','After replacement','Після заміни')+' — '+summary645(b)
+}
+function confirm645(x){
+ return confirm(compare645(state,x)+'\n\n'+loc312('Zastąpić wszystkie profile, historię i wygląd? Po synchronizacji zmiana obejmie również konto.','Replace all profiles, history and appearance? Sync will also update your account.','Замінити всі профілі, історію та вигляд? Синхронізація також оновить обліковий запис.'))
+}
+function usable645(x){try{validate(x);return true}catch{return false}}
+async function file645(f){
+ if(!f||f.size>20000000)throw Error();
+ const x=JSON.parse(await f.text());validate(x);return exportState(x)
+}
+function validLocal645(x){
+ return usable645(x)&&integer(x.rev??0,Number.MAX_SAFE_INTEGER-1)&&[x.base,x.token].every(t=>t==null||typeof t==='string'&&t.length>0)
+}
+function recover645(raw){
+ recovering645=true;
+ const d=document.createElement('dialog');
+ const add=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;d.append(e);return e};
+ const title=add('h2',loc312('Odzyskiwanie danych','Data recovery','Відновлення даних'));
+ title.id='recoveryTitle645';d.setAttribute('aria-labelledby',title.id);
+ add('p',loc312('Nie można odczytać zapisu. Synchronizacja jest wstrzymana. Wybierz poprawną kopię. Oryginał zachowamy na urządzeniu.','Cannot read the saved data. Sync is paused. Choose a valid backup. The original will stay on this device.','Не вдалося прочитати дані. Синхронізацію призупинено. Виберіть дійсну копію. Оригінал залишиться на пристрої.'));
+ const error=add('p','');error.setAttribute('role','alert');
+ const fail=()=>{error.textContent=loc312('Nie przywrócono danych. Sprawdź kopię i wolne miejsce lub odśwież aplikację.','Restore failed. Check the backup and free space or reload.','Відновлення не вдалося. Перевірте копію й вільне місце або оновіть сторінку.')};
+ let writing=false;
+ function restore(x){
+ if(writing||exiting||stopped||document.body.classList.contains('guarded'))return;
+ try{
+ validate(x);
+ if(!confirm(summary645(x)+'\n'+loc312('Przywrócić tę kopię i uruchomić ponownie?','Restore this backup and restart?','Відновити цю копію та перезапустити?')))return;
+ const next={...exportState(x),rev:integer(raw?.rev,Number.MAX_SAFE_INTEGER-2)?raw.rev+1:1};
+ if(ownerId){next.token=crypto.randomUUID();next.base=null}
+ const tx=db.transaction('data','readwrite'),s=tx.objectStore('data'),r=s.get('all');
+ writing=true;
+ tx.onabort=()=>{writing=false;fail()};
+ tx.oncomplete=()=>location.reload();
+ r.onsuccess=()=>{
+ try{
+ if(r.result===undefined||validLocal645(r.result)||JSON.stringify(r.result)!==JSON.stringify(raw)){tx.abort();return}
+ s.put({at:Date.now(),data:r.result},'damaged645-'+crypto.randomUUID());
+ s.delete('undo');s.put(next,'all')
+ }catch{tx.abort()}
+ }
+ }catch{fail()}
+ }
+ add('button',loc312('Pobierz oryginał JSON','Download original JSON','Завантажити оригінал JSON'),()=>{
+ try{const a=document.createElement('a');a.download='Fajranto-recovery.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(raw)],{type:'application/json'}));d.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch{fail()}
+ });
+ const f=add('input','');f.type='file';f.accept='.json,application/json';f.hidden=true;
+ f.onchange=async()=>{const file=f.files[0];f.value='';if(file)try{restore(await file645(file))}catch{fail()}};
+ add('button',loc312('Wybierz kopię JSON','Choose JSON backup','Вибрати копію JSON'),()=>f.click());
+ add('button',loc312('Odśwież','Reload','Оновити'),()=>location.reload());
+ d.oncancel=e=>e.preventDefault();document.body.append(d);d.showModal();
+ const tx=db.transaction('data'),s=tx.objectStore('data'),requests=snapshotKeys645.map(k=>s.get(k));
+ tx.onabort=fail;
+ tx.oncomplete=()=>{
+ for(const item of requests.map(r=>r.result).filter(v=>v&&Number.isFinite(v.at)&&usable645(v.data)).sort((a,b)=>b.at-a.at)){
+ add('button',localTime(item.at)+' · '+summary645(item.data),()=>restore(item.data))
+ }
+ }
+}
 function read(){
  const req=db.transaction('data').objectStore('data').get('all');
- req.onsuccess=()=>{if(req.result)state=req.result;masked=!!state.look.ui?.mask;setupTools();startSync();render();window.Performance69?.rendered();if(!window.Setup20?.boot(!!req.result))showNews();B01.start();$('add').disabled=$('options').disabled=false};
+ req.onsuccess=()=>{if(req.result!==undefined){if(!validLocal645(req.result))return recover645(req.result);state={...req.result,rev:req.result.rev??0}}masked=!!state.look.ui?.mask;setupTools();startSync();render();window.Performance69?.rendered();if(!window.Setup20?.boot(!!req.result))showNews();B01.start();$('add').disabled=$('options').disabled=false};
  req.onerror=()=>warning(loc312("Nie udało się odczytać danych. Odśwież stronę.","Could not read data. Refresh the page.","Не вдалося прочитати дані. Оновіть сторінку."));
 }
 $('add').disabled=$('options').disabled=true;
@@ -136,8 +203,8 @@ async function init(){
  req.onerror=()=>warning(loc312("Brak dostępu do pamięci. Otwórz aplikację w zwykłej karcie Safari.","Storage unavailable. Open in a regular Safari tab.","Сховище недоступне. Відкрийте у звичайній вкладці Safari."));
 }
 
-function save(change,dialog,day=selected,mode='',syncBase=null){
- if(busy||exiting)return;
+function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=null){
+ if(busy||exiting||recovering645)return;
  try{
  const before41=state;if(ownerId)remember41(state);
  const next={...state,...change,rev:state.rev+1};const added=dialog===$('edit')&&!editing&&change.rows&&mode==='';
@@ -156,6 +223,7 @@ function save(change,dialog,day=selected,mode='',syncBase=null){
  req.onsuccess=()=>{
  if((req.result?.rev??0)!==state.rev||(req.result?.base||null)!==(state.base||null)){conflict=true;tx.abort();return}
  const stamp=Date.now();
+ if(conflictBackup)store.put({at:stamp,data:exportState(conflictBackup),conflict:true},'conflict645');
  store.put({at:stamp,data:state},'previous'+(state.rev%5));
  if(mode==='delete')store.put(editing,'undo');
  if(mode==='undo'||mode==='restore'||mode==='remote')store.delete('undo');
@@ -238,10 +306,9 @@ $('restore').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value='';
  try{
- if(f.size>20000000)throw Error();
- const x=JSON.parse(await f.text());validate(x);
- if(confirm(loc312("Kopia zawiera ","Backup contains ","Копія містить ")+x.rows.length+loc312(" zmian. Zastąpi obecne wpisy ("," shifts. It will replace your entries ("," змін. Буде замінено записи (")+state.rows.length+loc312(") i wygląd. Kontynuować?",") and appearance. Continue?",") і вигляд. Продовжити?")))save({rows:x.rows,look:x.look,rate:x.rate},$('backup617'),x.rows.map(r=>r.day).sort().pop()||selected,'restore');
- }catch{alert(loc312("Nieprawidłowa kopia Fajranto v2.1–3.2. Dane pozostają bez zmian.","Invalid Fajranto backup. Your data is unchanged.","Неправильна копія Fajranto. Дані залишилися без змін."))}
+ const x=await file645(f);
+ if(confirm645(x))save({rows:x.rows,look:x.look,rate:x.rate},$('backup617'),x.rows.map(r=>r.day).sort().pop()||selected,'restore');
+ }catch{alert(loc312("Nieprawidłowa kopia lub plik powyżej 20 MB. Dane pozostają bez zmian.","Invalid backup or file over 20 MB. Your data is unchanged.","Недійсна копія або файл понад 20 МБ. Дані залишилися без змін."))}
 };
 $('offline').textContent=loc312("Tryb offline niedostępny.","Offline mode unavailable.","Автономний режим недоступний.");
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent=loc312("Aplikacja gotowa do pracy offline.","Ready for offline use.","Застосунок готовий до роботи без мережі.")}).catch(()=>{});

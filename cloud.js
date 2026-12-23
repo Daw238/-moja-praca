@@ -96,11 +96,11 @@ function startSync(){
  for(const id of ['useHere','useThere'])$(id).onclick=()=>{
  if(!conflictRow||syncing||busy)return;
  const useCloud=id==='useThere';
- if(!confirm(useCloud?loc312("Zastąpić dane na telefonie wersją z chmury?","Replace phone data with the cloud version?","Замінити дані на телефоні версією з хмари?"):loc312("Zastąpić dane w chmurze wersją z telefonu?","Replace cloud data with the phone version?","Замінити дані в хмарі версією з телефона?")))return;
+ if(!confirm(compare645(useCloud?state:conflictRow.payload,useCloud?conflictRow.payload:state)+'\n'+(useCloud?loc312("Zastąpić dane na telefonie wersją z chmury?","Replace phone data with the cloud version?","Замінити дані на телефоні версією з хмари?"):loc312("Zastąpić dane w chmurze wersją z telefonu?","Replace cloud data with the phone version?","Замінити дані в хмарі версією з телефона?"))))return;
  const row=conflictRow;
  if(useCloud)receive(row,$('account'));else{
  const beta01=B01.mergeProgress618(row.payload.look.beta01,state.look.beta01);
- save({look:{...state.look,beta01}},$('account'),selected,'restore',row.token);
+ save({look:{...state.look,beta01}},$('account'),selected,'restore',row.token,row.payload);
  }
  };
  readGuest();
@@ -145,7 +145,7 @@ function receive(row,dialog){
  const profileChanged=x.look.passport621===undefined&&state.look.passport621!==undefined;
  if(profileChanged)x.look.passport621=state.look.passport621;
  // A merged payload must get a new token; never acknowledge it as the old remote payload.
- save(x,dialog,selected,progressChanged||profileChanged?'restore':'remote',row.token);
+ save(x,dialog,selected,progressChanged||profileChanged?'restore':'remote',row.token,dialog?state:null);
 }
 function acknowledge(sent){
  return new Promise((resolve,reject)=>{
@@ -162,7 +162,7 @@ function acknowledge(sent){
 let deferred69;function schedule69(ms){clearTimeout(deferred69);deferred69=setTimeout(syncNow,ms)}
 async function syncNow(){
  clearTimeout(deferred69);
- if(!ownerId||stopped)return;
+ if(!ownerId||stopped||typeof recovering645!=="undefined"&&recovering645)return;
  if(syncing||busy){again=true;return}
  if(!navigator.onLine){statusCloud(loc312("Offline · zapisy lokalne","Offline · Saved locally","Без мережі · Збережено локально"),loc312("Zostaw aplikację otwartą po odzyskaniu połączenia.","Keep the app open when you reconnect.","Після відновлення мережі залиште застосунок відкритим."));return}
  clearTimeout(retry41);last41=Date.now();syncing=true;again=false;
@@ -183,7 +183,7 @@ async function syncNow(){
  receive(row);return;
  }else if(row.token!==sent.base){
  conflictRow=row;$('clash').hidden=false;showImport();
- $('counts').textContent=loc312("Wpisy na telefonie · ","Phone entries · ","Записи на телефоні · ")+state.rows.length+loc312(" / w chmurze · "," / cloud · "," / у хмарі · ")+row.payload.rows.length;
+ $('counts').textContent=loc312('Urządzenie','Device','Пристрій')+' — '+summary645(state)+' / '+loc312('Chmura','Cloud','Хмара')+' — '+summary645(row.payload);
  statusCloud(loc312("Wybierz wersję danych","Choose data version","Виберіть версію даних"),loc312("Wstrzymano zapis, bo zmiany są na dwóch urządzeniach.","Sync paused because two devices have changes.","Синхронізацію призупинено через зміни на двох пристроях."));return;
  }
  }else if(sent.base){statusCloud(loc312("Zapis wstrzymany","Sync paused","Синхронізацію призупинено"),loc312("Brak poprzedniej wersji w chmurze. Pobierz kopię JSON.","Previous cloud version missing. Download a JSON backup.","У хмарі немає попередньої версії. Завантажте копію JSON."));return}

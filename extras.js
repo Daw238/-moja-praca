@@ -48,21 +48,22 @@ function refreshTools(){
   req.onerror=()=>{undoRev69=-1};return
  }
  const seq=++pending,s=db.transaction('data').objectStore('data');
- const keys=['undo','start25','start24','start23',...Array.from({length:5},(_,i)=>'previous'+i),...Array.from({length:7},(_,i)=>'daily41-'+i)];
+ const keys=['undo',...snapshotKeys645];
  const requests=keys.map(k=>s.get(k));
  s.transaction.oncomplete=()=>{
  if(seq!==pending)return;
- const [undo,initial,previous,legacy,...list]=requests.map(r=>r.result);
+ const [undo,conflict,initial,previous,legacy,...list]=requests.map(r=>r.result);
  undoRow=undo;
- const entries=list.filter(Boolean).sort((a,b)=>b.at-a.at);
+ const entries=[conflict,...list].filter(v=>v&&Number.isFinite(v.at)).sort((a,b)=>b.at-a.at);
  $('interval').value=settings.interval;
  $('info').textContent=loc312("Ostatnia kopia lokalna – ","Latest local backup – ","Остання локальна копія – ")+localTime(entries[0]?.at||initial?.at)+loc312(". Ostatni eksport – ",". Last export – ",". Останній експорт – ")+localTime(settings.exported)+loc312(". Potwierdzony zapis pliku – ",". File save confirmed – ",". Збереження файлу підтверджено – ")+localTime(settings.confirmed)+'.';
  $('history').replaceChildren();
  if(initial)entries.push(initial);if(previous)entries.push(previous);if(legacy)entries.push(legacy);
  for(const entry of entries){
+ if(!Number.isFinite(entry.at)||!usable645(entry.data))continue;
  const b=document.createElement('button');
- b.textContent=(entry.daily?loc312('Dzienna','Daily','Денна'):entry===initial?'Start 2.5':entry===previous?'Start 2.4':entry===legacy?'Start 2.3':loc312("Przywróć","Restore","Відновити"))+' · '+localTime(entry.at)+loc312(" · wpisy "," · entries "," · записів ")+entry.data.rows.length;
- b.onclick=()=>{if(confirm(loc312("Zastąpić bieżącą historię i wygląd stanem z ","Replace your current history and appearance with the version from ","Замінити поточну історію й вигляд версією від ")+localTime(entry.at)+'?')){
+ b.textContent=(entry.conflict?loc312('Przed wyborem wersji','Before conflict resolution','До вибору версії'):entry.daily?loc312('Dzienna','Daily','Денна'):entry===initial?'Start 2.5':entry===previous?'Start 2.4':entry===legacy?'Start 2.3':loc312("Przywróć","Restore","Відновити"))+' · '+localTime(entry.at)+loc312(" · wpisy "," · entries "," · записів ")+entry.data.rows.length;
+ b.onclick=()=>{if(confirm645(entry.data)){
  const {rows,look,rate}=entry.data;save({rows,look,rate},$('backup617'),rows.map(r=>r.day).sort().pop()||selected,'restore')
  }};
  $('history').append(b);
