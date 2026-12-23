@@ -134,3 +134,27 @@ body{font-size:calc(16px * var(--sz,1))}
 #studio input[type=range]{width:100%}
 body[data-wall="1"] :is(#day,#daily,#dailyPay){text-shadow:0 1px 5px var(--bg)}
 @media(max-width:365px){#studio .seg26 button{font-size:12px}#metrics b{font-size:calc(11px * var(--sz,1))}}
+
+
+/* 105 Stopiątka: exact supplied logo, displayed in monochrome by CSS. */
+.logoScene105657{position:relative;isolation:isolate;background:radial-gradient(ellipse at 70% 22%,#42454d 0%,#202226 32%,#101114 72%);overflow:hidden}
+.logoScene105657:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(130deg,transparent 0 23px,#ffffff07 24px,transparent 25px 48px);pointer-events:none}
+.logo105657{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94%,440px);aspect-ratio:3.1;overflow:hidden;mix-blend-mode:screen;pointer-events:none;z-index:1}
+.logo105657 img{position:absolute;display:block;width:100%;height:auto;max-width:none;top:50%;left:0;transform:translateY(-46%);filter:grayscale(1) invert(1) contrast(1.35)}
+.logocard105657 .logo105657{width:min(53%,360px);left:72%}
+.logowall105657 .logo105657{width:min(92vw,700px);top:45%;opacity:.64}
+.logowall105657{background:radial-gradient(ellipse at 50% 40%,#34363e 0%,#16171a 48%,#08090a 95%)}
+.logothumb105657 .logo105657{width:94%}
+.logoSweep105657{position:absolute;top:0;bottom:0;left:-42%;width:32%;background:linear-gradient(100deg,transparent,#ffffff16,transparent);transform:skewX(-20deg);animation:logoSweep105657 8s linear infinite;pointer-events:none}
+@keyframes logoSweep105657{0%,55%{transform:translateX(0) skewX(-20deg)}90%,100%{transform:translateX(480%) skewX(-20deg)}}
+body[data-fx="1"] #hero:has(#banner .logoScene105657){padding-top:106px}
+body[data-fx="1"] #hero:is([data-size40="M"],[data-size40="S"]):has(#banner .logoScene105657){padding-top:82px}
+body[data-fx="1"] #hero[data-size40="S"]:has(#banner .logoScene105657){padding-top:66px}
+#hero #banner .logoScene105657 .logo105657{left:50%;top:10px;transform:translateX(-50%);width:min(82%,280px)}
+#hero[data-size40="M"] #banner .logo105657{width:min(82%,205px)}
+#hero[data-size40="S"] #banner .logo105657{width:min(82%,160px)}
+#hero #banner:has(.logoScene105657):after{background:linear-gradient(to bottom,transparent 0 82px,var(--base) 170px)}
+#hero:has(#banner .logoScene105657) #total{width:100%}
+#sample32:has(.logoScene105657):after{background:linear-gradient(95deg,var(--base) 5%,transparent 62%)}
+body[data-power41="eco"] .logoSweep105657,body[data-power41="0"] .logoSweep105657,body[data-motion="0"] .logoSweep105657{animation:none;display:none}
+@media(prefers-reduced-motion:reduce){.logoSweep105657{animation:none;display:none}}

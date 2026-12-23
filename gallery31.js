@@ -5,7 +5,7 @@ const G31=(()=>{
  ['Ogrody|Gardens|Сади',27,81,82],['Dzikie zwierzęta|Wildlife|Дикі тварини',10,83,84],['Polarny świat|Polar world|Полярний світ',6,85,86],
  ['Morze|Sea|Море',87,88,89],['Motoryzacja|Motorsport & cars|Авто',90,91,92],['Fantasy|Fantasy|Фентезі',93,94,95],
  ['Sport|Sports|Спорт',96,97,98],['Retro|Retro|Ретро',99,100,101],['Święta|Holidays|Свята',102,103,104],
- ['Kawaii|Kawaii|Кавай',1,105,106],['Komiksy|Comics|Комікси',107,108,112],['Anime|Anime|Аніме',109,110,111]
+ ['Kawaii|Kawaii|Кавай',1,105,106],['Komiksy|Comics|Комікси',107,108,112],['Anime|Anime|Аніме',109,110,111],['Gastronomia|Food service|Гастрономія',117]
  ].map(([s,...ids])=>[local(s),ids]).sort(([a],[b])=>a.localeCompare(b,appLang312));
  const group=id=>categories.findIndex(([,ids])=>ids.includes(id));
  const names=[
@@ -29,7 +29,8 @@ const G31=(()=>{
  themes.push(['Golden Night','#e6bc71','#191611','#62451c','#ffe1a0','#110e0a'],
  ['Aurora Prism','#8cebc9','#131c2c','#416d87','#d1edff','#101c27'],
  ['Sapphire Horizon','#a9ceff','#111c36','#3a649a','#d3eaff','#101729'],
- ['Royal Nebula','#dec1ff','#201532','#754b99','#ffe1a9','#180f26']);
+ ['Royal Nebula','#dec1ff','#201532','#754b99','#ffe1a9','#180f26'],
+ ['105 · Stopiątka','#e4e6e9','#101114','#444850','#ffffff','#151619']);
  const effects='snow firefly rain stars stars pollen pollen haze firefly snow snow beacon waves bubbles beam speed rain ember stars firefly beam beam speed neon neon neon snow ember sparkle petal leaf sparkle electric petal electric petal'.split(' ');
  const rewardMotifs622=['sunset','moon','gold','diamond','black','infinity','emerald','platinum','paradise','birthday','chameleon','universe','elite','night','aurora','horizon','nebula'];
  function rewardArt622(id,format){
@@ -40,6 +41,10 @@ const G31=(()=>{
  return '<div class="scene reward620 premiumScene622'+legacy+(format==='thumb'?' premiumStill622':'')+'" data-motif="'+motif+'" style="--ra622:'+a+';--rd622:'+d+';--rb622:'+b+';--rs622:'+s+';--rl622:'+l+'" aria-hidden="true"><div class="rewardLight622"></div><div class="rewardEmblem622"></div>'+(gem?' <img class="rewardJewel624" alt="" src="gems624-'+gem+'.webp">':'')+'<div class="rewardFacet622"></div>'+particles+'</div>'
  }
  function art(id,format){
+ if(id===117){
+ const variant=format==='wall'?'wall':format==='thumb'?'thumb':'card';
+ return '<div class="scene logoScene105657 logo'+variant+'105657" aria-hidden="true"><div class="logo105657"><img src="logo105-657.jpeg" alt=""'+(variant==='thumb'?' loading="lazy"':'')+' decoding="async"></div>'+(variant==='card'?'<i class="logoSweep105657"></i>':'')+'</div>'
+ }
  if(id>=63&&id<=75||id>=113&&id<=116)return rewardArt622(id,format);
  const kind=id===27?"petal":effects[id-76];
  const fx=!kind||format==='thumb'?'':'<div class="air31 '+kind+'">'+Array.from({length:['beacon','beam','neon','haze','electric'].includes(kind)?1:kind==='waves'?7:14},(_,j)=>{
@@ -57,12 +62,12 @@ const Fit032=(()=>{
  const preset={1:3,6:14,10:12,15:6,16:12,18:14,19:12,20:10,21:6,26:14,27:3,38:10,42:4};
  [14,14,12,2,14,6,4,3,11,10,6,8,12,6,14,14,6,5,12,11,5,10,9,12,7,14].forEach((n,j)=>preset[j+50]=n);
  [6,10,8,12,12,2,3,5,11,10,3,14,10,10,5,7,4,4,12,3,11,6,4,2,3,1,12,6,9,3,11,12,5,2,1,14,6].forEach((n,j)=>preset[j+76]=n);
- preset[113]=14;preset[114]=3;preset[115]=12;preset[116]=14;
+ preset[113]=14;preset[114]=3;preset[115]=12;preset[116]=14;preset[117]=0;
  const pattern=i=>preset[i]??0;
  const canonical=i=>i===13?27:i;
  const idOf=l=>canonical(l.fx32?.theme>=0?l.fx32.theme+26:l.art||0);
  const wallpaperId=(v,i)=>v==='auto'?i:v==='off'||v==='own'?0:canonical(v.startsWith('a')?+v.slice(1):+v+26);
- const valid=x=>x===undefined||!!(x&&typeof x==='object'&&!Array.isArray(x)&&Object.entries(x).every(([k,v])=>/^w?[1-9]\d{0,2}$/.test(k)&&+k.replace('w','')<=116&&Array.isArray(v)&&v.length===3&&v.every((n,i)=>Number.isInteger(n)&&n>=(i?-100:35)&&n<=(i?100:230))));
+ const valid=x=>x===undefined||!!(x&&typeof x==='object'&&!Array.isArray(x)&&Object.entries(x).every(([k,v])=>/^w?[1-9]\d{0,2}$/.test(k)&&+k.replace('w','')<=117&&Array.isArray(v)&&v.length===3&&v.every((n,i)=>Number.isInteger(n)&&n>=(i?-100:35)&&n<=(i?100:230))));
  let draft={},active={};
  const start=l=>draft=structuredClone(l.frames032||{});
  const get=(k,frames)=>frames[k]||[100,0,0];

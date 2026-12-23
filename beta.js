@@ -260,7 +260,7 @@ function progress618(z){
  return {xp,level,floor,next,into:xp-floor,span:next-floor,badges,challenges,seasons,visits:x?.visits?.length||0}
 }
 function valid(z){
- return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&validXP618(z.xp618)&&Array.isArray(z.ids)&&z.ids.length<=117&&z.ids.every(i=>integer(i,116))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,75)&&String(+i)===i&&validDate(d)))
+ return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&validXP618(z.xp618)&&Array.isArray(z.ids)&&z.ids.length<=118&&z.ids.every(i=>integer(i,117))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,75)&&String(+i)===i&&validDate(d)))
 }
 function collect(s,prev={},visit=false,entry=false,tip=false){
  const b=s.look.beta01||{},id=idOf(s.look),now=today();
