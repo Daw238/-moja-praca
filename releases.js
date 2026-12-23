@@ -1,5 +1,9 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.6.37 Beta',added:[],changed:[
+loc312('Arcade (Fajranto Street Rush) jest główną kartą domyślnego menu Fajrant!. Pozostałe skróty można konfigurować jak wcześniej. Pełny Passport pozostaje w Mój profil.','Arcade (Fajranto Street Rush) is the main card of the default Fajrant! drawer. Other shortcuts remain customizable. The full Passport remains in My profile.','Arcade (Fajranto Street Rush) — головна картка меню Fajrant! за замовчуванням. Інші ярлики можна налаштовувати як раніше. Повний Passport залишається в Мій профіль.')],removed:[
+loc312('Usunięto kartę Passport z wysuwanego menu, również z wcześniej zapisanych układów. Nie zmieniono profilu, nagród ani XP.','Removed the Passport card from the expandable drawer, including previously saved layouts. Profile, rewards and XP are unchanged.','Вилучено картку Passport з розгорнутого меню, у тому числі зі збережених макетів. Профіль, нагороди та XP без змін.')]},
+
 {version:'0.6.36 Beta',added:[
 loc312('Fajranto Arcade: duża karta zapowiadająca Fajranto Street Rush w menu Fajrant! oraz odświeżony ekran Arcade. Gra jest jeszcze w przygotowaniu.','Fajranto Arcade: a large Fajranto Street Rush preview card in the Fajrant! drawer and refreshed Arcade screen. The game is still in development.','Fajranto Arcade: велика картка анонсу Fajranto Street Rush у меню Fajrant! та оновлений екран Arcade. Гра ще в розробці.')],changed:[
 loc312('Domyślne wysuwane menu zawiera Passport i Arcade. Dodatkowe skróty można nadal dowolnie konfigurować; zapisane układy pozostają bez zmian.','The default drawer contains Passport and Arcade. Extra shortcuts remain customizable; saved layouts are unchanged.','У меню за замовчуванням є Passport та Arcade. Додаткові ярлики можна налаштовувати; збережені макети не змінено.')],removed:[]},
