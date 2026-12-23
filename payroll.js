@@ -126,6 +126,28 @@ function planProjection(plans,rows=[]){
  }
  return {rows:future,blocked};
 }
+// Bulk planning is a one-off expansion into standard plan records, not a recurring job.
+function weekDates650(start,end,weekdays){
+ if(!validDate(start)||!validDate(end)||end<start||offset(end)-offset(start)>365*1440)return null;
+ const out=[];for(let d=start;d<=end;d=move(d,1))if(weekdays.has((date(d).getDay()+6)%7))out.push(d);
+ return out
+}
+function planBatch650(w,rows,dates,shift){
+ const unique=[...new Set(dates)].sort();
+ if(!unique.length||unique.length>366||!unique.every(validDate)||!integer(shift.a,1439)||!integer(shift.b,1439)||shift.a===shift.b||typeof shift.note!=='string'||shift.note.length>200||!color649(shift.color649))return null;
+ const spans=w.plans.concat(rows.filter(r=>!r.only50)).map(range).sort((a,b)=>a[0]-b[0]),merged=[];
+ const untimed=new Set(rows.filter(r=>r.only50).map(r=>r.day));
+ for(const [a,b] of spans){const last=merged.at(-1);if(last&&a<=last[1])last[1]=Math.max(last[1],b);else merged.push([a,b])}
+ const add=[],blocked=[];let cursor=0;
+ for(const day of unique){
+  const p={day,a:shift.a,b:shift.b,note:shift.note,color649:shift.color649},next=p.b<p.a&&p.b>0?move(day,1):null;
+  if(next&&!validDate(next)){blocked.push({day,reason:'boundary'});continue}
+  const [a,b]=range(p);while(cursor<merged.length&&merged[cursor][1]<=a)cursor++;
+  if(untimed.has(day)||next&&untimed.has(next)||cursor<merged.length&&merged[cursor][0]<b){blocked.push({day,reason:'conflict'});continue}
+  add.push(p)
+ }
+ return {add,blocked,full:w.plans.length+add.length>50000}
+}
 function planMonth(w,k){
  const plans=w.plans.filter(p=>p.day.startsWith(k)||p.b<p.a&&p.b>0&&move(p.day,1).startsWith(k));
  const pieces=planProjection(plans).rows.flatMap(parts).filter(p=>p.d.startsWith(k));
@@ -136,5 +158,5 @@ function forecast(w,rows,driver,k){
  const future=planProjection(plans,rows).rows;
  return book(w,rows.concat(future),driver).get(k)
 }
-return {validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+return {weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
 })();
