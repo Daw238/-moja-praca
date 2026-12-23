@@ -633,7 +633,7 @@ dialog#rewardPreview634.sheet60{width:min(95vw,575px)}
 .rewardMilestoneHead634 small{color:var(--sub);text-align:end;font-size:11px}
 .rewardMilestone634 h3{margin:4px 0 9px}
 .rewardGrid634{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-#rewardCenter634 .rewardCos634{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;min-width:0;min-height:120px;padding:7px;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);overflow:hidden;overflow-wrap:anywhere}
+:is(#rewardCenter634,#levelUp635) .rewardCos634{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;min-width:0;min-height:120px;padding:7px;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);overflow:hidden;overflow-wrap:anywhere}
 .rewardCos634 .cosSample622,.rewardCos634 .passportRewardArt622{width:100%;height:78px;min-height:78px;margin:0;max-width:100%}
 .rewardCos634 .cosSample622[data-kind=avatarFrame]{width:78px;align-self:center}
 .rewardCos634 b{font-size:12px;line-height:1.25}
@@ -676,3 +676,37 @@ dialog#rewardPreview634.sheet60{width:min(95vw,575px)}
  html:not([data-safe60]) body:is([data-power41="1"],[data-power41="2"],[data-power41="eco"]) :is(.tray60.open60,#passport60[open],#collection621[open],#rewardPreview634[open]) .passportJewelFx624[data-effect=polar634]{animation:polar634 5s ease-in-out infinite}
 }
 #passport60 .passportActions621 button:first-child{grid-column:1/-1;min-height:84px;background:linear-gradient(115deg,color-mix(in srgb,var(--a) 25%,var(--panel)),var(--panel))}
+
+
+/* Level Up Experience — finite, GPU-friendly celebrations; no looping particles. */
+dialog#levelUp635.sheet60{width:min(95vw,620px);max-height:94dvh;padding-bottom:16px}
+#levelUp635 .levelHero635{--level-accent635:#ffcc84;--level-deep635:#2d1d24;--level-mid635:#754927;position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:17px 12px 19px;border-radius:22px;border:1px solid var(--level-accent635);background:radial-gradient(ellipse at 50% 27%,var(--level-mid635),transparent 68%),linear-gradient(145deg,var(--level-deep635),#10121c);color:#fff8f1}
+#levelUp635 .levelHero635[data-tier635="1"]{--level-accent635:#b5edff;--level-deep635:#111f39;--level-mid635:#245db1}
+#levelUp635 .levelHero635[data-tier635="2"]{--level-accent635:#efc6ff;--level-deep635:#24142e;--level-mid635:#753da0}
+#levelUp635 .levelHero635[data-tier635="3"]{--level-accent635:#ffe6a1;--level-deep635:#2b1d0b;--level-mid635:#97602c}
+#levelUp635 .levelHero635[data-tier635="4"]{--level-accent635:#d9c6ff;--level-deep635:#142239;--level-mid635:#5571a9}
+#levelUp635 .levelHero635[data-tier635="5"]{--level-accent635:#e1fbff;--level-deep635:#111c32;--level-mid635:#537ca7;background:radial-gradient(ellipse at 23% 10%,#a2edff66,transparent 46%),radial-gradient(ellipse at 88% 40%,#ba9cff66,transparent 52%),linear-gradient(145deg,#132534,#282442 55%,#111522)}
+.levelEmblem635{position:relative;isolation:isolate;width:clamp(110px,35vw,158px);aspect-ratio:1;margin:7px auto 16px;display:grid;place-items:center}
+.levelRing635{position:absolute;inset:1px;border-radius:50%;background:conic-gradient(from 25deg,transparent 0deg,var(--level-accent635) 45deg,transparent 90deg,var(--level-accent635) 180deg,transparent 240deg,var(--level-accent635) 300deg,transparent 360deg);opacity:.85;mask:radial-gradient(circle,transparent 0 61%,#000 62% 66%,transparent 67%);-webkit-mask:radial-gradient(circle,transparent 0 61%,#000 62% 66%,transparent 67%)}
+.levelGem635{width:85%;height:85%;object-fit:contain;filter:drop-shadow(0 0 13px var(--level-accent635))}
+.levelNumber635{position:absolute;bottom:-6px;background:#15151eea;border:2px solid var(--level-accent635);border-radius:18px;padding:3px 14px;color:#fff8ef;font:850 31px/1.05 system-ui;box-shadow:0 3px 12px #0008;font-variant-numeric:tabular-nums}
+.levelHero635 h2{margin:5px 0;font-size:clamp(18px,5vw,25px);color:var(--level-accent635)}
+.levelDelta635{display:block;font:800 clamp(21px,6vw,32px)/1.2 system-ui}
+.levelHero635 p{margin:8px 0 0;font-size:13px;color:#f7ecf6}
+.levelSpark635{position:absolute;left:var(--x635);top:0;width:5px;height:9px;border-radius:2px;background:var(--level-accent635);opacity:0;pointer-events:none}
+#levelUp635>.b60{width:100%;margin-top:8px}
+#levelUp635 h3{margin:14px 0 8px}
+.levelRewardGrid635{margin:7px 0}
+#rewardPreview634>.b60{width:100%;margin-top:7px}
+@keyframes levelRise635{0%{transform:scale(.62) translateY(14px);opacity:0}60%{transform:scale(1.09) translateY(0);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes levelRing635{0%{transform:rotate(-60deg) scale(.8);opacity:0}55%{opacity:1}100%{transform:rotate(150deg) scale(1);opacity:.85}}
+@keyframes levelSpark635{0%{opacity:0;transform:translate(0,-12px) rotate(0)}18%{opacity:1}100%{opacity:0;transform:translate(var(--drift635),260px) rotate(410deg)}}
+@keyframes levelFlash635{0%,100%{opacity:0;transform:translateX(-90%)}48%{opacity:.7}65%{opacity:.1;transform:translateX(90%)}}
+@media(prefers-reduced-motion:no-preference){
+ .levelHero635[data-animate635=true] .levelEmblem635{animation:levelRise635 .7s cubic-bezier(.15,.85,.25,1) both}
+ .levelHero635[data-animate635=true] .levelRing635{animation:levelRing635 1.15s ease-out both}
+ .levelHero635[data-animate635=true]:is([data-tier635="3"],[data-tier635="4"],[data-tier635="5"]) .levelRing635{animation-duration:1.55s}
+ .levelHero635[data-animate635=true] .levelSpark635{animation:levelSpark635 1.65s var(--delay635) ease-out both}
+ .levelHero635[data-animate635=true]:is([data-tier635="2"],[data-tier635="3"],[data-tier635="4"],[data-tier635="5"])::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(115deg,transparent 34%,var(--level-accent635) 49%,transparent 65%);animation:levelFlash635 1.3s ease-out both}
+}
+body[data-power41="0"] .levelHero635 *,body[data-motion="0"] .levelHero635 *,html[data-safe60] .levelHero635 *{animation:none!important}
