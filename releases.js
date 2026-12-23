@@ -1,5 +1,9 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+{version:'0.6.30 Beta',added:[
+loc312('Animowana podpowiedź gestu: przesuwający się w górę znacznik „Przesuń ↑” na zamkniętym logo Fajrant! pokazuje, jak rozwinąć menu.','Animated gesture hint: a rising “Swipe ↑” marker on the closed Fajrant! logo demonstrates how to open the menu.','Анімована підказка жесту: позначка «Потягни ↑» рухається вгору на згорнутому логотипі Fajrant! і показує, як відкрити меню.')],changed:[
+loc312('Napis Menu pozostał na miejscu; podpowiedź znika podczas gestu i po otwarciu, respektuje wyłączone animacje. Karta Passport pozostaje niewidoczna po zwinięciu.','The Menu label stays in place; the hint disappears during the gesture and after opening, and respects disabled animations. The Passport card remains hidden when closed.','Напис Меню залишається на місці; підказка зникає під час жесту та після відкриття, враховує вимкнені анімації. Картка Passport залишається прихованою після згортання.')],removed:[]},
+
 {version:'0.6.29 Beta',added:[
 loc312('Pod podpisem Fajrant! widnieje Menu ↑. Dotknięcie napisu rozwija menu; po otwarciu Zwiń ↓ zamyka je.','Menu ↑ appears below the Fajrant! caption. Tap the label to open the drawer; Close ↓ closes it.','Під підписом Fajrant! є Меню ↑. Натисніть напис, щоб відкрити панель; Згорнути ↓ закриває її.')],changed:[
 loc312('Logo przesunięto nieco w górę. Napis porusza się razem z logo; karta Passport pozostaje całkowicie ukryta po zwinięciu. Kliknięcie samego logo dodaje wpis, a przeciąganie nadal działa.','The logo sits slightly higher. The label moves with the logo; the Passport card stays fully hidden when closed. Tapping the logo itself adds an entry, and dragging still works.','Логотип розташований трохи вище. Напис рухається разом із логотипом; картка Passport повністю прихована після згортання. Натискання самого логотипа додає запис, перетягування також працює.')],removed:[]},

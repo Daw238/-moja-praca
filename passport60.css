@@ -448,6 +448,13 @@ main .tabs26 #add:active{cursor:grabbing}
 main .tabs26 #word32{display:block;white-space:nowrap;line-height:1.2}
 main .tabs26 #orb,main .tabs26 #word32,main .tabs26 #plus33{pointer-events:none}
 main .tabs26 .drawerHint629{display:block;color:var(--ink);font:650 10px/1.2 system-ui,sans-serif;white-space:nowrap;cursor:pointer;padding:1px 5px 2px;text-align:center}
+/* The swipe demonstration is an overlay on the logo, never a drag handle or a drawer preview. */
+main .tabs26 .drawerSwipe630{display:none;pointer-events:none;position:absolute;z-index:4;left:50%;top:33px;transform:translate(-50%,0);border:1px solid var(--a);border-radius:8px;background:var(--shade42,var(--panel));color:var(--ink);padding:3px 5px;font:700 10px/1.1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px #0005}
+main .tabs26 .drawerSwipe630::before{content:"";position:absolute;left:50%;bottom:100%;width:7px;height:7px;transform:translate(-50%,-3px) rotate(-45deg);border-top:2px solid var(--a);border-right:2px solid var(--a)}
+@keyframes swipeDemo630{0%,100%{opacity:0;transform:translate(-50%,0)}6%{opacity:1;transform:translate(-50%,0)}29%{opacity:1;transform:translate(-50%,-27px)}39%{opacity:0;transform:translate(-50%,-32px)}40%,99%{opacity:0;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-safe60]) body:not([data-motion="0"]):not([data-power41="0"]):not(.hidden41):not(:has(dialog[open])) main .tabs26:not(.drawerDrag628) #add[aria-expanded="false"]:not(:active) .drawerSwipe630{display:block;animation:swipeDemo630 5s ease-in-out infinite}
+}
 /* 0.6.28: the original logo is the only handle. One lift value controls both elements. */
 main .tabs26{--drawerLift628:0px;--drawerCap628:62px;--drawerSafe628:env(safe-area-inset-top,0px)}
 main .tabs26 #add{z-index:3;transform:translateY(calc(-1 * var(--drawerLift628)));transition:transform .28s cubic-bezier(.22,.85,.29,1)}
@@ -463,6 +470,7 @@ body[data-power41="0"] main .tabs26 #add,body[data-power41="0"] main .tabs26 .tr
 @media(orientation:landscape) and (max-height:550px){
  body>main .tabs26 #add{flex-direction:column;gap:2px;min-height:46px;margin-top:-12px}
  body>main .tabs26 .drawerHint629{font-size:9px;padding-block:0}
+ body>main .tabs26 .drawerSwipe630{top:23px;font-size:9px;padding:2px 4px}
  body>main .tabs26 #plus33{top:0;right:calc(50% - 25px)}
 }
 #layoutEdit626{width:100%;margin-top:8px;min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:15px;font-weight:650}
