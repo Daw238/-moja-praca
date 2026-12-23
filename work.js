@@ -14,6 +14,14 @@ h.id='heading30';prev.setAttribute('aria-label',T('Wstecz|Back|Назад'));exi
 let parentView,rev,cache,source;
 const book=()=>{if(source!==state){source=state;cache=P.book(work(),state.rows,state.look.driver15)}return cache};
 const summary=(k=M())=>book().get(k),forecast=()=>P.forecast(work(),state.rows,state.look.driver15,M());
+let planSource648,month648,planCache648;
+function monthPlan(){
+ const k=M();
+ if(planSource648!==state||month648!==k){
+ planCache648=P.planMonth(work(),k);planSource648=state;month648=k
+ }
+ return planCache648
+}
 function screen(key,parent=null){
  if(!dlg.open){rev=state.rev;dlg.showModal()}
  h.textContent=name(key);parentView=parent;prev.hidden=!parent;body.replaceChildren();body.scrollTop=0
@@ -269,7 +277,7 @@ function entries(parent){
 }
 function plan(parent){
  const back=()=>plan(parent);screen('plan',parent);nav(back);
- const w=work(),z=summary(),pred=forecast(),month=P.planMonth(w,M()),plans=month.plans.sort((a,b)=>range(a)[0]-range(b)[0]);
+ const w=work(),z=summary(),pred=forecast(),month=monthPlan(),plans=month.plans.slice().sort((a,b)=>range(a)[0]-range(b)[0]);
  const durationPlan=month.minutes,blocked=P.planProjection(plans,state.rows).blocked;
  pair(T('Zaplanowano|Planned|Заплановано'),duration(durationPlan));
  pair(T('Przepracowano|Worked|Відпрацьовано'),duration(z.minutes));
@@ -399,7 +407,7 @@ function refresh(){
  strip.replaceChildren();if(w.others.length)strip.append(btn(w.name,()=>guard(jobs),'switchJob30'));
  for(const cell of $('grid').querySelectorAll('.planned30')){cell.classList.remove('planned30');if(cell.title===name('plan'))cell.removeAttribute('title')}
  if(on('plan')&&w.plans.length){
- const {plans,days}=P.planMonth(w,M()),cells=$('grid').querySelectorAll('button');
+ const {plans,days}=monthPlan(),cells=$('grid').querySelectorAll('button');
  for(const d of days){const cell=cells[+d.slice(8)-1];if(cell){cell.classList.add('planned30');cell.title=name('plan');cell.setAttribute('aria-label',(cell.getAttribute('aria-label')||d)+' · '+name('plan'))}}
  if(plans.length)strip.append(btn(name('plan')+' · '+plans.length,()=>guard(()=>plan(home)),'planShort30'))
  }
@@ -465,5 +473,5 @@ function card40(k){
  report()
  })
 }
-return {card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+return {monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();
