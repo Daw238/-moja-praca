@@ -170,3 +170,40 @@ body>main .tabs26 .menu60 #drawerPlanner649{display:block;width:100%;margin:0 0 
 .goalSummary652>b{font-size:12px;color:var(--sub);font-weight:550}
 .goalCompact652{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin:5px 0}
 .goalCompact652>b{text-align:right}
+
+/* Planner 0.6.53: compact calendar-first workspace, no fixed overlays */
+#work30 .plannerMonth653{margin:0 0 4px;gap:6px}
+#work30 .plannerMonth653 b{text-align:center;min-width:0;overflow-wrap:anywhere}
+#work30 .plannerToolbar653{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin-bottom:5px}
+#work30 .plannerToolbar653 .soft30{margin:0;width:auto;padding:8px 11px}
+#work30 .plannerToolbar653 .plannerSwitch649{padding:2px;gap:3px}
+#work30 .plannerToolbar653 .plannerSwitch649 button{min-height:44px}
+#work30 .plannerSummary653{display:block;padding:9px 11px;margin:6px 0 9px}
+#work30 .plannerSummaryHead653{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;cursor:pointer;min-height:44px;list-style:none}
+#work30 .plannerSummaryHead653::-webkit-details-marker{display:none}
+#work30 .plannerSummaryValue653{display:grid;gap:2px;min-width:0}
+#work30 .plannerSummaryValue653 small,#work30 .plannerSummaryMini653{color:var(--sub);font-size:12px}
+#work30 .plannerSummaryValue653 strong{font-size:clamp(20px,5vw,26px);line-height:1.1;overflow-wrap:anywhere}
+#work30 .plannerSummaryChevron653{font-size:22px;line-height:1;align-self:start;padding:4px;color:var(--sub)}
+#work30 .plannerSummary653[open] .plannerSummaryChevron653{transform:rotate(180deg)}
+#work30 .plannerSummaryMini653{grid-column:1/-1;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#work30 .plannerGoalMini653{grid-column:1/-1;font-size:12px;font-weight:650;overflow-wrap:anywhere}
+#work30 .plannerSummary653:not([open])>:not(summary){display:none}
+#work30 .plannerSummary653[open] .goalPlanner652{margin:9px 0}
+#work30 .plannerCalendar653{margin:4px 0;gap:4px}
+#work30 .plannerCalendar653 .plannerDay649[aria-pressed=true]{background:color-mix(in srgb,var(--a) 18%,var(--panel));box-shadow:inset 0 0 0 1px var(--a)}
+#work30 .plannerDate653{font-size:15px;overflow-wrap:anywhere}
+#work30 .plannerControls653{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:4px 0}
+#work30 .plannerControls653 .primary{grid-column:1/-1}
+#work30 .plannerControls653 button{padding:9px 7px;min-width:0}
+#work30 .plannerFilter653{margin:0;padding:9px;border:1px solid var(--line);color:var(--ink)}
+#work30 .plannerFilter653[aria-pressed=true]{border:2px solid var(--a)}
+#work30 .plannerRows653{display:grid;gap:5px}
+#work30 .plannerRows653>small,#work30 .plannerRows653>p{color:var(--sub);margin:4px 0}
+#work30 .plannerRows653 .plannerShift651{padding:3px 0 6px}
+#work30 .plannerSummaryHead653:focus-visible,#work30 .plannerToolbar653 button:focus-visible,#work30 .plannerFilter653:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+@media(min-width:380px){#work30 .plannerRows653 .plannerShift651{grid-template-columns:minmax(0,1fr) minmax(0,36%);gap:5px;align-items:stretch}
+#work30 .plannerRows653 .plannerShift651 .entry30{padding:8px;gap:7px;min-width:0}
+#work30 .plannerRows653 .plannerShift651 .entry30>span{min-width:0;overflow-wrap:anywhere}
+#work30 .plannerRows653 .plannerShift651 .entry30 i{width:26px;height:26px}
+#work30 .plannerRows653 .plannerShift651>.plannerConfirm651,#work30 .plannerRows653 .plannerShift651>.plannerConfirmed651{padding:7px;font-size:13px;overflow-wrap:anywhere}}
