@@ -522,6 +522,70 @@ function passportChild625(parent,id,open){
   window.Energy41?.queue()
  },{once:true});window.Energy41?.queue()
 }
+// History is opened on demand; no locally stored XP counters or background work.
+const xpSources664=[
+ ['visits','☀','Aktywność|Activity|Активність'],['entries','▤','Wpisy pracy|Work entries|Записи роботи'],
+ ['tips','✦','Napiwki|Tips|Чайові'],['streak','⚡','Serie|Streaks|Серії'],
+ ['badges','♜','Osiągnięcia|Achievements|Досягнення'],['challenges','◆','Wyzwania|Challenges|Виклики'],
+ ['seasons','❋','Sezony|Seasons|Сезони']
+];
+function xpPeriod664(history,range){
+ const first=range?move(history.today,1-range):'';
+ const days=range?history.days.filter(d=>d.day>=first&&d.day<=history.today):history.days;
+ const totals=Object.fromEntries(xpSources664.map(([k])=>[k,0]));let total=0;
+ for(const d of days)for(const item of d.items){totals[item.kind]+=item.xp;total+=item.xp}
+ return {days,totals,total}
+}
+function xpHistory664(){
+ const p=B01.passport(),history=B01.history664();
+ const dlg=sheet(T('Historia XP|XP history|Історія XP'),'xpHistory664'),fmt=n=>n.toLocaleString(appLang312);
+ const hero=E('div','xpHero664'),progress=E('progress');
+ hero.append(E('small','',T('Łącznie zdobyte XP|Total XP earned|Усього здобуто XP')),E('strong','',fmt(p.xp)+' XP'),E('b','','LVL '+p.level+' / 100'));
+ progress.max=Math.max(1,p.span);progress.value=p.level===100?progress.max:p.into;progress.setAttribute('aria-label',T('Postęp poziomu|Level progress|Прогрес рівня'));
+ hero.append(progress,E('small','',p.level===100?T('Maksymalny poziom|Maximum level|Максимальний рівень'):fmt(Math.max(0,p.next-p.xp))+' XP · '+T('do kolejnego poziomu|to next level|до наступного рівня')));
+ dlg.append(hero);
+ const period=E('div','xpPeriod664'),summary=E('div','xpSummary664'),total=E('strong'),dayCount=E('small'),sources=E('div','xpSources664'),timeline=E('div','xpTimeline664');
+ let range=30,source='all',data,filtered=[],cursor=0;
+ const periodButtons=[],sourceButtons=[];
+ summary.setAttribute('aria-live','polite');summary.append(E('small','',T('XP w wybranym okresie|XP in selected period|XP за обраний період')),total,dayCount);
+ for(const [n,label] of [[7,'7 dni|7 days|7 днів'],[30,'30 dni|30 days|30 днів'],[0,'Całość|All time|Увесь час']]){
+  const b=B(T(label),()=>{range=n;updatePeriod()});b.dataset.xpRange664=String(n);period.append(b);periodButtons.push([n,b])
+ }
+ const reset=B(T('Wszystkie źródła|All sources|Усі джерела'),()=>{source='all';updateTimeline()});reset.dataset.xpSource664='all';sources.append(reset);
+ for(const [k,icon,label] of xpSources664){
+  const button=B('',()=>{source=source===k?'all':k;updateTimeline()}),name=E('span','xpSourceName664'),value=E('b'),bar=E('progress');
+  const symbol=E('span','xpSourceIcon664',icon);symbol.setAttribute('aria-hidden','true');name.append(symbol,E('span','',T(label)));bar.setAttribute('aria-hidden','true');
+  button.dataset.xpSource664=k;button.append(name,value,bar);sources.append(button);sourceButtons.push({k,button,value,bar})
+ }
+ const sub=E('h3'),more=B(T('Pokaż starsze dni|Show older days|Показати старіші дні'),()=>appendPage());more.classList.add('xpMore664');
+ dlg.append(period,summary,E('h3','',T('Źródła punktów|XP sources|Джерела XP')),sources,sub,timeline,more);
+ const rules=E('details','xp618');rules.append(E('summary','',T('Jak zdobywam XP?|How do I earn XP?|Як отримати XP?')),E('p','',T('Pierwsze otwarcie dnia: 10 XP · pierwszy nowy wpis pracy dnia: 15 XP · pierwszy nowy wpis z napiwkiem: 5 XP · każde 7 dni serii: 100 XP. Odznaki: 25–750 XP, klasyczne 100 XP. Wyzwania: 50–300 XP. Sezony: 250 XP. XP za aktywność liczymy od 0.6.18 Beta.|First daily visit: 10 XP · first new work entry of the day: 15 XP · first new entry with a tip: 5 XP · every 7 consecutive days: 100 XP. Badges: 25–750 XP, classic 100 XP. Challenges: 50–300 XP. Seasons: 250 XP. Activity XP starts with 0.6.18 Beta.|Перший вхід дня: 10 XP · перший новий запис роботи дня: 15 XP · перший новий запис з чайовими: 5 XP · кожні 7 днів поспіль: 100 XP. Відзнаки: 25–750 XP, класичні 100 XP. Виклики: 50–300 XP. Сезони: 250 XP. XP за активність з 0.6.18 Beta.')));dlg.append(rules,B(T('Wróć do Passport|Back to Passport|Назад до Passport'),()=>dlg.close()));
+ function appendPage(){
+  for(const d of filtered.slice(cursor,cursor+15)){
+   const tile=E('article','xpDay664'),head=E('div','xpDayHead664'),items=source==='all'?d.items:d.items.filter(x=>x.kind===source),sum=items.reduce((a,x)=>a+x.xp,0);
+   head.append(E('b','',date(d.day).toLocaleDateString(appLang312,{day:'numeric',month:'long',year:'numeric'})),E('strong','','+'+fmt(sum)+' XP'));tile.append(head);
+   for(const item of items)line(tile,item.label,'+'+fmt(item.xp)+' XP');timeline.append(tile)
+  }
+  cursor=Math.min(cursor+15,filtered.length);more.hidden=cursor>=filtered.length
+ }
+ function updateTimeline(){
+  reset.setAttribute('aria-pressed',String(source==='all'));
+  for(const {k,button} of sourceButtons)button.setAttribute('aria-pressed',String(k===source));
+  filtered=source==='all'?data.days:data.days.filter(d=>d.items.some(x=>x.kind===source));
+  sub.textContent=T('Historia zdarzeń|Event history|Історія подій')+(source==='all'?'':' · '+T(xpSources664.find(x=>x[0]===source)[2]));
+  cursor=0;timeline.replaceChildren();
+  if(!filtered.length)timeline.append(E('p','xpEmpty664',T('Brak zdobytych XP dla tego filtra.|No XP earned for this filter.|Немає здобутих XP за цим фільтром.')));
+  appendPage()
+ }
+ function updatePeriod(){
+  data=xpPeriod664(history,range);
+  for(const [n,b] of periodButtons)b.setAttribute('aria-pressed',String(n===range));
+  total.textContent=fmt(data.total)+' XP';dayCount.textContent=fmt(data.days.length)+' · '+T('dni z XP|days with XP|днів з XP');
+  for(const {k,value,bar} of sourceButtons){value.textContent=fmt(data.totals[k])+' XP';bar.max=Math.max(1,data.total);bar.value=data.totals[k]}
+  updateTimeline()
+ }
+ updatePeriod()
+}
 function workSummary621(profiles){
  let first='',minutes=0,longest=0,shifts=0;const daySet=new Set();
  for(const rows of profiles)for(const r of rows){const n=(r.b-r.a+1440)%1440;shifts++;minutes+=n;longest=Math.max(longest,n);if(!first||r.day<first)first=r.day;daySet.add(r.day);if(r.b<r.a&&r.b>0)daySet.add(move(r.day,1))}
@@ -543,6 +607,7 @@ function drawPassport625(d){
  actionTile('♜','Osiągnięcia|Achievements|Досягнення',p.count+' / '+p.total,()=>passportChild625(d,'album01',()=>B01.openAlbum())),
  actionTile('⚡','Wyzwania|Challenges|Виклики',(p.challenges?.current.filter(c=>c.done).length||0)+' / 6',()=>passportChild625(d,'challenges623',challengesPassport623)),
  actionTile('✦','Sezony|Seasons|Сезони',(p.seasons?.unlocked.length||0)+' / 4',()=>passportChild625(d,'seasons625',seasonsPassport625)));d.append(tools);
+ const xpLink=actionTile('✦','Historia XP|XP history|Історія XP',p.xp.toLocaleString(appLang312)+' XP · '+T('Zobacz, za co zdobywasz punkty|See where your points come from|Переглянь, за що отримуєш бали'),()=>passportChild625(d,'xpHistory664',xpHistory664));xpLink.classList.add('xpEntry664');d.append(xpLink);
  const fmt=v=>v?date(v).toLocaleDateString(appLang312):'—';
  const groups=[rows,...(state.look.work30?.others||[]).map(o=>o.rows)];
  const current=workSummary621([rows]),overall=groups.length>1?workSummary621(groups):current;
@@ -570,16 +635,6 @@ function drawPassport625(d){
   line(panel,T('Pierwszy wpis|First entry|Перший запис'),fmt(a.first));line(panel,T('Zmiany|Shifts|Зміни'),a.shifts);line(panel,T('Dni z wpisami|Recorded days|Дні із записами'),a.days);line(panel,T('Czas pracy · suma zmian|Hours worked · sum of shifts|Час роботи · сума змін'),duration(a.minutes));line(panel,T('Najdłuższa zmiana|Longest shift|Найдовша зміна'),duration(a.longest));
  }
  scope.onchange=drawWork;drawWork();
- const xp=E('details','xp618');xp.append(E('summary','',T('Historia XP|XP history|Історія XP')));
- xp.append(E('p','',T('Odznaki: dotychczasowe 100 XP, nowe 25–750 XP · pierwsza aktywność dnia: 10 XP · pierwszy zapis nowej zmiany tego dnia: 15 XP · pierwszy nowy wpis z napiwkiem: 5 XP · każde 7 dni serii: 100 XP.|Badges: legacy 100 XP, new 25–750 XP · first daily activity: 10 XP · first new shift logged that day: 15 XP · first new entry with a tip: 5 XP · every 7 consecutive days: 100 XP.|Відзнаки: старі 100 XP, нові 25–750 XP · перша активність дня: 10 XP · перша нова зміна дня: 15 XP · перший новий запис з чайовими: 5 XP · кожні 7 днів поспіль: 100 XP.')));
- xp.append(E('p','',T('Wyzwania tygodniowe i miesięczne: dodatkowe 50–300 XP za każde ukończone wyzwanie.|Weekly and monthly challenges: extra 50–300 XP per completed challenge.|Тижневі й місячні виклики: додатково 50–300 XP за кожен виконаний виклик.')));
- xp.append(E('p','',T('Sezony: 250 XP za ukończenie wydarzenia.|Seasons: 250 XP per completed event.|Сезони: 250 XP за завершену подію.')));
- xp.append(E('small','',T('Ostatnie 30 dni z nagrodami. Punkty za aktywność liczymy od 0.6.18 Beta.|Last 30 rewarded dates. Activity XP starts with 0.6.18 Beta.|Останні 30 дат з нагородами. XP за активність з 0.6.18 Beta.')));
- xp.ontoggle=()=>{if(!xp.open||xp.dataset.loaded)return;xp.dataset.loaded='1';
- for(const {day,items} of B01.history618()){
-  xp.append(E('h4','',fmt(day)));for(const item of items)line(xp,item.label,'+'+item.xp+' XP')
- }};
- d.append(xp);
 
 }
 const bar=document.querySelector('.tabs26'),main=document.querySelector('main'),navTitle=T('Dostosuj nawigację|Customize navigation|Налаштувати навігацію');
