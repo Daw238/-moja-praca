@@ -733,7 +733,7 @@ const smartLabels661={
 function smartSettings661(parent=null){
  screen('config',parent);h.textContent='Fajranto Smart';
  const origin=state.rev,u=ui3(),draft=structuredClone(u.smart661||{off:[],lead:3});let enabled=u.smart654!==false;
- note('Podpowiedzi pojawiają się w aplikacji, maksymalnie jedna naraz. Nie są powiadomieniami systemowymi.|One suggestion at a time, inside the app. These are not system notifications.|Одна підказка за раз у застосунку. Це не системні сповіщення.');
+ note('Podpowiedzi pojawiają się pod wyborem miesiąca na ekranie Kalendarz, gdy wybrany jest bieżący miesiąc. Maksymalnie jedna naraz. Nie są powiadomieniami systemowymi.|Suggestions appear below the month selector on the Calendar screen when the current month is selected. One at a time; these are not system notifications.|Підказки з’являються під вибором місяця на екрані Календар, коли обрано поточний місяць. Одна за раз; це не системні сповіщення.');
  toggle(T('Włącz Fajranto Smart|Enable Fajranto Smart|Увімкнути Fajranto Smart'),enabled,v=>{enabled=v;options.hidden=!v},'smartMaster661');
  const options=el('div','smartOptions661');body.append(options);options.hidden=!enabled;
  for(const k of P.smartKinds661){
