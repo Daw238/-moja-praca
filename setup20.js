@@ -26,7 +26,7 @@ window.Setup20=(()=>{
  }
  function open(auto){
  selected032=false;frames=structuredClone(state.look.frames032||{});first=auto;step=0;alerts=null;confirmed=null;driver=!!state.look.driver15?.on;original=JSON.stringify(ui3());u=JSON.parse(original);
- a40=Desk40.start(u);if(first&&!state.look.ui&&!state.rows.length&&!state.look.work30){a40.profile=1;a40.layout612=1;a40.timer=false;a40.v.on=["summary","cal","latest","goal","driver"];a40.w.hidden=["piece","sales","correct","tax","pdf","history","paid"]}const f=state.look.fx32||default32;initial=art=f.theme<0?(state.look.art||0):f.theme+26;
+ a40=Desk40.start(u);if(first&&!state.look.ui&&!state.rows.length&&!state.look.work30){a40.profile=1;a40.layout612=1;a40.timer=false;a40.v.on=["summary","cal","plan","latest","goal","driver"];a40.w.hidden=["piece","sales","correct","tax","pdf","history","paid"]}const f=state.look.fx32||default32;initial=art=f.theme<0?(state.look.art||0):f.theme+26;
  skip.textContent=first?T('Skonfiguruj później|Set up later|Налаштувати пізніше'):T('Anuluj|Cancel|Скасувати');
  d.returnValue='';draw();d.showModal();title.focus()
  }

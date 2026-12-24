@@ -651,6 +651,47 @@ payEdit656.setAttribute('aria-label',T('Personalizuj kartę wynagrodzenia|Custom
 payEdit656.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="9.17,5.16 10.39,4.78 9.93,2.73 14.07,2.73 13.61,4.78 14.83,5.16 14.83,5.16 15.97,5.75 17.09,3.98 20.02,6.91 18.25,8.03 18.84,9.17 18.84,9.17 19.22,10.39 21.27,9.93 21.27,14.07 19.22,13.61 18.84,14.83 18.84,14.83 18.25,15.97 20.02,17.09 17.09,20.02 15.97,18.25 14.83,18.84 14.83,18.84 13.61,19.22 14.07,21.27 9.93,21.27 10.39,19.22 9.17,18.84 9.17,18.84 8.03,18.25 6.91,20.02 3.98,17.09 5.75,15.97 5.16,14.83 5.16,14.83 4.78,13.61 2.73,14.07 2.73,9.93 4.78,10.39 5.16,9.17 5.16,9.17 5.75,8.03 3.98,6.91 6.91,3.98 8.03,5.75 9.17,5.16"/><circle cx="12" cy="12" r="3"/></svg>';
 payActions656.append(payReport656,payEdit656);hero.append(payActions656);
 const strip=el('div');strip.id='payNav30';$('calendar26').querySelector('nav').after(strip);
+const plannerCard658=el('section','plannerCard658');plannerCard658.id='plannerCard658';plannerCard658.dataset.tile40='plan';plannerCard658.hidden=true;$('cards').append(plannerCard658);
+const plannerMetricNames658=Object.fromEntries(Object.entries({remaining:'Pozostałe zmiany|Remaining shifts|Решта змін',hours:'Zaplanowane godziny|Scheduled hours|Заплановані години',confirmed:'Zatwierdzone|Confirmed|Підтверджені',pending:'Niezatwierdzone|Unconfirmed|Непідтверджені'}).map(([k,v])=>[k,T(v)]));
+let plannerState658,plannerClock658,plannerCache658,plannerTimer658,plannerSignature658='';
+function plannerModel658(now=new Date()){
+ const today=iso(now),minute=now.getHours()*60+now.getMinutes(),key=M()+'|'+today+'|'+minute;
+ if(plannerState658!==state||plannerClock658!==key){plannerState658=state;plannerClock658=key;plannerCache658=P.plannerDashboard658(work(),state.rows,state.look.marks32,M(),today,minute,monthPlan())}
+ return plannerCache658
+}
+function plannerTile658(root,config=work().planCard658,preview=false){
+ const model=masked?null:plannerModel658(),x=model?.suggestion,p=x?.plan,keys=config??['remaining','hours'];
+ const title=el('div','plannerHead658');title.append(el('b','','Fajranto Planner'));
+ const settings=btn('⚙︎',e=>{e.stopPropagation();Desk40.edit('planner')},preview?undefined:'plannerSettings658','plannerGear658');
+ settings.setAttribute('aria-label',T('Personalizuj Planner|Customize Planner|Налаштувати планер'));settings.title=settings.getAttribute('aria-label');title.append(settings);
+ const detail=el('div','plannerFocus658');
+ if(masked)detail.append(el('b','',T('Dane ukryte|Data hidden|Дані приховано')));
+ else if(p){
+  const labels={review:'Plan czeka na zatwierdzenie|Shift awaiting review|Зміна очікує підтвердження',active:'Zaplanowana zmiana trwa|Scheduled shift in progress|Запланована зміна триває',upcoming:'Dzisiejsza zmiana|Today’s shift|Сьогоднішня зміна',next:'Najbliższa zmiana|Next scheduled shift|Наступна зміна'};
+  const today=day(),d=p.day===today?T('Dzisiaj|Today|Сьогодні'):p.day===move(today,1)?T('Jutro|Tomorrow|Завтра'):dateLabel(p.day);
+  detail.append(el('small','',T(labels[x.kind])),el('b','',d+' · '+clock(p.a)+'–'+clock(p.b)+(p.b<p.a?' (+1)':'')),el('small','',duration((p.b-p.a+1440)%1440)))
+ }else detail.append(el('b','',model.count?T('Grafik miesiąca|Monthly schedule|Графік місяця'):T('Brak zaplanowanych zmian|No scheduled shifts|Немає запланованих змін')),el('small','',monthLabel(M())));
+ const stats=el('div','plannerMetrics658');stats.hidden=!keys.length;
+ for(const k of keys){const c=el('div');c.append(el('small','',plannerMetricNames658[k]),el('b','',masked?'•••':k==='hours'?duration(model[k]):String(model[k])));stats.append(c)}
+ const action=btn(T(x?.kind==='review'?'Sprawdź godziny|Review hours|Перевірити години':!masked&&!model.count&&!p?'Zaplanuj pracę|Plan work|Запланувати роботу':'Otwórz Planner|Open Planner|Відкрити планер')+' ›',e=>{
+  e.stopPropagation();guard(()=>{
+   if(x?.kind==='review'){const current=plannerModel658().suggestion;if(current?.kind==='review'&&current.plan===p&&current.index===x.index){openEdit(undefined,{rev:state.rev,index:x.index,plan:p});return}refreshPlanner658();return}
+   if(p&&x.kind!=='review'){selected=p.day;render();plan();return}
+   if(!model.count)planEdit(-1,()=>plan());else plan()
+  })
+ },preview?undefined:'plannerAction658','plannerOpen658');
+ root.replaceChildren(title,detail,stats,action);
+ if(preview){root.inert=true;root.removeAttribute('id')}else root.onclick=()=>guard(()=>plan());
+ return model
+}
+function refreshPlanner658(){
+ clearTimeout(plannerTimer658);
+ if(plannerCard658.hidden||!on('plan')||page3!=='calendar'||document.hidden)return;
+ const now=new Date(),model=masked?null:plannerModel658(now),signature=JSON.stringify([M(),masked,work().planCard658,model,state.rev]);
+ if(signature!==plannerSignature658){plannerSignature658=signature;plannerTile658(plannerCard658)}
+ if(model){const next=new Date(now);if(model.nextMinute===1440)next.setHours(24,0,0,0);else next.setHours(Math.floor(model.nextMinute/60),model.nextMinute%60,0,0);plannerTimer658=setTimeout(refreshPlanner658,Math.max(1000,next-now+100))}
+}
+document.addEventListener('visibilitychange',refreshPlanner658);window.addEventListener('pageshow',refreshPlanner658);
 const smart654=el('section','smart654');smart654.hidden=true;smart654.setAttribute('aria-label','Fajranto Smart');strip.after(smart654);
 let smartTimer654,smartKey654='',dismissed654='';
 const smartStorage654=()=>localName+accountSuffix()+':smart654';
@@ -661,7 +702,7 @@ function smartModel654(now){
  const today=iso(now),minute=now.getHours()*60+now.getMinutes();
  if(page3!=='calendar'||document.hidden||masked||ui3().smart654===false||ui3().showCalendar19===false||M()!==today.slice(0,7))return null;
  if(smartDismissed654(today))return {today,nextMinute:1440};
- const w=work(),shift=on('plan')?P.smartShift654(w,state.rows,state.look.marks32,today,minute):{nextMinute:1440};
+ const w=work(),shift=on('plan')&&!(typeof Desk40!=='undefined'&&Desk40.plannerVisible658?.())?P.smartShift654(w,state.rows,state.look.marks32,today,minute):{nextMinute:1440};
  let suggestion=shift.suggestion;
  if(!suggestion){
   const z=summary(),g=active3('goals')?state.look.goals?.[M()]:null;
@@ -771,7 +812,7 @@ function refresh(){
  if(on('plan')){
  const {plans,days}=monthPlan(),cells=$('grid').querySelectorAll('button');
  for(const d of days){const cell=cells[+d.slice(8)-1];if(cell){cell.classList.add('planned30');cell.title=name('plan');cell.setAttribute('aria-label',(cell.getAttribute('aria-label')||d)+' · '+name('plan'))}}
- strip.append(btn(T('Planner|Planner|Планер')+(plans.length?' · '+plans.length:''),()=>guard(()=>plan()),'planShort30'))
+
  }
  strip.hidden=!strip.children.length;refreshSmart654();
  if(state.look.work30){
@@ -840,5 +881,5 @@ function card40(k){
  report()
  })
 }
-return {cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+return {plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();
