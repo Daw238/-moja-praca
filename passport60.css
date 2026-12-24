@@ -728,3 +728,20 @@ body>main .tabs26 .tray60:is(.open60,.drag626) #drawerArcade636,#arcade60 .arcad
 .arcadeFeature636 .arcadeState636{margin-top:7px;padding:6px 9px;border-radius:8px;background:#0a1a2de6;border:1px solid #6ab6db80;color:#b9eaff;font-size:11px;font-weight:700}
 #drawerArcade636:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 .drawerShortcuts636{margin:10px 0 7px;font-size:13px;color:var(--ink)}
+
+/* XP history: theme-aware, read-only, no ongoing animation. */
+#passport60 .xpEntry664{display:grid;grid-template-columns:42px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:4px 10px;text-align:start;align-items:center;padding:13px;border:1px solid color-mix(in srgb,var(--a) 50%,var(--line));background:linear-gradient(125deg,color-mix(in srgb,var(--a) 17%,var(--panel)),var(--panel));min-height:75px}
+.xpEntry664 .passportActionIcon622{grid-row:1/3;width:42px;height:42px}.xpEntry664 b{grid-column:2;min-width:0}.xpEntry664 small{grid-column:2;overflow-wrap:anywhere;color:var(--sub);font-size:.8em}.xpEntry664::after{content:'›';grid-column:3;grid-row:1/3;font-size:26px;color:var(--a)}
+#xpHistory664{width:min(96vw,600px);max-height:94dvh;padding:0 clamp(12px,3vw,22px) 22px}
+#xpHistory664 h3{margin:19px 0 9px;font-size:1.04em;overflow-wrap:anywhere}
+.xpHero664,.xpSummary664{display:grid;gap:6px;border:1px solid var(--line);border-radius:20px;padding:17px;background:linear-gradient(145deg,color-mix(in srgb,var(--a) 21%,var(--panel)),var(--panel));overflow-wrap:anywhere}
+.xpHero664 strong{font-size:clamp(28px,7vw,40px);font-variant-numeric:tabular-nums;line-height:1.1}.xpHero664 small,.xpSummary664 small{color:var(--sub)}.xpHero664 progress,.xpSources664 progress{width:100%;height:8px;accent-color:var(--a)}
+.xpPeriod664{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}.xpPeriod664 .b60{padding:10px 4px;overflow-wrap:anywhere}
+#xpHistory664 .b60[aria-pressed=true]{border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a);background:color-mix(in srgb,var(--a) 17%,var(--panel));color:var(--ink)}
+.xpSummary664{background:var(--soft60);padding:13px}.xpSummary664 strong{font-size:25px;font-variant-numeric:tabular-nums}
+.xpSources664{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.xpSources664 .b60{display:grid;min-width:0;gap:8px;text-align:start;padding:10px;overflow-wrap:anywhere;align-content:start}
+.xpSources664 .b60:first-child{grid-column:1/-1;text-align:center;min-height:44px}.xpSourceName664{display:flex;align-items:center;gap:5px;font-size:.81em;line-height:1.15;min-width:0}.xpSourceIcon664{color:var(--a);flex:none;font-size:17px}.xpSources664 b{font-size:1.06em;font-variant-numeric:tabular-nums}
+.xpDay664{padding:12px;background:var(--soft60);border:1px solid var(--line);border-radius:16px;margin:0 0 8px;min-width:0}.xpDayHead664{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;align-items:center;padding-bottom:7px;border-bottom:1px solid var(--line);font-size:.89em}.xpDayHead664 strong{color:var(--ink);font-variant-numeric:tabular-nums}
+#xpHistory664 .xpDay664 .pair60{margin:0;gap:10px;align-items:flex-start}#xpHistory664 .xpDay664 .pair60 span{min-width:0;overflow-wrap:anywhere}#xpHistory664 .xpDay664 .pair60 b{white-space:nowrap;flex:none}#xpHistory664 .xpDay664 .pair60:last-child{padding-bottom:0;border-bottom:0}
+#xpHistory664 .xpMore664[hidden]{display:none}.xpEmpty664{padding:14px;border:1px dashed var(--line);border-radius:14px}
+@media(min-width:520px){.xpSources664{grid-template-columns:repeat(3,minmax(0,1fr))}}

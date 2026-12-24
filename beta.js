@@ -777,16 +777,18 @@ function rewardPath634(){
   return {id:rewardIds620[j],name:rewardName619(j),unlocked,label,percent:unlocked?100:masked&&b>=0&&private620(b)?null:Math.max(0,Math.min(100,Math.floor(value/target*100)))}
  })
 }
-function history618(){
- const z=read(),days=new Map();
- function add(d,label,xp){const a=days.get(d)||[];a.push({label,xp});days.set(d,a)}
+// Read-only XP history, derived from the exact sources used by progress618.
+function history618(){return history664().days.slice(0,30)}
+function history664(z=read(),now=today()){
+ const days=new Map();
+ function add(d,label,xp,kind){const a=days.get(d)||[];a.push({label,xp,kind});days.set(d,a)}
  const names={visits:T('Aktywność dzienna','Daily activity','Щоденна активність'),entries:T('Dodanie zmiany','Shift logged','Додано зміну'),tips:T('Zapis napiwków','Tip logged','Записано чайові')};
- for(const k of xpKeys618)for(const d of z.xp618?.[k]||[])add(d,names[k],xpKinds618[k]);
- for(const d of streak619(z.xp618?.visits||[]).milestones)add(d,T('Seria 7 dni','7-day streak','Серія 7 днів'),100);
- for(const [i,d] of Object.entries(z.won||{}))add(d,badgeName620(+i),badgeXP620(+i));
- for(const c of challenge623(z).done)add(c.day,T('Wyzwanie: ','Challenge: ','Виклик: ')+c.name,c.xp);
- for(const c of season625(z).done)add(c.day,T('Sezon: ','Season: ','Сезон: ')+c.name,c.xp);
- return [...days.keys()].sort().reverse().slice(0,30).map(day=>({day,items:days.get(day)}))
+ for(const k of xpKeys618)for(const d of z.xp618?.[k]||[])add(d,names[k],xpKinds618[k],k);
+ for(const d of streak619(z.xp618?.visits||[]).milestones)add(d,T('Seria 7 dni','7-day streak','Серія 7 днів'),100,'streak');
+ for(const [i,d] of Object.entries(z.won||{}))add(d,badgeName620(+i),badgeXP620(+i),'badges');
+ for(const c of challenge623(z).done)add(c.day,T('Wyzwanie: ','Challenge: ','Виклик: ')+c.name,c.xp,'challenges');
+ for(const c of season625(z).done)add(c.day,T('Sezon: ','Season: ','Сезон: ')+c.name,c.xp,'seasons');
+ return {today:now,days:[...days.keys()].sort().reverse().map(day=>{const items=days.get(day);return {day,items,total:items.reduce((sum,x)=>sum+x.xp,0)}})}
 }
-return {suspiciousRate663,logoTap621,playFanfare635:fanfare620,levelMotion635:()=>get('celebration620')!=='no',levelThreshold618,rewardPath634,badgeArt632,badgeInfo621:i=>({name:badgeName620(i),rarity:rarity620(i),xp:badgeXP620(i),earned:!!read().won?.[i]}),rewards621:()=>bonus.map((_,j)=>({name:rewardName619(j),id:rewardIds620[j],unlocked:condition(j)})),passport:()=>({count:count(),won:read().won||{},total:badgeTotal620,all:bonus.length,...progress618(read())}),history618,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
+return {suspiciousRate663,logoTap621,playFanfare635:fanfare620,levelMotion635:()=>get('celebration620')!=='no',levelThreshold618,rewardPath634,badgeArt632,badgeInfo621:i=>({name:badgeName620(i),rarity:rarity620(i),xp:badgeXP620(i),earned:!!read().won?.[i]}),rewards621:()=>bonus.map((_,j)=>({name:rewardName619(j),id:rewardIds620[j],unlocked:condition(j)})),passport:()=>({count:count(),won:read().won||{},total:badgeTotal620,all:bonus.length,...progress618(read())}),history618,history664,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
 })();
