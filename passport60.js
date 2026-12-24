@@ -924,7 +924,7 @@ function activateDrag626(g){
 }
 function begin(e,p){
  if(safe||busy||drag||document.querySelector('dialog[open]'))return;
- const n=e.target.closest('[data-tile40]');if(!n||n.parentNode!==root||e.target.closest('input,select,textarea,a,.payActions656,.plannerGear658,.plannerOpen658'))return;
+ const n=e.target.closest('[data-tile40]');if(!n||n.parentNode!==root||e.target.closest('input,select,textarea,a,.payActions656,.plannerGear658,.plannerOpen658,.plannerAdd659'))return;
  const instant=editingLayout626&&e.pointerType!=='touch'&&e.type==='pointerdown';
  const g=drag={n,x:p.clientX,y:p.clientY,sy:scrollY,rev:state.rev,instant,touch:e.type==='touchstart'||e.pointerType==='touch',pointerId:e.pointerId};
  if(instant){if(e.cancelable)e.preventDefault();return}

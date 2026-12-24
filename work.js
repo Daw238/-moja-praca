@@ -373,7 +373,7 @@ function plan(parent=null,view='month',focus=selected,ui={summaryOpen:false,pend
  const back=()=>{remember();plan(parent,view,chosen,ui)};
  // Capture scroll and view before leaving, not in the destination form.
  const resume=()=>{remember();const y=body.scrollTop,origin=k,focusBefore=chosen,active=document.activeElement?.id;return (d=focusBefore)=>{plan(parent,view,d,ui);const target=(active&&$(active))||(view==='month'?$('planner649-'+(d.startsWith(M())?d:selected)):$('plannerPending653'));target?.focus({preventScroll:true});if(M()===origin)body.scrollTop=y}};
- const jump=n=>{remember();const d=date(k+'-01');d.setMonth(d.getMonth()+n);if(validDate(iso(d))){selected=iso(d);render();plan(parent,view,selected,ui);$(n<0?'minusMonth30':'plusMonth30')?.focus({preventScroll:true})}};
+ const jump=n=>{remember();const d=date(k+'-01');d.setMonth(d.getMonth()+n);if(validDate(iso(d))){selected=iso(d);render();plan(parent,view,selected,ui);if(view==='month')animateCalendar659(body.querySelector('.plannerGrid649'),n);$(n<0?'minusMonth30':'plusMonth30')?.focus({preventScroll:true})}};
  const navLine=el('div','month30 plannerMonth653'),prevMonth=btn('‹',()=>jump(-1),'minusMonth30'),nextMonth=btn('›',()=>jump(1),'plusMonth30');
  prevMonth.disabled=k==='1900-01';nextMonth.disabled=k==='2099-12';
  prevMonth.setAttribute('aria-label',T('Poprzedni miesiąc|Previous month|Попередній місяць'));nextMonth.setAttribute('aria-label',T('Następny miesiąc|Next month|Наступний місяць'));
@@ -651,7 +651,9 @@ payEdit656.setAttribute('aria-label',T('Personalizuj kartę wynagrodzenia|Custom
 payEdit656.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="9.17,5.16 10.39,4.78 9.93,2.73 14.07,2.73 13.61,4.78 14.83,5.16 14.83,5.16 15.97,5.75 17.09,3.98 20.02,6.91 18.25,8.03 18.84,9.17 18.84,9.17 19.22,10.39 21.27,9.93 21.27,14.07 19.22,13.61 18.84,14.83 18.84,14.83 18.25,15.97 20.02,17.09 17.09,20.02 15.97,18.25 14.83,18.84 14.83,18.84 13.61,19.22 14.07,21.27 9.93,21.27 10.39,19.22 9.17,18.84 9.17,18.84 8.03,18.25 6.91,20.02 3.98,17.09 5.75,15.97 5.16,14.83 5.16,14.83 4.78,13.61 2.73,14.07 2.73,9.93 4.78,10.39 5.16,9.17 5.16,9.17 5.75,8.03 3.98,6.91 6.91,3.98 8.03,5.75 9.17,5.16"/><circle cx="12" cy="12" r="3"/></svg>';
 payActions656.append(payReport656,payEdit656);hero.append(payActions656);
 const strip=el('div');strip.id='payNav30';$('calendar26').querySelector('nav').after(strip);
-const plannerCard658=el('section','plannerCard658');plannerCard658.id='plannerCard658';plannerCard658.dataset.tile40='plan';plannerCard658.hidden=true;$('cards').append(plannerCard658);
+const plannerCard658=el('div','plannerCard658 plannerEmbedded659');plannerCard658.id='plannerCard658';plannerCard658.hidden=true;
+const plannerAdd659=btn(T('＋ Dodaj Planner|＋ Add Planner|＋ Додати планер'),e=>{e.stopPropagation();Desk40.edit('planner','enable659')},'plannerAdd659','plannerAdd659');plannerAdd659.hidden=true;
+$('calendarCard').append(plannerCard658,plannerAdd659);
 const plannerMetricNames658=Object.fromEntries(Object.entries({remaining:'Pozostałe zmiany|Remaining shifts|Решта змін',hours:'Zaplanowane godziny|Scheduled hours|Заплановані години',confirmed:'Zatwierdzone|Confirmed|Підтверджені',pending:'Niezatwierdzone|Unconfirmed|Непідтверджені'}).map(([k,v])=>[k,T(v)]));
 let plannerState658,plannerClock658,plannerCache658,plannerTimer658,plannerSignature658='';
 function plannerModel658(now=new Date()){
@@ -681,12 +683,12 @@ function plannerTile658(root,config=work().planCard658,preview=false){
   })
  },preview?undefined:'plannerAction658','plannerOpen658');
  root.replaceChildren(title,detail,stats,action);
- if(preview){root.inert=true;root.removeAttribute('id')}else root.onclick=()=>guard(()=>plan());
+ if(preview){root.inert=true;root.removeAttribute('id')}else root.onclick=null;
  return model
 }
 function refreshPlanner658(){
  clearTimeout(plannerTimer658);
- if(plannerCard658.hidden||!on('plan')||page3!=='calendar'||document.hidden)return;
+ if(document.documentElement.hasAttribute('data-safe60')||plannerCard658.hidden||$('calendarCard').hidden||!on('plan')||page3!=='calendar'||document.hidden)return;
  const now=new Date(),model=masked?null:plannerModel658(now),signature=JSON.stringify([M(),masked,work().planCard658,model,state.rev]);
  if(signature!==plannerSignature658){plannerSignature658=signature;plannerTile658(plannerCard658)}
  if(model){const next=new Date(now);if(model.nextMinute===1440)next.setHours(24,0,0,0);else next.setHours(Math.floor(model.nextMinute/60),model.nextMinute%60,0,0);plannerTimer658=setTimeout(refreshPlanner658,Math.max(1000,next-now+100))}
@@ -881,5 +883,5 @@ function card40(k){
  report()
  })
 }
-return {plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+return {plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();

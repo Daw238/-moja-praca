@@ -56,7 +56,7 @@ function valid3(l){
  const u=l.ui,g=l.goals;
  const set=(a,allowed)=>Array.isArray(a)&&a.length<=allowed.length&&new Set(a).size===a.length&&a.every(k=>allowed.includes(k));
  return Object.keys(sliders).every(k=>l[k]===undefined||(k==='pan'?integer(l[k],100):integer(l[k],300)&&l[k]>=100))&&
- (u===undefined||(u&&Desk40.valid(u.desk40)&&set(u.on,Object.keys(labels))&&set(u.order,order3)&&u.order.length===order3.length&&integer(u.day,31)&&u.day&&typeof u.mask==='boolean'&&(u.smart654===undefined||typeof u.smart654==='boolean')))&&
+ (u===undefined||(u&&Desk40.valid(u.desk40)&&set(u.on,Object.keys(labels))&&set(u.order,order3)&&u.order.length===order3.length&&integer(u.day,31)&&u.day&&typeof u.mask==='boolean'&&(u.smart654===undefined||typeof u.smart654==='boolean')&&(u.planner659===undefined||typeof u.planner659==='boolean')))&&
  (g===undefined||(g&&typeof g==='object'&&!Array.isArray(g)&&Object.entries(g).every(([k,v])=>/^((19|20)\d\d)(-(0[1-9]|1[0-2]))?$/.test(k)&&v&&integer(v.pay,999999999)&&integer(v.n,527040))));
 }
 function saveUI(u,dialog){save({look:{...state.look,ui:u}},dialog)}
