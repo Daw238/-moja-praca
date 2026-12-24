@@ -136,8 +136,8 @@ function jump(k){
  W.card40(k)
 }
 function paintPlanner659(){
- const cal=$('calendarCard'),planner=W.plannerCard658,visible=!cal.hidden&&plannerVisible658();
- planner.hidden=!visible;W.plannerAdd659.hidden=cal.hidden||visible;W.refreshPlanner658()
+ const cal=$('calendarCard'),visible=!cal.hidden&&plannerVisible658();
+ W.paintPlanner660(visible,cal.hidden)
 }
 function paint(){
  const u=ui3(),v=u.desk40?plannerLayout658(u.desk40):null,root=$('cards'),car=$('driverCard');
@@ -498,7 +498,7 @@ function screen62(a){
  if(k==='summary'){
  W.payCard655(copy,a.u,a.w);copy.hidden=false
  }
- if(k==='cal'){copy.hidden=false;const panel=copy.querySelector('#plannerCard658'),add=copy.querySelector('#plannerAdd659'),enabled=a.v.on.includes('plan')&&!a.w.hidden?.includes('plan');if(panel){panel.hidden=!enabled;if(enabled)W.plannerTile658(panel,a.w.planCard658,true)}if(add)add.hidden=enabled}
+ if(k==='cal'){copy.hidden=false;const panel=copy.querySelector('#plannerCard658'),add=copy.querySelector('#plannerAdd659'),toggle=copy.querySelector('#plannerToggle660'),drawer=copy.querySelector('#plannerDrawer660'),enabled=a.v.on.includes('plan')&&!a.w.hidden?.includes('plan');if(panel){panel.hidden=true;panel.replaceChildren()}if(drawer){drawer.hidden=!enabled;drawer.dataset.expanded='false'}if(toggle){toggle.hidden=!enabled;toggle.setAttribute('aria-expanded','false');toggle.textContent=T('Rozwiń Planner|Expand Planner|Розгорнути планер')}if(add)add.hidden=enabled;copy.querySelector('.monthGrid660')?.remove();const grid=copy.querySelector('#grid');if(grid)grid.style.transform='';const viewport=copy.querySelector('#monthViewport660');if(viewport){viewport.style.minHeight='';delete viewport.dataset.sliding660;delete viewport.dataset.settle660}}
  }else{
  copy=E('div','widget61');copy.dataset.widget=k;
  const model=gallery.querySelector('[data-widget="'+k+'"] .model61');

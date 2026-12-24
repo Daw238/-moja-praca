@@ -26,7 +26,7 @@
 #payNav30{display:flex;gap:6px;margin:0 0 10px}
 #payNav30 button{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;min-height:42px}
 #hero{cursor:pointer}
-#grid button.planned30{box-shadow:inset 0 0 0 1.8px var(--a)}
+:is(#grid,.monthGrid660) button.planned30{box-shadow:inset 0 0 0 1.8px var(--a)}
 #work30[open]:has(.day31){height:auto;max-height:85dvh}
 #work30 .day31{border:1.5px solid var(--a);background:color-mix(in srgb,var(--a) 14%,transparent)}
 #studio #tiles .section31{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.25;text-align:left;margin:7px 0 0}
@@ -272,3 +272,19 @@ body[data-fx="1"] #hero:has(#metrics[hidden]) #banner{height:calc(100% - 52px)}
 #calendarCard .plannerAdd659[hidden],#calendarCard .plannerEmbedded659[hidden],.plannerPreview658[hidden]{display:none}
 
 [data-safe60] #calendarCard :is(.plannerEmbedded659,.plannerAdd659){display:none!important}
+
+/* Interactive month carousel: only the adjacent month exists during a gesture. */
+#monthViewport660{position:relative;display:flow-root;overflow:hidden;touch-action:pan-y pinch-zoom}
+#monthViewport660>.monthGrid660{position:absolute;inset:0 0 auto;pointer-events:none;user-select:none}
+#monthViewport660[data-sliding660] :is(#grid,.monthGrid660){will-change:transform;transition:none}
+#monthViewport660[data-settle660] :is(#grid,.monthGrid660){transition:transform 210ms cubic-bezier(.2,.8,.25,1)}
+/* The Planner drawer uses a single row transition and is collapsed on startup. */
+#calendarCard .plannerToggle660{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;min-height:44px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:12px}
+.plannerToggle660:after{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s ease}
+.plannerToggle660[aria-expanded=true]:after{transform:rotate(225deg) translateY(-2px)}
+.plannerDrawer660{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s cubic-bezier(.2,.7,.25,1);min-width:0}
+.plannerDrawer660[data-expanded=true]{grid-template-rows:1fr}
+.plannerDrawerInner660{min-height:0;overflow:hidden}
+#calendarCard .plannerToggle660[hidden],.plannerDrawer660[hidden],[data-safe60] #calendarCard :is(.plannerToggle660,.plannerDrawer660){display:none!important}
+body:is([data-power41="0"],[data-power41="eco"],[data-motion="0"]) .plannerDrawer660,body:is([data-power41="0"],[data-power41="eco"],[data-motion="0"]) .plannerToggle660:after{transition:none!important}
+@media(prefers-reduced-motion:reduce){.plannerDrawer660,.plannerToggle660:after,#monthViewport660[data-settle660] :is(#grid,.monthGrid660){transition:none!important}}

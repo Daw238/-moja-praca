@@ -17,13 +17,13 @@ strong{display:block;font-size:clamp(29px,9vw,42px);letter-spacing:-1.6px;margin
 #metrics{border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);padding-top:13px;font-size:calc(12px * var(--sz,1));gap:5px;flex-wrap:wrap}
 #metrics b{display:block;font-size:calc(15px * var(--sz,1));margin-top:4px}
 #today,#backup,#restore{font-size:calc(14px * var(--sz,1));padding:8px 12px}#today{min-height:36px}
-#grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:2px;margin-top:10px}
-#grid span{font-size:calc(12px * var(--sz,1));padding:6px 0;color:var(--sub)}
-#grid button{font-size:calc(15px * var(--sz,1));background:transparent;position:relative;min-height:40px;padding:0;font-weight:500}
-#grid .now{box-shadow:inset 0 0 0 1px var(--sub)}
-#grid .worked:after{content:"";position:absolute;bottom:3px;left:calc(50% - 2.5px);height:5px;width:5px;border-radius:50%;background:var(--a);outline:1px solid var(--sub)}
-#grid .selected,.primary{background:var(--a);color:var(--on);font-weight:700}
-#grid .selected:after{background:currentColor;outline:0}
+:is(#grid,.monthGrid660){display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:2px;margin-top:10px}
+:is(#grid,.monthGrid660) span{font-size:calc(12px * var(--sz,1));padding:6px 0;color:var(--sub)}
+:is(#grid,.monthGrid660) button{font-size:calc(15px * var(--sz,1));background:transparent;position:relative;min-height:40px;padding:0;font-weight:500}
+:is(#grid,.monthGrid660) .now{box-shadow:inset 0 0 0 1px var(--sub)}
+:is(#grid,.monthGrid660) .worked:after{content:"";position:absolute;bottom:3px;left:calc(50% - 2.5px);height:5px;width:5px;border-radius:50%;background:var(--a);outline:1px solid var(--sub)}
+:is(#grid,.monthGrid660) .selected,.primary{background:var(--a);color:var(--on);font-weight:700}
+:is(#grid,.monthGrid660) .selected:after{background:currentColor;outline:0}
 #items{margin:12px 0;min-height:48px}.item{width:100%;text-align:left;margin-bottom:7px}.item span,p,#daily,label{font-size:calc(14px * var(--sz,1));color:var(--sub);line-height:1.5}.item span{display:block;font-weight:400;margin-top:5px}
 footer{position:sticky;bottom:0;padding:10px 0 calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
 .primary{width:100%;min-height:52px;border-radius:min(18px,var(--r));font-size:calc(17px * var(--sz,1))}
@@ -1574,7 +1574,7 @@ body[data-pattern="14"]{background-image:radial-gradient(ellipse at top left,col
 #dailyPay{background:var(--panel);padding:10px;font-size:calc(14px * var(--sz,1));border-radius:12px;margin-top:8px}
 #metrics{gap:9px}
 header{gap:5px}header b{font-size:clamp(16px,5vw,21px)}
-#grid button{min-width:0}
+:is(#grid,.monthGrid660) button{min-width:0}
 #hero small{letter-spacing:.8px}
 #prefs,#tools,#edit{overflow-wrap:anywhere}
 @media(max-width:365px){#hero{padding:14px}#hero .art{margin:-14px -14px 12px}#metrics b{font-size:calc(13px * var(--sz,1))}#metrics{font-size:calc(11px * var(--sz,1))}nav button{flex-shrink:0}#month{font-size:calc(16px * var(--sz,1))}}

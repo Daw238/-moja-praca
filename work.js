@@ -14,6 +14,10 @@ h.id='heading30';prev.setAttribute('aria-label',T('Wstecz|Back|Назад'));exi
 let parentView,rev,cache,source;
 const book=()=>{if(source!==state){source=state;cache=P.book(work(),state.rows,state.look.driver15)}return cache};
 const summary=(k=M())=>book().get(k);
+// Neighbouring month preview: use the already indexed actual days, without computing payroll.
+function calendarDays660(k){
+ return {worked:new Set((book().partsByMonth.get(k)||[]).map(p=>p.d)),planned:on('plan')?P.planMonth(work(),k).days:new Set()}
+}
 let forecastSource649,forecastMonth649,forecastCache649;
 function forecast(){const k=M();if(forecastSource649!==state||forecastMonth649!==k){const w=work();forecastCache649=w.plans.length?P.forecast(w,state.rows,state.look.driver15,k):summary(k);forecastSource649=state;forecastMonth649=k}return forecastCache649}
 let planSource648,month648,planCache648;
@@ -653,7 +657,23 @@ payActions656.append(payReport656,payEdit656);hero.append(payActions656);
 const strip=el('div');strip.id='payNav30';$('calendar26').querySelector('nav').after(strip);
 const plannerCard658=el('div','plannerCard658 plannerEmbedded659');plannerCard658.id='plannerCard658';plannerCard658.hidden=true;
 const plannerAdd659=btn(T('＋ Dodaj Planner|＋ Add Planner|＋ Додати планер'),e=>{e.stopPropagation();Desk40.edit('planner','enable659')},'plannerAdd659','plannerAdd659');plannerAdd659.hidden=true;
-$('calendarCard').append(plannerCard658,plannerAdd659);
+let plannerOpen660=false,plannerIdentity660='';
+const plannerToggle660=btn('',e=>{e.stopPropagation();plannerOpen660=!plannerOpen660;paintPlanner660(true,false);refreshSmart654()},'plannerToggle660','plannerToggle660');
+plannerToggle660.setAttribute('aria-controls','plannerDrawer660');plannerToggle660.setAttribute('aria-expanded','false');plannerToggle660.hidden=true;
+const plannerDrawer660=el('div','plannerDrawer660'),plannerInner660=el('div','plannerDrawerInner660');plannerDrawer660.id='plannerDrawer660';plannerDrawer660.hidden=true;plannerDrawer660.inert=true;plannerDrawer660.dataset.expanded='false';
+plannerInner660.append(plannerCard658);plannerDrawer660.append(plannerInner660);
+$('calendarCard').append(plannerToggle660,plannerDrawer660,plannerAdd659);
+function plannerShown660(){return plannerOpen660&&!plannerCard658.hidden}
+function paintPlanner660(available,calHidden){
+ const was=plannerShown660(),identity=accountSuffix()+'|'+work().name;
+ if(identity!==plannerIdentity660||!available)plannerOpen660=false;
+ plannerIdentity660=identity;plannerCard658.hidden=plannerDrawer660.hidden=!available;plannerToggle660.hidden=!available;plannerAdd659.hidden=calHidden||available;
+ const open=available&&plannerOpen660;plannerToggle660.textContent=T(open?'Zwiń Planner|Collapse Planner|Згорнути планер':'Rozwiń Planner|Expand Planner|Розгорнути планер');
+ plannerToggle660.setAttribute('aria-expanded',String(open));plannerDrawer660.inert=!open;plannerDrawer660.setAttribute('aria-hidden',String(!open));
+ // Populate before the drawer expands; once collapsed, the planner timer stops.
+ refreshPlanner658();plannerDrawer660.dataset.expanded=String(open);
+ if(was!==open)refreshSmart654()
+}
 const plannerMetricNames658=Object.fromEntries(Object.entries({remaining:'Pozostałe zmiany|Remaining shifts|Решта змін',hours:'Zaplanowane godziny|Scheduled hours|Заплановані години',confirmed:'Zatwierdzone|Confirmed|Підтверджені',pending:'Niezatwierdzone|Unconfirmed|Непідтверджені'}).map(([k,v])=>[k,T(v)]));
 let plannerState658,plannerClock658,plannerCache658,plannerTimer658,plannerSignature658='';
 function plannerModel658(now=new Date()){
@@ -688,7 +708,7 @@ function plannerTile658(root,config=work().planCard658,preview=false){
 }
 function refreshPlanner658(){
  clearTimeout(plannerTimer658);
- if(document.documentElement.hasAttribute('data-safe60')||plannerCard658.hidden||$('calendarCard').hidden||!on('plan')||page3!=='calendar'||document.hidden)return;
+ if(document.documentElement.hasAttribute('data-safe60')||!plannerOpen660||plannerCard658.hidden||$('calendarCard').hidden||!on('plan')||page3!=='calendar'||document.hidden)return;
  const now=new Date(),model=masked?null:plannerModel658(now),signature=JSON.stringify([M(),masked,work().planCard658,model,state.rev]);
  if(signature!==plannerSignature658){plannerSignature658=signature;plannerTile658(plannerCard658)}
  if(model){const next=new Date(now);if(model.nextMinute===1440)next.setHours(24,0,0,0);else next.setHours(Math.floor(model.nextMinute/60),model.nextMinute%60,0,0);plannerTimer658=setTimeout(refreshPlanner658,Math.max(1000,next-now+100))}
@@ -704,7 +724,7 @@ function smartModel654(now){
  const today=iso(now),minute=now.getHours()*60+now.getMinutes();
  if(page3!=='calendar'||document.hidden||masked||ui3().smart654===false||ui3().showCalendar19===false||M()!==today.slice(0,7))return null;
  if(smartDismissed654(today))return {today,nextMinute:1440};
- const w=work(),shift=on('plan')&&!(typeof Desk40!=='undefined'&&Desk40.plannerVisible658?.())?P.smartShift654(w,state.rows,state.look.marks32,today,minute):{nextMinute:1440};
+ const w=work(),shift=on('plan')&&!(typeof Desk40!=='undefined'&&Desk40.plannerVisible658?.()&&plannerShown660())?P.smartShift654(w,state.rows,state.look.marks32,today,minute):{nextMinute:1440};
  let suggestion=shift.suggestion;
  if(!suggestion){
   const z=summary(),g=active3('goals')?state.look.goals?.[M()]:null;
@@ -883,5 +903,5 @@ function card40(k){
  report()
  })
 }
-return {plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+return {calendarDays660,paintPlanner660,plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();

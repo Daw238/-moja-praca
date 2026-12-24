@@ -601,11 +601,100 @@ function lockInfo(i){
 const canSave=()=>!lockedId(chosen33());
 $('studioBtn').addEventListener('click',()=>{category.value='-1';search.value=''},true);
 $('tiles').addEventListener('click',e=>{if(e.target.closest('.choose33')&&locked(chosen33()))locknote.scrollIntoView({block:'nearest'})});
-const cal=$('calendarCard');let touch=null,until=0;
-cal.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!e.target.closest('.plannerEmbedded659,.plannerAdd659')?e.touches[0]:null},{passive:true});
-cal.addEventListener('touchcancel',()=>touch=null);
-cal.addEventListener('touchend',e=>{if(!touch||e.touches.length||window.Hub60?.dragging)return;const q=e.changedTouches[0],x=q.clientX-touch.clientX,y=q.clientY-touch.clientY;touch=null;if(Math.abs(x)>55&&Math.abs(x)>1.7*Math.abs(y)){window.Hub60?.dismiss61("cal");until=performance.now()+360;month(x<0?1:-1)}},{passive:true});
-cal.addEventListener('click',e=>{if(e.detail&&performance.now()<until){e.preventDefault();e.stopImmediatePropagation()}},true);
+// A transient two-page calendar. No rendering of financial summaries until a month is committed.
+const Calendar660=window.Calendar660=(()=>{
+ const cal=$('calendarCard'),viewport=$('monthViewport660'),grid=$('grid'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let touch=null,ghost=null,direction=0,width=0,offset=0,pending=0,timer=0,until=0,origin='',previews=new Map(),labelKey='';
+ const allowed=()=>{const p=document.body.dataset;return !document.hidden&&!document.documentElement.hasAttribute('data-safe60')&&!reduced.matches&&p.motion!=='0'&&p.power41!=='0'&&p.power41!=='eco'};
+ function target(n){const d=date(selected.slice(0,8)+'01');d.setMonth(d.getMonth()+n);const k=iso(d);return validDate(k)?k:null}
+ function labels(k){if(labelKey===k)return;labelKey=k;const title=monthLabel(k.slice(0,7));$('month').textContent=title;if($('month19'))$('month19').textContent=title}
+ function reset(){
+  clearTimeout(timer);timer=0;pending=0;touch=null;previews.clear();
+  if(ghost||direction||origin){ghost?.remove();ghost=null;grid.style.transform='';viewport.style.minHeight='';delete viewport.dataset.sliding660;delete viewport.dataset.settle660;labels(selected.slice(0,8)+'01')}
+  width=offset=direction=0;origin='';labelKey=''
+ }
+ function build(k){
+  if(previews.has(k))return previews.get(k);
+  const el=document.createElement('div');el.className='monthGrid660';el.inert=true;el.setAttribute('aria-hidden','true');
+  const first=date(k),today=iso(new Date()),data=Work30.calendarDays660(k.slice(0,7));
+  for(const label of loc312('Pn Wt Śr Cz Pt So Nd','Mo Tu We Th Fr Sa Su','Пн Вт Ср Чт Пт Сб Нд').split(' ')){const x=document.createElement('span');x.textContent=label;el.append(x)}
+  for(let i=1;i<=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();i++){
+   const d=k.slice(0,8)+pad(i),b=document.createElement('button');b.type='button';b.textContent=i;b.tabIndex=-1;
+   if(i===1)b.style.gridColumnStart=(first.getDay()+6)%7+1;
+   if(d===k)b.classList.add('selected');if(d===today)b.classList.add('now');if(data.worked.has(d))b.classList.add('worked');if(data.planned.has(d))b.classList.add('planned30');
+   b.dataset.k=data.worked.has(d)?5:state.look.marks32?.[d]||0;el.append(b)
+  }
+  previews.set(k,el);return el
+ }
+ function prepare(n){
+  const k=target(n);if(!k)return false;
+  if(ghost&&direction===n)return true;
+  if(ghost)ghost.remove();viewport.style.minHeight='';
+  width=viewport.clientWidth;if(!width){ghost=null;return false}
+  direction=n;origin=selected.slice(0,7);ghost=build(k);viewport.dataset.sliding660='';viewport.append(ghost);
+  // Reserve at most the taller of the two calendars; no layout measurement on each move.
+  const h=Math.max(grid.offsetTop+grid.offsetHeight,ghost.offsetTop+ghost.offsetHeight);
+  viewport.style.minHeight=h+'px';return true
+ }
+ function draw(x){
+  if(!ghost)return;
+  offset=Math.max(-width,Math.min(width,x));
+  grid.style.transform='translate3d('+offset+'px,0,0)';ghost.style.transform='translate3d('+(offset+direction*width)+'px,0,0)';
+  labels(Math.abs(offset)>width/2?target(direction):selected.slice(0,8)+'01')
+ }
+ function finish(){
+  const n=pending,key=origin;
+  reset();if(n&&key===selected.slice(0,7))month(n,false)
+ }
+ function settle(n){
+  pending=n;
+  if(!ghost||!allowed()){finish();return}
+  // Commit once, after the two pages finish sliding; cancellation returns to the current page.
+  void viewport.offsetWidth;viewport.dataset.settle660='';draw(n?-direction*width:0);
+  timer=setTimeout(finish,230)
+ }
+ function go(n){
+  if(timer)finish();else reset();
+  if(!target(n))return;
+  if(!allowed()||!prepare(n)){reset();month(n,false);return}
+  draw(0);settle(n)
+ }
+ const commitGesture=(dx,dt,w)=>Math.abs(dx)>=Math.min(90,w*.25)||(Math.abs(dx)>=35&&dt<250);
+ cal.addEventListener('touchstart',e=>{
+  if(timer)finish();else reset();
+  if(e.touches.length!==1||e.target.closest('.plannerEmbedded659,.plannerAdd659,.plannerToggle660,.plannerDrawer660')||window.Hub60?.dragging)return;
+  const p=e.touches[0];touch={id:p.identifier,x:p.clientX,y:p.clientY,t:performance.now(),axis:''}
+ },{passive:true});
+ cal.addEventListener('touchmove',e=>{
+  if(!touch)return;if(e.touches.length!==1||window.Hub60?.dragging){reset();return}
+  const p=e.touches[0],x=p.clientX-touch.x,y=p.clientY-touch.y;
+  if(p.identifier!==touch.id){reset();return}
+  if(!touch.axis&&Math.max(Math.abs(x),Math.abs(y))>9){if(Math.abs(y)>Math.abs(x)*1.15){reset();return}if(Math.abs(x)>Math.abs(y)*1.25)touch.axis='x'}
+  if(touch.axis!=='x')return;
+  if(e.cancelable)e.preventDefault();
+  if(!allowed())return;
+  const n=x<0?1:-1;
+  if(!x){if(ghost)draw(0);return}
+  if(prepare(n))draw(x);else if(ghost)draw(0)
+ },{passive:false});
+ cal.addEventListener('touchcancel',()=>reset(),{passive:true});
+ cal.addEventListener('touchend',e=>{
+  if(!touch)return;if(e.touches.length||window.Hub60?.dragging){reset();return}
+  const p=Array.from(e.changedTouches).find(x=>x.identifier===touch.id);if(!p){reset();return}
+  const x=p.clientX-touch.x,y=p.clientY-touch.y,dt=performance.now()-touch.t,axis=touch.axis;touch=null;
+  const horizontal=axis==='x'||Math.abs(x)>55&&Math.abs(x)>1.7*Math.abs(y);
+  if(!horizontal){reset();return}
+  until=performance.now()+360;const n=x<0?1:-1,w=width||viewport.clientWidth;
+  const commit=target(n)&&commitGesture(x,dt,w);
+  if(commit){window.Hub60?.dismiss61('cal');if(allowed()&&prepare(n)){draw(x);settle(n)}else{reset();month(n,false)}}
+  else if(ghost)settle(0);else reset()
+ },{passive:true});
+ cal.addEventListener('click',e=>{if(e.detail&&performance.now()<until){e.preventDefault();e.stopImmediatePropagation()}},true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
+ window.addEventListener('pagehide',reset);window.addEventListener('resize',()=>{if(ghost||touch)reset()});
+ reduced.addEventListener('change',()=>{if(reduced.matches)reset()});
+ return {go,reset}
+})();
 let taps=0,last=0;
 function logoTap621(){const n=Date.now();if(n-last>1800)taps=0;last=n;if(++taps===7){taps=0;event('logo')}}
 document.querySelector('header img').addEventListener('click',logoTap621);
