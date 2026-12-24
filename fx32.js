@@ -177,7 +177,7 @@ function decorate(){
 function openMark(){
  kind=marks[selected]||1;
  $('quota').value=cap;
- $('dFrom').value=$('dTo').value=selected;drawChoices();$('absence').showModal()
+ $('dFrom').value=$('dTo').value=selected;window.DateRoll667?.refresh($('dFrom'));window.DateRoll667?.refresh($('dTo'));drawChoices();$('absence').showModal()
 }
 function drawChoices(){
  $('choices').innerHTML=[1,2,3,4,0].map(k=>'<button type="button" aria-pressed="'+(kind===k)+'" data-k="'+k+'">'+kinds[k]+'</button>').join('');
@@ -185,7 +185,7 @@ function drawChoices(){
  const yr=$('dFrom').value.slice(0,4);const n=Object.keys(marks).filter(d=>d.startsWith(yr)&&marks[d]===2).length;
  $('balance').textContent=B01.leave(yr,+$('quota').value);
 }
-$('dFrom').onchange=()=>{if($('dFrom').value>$('dTo').value)$('dTo').value=$('dFrom').value;drawChoices()};
+$('dFrom').onchange=()=>{if($('dFrom').value>$('dTo').value){$('dTo').value=$('dFrom').value;window.DateRoll667?.refresh($('dTo'))}drawChoices()};
 $('quota').oninput=drawChoices;
 $('mark').onclick=openMark;
 $('absenceForm').onsubmit=e=>{

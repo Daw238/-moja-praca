@@ -421,7 +421,7 @@ function terms(a,box){
  cash('rate','Stawka lub podstawa (zł)|Rate or base (PLN)|Ставка або оклад (зл)',9999999);
  select('gross','Rodzaj kwoty|Amount type|Тип суми',{false:'Netto',true:'Brutto'},v=>x.gross=v==='true');
  const pct=cash('pct','Prowizja (%)|Commission (%)|Комісія (%)',100);pct.hidden=x.mode!=='sales';
- const m=E('input');m.type='month';m.value=x.day.slice(0,7);m.oninput=()=>{x.day=m.value+'-01';a.edited=a.dirty=true};line('Od miesiąca|Effective month|Від місяця',m);
+ const m=E('input');m.type='month';m.value=x.day.slice(0,7);m.oninput=()=>{x.day=m.value+'-01';a.edited=a.dirty=true};line('Od miesiąca|Effective month|Від місяця',m);window.DateRoll667?.attach(m);
  box.append(E('p','hint40',T('Zmiany obowiązują od pierwszego dnia miesiąca. Warunki umowy i dodatki ustawisz w sekcji „Moja praca”.|Changes apply from the first of the month. See My work for contract settings.|Зміни з першого дня місяця. Умови договору в розділі «Моя робота».')))
 }
 const dialog=E('dialog','desk40');dialog.id='desk40';document.body.append(dialog);

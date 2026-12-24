@@ -268,7 +268,7 @@ function openEdit(r,context=null){
  if(plan)$('edit').dataset.plan651='1';else delete $('edit').dataset.plan651;
  window.Hub60?.reset(r);if(plan&&$('many60'))$('many60').hidden=true;editing=r;$('title').textContent=r?loc312("Edytuj zmianę","Edit shift","Редагувати зміну"):loc312("Nowa zmiana","New shift","Нова зміна");$('remove').hidden=!r;
  if(plan)$('title').textContent=loc312('Zatwierdź zmianę z planu','Confirm planned shift','Підтвердити заплановану зміну');
- $('date').value=r?.day??plan?.day??selected;$('start').value=clock(r?.a??plan?.a??480);$('end').value=clock(r?.b??plan?.b??960);
+ $('date').value=r?.day??plan?.day??selected;window.DateRoll667?.refresh($('date'));$('start').value=clock(r?.a??plan?.a??480);$('end').value=clock(r?.b??plan?.b??960);
  $('rate').value=r?r.rate/100:state.rate?state.rate/100:'';$('tip').value=r?r.tip/100:'';
  window.Delivery50?.openTime(plan?{}:r);if($('only50'))$('only50').disabled=!!plan;Work30.setRate();preview();$('edit').showModal();
 }
