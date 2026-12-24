@@ -83,8 +83,34 @@ function finished02(r,now=new Date()){
  end.setMinutes(r.b+(r.b<r.a?1440:0));
  return end<=now
 }
+// Financial badge evidence only; payroll and Wrapped remain unchanged.
+function paidMonths663(s){
+ const terms=[...(s.look.work30?.terms||[])].sort((a,b)=>a.day.localeCompare(b.day)),driver=s.look.driver15,cache=new Map();
+ return k=>{
+  if(cache.has(k))return cache.get(k);
+  let lo=0,hi=terms.length;while(lo<hi){const mid=(lo+hi)>>1;if(terms[mid].day<=k+'-01')lo=mid+1;else hi=mid}
+  const special=t=>t&&(t.mode!=='hour'||t.gross);
+  let paid=!!special(terms[lo-1]);
+  for(let i=lo;i<terms.length&&terms[i].day.startsWith(k);i++)paid||=!!special(terms[i]);
+  if(driver?.on){const m=Object.keys(driver.salaries||{}).filter(d=>d<=k).sort().at(-1);paid||=!!(m&&driver.salaries[m])}
+  cache.set(k,paid);return paid
+ }
+}
+function evidence663(facts,target,salt=''){
+ let sum=0,h=2166136261;
+ const mix=str=>{for(let i=0;i<str.length;i++)h=Math.imul(h^str.charCodeAt(i),16777619)};
+ mix(salt+'|'+target+'|');
+ for(const [key,value] of facts){if(value<=0)continue;mix(key+':'+value+';');sum+=value;if(sum>=target)break}
+ return (h>>>0).toString(16).padStart(8,'0')
+}
+function suspiciousRate663(r,s){
+ if(r.rate>60000)return true;
+ const rates=s.rows.filter(x=>x.id!==r.id&&x.rate>0&&x.rate<=60000&&x.day<=r.day).slice(-30).map(x=>x.rate).sort((a,b)=>a-b);
+ const typical=rates[Math.floor(rates.length/2)];
+ return !!typical&&r.rate>=typical*3&&r.rate-typical>=5000
+}
 function stats(s,year){
- const daily=new Map(),clock02=new Date();
+ const daily=new Map(),clock02=new Date(),paidOnly=year?null:paidMonths663(s),tipSingles=[];
 
  let pay=0,tip=0,n=0,max=0,mid=false,perfect=false,lucky=false,retro=false,nye=false;
  const months={},dates=new Set(),now=today();
@@ -95,18 +121,30 @@ function stats(s,year){
  let p=part;
  if(!year){
  const day=daily.get(p.d)||{pay:0,tip:0};
- p={...part,pay:r.rate<=60000?Math.min(part.pay,120000-day.pay):0,tip:r.tip<=150000?Math.min(part.tip,15000-day.tip):0};
+ p={...part,pay:!paidOnly(p.d.slice(0,7))&&r.rate<=60000?Math.min(part.pay,120000-day.pay):0,tip:r.tip<=150000?Math.min(part.tip,15000-day.tip):0};
  day.pay+=p.pay;day.tip+=p.tip;daily.set(p.d,day);
  }
  if(year&&p.d.slice(0,4)!==year)continue;
  dates.add(p.d);n+=p.n;pay+=p.pay;tip+=p.tip;max=Math.max(max,year?p.tip:r.tip<=150000?r.tip:0);
  const m=months[p.d.slice(0,7)]??={pay:0,n:0};m.pay+=p.pay;m.n+=p.n
  }
+ if(!year&&r.tip>0&&r.tip<=150000)tipSingles.push([r.day+'|'+(r.id||r.a+'-'+r.b),r.tip]);
  mid||=r.b<r.a;perfect||=(r.b-r.a+1440)%1440===720;lucky||=r.tip===700;
  retro||=r.day.slice(0,4)<now.slice(0,4)&&r.day<=String(+now.slice(0,4)-1)+now.slice(4);
  nye||=move(r.day,Number(r.b<r.a)).endsWith('-12-31')
  }
- return {pay,tip,n,max,mid,perfect,lucky,retro,nye,months,dates}
+ const payFacts=[],tipFacts=[];
+ if(!year){
+  for(const [d,v] of daily){if(v.pay>0)payFacts.push([d,v.pay]);if(v.tip>0)tipFacts.push([d,v.tip])}
+  const paid=new Map();
+  for(const x of s.look.work30?.items||[])if(x.kind==='paid'&&x.amount>0&&x.day<=now&&x.month<=now.slice(0,7)&&paidOnly(x.month)){
+   const key=x.month+'|'+x.day;paid.set(key,(paid.get(key)||0)+x.amount);
+   pay+=x.amount;(months[x.month]??={pay:0,n:0}).pay+=x.amount
+  }
+  for(const [key,value] of paid)payFacts.push([key,value]);
+  for(const facts of [payFacts,tipFacts,tipSingles])facts.sort((a,b)=>a[0].localeCompare(b[0])||a[1]-b[1])
+ }
+ return {pay,tip,n,max,mid,perfect,lucky,retro,nye,months,dates,payFacts,tipFacts,tipSingles}
 }
 // Reuse other-profile date summaries within the same minute without retaining detached histories.
 const profileCache620=new WeakMap();
@@ -117,26 +155,28 @@ function profileHistory620(rows,clock){
  const result={minute,days,months};profileCache620.set(rows,result);return result
 }
 function tally(s,z){
- const t=stats(s),l=s.look,goals=Object.entries(l.goals||{}),months=Object.keys(t.months).length;
- const goal=goals.some(([k,v])=>k.length===7&&(v.pay||v.n)&&t.months[k]&&t.months[k].pay>=v.pay&&t.months[k].n>=v.n);
+ const t=stats(s),l=s.look,goals=Object.entries(l.goals||{}),months=new Set([...t.dates].map(d=>d.slice(0,7))).size;
+ const reached=goals.filter(([k,v])=>k.length===7&&(v.pay||v.n)&&t.months[k]&&t.months[k].pay>=v.pay&&t.months[k].n>=v.n).sort((a,b)=>a[0].localeCompare(b[0]));
+ const goal=reached.find(([,v])=>!v.pay)||reached[0],salt=l.work30?.name||'';
+ const evidence=(facts,g,key='')=>evidence663(facts,g,salt+'|'+key);
  const now=today(),start=z.start||now,elapsed=Math.max(0,12*(+now.slice(0,4)- +start.slice(0,4))+(+now.slice(5,7)- +start.slice(5,7))-Number(now.slice(8)<start.slice(8)));
  const rows=[],units=T('mies.','mo.','міс.'),net=T('Na rękę bez napiwków','Take-home pay excluding tips','На руки без чайових'),tips=T('Napiwki','Tips','Чайові');
- function add(v,g=1,h='',u=''){rows.push({v:+v,g,h,u})}
+ function add(v,g=1,h='',u='',e){rows.push({v:+v,g,h,u,...(e===undefined?{}:{e})})}
  add(t.dates.size,1,T('Zapisz zmianę','Log a shift','Запиши зміну'));
  for(const h of [10,100,500,1000,2500,5000,10000])add(t.n/60,h,T('Czas pracy','Hours worked','Час роботи'),'h');
- for(const v of [50,500,5000,12500,25000,50000,125000,500000])add(t.pay/100,v,net,'PLN');
- add(t.tip>0,1,T('Pierwszy napiwek','First tip','Перші чайові'));
- for(const v of [50,250,500])add(t.tip/100,v,tips,'PLN');
- add(t.max/100,50,T('Jeden napiwek','One tip','Одні чайові'),'PLN');add(t.tip/100,2500,tips,'PLN');
+ for(const v of [50,500,5000,12500,25000,50000,125000,500000])add(t.pay/100,v,net,'PLN',t.pay>=v*100?evidence(t.payFacts,v*100,'pay'):undefined);
+ add(t.tip>0,1,T('Pierwszy napiwek','First tip','Перші чайові'),'',t.tip>0?evidence(t.tipFacts,1,'tip'):undefined);
+ for(const v of [50,250,500])add(t.tip/100,v,tips,'PLN',t.tip>=v*100?evidence(t.tipFacts,v*100,'tip'):undefined);
+ add(t.max/100,50,T('Jeden napiwek','One tip','Одні чайові'),'PLN',t.max>=5000?evidence(t.tipSingles.filter(([,v])=>v>=5000),5000,'single'):undefined);add(t.tip/100,2500,tips,'PLN',t.tip>=250000?evidence(t.tipFacts,250000,'tip'):undefined);
  add(true,1,T('Pierwsze uruchomienie','First launch','Перший запуск'));
  for(const n of [2,3])add(months,n,T('Miesiące z wpisami','Months with entries','Місяці із записами'),units);
  for(const n of [6,12,24,36])add(elapsed,n,T('Staż od pierwszego uruchomienia wersji Beta','Time since first Beta launch','З першого запуску бета-версії'),units);
  const h=T('Zapisz inny motyw|Różne zapisane motywy|Ulubione motywy|Ustaw własne zdjęcie|Wypróbuj kategorie podstawowe|Ustaw cel|Zrealizuj cel miesięczny|Oznacz urlop|Pobierz kopię|Otwórz Wrapped|Zmiana przez północ|Napiwek 7 zł|Zmiana dokładnie 12 h|Wpis sprzed co najmniej roku|Dotknij logo 7 razy|Koniec zmiany 31 grudnia|Otwórz 29 lutego','Save a different theme|Distinct saved themes|Favorite themes|Use your own photo|Try all basic categories|Set a goal|Reach a monthly goal|Mark vacation|Download a backup|Open Wrapped|Overnight shift|7 PLN tip|Exactly 12 hours|Entry at least a year old|Tap the logo 7 times|Finish a shift on December 31|Open on February 29','Збережи іншу тему|Різні збережені теми|Улюблені теми|Додай власне фото|Спробуй основні категорії|Установи ціль|Виконай місячну ціль|Познач відпустку|Завантаж копію|Відкрий Wrapped|Нічна зміна|Чайові 7 злотих|Зміна рівно 12 год|Запис річної давнини|Торкнися логотипа 7 разів|Кінець зміни 31 грудня|Відкрий 29 лютого').split('|');
  const events=z.events||[],ids=z.ids||[];
- [events.includes('style'),ids.length,l.fav33?.length||0,!!(l.photo||l.wall32),new Set(ids.filter(G31.active).map(G31.group)).size,goals.some(([,v])=>v.pay||v.n),!!goal,Object.values(l.marks32||{}).includes(2),events.includes('copy')||!!settings.exported,events.includes('wrapped'),t.mid,t.lucky,t.perfect,t.retro,events.includes('logo'),t.nye,now.endsWith('02-29')].forEach((v,i)=>add(v,({1:10,2:10,4:8})[i]||1,h[i]));
+ [events.includes('style'),ids.length,l.fav33?.length||0,!!(l.photo||l.wall32),new Set(ids.filter(G31.active).map(G31.group)).size,goals.some(([,v])=>v.pay||v.n),!!goal,Object.values(l.marks32||{}).includes(2),events.includes('copy')||!!settings.exported,events.includes('wrapped'),t.mid,t.lucky,t.perfect,t.retro,events.includes('logo'),t.nye,now.endsWith('02-29')].forEach((v,i)=>add(v,({1:10,2:10,4:8})[i]||1,h[i],'',i===6&&goal?.[1].pay?evidence(t.payFacts.filter(([d])=>d.startsWith(goal[0])),goal[1].pay,'goal|'+goal[0]+'|'+goal[1].n):i===11&&t.lucky?evidence(t.tipSingles.filter(([,v])=>v===700),700,'lucky'):undefined));
  // New non-financial achievements count activity and distinct completed work dates across profiles.
  const visits=z.xp618?.visits||[],entries=z.xp618?.entries||[],workdays=new Set(t.dates);
- const workmonths=new Set(Object.keys(t.months)),clock=new Date();
+ const workmonths=new Set([...t.dates].map(d=>d.slice(0,7))),clock=new Date();
  for(const profile of l.work30?.others||[]){const d=profileHistory620(profile.rows||[],clock);for(const day of d.days)workdays.add(day);for(const month of d.months)workmonths.add(month)}
  const metrics={visits:visits.length,streak:streak619(visits).best,entries:entries.length,workdays:workdays.size,workmonths:workmonths.size,styles:ids.length,favorites:l.fav33?.length||0,visitmonths:new Set(visits.map(d=>d.slice(0,7))).size};
  const hints={visits:T('Dni aktywności w aplikacji','Active days in the app','Дні активності в застосунку'),streak:T('Najdłuższa seria aktywności','Longest activity streak','Найдовша серія активності'),entries:T('Dni dodawania nowych wpisów','Days logging new shifts','Дні додавання нових змін'),workdays:T('Różne dni zakończonej pracy we wszystkich profilach','Distinct completed workdays across profiles','Різні дні завершеної роботи в усіх профілях'),workmonths:T('Miesiące z zakończoną pracą we wszystkich profilach','Months with completed work across profiles','Місяці завершеної роботи в усіх профілях'),styles:T('Różne zapisane motywy','Distinct saved themes','Різні збережені теми'),favorites:T('Ulubione motywy','Favorite themes','Улюблені теми'),visitmonths:T('Różne miesiące z aktywnością','Distinct active months','Різні місяці активності')};
@@ -259,8 +299,11 @@ function progress618(z){
  const floor=levelThreshold618(level),next=levelThreshold618(Math.min(100,level+1));
  return {xp,level,floor,next,into:xp-floor,span:next-floor,badges,challenges,seasons,visits:x?.visits?.length||0}
 }
+function validPending663(x){
+ return x===undefined||!!(x&&typeof x==='object'&&!Array.isArray(x)&&Object.entries(x).every(([i,v])=>/^(?:[89]|1[0-9]|2[01]|35|40)$/.test(i)&&v&&Number.isSafeInteger(v.at)&&v.at>0&&v.at<=8640000000000000&&typeof v.sig==='string'&&/^[0-9a-f]{8}$/.test(v.sig)))
+}
 function valid(z){
- return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&validXP618(z.xp618)&&Array.isArray(z.ids)&&z.ids.length<=118&&z.ids.every(i=>integer(i,117))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,75)&&String(+i)===i&&validDate(d)))
+ return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&validXP618(z.xp618)&&validPending663(z.pending663)&&Array.isArray(z.ids)&&z.ids.length<=118&&z.ids.every(i=>integer(i,117))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,75)&&String(+i)===i&&validDate(d)))
 }
 function collect(s,prev={},visit=false,entry=false,tip=false){
  const b=s.look.beta01||{},id=idOf(s.look),now=today();
@@ -271,8 +314,17 @@ function collect(s,prev={},visit=false,entry=false,tip=false){
  }
  if(id&&id!==idOf(state.look)&&!z.events.includes('style'))z.events.push('style');
  if(id&&z.ids.at(-1)!==id)z.ids=z.ids.filter(n=>n!==id).concat(id);
- const earned=[];
- tally(s,z).forEach(({v,g},i)=>{if(i!==38&&v>=g&&!z.won[i]){z.won[i]=now;earned.push(i)}});
+ const earned=[],pending={},at=Date.now();
+ tally(s,z).forEach(({v,g,e},i)=>{
+  if(i===38||!(v>=g)||z.won[i])return;
+  if(e!==undefined){
+   const old=b.pending663?.[i];
+   const since=old?.sig===e&&old.at>0&&old.at<=at?old.at:at;
+   if(at-since<86400000){pending[i]={at:since,sig:e};return}
+  }
+  z.won[i]=now;earned.push(i)
+ });
+ if(Object.keys(pending).length)z.pending663=pending;
  return {z,earned}
 }
 function award(next,dialog,mode){
@@ -295,7 +347,7 @@ function check(){
 function event(k){
  if(!started01||!synced||read().events?.includes(k)||conflictRow)return;
  if(busy){setTimeout(()=>event(k),250);return}
- const {z}=collect(state);z.won=read().won||{};z.events.push(k);save({look:{...state.look,beta01:z}})
+ const {z}=collect(state);z.won=read().won||{};if(read().pending663)z.pending663=read().pending663;else delete z.pending663;z.events.push(k);save({look:{...state.look,beta01:z}})
 }
 const count=(z=read())=>Object.keys(z.won||{}).filter(i=>+i!==38).length;
 const legacyCount620=(z=read())=>Object.keys(z.won||{}).filter(i=>+i<=45).length;
@@ -540,7 +592,8 @@ function draw(){
  rarityNames620.forEach((name,tier)=>{const box=node('div','rarityCount632 tier620-'+tier);const got=Object.keys(won).filter(i=>+i!==38&&rarity620(+i)===tier).length;box.append(node('b','',String(got)),node('small','',name));counts.append(box)});
  summary.append(counts);body.append(summary);
  const rules=node('details','rules02');
- rules.append(node('summary','',T('Jak liczymy osiągnięcia?','How do achievements work?','Як враховуємо досягнення?')),node('p','',T('Liczą się zakończone zmiany. Z każdego dnia do odznak zaliczamy do 1200 zł wynagrodzenia i 150 zł napiwków. Stawka powyżej 600 zł/h wyklucza zarobek z tej zmiany, a napiwek powyżej 1500 zł pomijamy. Dotyczy też odznaki za cel. W historii i podsumowaniach zostają pełne kwoty.','Only completed shifts count. Badges count up to PLN 1200 pay and PLN 150 tips per day. Pay at rates over PLN 600/h and individual tips over PLN 1500 are excluded. This includes the goal badge. Reports keep full amounts.','Враховуємо завершені зміни. Для відзнак зараховуємо до 1200 зл заробітку та 150 зл чайових на день. Заробіток за ставкою понад 600 зл/год і окремі чайові понад 1500 зл не враховуємо. Це стосується й відзнаки за ціль. У звітах залишаються повні суми.')));
+ rules.append(node('summary','',T('Jak liczymy osiągnięcia?','How do achievements work?','Як враховуємо досягнення?')),node('p','',T('Liczą się zakończone zmiany. Z każdego dnia do odznak zaliczamy do 1200 zł wynagrodzenia godzinowego netto i 150 zł napiwków. Stawka powyżej 600 zł/h wyklucza zarobek z tej zmiany, a napiwek powyżej 1500 zł pomijamy. Dotyczy też odznaki za cel. W historii i podsumowaniach zostają pełne kwoty.','Only completed shifts count. Badges count up to PLN 1200 hourly net pay and PLN 150 tips per day. Pay at rates over PLN 600/h and individual tips over PLN 1500 are excluded. This includes the goal badge. Reports keep full amounts.','Враховуємо завершені зміни. Для відзнак зараховуємо до 1200 зл погодинного чистого заробітку та 150 зл чайових на день. Заробіток за ставкою понад 600 зл/год і окремі чайові понад 1500 зл не враховуємо. Це стосується й відзнаки за ціль. У звітах залишаються повні суми.')));
+ rules.append(node('p','',T('Nowe odznaki finansowe czekają 24 godziny na stabilny wynik. Przy pensji stałej, brutto lub prowizyjnej liczy się wpis faktycznej wypłaty, a nie ustawiona kwota. Dotychczasowe odznaki pozostają.','New financial badges wait 24 hours for stable qualifying data. Fixed, gross or commission pay counts recorded actual payments, not configured rates. Previously earned badges remain.','Нові фінансові відзнаки очікують 24 години на стабільний результат. Для фіксованої, брутто або комісійної оплати враховуються фактичні виплати, а не налаштовані суми. Попередні відзнаки зберігаються.')));
  body.append(rules);
  const gallery=btn('🎁 '+T('Zobacz nagrody','See rewards','Переглянути нагороди'),()=>{album.close();if(!$('prefs').open)$('options').click();$('studioBtn').click();filter33=2;category.value='-1';search.value='';drawGallery33();preview33()});
  const group=node('div','group01');
@@ -562,7 +615,7 @@ function draw(){
  if(!done&&g>1){let bar=node('progress');bar.max=g;bar.value=Math.min(g,v);detail.append(bar,node('small','',num(v)+' / '+num(g)+' '+u))}
  }
  if(done)detail.append(node('small','badgeStatus632',T('Zdobyto','Earned','Здобуто')+' · '+date(done).toLocaleDateString(appLang312)));
- else detail.append(node('small','badgeStatus632',T('Nieodblokowana','Locked','Заблоковано')));
+ else detail.append(node('small','badgeStatus632',!secret&&!private01&&!(masked&&i===35)&&z.pending663?.[i]?T('⏳ Weryfikacja · do 24 h','⏳ Verification · up to 24 h','⏳ Перевірка · до 24 год'):T('Nieodblokowana','Locked','Заблоковано')));
  if(gift>=0&&!secret&&!private01)detail.append(node('div','gift01','🎁 '+rewardName619(gift)));
  item.append(badgeArt632(i,{secret,locked:!done}),detail);badgeGrid.append(item);visible620++
  });
@@ -735,5 +788,5 @@ function history618(){
  for(const c of season625(z).done)add(c.day,T('Sezon: ','Season: ','Сезон: ')+c.name,c.xp);
  return [...days.keys()].sort().reverse().slice(0,30).map(day=>({day,items:days.get(day)}))
 }
-return {logoTap621,playFanfare635:fanfare620,levelMotion635:()=>get('celebration620')!=='no',levelThreshold618,rewardPath634,badgeArt632,badgeInfo621:i=>({name:badgeName620(i),rarity:rarity620(i),xp:badgeXP620(i),earned:!!read().won?.[i]}),rewards621:()=>bonus.map((_,j)=>({name:rewardName619(j),id:rewardIds620[j],unlocked:condition(j)})),passport:()=>({count:count(),won:read().won||{},total:badgeTotal620,all:bonus.length,...progress618(read())}),history618,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
+return {suspiciousRate663,logoTap621,playFanfare635:fanfare620,levelMotion635:()=>get('celebration620')!=='no',levelThreshold618,rewardPath634,badgeArt632,badgeInfo621:i=>({name:badgeName620(i),rarity:rarity620(i),xp:badgeXP620(i),earned:!!read().won?.[i]}),rewards621:()=>bonus.map((_,j)=>({name:rewardName619(j),id:rewardIds620[j],unlocked:condition(j)})),passport:()=>({count:count(),won:read().won||{},total:badgeTotal620,all:bonus.length,...progress618(read())}),history618,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
 })();
