@@ -263,3 +263,12 @@ body[data-fx="1"] #hero:has(#metrics[hidden]) #banner{height:calc(100% - 52px)}
 .plannerCard658 button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .plannerPreview658{cursor:default;margin-bottom:12px}
 .plannerPreview658+.hint40+.payOptions655 button[aria-pressed=true]{border:2px solid var(--a);background:color-mix(in srgb,var(--a) 13%,var(--panel))}
+
+/* 0.6.59: inline schedule, part of the existing calendar card. */
+#calendarCard .plannerEmbedded659{margin-top:14px;padding:12px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;gap:8px;cursor:default}
+#calendarCard .plannerEmbedded659 .plannerFocus658{padding:10px 12px}
+#calendarCard .plannerEmbedded659 .plannerHead658{min-height:44px}
+#calendarCard .plannerAdd659{display:block;width:100%;margin-top:12px;min-height:44px;border:1px dashed var(--line);background:transparent;color:var(--ink)}
+#calendarCard .plannerAdd659[hidden],#calendarCard .plannerEmbedded659[hidden],.plannerPreview658[hidden]{display:none}
+
+[data-safe60] #calendarCard :is(.plannerEmbedded659,.plannerAdd659){display:none!important}

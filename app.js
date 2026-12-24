@@ -98,9 +98,18 @@ function render(){
  }
  Work30.refresh();Desk40.paint();window.Delivery50?.paint();window.Mood51?.mount();window.Hub60?.paint();
 }
-function month(n){let d=date(selected.slice(0,8)+'01');d.setMonth(d.getMonth()+n);if(validDate(iso(d))){selected=iso(d);render()}}
+const calendarAnimations659=new WeakMap();
+function animateCalendar659(node,direction){
+ if(!node)return;
+ calendarAnimations659.get(node)?.cancel();
+ const power=document.body.dataset.power41;
+ if(!direction||document.hidden||power==='0'||power==='eco'||document.body.dataset.motion==='0'||matchMedia('(prefers-reduced-motion: reduce)').matches||!node.animate)return;
+ const anim=node.animate([{transform:'translateX('+(direction>0?24:-24)+'px)',opacity:.55},{transform:'translateX(0)',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.7,.25,1)'});
+ calendarAnimations659.set(node,anim)
+}
+function month(n){let d=date(selected.slice(0,8)+'01');d.setMonth(d.getMonth()+n);if(validDate(iso(d))){selected=iso(d);render();animateCalendar659($('grid'),n)}}
 $('prev').onclick=()=>month(-1);$('next').onclick=()=>month(1);
-$('today').onclick=$('month').onclick=()=>{selected=iso(new Date());render()};
+$('today').onclick=$('month').onclick=()=>{const before=selected.slice(0,7);selected=iso(new Date());render();animateCalendar659($('grid'),selected.slice(0,7).localeCompare(before))};
 function warning(t){$('alert').textContent=t;$('alert').hidden=false}
 let recovering645=false;
 const snapshotKeys645=['conflict645','start25','start24','start23',...Array.from({length:5},(_,i)=>'previous'+i),...Array.from({length:7},(_,i)=>'daily41-'+i)];
