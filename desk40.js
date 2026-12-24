@@ -27,17 +27,30 @@ const profiles=[
 const driverKeys=groups[4][1],statsKeys=groups[3][1],badgeKeys=groups[5][1],isDriver=k=>driverKeys.includes(k);
 const own=(o,k)=>Object.hasOwn(o,k);
 const ok=(a,allowed)=>Array.isArray(a)&&a.length<=allowed.length&&new Set(a).size===a.length&&a.every(k=>allowed.includes(k));
-function valid(v){return v===undefined||!!(v&&ok(v.order,ids)&&v.order.length===ids.length&&ok(v.on,ids)&&ok(v.fold,[0,1,2,3,4,5,6])&&typeof v.hide==='boolean'&&v.sizes&&Object.entries(v.sizes).every(([k,s])=>ids.includes(k)&&['S','M','L'].includes(s)))}
+function valid(v){return v===undefined||!!(v&&ok(v.order,ids)&&v.order.length===ids.length&&ok(v.on,ids)&&ok(v.fold,[0,1,2,3,4,5,6])&&typeof v.hide==='boolean'&&(v.planner658===undefined||typeof v.planner658==='boolean')&&v.sizes&&Object.entries(v.sizes).every(([k,s])=>ids.includes(k)&&['S','M','L'].includes(s)))}
 const set=(a,k,v)=>{if(v&&!a.includes(k))a.push(k);if(!v&&a.includes(k))a.splice(a.indexOf(k),1)};
 function initial(u){
- const order=u.order.flatMap(k=>k==='calendar'?['cal','driver','leave']:[k]);
- return {custom:true,on:['driver',...order.filter(k=>k==='summary'?metrics.some(m=>u.on.includes(m)):k==='cal'?u.showCalendar19!==false:k==='leave'?u.showLeave19!==false:u.on.includes(k))],order:[...new Set([...order,...ids])],sizes:{},fold:[],hide:false}
+ const order=u.order.flatMap(k=>k==='calendar'?['cal','driver','plan','leave']:[k]);
+ return {custom:true,planner658:true,on:['driver',...order.filter(k=>k==='summary'?metrics.some(m=>u.on.includes(m)):k==='cal'?u.showCalendar19!==false:k==='leave'?u.showLeave19!==false:k==='plan'?true:u.on.includes(k))],order:[...new Set([...order,...ids])],sizes:{},fold:[],hide:false}
+}
+// Add the replacement planner tile once to legacy layouts, keeping explicit new layout choices.
+function plannerLayout658(v){
+ if(v.planner658===true)return v;
+ const copy=structuredClone(v);copy.planner658=true;
+ if(!copy.on.includes('plan')){
+  copy.on.push('plan');const order=copy.order.filter(k=>k!=='plan'),after=copy.on.includes('cal')?'cal':'summary';
+  order.splice(Math.max(0,order.indexOf(after)+1),0,'plan');copy.order=order
+ }
+ return copy
+}
+function plannerVisible658(){
+ const v=ui3().desk40;return W.plannerEnabled()&&(!v||plannerLayout658(v).on.includes('plan'))
 }
 const stamp=()=>JSON.stringify([ownerId,state.look.ui,state.look.driver15,state.look.work30,state.rate]);
 function start(u){
  const w=structuredClone(W.work());let t=Payroll.term(w,selected)||{...Payroll.defaults,rate:state.rate};
  if(Driver15.fixedDay(selected))t={...t,mode:'fixed',gross:false,rate:Driver15.salary(state.look.driver15,selected)};
- const v=u.desk40??initial(u);u.desk40=v;
+ const v=u.desk40?plannerLayout658(u.desk40):initial(u);u.desk40=v;
  const a={u,v,w,rev:stamp(),driver:!!state.look.driver15?.on,timer:Timer21.visible(),profile:5,terms:{...t,day:period3()+'-01'},dirty:false,tab:'home',layout612:5};a.layoutSaved612=layoutSnapshot612(a);return a
 }
 function preset(a,n){
@@ -49,7 +62,7 @@ function preset(a,n){
  if(!masked&&!a.w.terms.length&&!state.rows.length&&!a.edited&&!Driver15.fixedDay(selected)){a.terms.mode=mode;a.dirty=mode!=='hour'}
 }
 function sync(a){
- const {u,v}=a;u.showCalendar19=v.on.includes('cal');u.showLeave19=v.on.includes('leave');
+ const {u,v}=a;v.planner658=true;u.showCalendar19=v.on.includes('cal');u.showLeave19=v.on.includes('leave');
  for(const k of order3)if(k!=='calendar'&&k!=='summary')set(u.on,k,v.on.includes(k));
  if(!v.on.includes('summary'))u.on=u.on.filter(k=>!metrics.includes(k));
  else if(!metrics.some(k=>u.on.includes(k)))u.on.push('pay');
@@ -81,7 +94,7 @@ function values(){
  put('shifts',new Set(z.pieces.map(p=>p.r.id)).size,duration(z.minutes),monthLabel(m),!z.pieces.length);
  const next=Payroll.pending651(w.plans,state.rows).filter(p=>p.day>now||p.day===now&&p.a>new Date().getHours()*60+new Date().getMinutes()).sort((a,b)=>a.day.localeCompare(b.day)||a.a-b.a)[0];
  const {plans,minutes:hours}=W.monthPlan();
- put('plan',plans.length,duration(hours),monthLabel(m),!plans.length);
+ put('plan',plans.length,duration(hours),monthLabel(m),false);
  put('next',next?dateLabel(next.day):'—',next?clock(next.a)+' – '+clock(next.b):names.plan,masked?'':next?.note||'',!next);
  for(const [k,i] of [['free',1],['sick',3],['holiday',4]]){
  const days=Object.entries(state.look.marks32||{}).filter(([day,t])=>day.startsWith(m)&&t===i).map(([day])=>+day.slice(8)).sort((a,b)=>a-b);
@@ -113,8 +126,8 @@ function values(){
  return r
 }
 const symbol=k=>({summary:'◷',cal:'▦',driver:'↗',minutes:'◷',bonus:'＋',minus:'−',advance:'↙',plan:'▤',next:'◴',goal:'◎',hours:'◎',gift:'◇',lastBadge:'★',nextBadge:'☆',km:'↔',jobs:'№',sales:'%',ot:'◴',night:'☾',paid:'✓',balance:'=',free:'☀',holiday:'✳',sick:'✚',best:'↑',latest:'☷',timer:'◷',chart:'▥',leave:'☼'}[k]||'•');
-const group=k=>groups.findIndex(([,ks])=>ks.includes(k));
-const size=(v,k)=>v.sizes[k]||(['cal','driver','summary','chart','latest'].includes(k)?'L':native.includes(k)?'M':'S');
+const group=k=>k==='plan'?0:groups.findIndex(([,ks])=>ks.includes(k));
+const size=(v,k)=>v.sizes[k]||(['cal','driver','summary','chart','latest','plan'].includes(k)?'L':native.includes(k)?'M':'S');
 function hold(node,k){node.dataset.tile40=k}
 function jump(k){
  if(badgeKeys.includes(k))return B01.openAlbum();
@@ -123,24 +136,25 @@ function jump(k){
  W.card40(k)
 }
 function paint(){
- const u=ui3(),v=u.desk40,root=$('cards'),car=$('driverCard');
+ const u=ui3(),v=u.desk40?plannerLayout658(u.desk40):null,root=$('cards'),car=$('driverCard'),planner=W.plannerCard658;
  const reused69=new Map();
  for(const n of root.querySelectorAll('.dynamic40')){
   if(n.classList.contains('tile40')&&n.dataset.tile40)reused69.set(n.dataset.tile40,n);else n.remove()
  }
  root.classList.toggle('grid40',!!v);
- for(const [k,id] of [['summary','hero'],['cal','calendarCard'],['leave','leave19'],['driver','driverCard']]){
+ for(const [k,id] of [['summary','hero'],['cal','calendarCard'],['leave','leave19'],['driver','driverCard'],['plan','plannerCard658']]){
  const node=$(id);hold(node,k);node.removeAttribute('data-size40')
  }
- if(!v){for(const n of reused69.values())n.remove();return}
- const data=values(),map={summary:$('hero'),cal:$('calendarCard'),driver:car,leave:$('leave19')};
+ if(!v){for(const n of reused69.values())n.remove();planner.hidden=!W.plannerEnabled();
+ const cal=$('calendarCard'),anchor=!cal.hidden?(!car.hidden?car:cal):$('hero');anchor.after(planner);W.refreshPlanner658();return}
+ const data=values(),map={summary:$('hero'),cal:$('calendarCard'),driver:car,leave:$('leave19'),plan:planner};
  for(const n of root.querySelectorAll('.extra3'))map[n.dataset.key40]=n;
  if(v.on.includes('latest')&&!map.latest&&!v.hide){
  const empty=E('section','dynamic40 extra3');empty.dataset.key40='latest';
  empty.append(E('b','',names.latest),E('p','',T('Brak wpisów w tym miesiącu.|No entries this month.|Цього місяця немає записів.')));
  map.latest=empty
  }
- let order=v.order.filter(k=>k!=='timer'&&v.on.includes(k)&&(!isDriver(k)||state.look.driver15?.on)&&!(v.hide&&data[k]?.empty));
+ let order=v.order.filter(k=>k!=='timer'&&v.on.includes(k)&&(k!=='plan'||W.plannerEnabled())&&(!isDriver(k)||state.look.driver15?.on)&&!(v.hide&&data[k]?.empty));
  
  sortOrder(order,v);
  for(const [k,node] of Object.entries(map))if(!order.includes(k))node.hidden=true;
@@ -150,7 +164,7 @@ function paint(){
  if(!node&&!val)continue;
  if(node&&['chart','average','delta','forecast'].includes(k))node.onclick=()=>jump('report');
  if(!seen.has(g)&&(counts[g]>=3||v.fold.includes(g))&&g!==0){
- const folded=v.fold.includes(g),b=B(groups[g][0]+'  ·  '+counts[g]+(folded?'  ＋':'  −'),()=>{const copy=structuredClone(u);set(copy.desk40.fold,g,!folded);saveUI(copy)});
+ const folded=v.fold.includes(g),b=B(groups[g][0]+'  ·  '+counts[g]+(folded?'  ＋':'  −'),()=>{const copy=structuredClone(u);copy.desk40=plannerLayout658(copy.desk40);set(copy.desk40.fold,g,!folded);saveUI(copy)});
  b.className='dynamic40 fold40';b.setAttribute('aria-expanded',!folded);root.append(b);seen.add(g)
  }
  if(v.fold.includes(g)&&g!==0){if(node)node.hidden=true;continue}
@@ -169,7 +183,7 @@ function paint(){
  }
  node.hidden=false;node.dataset.size40=s;node.dataset.tile40=k;root.append(node);hold(node,k)
  }
- for(const n of reused69.values())n.remove()
+ for(const n of reused69.values())n.remove();W.refreshPlanner658()
 }
 function check(parent,title,on,change,id){
  const l=E('label','check40'),x=E('input');x.type='checkbox';x.checked=on;x.onchange=()=>change(x.checked);if(id)x.id=id;
@@ -188,7 +202,8 @@ function arrange62(base,v={},add=[]){
  function priority(k){
  if(saved.includes(k))return saved.indexOf(k);
  if(Number.isInteger(pos[k]))return pos[k];
- return k==='food'?Math.max(0,base.indexOf('cal')>=0?base.indexOf('cal')+1:base.indexOf('summary')+1):10000+extra62.indexOf(k)
+ if(k==='food'){let i=Math.max(0,base.indexOf('cal')>=0?base.indexOf('cal')+1:base.indexOf('summary')+1);while(['driver','plan'].includes(base[i]))i++;return i}
+ return 10000+extra62.indexOf(k)
  }
  sorted.sort((a,b)=>priority(a)-priority(b));
  for(const k of sorted){
@@ -204,7 +219,7 @@ function arrange62(base,v={},add=[]){
 }
 function shown(a,previewOnly=false){
  const v=a.v,info=previewOnly&&v.hide?values():{};
- const base=sortOrder(v.order.filter(k=>k!=='timer'&&v.on.includes(k)&&(!isDriver(k)||a.driver)&&(!previewOnly||(!(group(k)>0&&v.fold.includes(group(k)))&&!info[k]?.empty))),v);
+ const base=sortOrder(v.order.filter(k=>k!=='timer'&&v.on.includes(k)&&(k!=='plan'||!a.w.hidden?.includes('plan'))&&(!isDriver(k)||a.driver)&&(!previewOnly||(!(group(k)>0&&v.fold.includes(group(k)))&&!info[k]?.empty))),v);
  return arrange62(base,v,[a.w.delivery50?.on&&'food',a.w.mood51?.on&&'mood',a.timer&&'timer'].filter(Boolean))
 }
 function summary(a,parent){
@@ -228,10 +243,10 @@ function presets40(a,box,update){
 // Home-only layout presets; do not modify pay terms, records, navigation, or visual theme.
 const layouts612=[
  ['Minimalistyczny|Minimal|Мінімальний','summary cal','pay minutes',''],
- ['Standardowy|Standard|Стандартний','summary goal cal latest','pay minutes count tips',''],
- ['Rozbudowany|Extended|Розширений','summary goal cal leave hours chart latest','pay minutes count tips',''],
- ['Kierowca|Driver|Водій','summary cal driver km jobs perkm perhour leave','pay minutes count tips','driver'],
- ['Kurier gastronomiczny|Food delivery|Доставка їжі','summary cal latest','pay minutes count tips','food'],
+ ['Standardowy|Standard|Стандартний','summary goal cal plan latest','pay minutes count tips',''],
+ ['Rozbudowany|Extended|Розширений','summary goal cal plan leave hours chart latest','pay minutes count tips',''],
+ ['Kierowca|Driver|Водій','summary cal driver plan km jobs perkm perhour leave','pay minutes count tips','driver'],
+ ['Kurier gastronomiczny|Food delivery|Доставка їжі','summary cal plan latest','pay minutes count tips','food'],
  ['Własny|Custom|Власний','','','custom']
 ];
 const layoutKey612=()=>localName+accountSuffix()+':previousLayout612';
@@ -421,7 +436,7 @@ function gallery61(a,box,update){
  const title={...names,food:Delivery50.title,mood:Mood51.title};
  const cats=groups.map(([name,keys],i)=>[name,i===6?[...keys,'mood']:[...keys]]);
  cats.splice(1,0,[T('Dowozy|Food|Доставка'),['food']]);
- const active=k=>k==='food'?!!a.w.delivery50?.on:k==='mood'?!!a.w.mood51?.on:k==='timer'?a.timer:a.v.on.includes(k)&&(!isDriver(k)||a.driver);
+ const active=k=>k==='plan'?a.v.on.includes('plan')&&!a.w.hidden?.includes('plan'):k==='food'?!!a.w.delivery50?.on:k==='mood'?!!a.w.mood51?.on:k==='timer'?a.timer:a.v.on.includes(k)&&(!isDriver(k)||a.driver);
  const toggle=k=>{
  const on=!active(k);
  if(k==='timer')a.timer=on;
@@ -429,7 +444,7 @@ function gallery61(a,box,update){
  else if(k==='mood')a.w.mood51={style:1,...a.w.mood51,on};
  else{
  if(isDriver(k)&&!a.driver){if(!confirm(T('Włączyć tryb kierowcy?|Enable driver mode?|Увімкнути режим водія?')))return;a.driver=true}
- set(a.v.on,k,on);if(on)set(a.v.fold,group(k),false)
+ if(k==='plan'&&on)set(a.w.hidden,'plan',false);set(a.v.on,k,on);if(on)set(a.v.fold,group(k),false)
  }
  update();refresh()
  };
@@ -474,12 +489,13 @@ function screen62(a){
  const matches=new Map(Array.from($('cards').children).filter(n=>n.dataset.tile40&&!n.hidden).map(n=>[n.dataset.tile40,n]));
  const last=[];
  for(const k of shown(a,true)){
- const current=k==='summary'?$('hero'):matches.get(k);let copy;
+ const current=k==='summary'?$('hero'):k==='plan'?W.plannerCard658:matches.get(k);let copy;
  if(current){
  copy=current.cloneNode(true);
  if(k==='summary'){
  W.payCard655(copy,a.u,a.w);copy.hidden=false
  }
+ if(k==='plan'){W.plannerTile658(copy,a.w.planCard658,true);copy.hidden=false}
  }else{
  copy=E('div','widget61');copy.dataset.widget=k;
  const model=gallery.querySelector('[data-widget="'+k+'"] .model61');
@@ -495,6 +511,21 @@ function screen62(a){
 
 const payLink655=a=>T(a.v.on.includes('summary')?'Wygląd karty wynagrodzenia|Pay card appearance|Вигляд картки зарплати':'Włącz i ustaw kartę wynagrodzenia|Enable and customize pay card|Увімкнути й налаштувати картку зарплати')+'  ›';
 // Direct edit saves just the active workplace's pay-card preferences, never its layout or records.
+function plannerEditor658(a,box,update){
+ let keys=[...(a.w.planCard658??['remaining','hours'])];
+ const preview=E('div','plannerCard658 plannerPreview658'),choices=E('div','payOptions655'),hint=E('p','hint40');
+ box.append(preview,hint,choices);
+ function draw(){W.plannerTile658(preview,keys,true);hint.textContent=T('Wybierz do 2 statystyk|Choose up to 2 metrics|Оберіть до 2 показників')+' · '+keys.length+'/2';
+ for(const b of choices.children){const yes=keys.includes(b.dataset.metric);b.setAttribute('aria-pressed',String(yes));b.lastChild.textContent=yes?'✓':'＋';b.disabled=!yes&&keys.length>=2}}
+ for(const k of Payroll.planMetrics658){const b=B('',()=>{const has=keys.includes(k);if(!has&&keys.length>=2)return;set(keys,k,!has);a.w.planCard658=[...keys];draw();update()});b.dataset.metric=k;b.append(E('span','',W.plannerMetricNames658[k]),E('b'));choices.append(b)}
+ draw()
+}
+function plannerPatch658(a){
+ if(stamp()!==a.rev){alert(T('Dane się zmieniły. Otwórz ponownie.|Data changed. Reopen setup.|Дані змінилися. Відкрийте знову.'));return false}
+ const c=a.w.planCard658;if(c===undefined||JSON.stringify(c)===JSON.stringify(W.work().planCard658))return null;
+ if(!Payroll.validPlanCard658(c))return false;
+ return {look:{...state.look,work30:{...W.work(),planCard658:[...c]}}}
+}
 function payPatch656(a){
  if(stamp()!==a.rev){alert(T('Dane się zmieniły. Otwórz ponownie.|Data changed. Reopen setup.|Дані змінилися. Відкрийте знову.'));return false}
  const c=a.w.card655;if(!c||JSON.stringify(c)===JSON.stringify(W.work().card655))return null;
@@ -502,15 +533,16 @@ function payPatch656(a){
  return {look:{...state.look,work30:{...W.work(),card655:structuredClone(c)}}}
 }
 function edit(tab='home',target){
- const a=start(structuredClone(ui3()));a.tab=tab;saveBtn.textContent=tab==='pay'?T('Zapisz|Save|Зберегти'):T('Zapisz układ|Save layout|Зберегти');const update=()=>{
+ const a=start(structuredClone(ui3()));a.tab=tab;saveBtn.textContent=['pay','planner'].includes(tab)?T('Zapisz|Save|Зберегти'):T('Zapisz układ|Save layout|Зберегти');const update=()=>{
  summary(a,preview);previewBtn.textContent='▦  '+T('Podgląd ekranu|Screen preview|Перегляд екрана')+'  ·  '+shown(a,true).length+'   ›';
  const link=body.querySelector('#editPay655');if(link)link.textContent=payLink655(a)
  };
  const previewBtn=B('',()=>screen62(a),'previewBtn62');dialog.querySelector('#previewBtn62')?.remove();nav.after(previewBtn);
  function draw(){
  body.replaceChildren();nav.replaceChildren();update();
- const gallery=a.tab==='gallery';preview.hidden=true;nav.hidden=gallery||a.tab==='profiles'||a.tab==='pay';
+ const gallery=a.tab==='gallery';preview.hidden=true;nav.hidden=gallery||a.tab==='profiles'||a.tab==='pay'||a.tab==='planner';
  top.firstChild.textContent=gallery?T('Dodaj kafelki|Add cards|Додати картки'):$('personal').textContent;
+ if(a.tab==='planner'){top.firstChild.textContent=T('Wygląd Plannera|Planner appearance|Вигляд планера');plannerEditor658(a,body,update);body.scrollTop=0;return}
  if(a.tab==='pay'){top.firstChild.textContent=T('Wygląd karty wynagrodzenia|Pay card appearance|Вигляд картки зарплати');payEditor655(a,body,update,true);body.scrollTop=0;return}
  if(a.tab==='profiles'){
  top.firstChild.textContent=T('Profile pracy i skróty|Work profiles & shortcuts|Профілі й ярлики');
@@ -534,12 +566,12 @@ function edit(tab='home',target){
  body.scrollTop=0
  }
  saveBtn.onclick=()=>{
- if(a.tab==='pay'){const change=payPatch656(a);if(change===false)return;if(change===null){dialog.close('cancel');return}save(change,dialog);return}
+ if(a.tab==='pay'||a.tab==='planner'){const change=a.tab==='pay'?payPatch656(a):plannerPatch658(a);if(change===false)return;if(change===null){dialog.close('cancel');return}save(change,dialog);return}
  const l={...state.look};if(!patch(a,l))return;
  if(a.driver&&!l.driver15?.on)driverOn(l);
  save({look:l},dialog)
  };
- dialog.onclose=()=>{body.replaceChildren();if(dialog.returnValue==='saved'&&a.tab!=='pay'){rememberLayout612(a);Timer21.apply(a.timer);window.Hub60?.place62();$('prefs').close()}};
+ dialog.onclose=()=>{body.replaceChildren();if(dialog.returnValue==='saved'&&!['pay','planner'].includes(a.tab)){rememberLayout612(a);Timer21.apply(a.timer);window.Hub60?.place62();$('prefs').close()}};
  dialog.returnValue='';draw();dialog.showModal();
  if(target){const row=body.querySelector('[data-row="'+target+'"]');if(row){row.classList.add('focus40');row.scrollIntoView({block:'center'})}}
 }
@@ -547,5 +579,5 @@ function driverOn(l){
  const id='v'+Date.now();l.driver15=l.driver15?{...l.driver15,on:true}:{on:true,active:id,logs:{},cars:[{id,name:T('Mój pojazd|My vehicle|Мій автомобіль'),rates:{km:0,job:0,base:0,pct:0}}]}
 }
 $('personal').onclick=()=>edit();
-return {arrange62,names,layoutsUI612,layoutPreset612,restoreLayout612,layoutSnapshot612,rememberLayout612,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
+return {plannerVisible658,plannerLayout658,arrange62,names,layoutsUI612,layoutPreset612,restoreLayout612,layoutSnapshot612,rememberLayout612,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
 })();

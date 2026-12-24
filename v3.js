@@ -156,7 +156,7 @@ let page3='calendar',yearly=false;
 function switch3(k){
  page3=k;home26();
  if(k==='stats')open26();
- $('calendar26').hidden=k!=='calendar';window.Work30?.refreshSmart654?.();
+ $('calendar26').hidden=k!=='calendar';window.Work30?.refreshSmart654?.();window.Work30?.refreshPlanner658?.();
  for(const key of ['calendar','stats','goals','math']){
  $(key+'Btn').setAttribute('aria-pressed',String(k===key));
  if(['goals','math'].includes(key))$(key+'3').hidden=k!==key;
