@@ -134,19 +134,19 @@ window.addEventListener('DOMContentLoaded',()=>{
  $('export2').after($('restore'));
  $('safe').querySelector('summary').after(note);
  const version=prefs.querySelector('small [data-version]')?.parentElement;
- direct('setup','Kreator konfiguracji|Setup wizard|Майстер налаштування','Skonfiguruj aplikację krok po kroku|Set up the app step by step|Налаштуйте застосунок крок за кроком',$('setupBtn20'));
- group('lang','Język aplikacji|Language|Мова','Polski · English · Українська',$('languages312'));
- group('user','Konto i bezpieczeństwo|Account & security|Обліковий запис і безпека','Logowanie, prywatność i blokada|Sign-in, privacy and lock|Вхід, приватність і блокування',
- action('Konto i logowanie|Account & sign-in|Обліковий запис і вхід',()=>{$('account').showModal()}),
- action('Prywatność i blokada|Privacy & lock|Приватність і блокування',()=>$('privacyBtn').click()));
  group('work','Praca i wynagrodzenie|Work & pay|Робота й оплата','Stawki, profile i pojazdy|Rates, profiles and vehicles|Ставки, профілі й транспорт',$('paySettings30'),action('Profile pracy i skróty|Work profiles & shortcuts|Профілі й ярлики',()=>Desk40.edit('profiles')),$('driverSetup'));
  group('style','Personalizacja|Personalization|Персоналізація','Motywy, tapeta, tekst i efekty|Themes, wallpaper, text and effects|Теми, шпалери, текст та ефекти',$('studioBtn'));
  group('home','Ekran główny i nawigacja|Home & navigation|Головний екран і навігація','Kafelki, układy i dolny pasek|Cards, layouts and bottom bar|Картки, макети й нижня панель',$('personal'),$('custom60'));
  direct('notices','Powiadomienia|Notifications|Сповіщення','Wybierz, jakie alerty otrzymujesz|Choose which alerts you receive|Виберіть, які сповіщення отримувати',action('',()=>tools('push31')));
- const sys=$('systemMenu612');sys.querySelector('h3').hidden=true;
- group('system','System i wydajność|System & performance|Система й продуктивність','Diagnostyka, efekty, chmura i pamięć|Diagnostics, effects, cloud and storage|Діагностика, ефекти, хмара та пам’ять',sys);
  const backupLink=action('',()=>tools('safe'));backupLink.id='backupLink617';
  direct('backup','Kopie i odzyskiwanie danych|Backups & recovery|Копії та відновлення','Eksport, import i punkty przywracania|Export, import and restore points|Експорт, імпорт і точки відновлення',backupLink);
+ group('user','Konto i bezpieczeństwo|Account & security|Обліковий запис і безпека','Logowanie, prywatność i blokada|Sign-in, privacy and lock|Вхід, приватність і блокування',
+ action('Konto i logowanie|Account & sign-in|Обліковий запис і вхід',()=>{$('account').showModal()}),
+ action('Prywatność i blokada|Privacy & lock|Приватність і блокування',()=>$('privacyBtn').click()));
+ const sys=$('systemMenu612');sys.querySelector('h3').hidden=true;
+ group('system','System i wydajność|System & performance|Система й продуктивність','Diagnostyka, efekty, chmura i pamięć|Diagnostics, effects, cloud and storage|Діагностика, ефекти, хмара та пам’ять',sys);
+ direct('setup','Kreator konfiguracji|Setup wizard|Майстер налаштування','Skonfiguruj aplikację krok po kroku|Set up the app step by step|Налаштуйте застосунок крок за кроком',$('setupBtn20'));
+ group('lang','Język aplikacji|Language|Мова','Polski · English · Українська',$('languages312'));
  const about=$('about617'),backupDialog=$('backup617');
  function title617(dialog,key,name){const title=T(name);dialog.querySelector('.row b').replaceChildren(badge(key),E('span','',title));dialog.setAttribute('aria-label',title)}
  title617(about,'about','O Fajranto|About Fajranto|Про Fajranto');
