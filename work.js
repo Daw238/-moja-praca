@@ -45,7 +45,7 @@ function field(key,label,val,kind='text'){
  const l=el('label','field30',T(label)),i=el(typeof kind==='object'?'select':'input');i.id='p30'+key;
  if(typeof kind==='object'){for(const [v,t] of Object.entries(kind))i.add(new Option(t,v))}
  else{if(kind==='cash'){i.inputMode='decimal';i.type='text'}else i.type=kind;i.maxLength=160;if(kind==='date'||kind==='month'){i.min=kind==='date'?'1900-01-01':'1900-01';i.max=kind==='date'?'2099-12-31':'2099-12'}}
- i.value=val??'';l.append(i);body.append(l);if(kind==='date'||kind==='month')window.DateRoll667?.attach(i,key==='until');return i
+ i.value=val??'';l.append(i);body.append(l);if(['date','month','time'].includes(kind))window.DateRoll667?.attach(i,key==='until');return i
 }
 function num(i,max=999999999,mult=100){
  const s=i.value.trim().replace(',','.'),v=Math.round(+s*mult);
@@ -515,7 +515,7 @@ function batchEdit650(dates,back,after){
   rejected.textContent=skips?T('Pominięte|Skipped|Пропущено')+': '+x.blocked.map(p=>p.day).join(', '):'';
   submit.disabled=!y||x.full;submit.textContent=T('Zapisz zmiany|Save shifts|Зберегти зміни')+' ('+y+')'+(skips?' · '+T('Pomiń|Skip|Пропустити')+' '+skips:'')
  };
- for(const t of templates649(work())){const e=btn(t.name,()=>{a.value=clock(t.a);b.value=clock(t.b);if(!n.value||n.value===appliedName)n.value=t.name;appliedName=t.name;color=t.color;for(const p of presets.children)p.setAttribute('aria-pressed',String(p===e));refresh()},undefined,'plannerPreset649');e.dataset.planColor=t.color;e.setAttribute('aria-pressed','false');e.append(el('small','',clock(t.a)+' – '+clock(t.b)));presets.append(e)}
+ for(const t of templates649(work())){const e=btn(t.name,()=>{a.value=clock(t.a);b.value=clock(t.b);window.DateRoll667?.refresh(a);window.DateRoll667?.refresh(b);if(!n.value||n.value===appliedName)n.value=t.name;appliedName=t.name;color=t.color;for(const p of presets.children)p.setAttribute('aria-pressed',String(p===e));refresh()},undefined,'plannerPreset649');e.dataset.planColor=t.color;e.setAttribute('aria-pressed','false');e.append(el('small','',clock(t.a)+' – '+clock(t.b)));presets.append(e)}
  for(const e of [a,b])e.addEventListener('input',()=>{for(const p of presets.children)p.setAttribute('aria-pressed','false');refresh()});refresh()
 }
 function templateList649(back){
@@ -537,7 +537,7 @@ function planEdit(i,back,initial=selected,after=null){
  const d=field('day','Data|Date|Дата',p.day,'date'),a=field('a','Od|Start|Від',clock(p.a),'time'),b=field('b','Do|End|До',clock(p.b),'time'),n=field('note','Opis (opcjonalnie)|Note (optional)|Опис (необов’язково)',p.note);n.maxLength=200;
  const info=el('p','plannerTime649');body.append(info);
  const showDuration=()=>{const x=minutes(a.id),y=minutes(b.id);info.textContent=a.value&&b.value&&x!==y?duration((y-x+1440)%1440)+(y<x?' · '+T('Koniec następnego dnia|Ends next day|Кінець наступного дня'):''):''};
- for(const t of templates649(w)){const button=btn(t.name,()=>{a.value=clock(t.a);b.value=clock(t.b);if(!n.value||n.value===appliedName)n.value=t.name;appliedName=t.name;color=t.color;for(const e of presets.children)e.setAttribute('aria-pressed',String(e===button));showDuration()},undefined,'plannerPreset649');button.dataset.planColor=t.color;button.setAttribute('aria-pressed','false');button.append(el('small','',clock(t.a)+' – '+clock(t.b)));presets.append(button)}
+ for(const t of templates649(w)){const button=btn(t.name,()=>{a.value=clock(t.a);b.value=clock(t.b);window.DateRoll667?.refresh(a);window.DateRoll667?.refresh(b);if(!n.value||n.value===appliedName)n.value=t.name;appliedName=t.name;color=t.color;for(const e of presets.children)e.setAttribute('aria-pressed',String(e===button));showDuration()},undefined,'plannerPreset649');button.dataset.planColor=t.color;button.setAttribute('aria-pressed','false');button.append(el('small','',clock(t.a)+' – '+clock(t.b)));presets.append(button)}
  for(const e of [a,b])e.addEventListener('input',()=>{for(const t of presets.children)t.setAttribute('aria-pressed','false');showDuration()});showDuration();
  function get(){const x={day:d.value,a:minutes(a.id),b:minutes(b.id),note:n.value,color649:color,...(p.actual651!==undefined?{actual651:p.actual651}:{})};check(validDate(x.day)&&integer(x.a,1439)&&integer(x.b,1439)&&x.a!==x.b&&a.value&&b.value&&(!(x.b<x.a&&x.b>0)||validDate(move(x.day,1))));const [s,e]=range(x);if(w.plans.some((q,j)=>{const [l,r]=range(q);return i!==j&&l<e&&r>s}))throw Error(T('Ten plan pokrywa się z inną zmianą.|This plan overlaps another shift.|Цей план перетинається з іншою зміною.'));return x}
  function apply(x){if(!after)return update('plans',i,x,x?.day||selected);const next=structuredClone(work());if(i<0)next.plans.push(x);else if(x)next.plans[i]=x;else next.plans.splice(i,1);planSave649(next,x?.day||selected,()=>after(x?.day))}

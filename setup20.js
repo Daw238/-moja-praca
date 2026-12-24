@@ -104,7 +104,7 @@ window.Setup20=(()=>{
  function clock22(k,obj,caption){
  const box=el('div','clock22'),label=el('label','',caption),clock=el('input'),week=el('div','week22');
  clock.type='time';clock.id='time22_'+k;clock.value=obj.time;clock.oninput=()=>{obj.time=clock.value;a.dirty=true};
- label.append(clock);box.append(label,week);choices.append(box);
+ label.append(clock);box.append(label,week);choices.append(box);window.DateRoll667?.attach(clock);
  T('Pn Wt Śr Cz Pt So Nd|Mo Tu We Th Fr Sa Su|Пн Вт Ср Чт Пт Сб Нд').split(' ').forEach((txt,i)=>{
  const day=(i+1)%7,b=button33(txt,()=>{a.dirty=true;obj.days=obj.days.includes(day)?obj.days.filter(x=>x!==day):[...obj.days,day];b.setAttribute('aria-pressed',String(obj.days.includes(day)))});
  b.setAttribute('aria-pressed',String(obj.days.includes(day)));week.append(b)

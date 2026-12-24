@@ -51,7 +51,7 @@ const R19=(()=>{
  const readers=names.map((k,j)=>{
  const pref=p.driver?.[k],line=el('label',titles[j],'row'),flag=el('input'),wrap=el('div'),week=el('div','','week19'),time=el('input');
  flag.type='checkbox';flag.checked=!!pref;flag.id=k;time.type='time';time.id=k+'Time';time.value=pref?.time||['07:00','18:00','21:00'][j];time.setAttribute('aria-label',titles[j]);
- line.append(flag);wrap.append(el('small',info[j]),time,week);group.append(line,wrap);
+ const timeLabel=el('label',T('Godzina','Time','Час'));timeLabel.append(time);line.append(flag);wrap.append(el('small',info[j]),timeLabel,week);group.append(line,wrap);window.DateRoll667?.attach(time);
  flag.onchange=()=>wrap.hidden=!flag.checked;flag.onchange();
  const days=pref?.days||[1,2,3,4,5];
  T('Pn Wt Śr Cz Pt So Nd','Mo Tu We Th Fr Sa Su','Пн Вт Ср Чт Пт Сб Нд').split(' ').forEach((t,i)=>{
