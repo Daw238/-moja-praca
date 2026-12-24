@@ -23,7 +23,7 @@ const labels=T(
 'Pierwszy krok|Rozgrzewka|Setka|Pół tysiąca|Tysięcznik|Diamentowy staż|Legenda Fajranto|Nieskończoność|Pierwsze 50 zł|Pięćsetka|Pierwsze 5 tysięcy|Dobry kierunek|Złota skarbonka|Duży krok|Imperium|Pół miliona|Miły gest|Drobne się zbierają|Ulubieniec klientów|Złote dłonie|Hojny klient|Mistrz napiwków|Witaj w Fajranto|Nowy miesiąc|Pierwszy kwartał|Pół roku razem|Pierwsze urodziny|Weteran|Stara gwardia|Stylista|Kameleon|Kolekcjoner|Po swojemu|Podróżnik|Planista|Cel osiągnięty|Czas na odpoczynek|Bezpieczna przystań|Podsumowanie|Nocna sowa|Szczęśliwa siódemka|Idealna godzina|Powrót do przeszłości|Odkrywca|Sylwestrowy fajrant|Tajemniczy gość',
 'First step|Warm-up|A hundred|Half a thousand|A thousand|Diamond tenure|Fajranto legend|Infinity|First 50|Five hundred|First five thousand|On track|Golden savings|Big step|Empire|Half a million|Kind gesture|It adds up|Customer favorite|Golden hands|Generous customer|Tip master|Welcome to Fajranto|New month|First quarter|Half a year|First birthday|Veteran|Old guard|Stylist|Chameleon|Collector|My way|Traveler|Planner|Goal achieved|Time off|Safe harbor|Recap|Night owl|Lucky seven|Perfect hour|Back in time|Explorer|New Year’s Eve|Mystery guest',
 'Перший крок|Розминка|Сотня|Пів тисячі|Тисяча|Діамантовий стаж|Легенда Fajranto|Нескінченність|Перші 50|П’ятсот|Перші 5 тисяч|Гарний напрямок|Золота скарбничка|Великий крок|Імперія|Пів мільйона|Приємний жест|Дрібниці накопичуються|Улюбленець клієнтів|Золоті руки|Щедрий клієнт|Майстер чайових|Вітаємо у Fajranto|Новий місяць|Перший квартал|Пів року разом|Перший день народження|Ветеран|Стара гвардія|Стиліст|Хамелеон|Колекціонер|По-своєму|Мандрівник|Планувальник|Мету досягнуто|Час відпочинку|Безпечна гавань|Підсумок|Нічна сова|Щаслива сімка|Ідеальна година|Назад у минуле|Дослідник|Новорічна зміна|Таємничий гість').split('|');
-// Stable IDs 46–75. Existing IDs and 100 XP legacy grants never change.
+// Stable IDs 46–90. Existing IDs and 100 XP legacy grants never change.
 const catalog620=[
  ['Dobry początek|Good start|Гарний початок','visits',3,0],
  ['Tydzień z Fajranto|A week with Fajranto|Тиждень з Fajranto','visits',7,0],
@@ -54,7 +54,22 @@ const catalog620=[
  ['Własny charakter|Personal style|Власний стиль','styles',5,1],
  ['Mała kolekcja|Small collection|Мала колекція','favorites',3,0],
  ['Aktywny kwartał|Active quarter|Активний квартал','visitmonths',3,1],
- ['Cztery pory roku|Four seasons|Чотири пори року','visitmonths',12,3]
+ ['Cztery pory roku|Four seasons|Чотири пори року','visitmonths',12,3],
+ ['Miło Cię widzieć|Welcome back|Раді бачити','return672',1,0],
+ ['Własny rytm|Your own rhythm|Власний ритм','weeks672',4,0],
+ ['Rytm kwartału|Quarterly rhythm|Ритм кварталу','weeks672',12,1],
+ ['Pół roku w rytmie|Half-year rhythm|Пів року в ритмі','weeks672',26,2],
+ ['Rok w rytmie|A year in rhythm|Рік у ритмі','weeks672',52,3],
+ ['Dwa aktywne miesiące|Two active months|Два активні місяці','months672',2,1],
+ ['Spokojna regularność|Steady habits|Спокійна регулярність','months672',6,2],
+ ['Rok dobrych nawyków|Year of good habits|Рік добрих звичок','months672',12,3],
+ ['Kolekcja wyzwań|Challenge collection|Колекція викликів','challenges672',6,1],
+ ['Mistrz wyzwań|Challenge master|Майстер викликів','challenges672',24,2],
+ ['Arcymistrz wyzwań|Challenge grandmaster|Гросмейстер викликів','challenges672',60,3],
+ ['Sezonowy podróżnik|Seasonal traveler|Сезонний мандрівник','seasons672',2,2],
+ ['Kolekcjoner pór roku|Season collector|Колекціонер сезонів','seasons672',4,4],
+ ['Kronikarz ewidencji|Tracking chronicler|Літописець обліку','workdays',250,2],
+ ['Archiwum dwóch lat|Two-year archive|Архів двох років','workmonths',24,3]
 ];
 const badgeTotal620=45+catalog620.length,legacyRare620=[0,0,1,1,2,2,3,4,0,0,1,1,2,2,3,4,0,0,1,1,2,3,0,0,1,1,2,3,4,0,1,1,0,1,0,1,0,0,0,1,1,1,2,2,2,3];
 const rarity620=i=>i<46?(legacyRare620[i]??0):(catalog620[i-46]?.[3]??0);
@@ -67,11 +82,14 @@ catalog620.forEach(([name])=>labels.push(T(...name.split('|'))));
 const categories620=T('Wszystkie kategorie|Aktywność|Ewidencja pracy|Personalizacja|Finanse (opcjonalne)|Pozostałe','All categories|Activity|Work tracking|Customization|Finance (optional)|Other','Усі категорії|Активність|Облік роботи|Персоналізація|Фінанси (необов’язково)|Інші').split('|');
 function category620(i){
  if(i<46)return private620(i)?4:i<=7?2:i>=22&&i<=28?1:i>=29&&i<=33?3:5;
- const k=catalog620[i-46][1];return ['visits','streak','visitmonths'].includes(k)?1:['entries','workdays','workmonths'].includes(k)?2:3
+ const k=catalog620[i-46][1];return ['visits','streak','visitmonths','return672','weeks672','months672','challenges672','seasons672'].includes(k)?1:['entries','workdays','workmonths'].includes(k)?2:3
 }
 // Atlas slots 0–75 are stable achievement IDs; 76 and 77 conceal secret/private art.
 function badgeSlot632(i,secret=false,mask=masked){return mask&&private620(i)?77:secret?76:Number.isInteger(i)&&i>=0&&i<=75&&i!==38?i:76}
+const medalGlyphs672=[['↻',0],['▦',0],['◴',1],['◈',2],['✶',3],['☽',1],['✧',2],['☀',3],['✓',1],['✦',2],['♜',3],['✿',2],['❖',4],['▤',2],['⌛',3]];
 function badgeArt632(i,{secret=false,locked=false}={}){
+ const medal=Number.isInteger(i)&&!secret&&medalGlyphs672[i-76];
+ if(medal){const art=node('span','badgeArt632 badgeNew672 medalTier672-'+medal[1]+(locked?' lockedArt632':''));art.setAttribute('aria-hidden','true');art.append(node('span','badgeGlyph672',medal[0]));return art}
  const slot=badgeSlot632(i,secret),art=node('span','badgeArt632'+(locked?' lockedArt632':''));
  art.setAttribute('aria-hidden','true');art.style.backgroundPosition=(slot%10*100/9)+'% '+(Math.floor(slot/10)*100/7)+'%';return art
 }
@@ -178,9 +196,14 @@ function tally(s,z){
  const visits=z.xp618?.visits||[],entries=z.xp618?.entries||[],workdays=new Set(t.dates);
  const workmonths=new Set([...t.dates].map(d=>d.slice(0,7))),clock=new Date();
  for(const profile of l.work30?.others||[]){const d=profileHistory620(profile.rows||[],clock);for(const day of d.days)workdays.add(day);for(const month of d.months)workmonths.add(month)}
- const metrics={visits:visits.length,streak:streak619(visits).best,entries:entries.length,workdays:workdays.size,workmonths:workmonths.size,styles:ids.length,favorites:l.fav33?.length||0,visitmonths:new Set(visits.map(d=>d.slice(0,7))).size};
- const hints={visits:T('Dni aktywności w aplikacji','Active days in the app','Дні активності в застосунку'),streak:T('Najdłuższa seria aktywności','Longest activity streak','Найдовша серія активності'),entries:T('Dni dodawania nowych wpisów','Days logging new shifts','Дні додавання нових змін'),workdays:T('Różne dni zakończonej pracy we wszystkich profilach','Distinct completed workdays across profiles','Різні дні завершеної роботи в усіх профілях'),workmonths:T('Miesiące z zakończoną pracą we wszystkich profilach','Months with completed work across profiles','Місяці завершеної роботи в усіх профілях'),styles:T('Różne zapisane motywy','Distinct saved themes','Різні збережені теми'),favorites:T('Ulubione motywy','Favorite themes','Улюблені теми'),visitmonths:T('Różne miesiące z aktywnością','Distinct active months','Різні місяці активності')};
- for(const [,k,g] of catalog620)add(metrics[k],g,hints[k],['workmonths','visitmonths'].includes(k)?units:['visits','streak','entries','workdays'].includes(k)?dayWord:'');
+ const metrics={...activityMetrics672(z,now),visits:visits.length,streak:streak619(visits).best,entries:entries.length,workdays:workdays.size,workmonths:workmonths.size,styles:ids.length,favorites:l.fav33?.length||0,visitmonths:new Set(visits.map(d=>d.slice(0,7))).size};
+ const hints={visits:T('Dni aktywności w aplikacji','Active days in the app','Дні активності в застосунку'),streak:T('Najdłuższa seria aktywności','Longest activity streak','Найдовша серія активності'),entries:T('Dni dodawania nowych wpisów','Days logging new shifts','Дні додавання нових змін'),workdays:T('Różne dni zakończonej pracy we wszystkich profilach','Distinct completed workdays across profiles','Різні дні завершеної роботи в усіх профілях'),workmonths:T('Miesiące z zakończoną pracą we wszystkich profilach','Months with completed work across profiles','Місяці завершеної роботи в усіх профілях'),styles:T('Różne zapisane motywy','Distinct saved themes','Різні збережені теми'),favorites:T('Ulubione motywy','Favorite themes','Улюблені теми'),visitmonths:T('Różne miesiące z aktywnością','Distinct active months','Різні місяці активності'),
+ return672:T('Wróć po co najmniej 3 pełnych dniach przerwy','Return after at least 3 full days away','Повернись після принаймні 3 повних днів перерви'),
+ weeks672:T('Różne tygodnie z aktywnością (nie muszą być kolejne)','Distinct active weeks (not necessarily consecutive)','Різні активні тижні (не обов’язково поспіль)'),
+ months672:T('Różne miesiące z minimum 7 aktywnymi dniami','Distinct months with at least 7 active days','Різні місяці з мінімум 7 активними днями'),
+ challenges672:T('Ukończone wyzwania tygodniowe i miesięczne','Completed weekly and monthly challenges','Завершені тижневі та місячні виклики'),
+ seasons672:T('Różne ukończone wydarzenia sezonowe','Distinct completed seasonal event types','Різні завершені типи сезонних подій')};
+ for(const [,k,g] of catalog620)add(metrics[k],g,hints[k],['workmonths','visitmonths','months672'].includes(k)?units:k==='weeks672'?T('tyg.','wk.','тиж.'):['visits','streak','entries','workdays'].includes(k)?dayWord:'');
  return rows
 }
 const idOf=l=>l.fx32?.theme>=0?l.fx32.theme+26:l.art||0;
@@ -290,6 +313,19 @@ function season625(z,now=today()){
  const year=+now.slice(0,4),next=[year,year+1].flatMap(y=>seasonsCatalog625.map(c=>seasonPeriod625(c,y))).filter(e=>e.start>now&&e.start>=seasonStart625).sort((a,b)=>a.start.localeCompare(b.start))[0];
  s={now,done,active,next,unlocked:[...new Set(done.map(e=>e.id))],xp:done.length*seasonReward625};if(arr)cacheSeason625.set(arr,s);return s
 }
+// All new milestones derive from existing date-keyed XP history; no additional mutable counters.
+const cacheActivity672=new WeakMap();
+function activityMetrics672(z,now=today()){
+ const x=z.xp618,cached=x&&cacheActivity672.get(x);if(cached?.now===now)return cached.metrics;
+ const days=[...new Set(x?.visits||[])].filter(d=>d<=now).sort(),weeks=new Set(),months=new Map();
+ let returned=false;
+ for(let i=0;i<days.length;i++){
+  const d=days[i],month=d.slice(0,7);weeks.add(week623(d));months.set(month,(months.get(month)||0)+1);
+  if(i&&Date.parse(d+'T00:00:00Z')-Date.parse(days[i-1]+'T00:00:00Z')>=4*86400000)returned=true
+ }
+ const metrics={return672:Number(returned),weeks672:weeks.size,months672:[...months.values()].filter(n=>n>=7).length,challenges672:challenge623(z,now).done.length,seasons672:season625(z,now).unlocked.length};
+ if(x)cacheActivity672.set(x,{now,metrics});return metrics
+}
 const levelThreshold618=l=>l<=50?Math.ceil((l-1)*4500/49):4500+(l-50)*250;
 function progress618(z){
  const x=z.xp618, badges=Object.keys(z.won||{}).reduce((sum,i)=>sum+badgeXP620(+i),0);
@@ -303,7 +339,7 @@ function validPending663(x){
  return x===undefined||!!(x&&typeof x==='object'&&!Array.isArray(x)&&Object.entries(x).every(([i,v])=>/^(?:[89]|1[0-9]|2[01]|35|40)$/.test(i)&&v&&Number.isSafeInteger(v.at)&&v.at>0&&v.at<=8640000000000000&&typeof v.sig==='string'&&/^[0-9a-f]{8}$/.test(v.sig)))
 }
 function valid(z){
- return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&validXP618(z.xp618)&&validPending663(z.pending663)&&Array.isArray(z.ids)&&z.ids.length<=118&&z.ids.every(i=>integer(i,117))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,75)&&String(+i)===i&&validDate(d)))
+ return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&validXP618(z.xp618)&&validPending663(z.pending663)&&Array.isArray(z.ids)&&z.ids.length<=118&&z.ids.every(i=>integer(i,117))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,badgeTotal620)&&String(+i)===i&&validDate(d)))
 }
 function collect(s,prev={},visit=false,entry=false,tip=false){
  const b=s.look.beta01||{},id=idOf(s.look),now=today();
@@ -489,6 +525,7 @@ function announce(){
   list.append(item)
  }
  const gifts=bonus.map((b,j)=>ids.includes(b)||b===-5&&condition(j)&&Object.keys(read().won).filter(i=>hidden620(+i)&&!ids.includes(+i)).length<5||b===-30&&condition(j)&&legacyCount620()-ids.filter(i=>i<46).length<30?rewardName619(j):'').filter(Boolean);
+ gifts.push(...(window.Hub60?.badgeRewards672?.(ids)||[]));
  toast.append(hero,list);if(gifts.length)toast.append(node('p','awardGift620','🎁 '+gifts.join(' · ')));
  const p=progress618(read()),bar=node('progress');bar.max=p.span||1;bar.value=p.span?Math.min(p.span,p.into):1;bar.setAttribute('aria-label',T('Postęp poziomu','Level progress','Прогрес рівня'));
  toast.append(node('p','','LVL '+p.level+' · '+num(p.xp)+' XP'),bar);

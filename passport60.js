@@ -119,6 +119,19 @@ const rewardPalettes634=[
 ];
 for(const [id,name,level] of rewardPalettes634)for(const kind of ['frame','skin'])cosmetics621[kind].push([id,name,level]);
 cosmetics621.title.push(['pioneer634','Pionier|Pioneer|Піонер',2],['architect634','Architekt sukcesu|Success architect|Архітектор успіху',40]);
+cosmetics621.title.push(
+ ['return672','Zawsze mile widziany|Always welcome|Завжди раді бачити',76,'badge'],
+ ['rhythm672','Własny rytm|Own rhythm|Власний ритм',78,'badge'],
+ ['year672','Mistrz regularności|Master of consistency|Майстер регулярності',80,'badge'],
+ ['challenge672','Arcymistrz wyzwań|Challenge grandmaster|Гросмейстер викликів',86,'badge'],
+ ['season672','Strażnik czterech pór|Guardian of seasons|Охоронець сезонів',88,'badge'],
+ ['archive672','Kronikarz|Chronicler|Літописець',90,'badge'],
+ ['scout672','Odkrywca|Explorer|Дослідник',12],
+ ['keeper672','Strażnik postępu|Progress keeper|Хранитель поступу',35],
+ ['curator672','Kurator kolekcji|Collection curator|Куратор колекції',65],
+ ['aurora672','Gwiazda Fajranto|Fajranto star|Зірка Fajranto',85]);
+cosmetics621.avatar.push(['compass672','Kompas|Compass|Компас',77,'badge'],['laurel672','Laur|Laurel|Лавр',85,'badge'],['star672','Gwiazda|Star|Зірка',65]);
+const avatarGlyph672={sun:'☀',moon:'☾',gem:'◆',crown:'♛',compass672:'✥',laurel672:'❦',star672:'✶'};
 cosmetics621.effect.push(['comet634','Comet Trail',12],['polar634','Polar Veil',40]);
 const seasonSets625=[
  ['Winter Gala','winter625','winter625','winter625','winter625','winter','Zimowa gala|Winter Gala|Зимова гала'],
@@ -137,7 +150,7 @@ function validPassport621(v){
  (v.nickname===undefined||typeof v.nickname==='string'&&v.nickname.length<=32&&!/[\x00-\x1f\x7f]/.test(v.nickname))&&
  ['avatar','frame','avatarFrame','skin','title','effect'].every(k=>v[k]===undefined||cosmeticsFor621(k).some(x=>x[0]===v[k]))&&
  (v.stats===undefined||Array.isArray(v.stats)&&v.stats.length===3&&new Set(v.stats).size===3&&v.stats.every(k=>Object.hasOwn(statNames621,k)))&&
- (v.pins===undefined||Array.isArray(v.pins)&&v.pins.length<=3&&new Set(v.pins).size===v.pins.length&&v.pins.every(i=>Number.isInteger(i)&&i>=0&&i<=75&&i!==38)))
+ (v.pins===undefined||Array.isArray(v.pins)&&v.pins.length<=3&&new Set(v.pins).size===v.pins.length&&v.pins.every(i=>Number.isInteger(i)&&i>=0&&i<=90&&i!==38)))
 }
 function unlocked621(item,p,d){return item[3]==='season625'?(p.seasons?.unlocked||[]).includes(item[2]):item[2]==='daily'?d.unlocked:item[3]==='badge'?!!p.won[item[2]]:item[3]==='weekly623'?(p.challenges?.weekly||0)>=item[2]:item[3]==='monthly623'?(p.challenges?.monthly||0)>=item[2]:p.level>=item[2]}
 function profile621(raw,p,d){
@@ -206,7 +219,7 @@ function card621(v,p,d,{button=false,animate=false,preview=false,values=null}={}
  const nickname=v.nickname.trim()||T('Mój profil|My profile|Мій профіль');
  if(v.avatar==='logo'){const img=E('img');img.src='fajranto-180.png';img.alt='';avatar.append(img)}
  else if(avatarJewel)avatar.append(jewelImage624(avatarJewel,'passportAvatarJewel624'));
- else avatar.textContent=v.avatar==='initial'?Array.from(nickname).slice(0,2).join('').toLocaleUpperCase(appLang312):({sun:'☀',moon:'☾',gem:'◆',crown:'♛'})[v.avatar];
+ else avatar.textContent=v.avatar==='initial'?Array.from(nickname).slice(0,2).join('').toLocaleUpperCase(appLang312):avatarGlyph672[v.avatar];
  const identity=E('span','passportIdentity621'),title=v.title==='auto'?rank621(p.level):cosmeticName621(cosmetics621.title.find(i=>i[0]===v.title)[1]);
  identity.append(E('strong','',nickname),E('span','passportRank621',T('Poziom |Level |Рівень ')+p.level+' · '+title));const mount=E('span','passportAvatarMount624');mount.append(avatar);const avatarFrameJewel=jewel624('avatarFrame',v.avatarFrame);if(avatarFrameJewel)mount.append(jewelImage624(avatarFrameJewel,'passportAvatarStud624'));who.append(mount,identity,level);
  const xp=E('span','passportXP621'),bar=E('span','passportBar621'),fill=E('span');bar.setAttribute('role','progressbar');bar.setAttribute('aria-label',T('Postęp poziomu|Level progress|Прогрес рівня'));bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');
@@ -234,7 +247,7 @@ function studioSample627(k,id,draft){
  const gem=jewel624(k,id);
  if(gem)sample.append(jewelImage624(gem));
  else if(k==='avatar'&&id==='logo'){const img=E('img','studioLogo627');img.src='fajranto-180.png';img.alt='';sample.append(img)}
- else if(k==='avatar')sample.textContent=id==='initial'?Array.from(draft.nickname.trim()||T('Mój profil|My profile|Мій профіль')).slice(0,2).join('').toLocaleUpperCase(appLang312):({sun:'☀',moon:'☾'})[id]||'✦';
+ else if(k==='avatar')sample.textContent=id==='initial'?Array.from(draft.nickname.trim()||T('Mój profil|My profile|Мій профіль')).slice(0,2).join('').toLocaleUpperCase(appLang312):avatarGlyph672[id]||'✦';
  else if(k==='title')sample.append(jewelImage624(id==='auto'?'crown':id.endsWith('625')?jewelAlias624[id]:'gold'));
  else if(k==='effect'){
   if(['dust','prism','royalflare','comet634','polar634'].includes(id))sample.append(jewelImage624(id==='dust'?'diamond':id==='prism'?'opal':id==='comet634'?'sapphire':id==='polar634'?'emerald':'citrine'));
@@ -354,6 +367,9 @@ function collectionPassport621(initialCategory='frame',initialChoice=null){
  render();update()
 }
 const rewardKinds634=['avatar','frame','avatarFrame','skin','title','effect'];
+function badgeRewards672(ids){
+ return [...new Set(rewardKinds634.flatMap(kind=>cosmeticsFor621(kind).filter(item=>item[3]==='badge'&&item[2]>=76&&ids.includes(item[2])).map(item=>cosmeticName621(item[1]))))]
+}
 function rewardCatalog634(p,d){
  const levels=new Map(),special=[];
  for(const kind of rewardKinds634)for(const item of cosmeticsFor621(kind)){
@@ -1166,7 +1182,7 @@ async function diagnose(){
  }
  out.append(E('p','',T('Uruchom kontrolę, aby sprawdzić dane i połączenie. Raport nie zawiera wpisów ani tokenów.|Run checks to inspect data and connection. The report excludes entries and tokens.|Запустіть перевірку даних і підключення. Звіт не містить записів чи токенів.')));
 }
-return {validPassport621,showLevel635,editNav:customNav,commitNav(a){if(a.nav613===undefined)return;if(!put('nav',a.nav613))return alert(bad);drawNav();if(page3!=='calendar'&&!this.navHas(page3))switch3('calendar')},place62,diagnose,dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
+return {validPassport621,badgeRewards672,showLevel635,editNav:customNav,commitNav(a){if(a.nav613===undefined)return;if(!put('nav',a.nav613))return alert(bad);drawNav();if(page3!=='calendar'&&!this.navHas(page3))switch3('calendar')},place62,diagnose,dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
 })();
 
 // Size each row span from the actual card height. Keep the saved DOM order.

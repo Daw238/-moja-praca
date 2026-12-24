@@ -34,10 +34,11 @@ function validTiles665(x){return Array.isArray(x)&&x.length>=1&&x.length<=6&&new
 const tileKey665=()=>localName+accountSuffix()+':stats665';
 function getTiles665(){try{const x=JSON.parse(localStorage.getItem(tileKey665()));if(validTiles665(x))return x}catch{}return [...defaultTiles665]}
 function setTiles665(x){try{localStorage.setItem(tileKey665(),JSON.stringify(x));return true}catch{return false}}
+let insightsOpen671=false,insightCache671=new Map();
 let mode665='month',month665,scope665='active',statsSource665,profiles665,monthCache665,chartMetric665='pay',day665='',editTiles665=false,tiles665,workName665;
 function createProfiles665(s,w,activeSummary,makeBook){
- const create=(name,work,rows,driver,summary)=>({name,work,rows,driver,summary,book:null,months:null});
- return [create(w.name,w,s.rows,s.look.driver15,activeSummary),...(w.others||[]).map(o=>create(o.w.name,o.w,o.rows,o.driver15,null))].map(p=>{
+ const create=(name,work,rows,driver,summary,rate,goals,marks)=>({name,work,rows,driver,summary,rate:rate??0,goals:goals||{},marks:marks||{},book:null,months:null});
+ return [create(w.name,w,s.rows,s.look.driver15,activeSummary,s.rate,s.look.goals,s.look.marks32),...(w.others||[]).map(o=>create(o.w.name,o.w,o.rows,o.driver15,null,o.rate,o.goals,o.marks32))].map(p=>{
   const months=new Set();
   for(const r of p.rows){months.add(r.day.slice(0,7));if(r.b<r.a&&r.b>0)months.add(move(r.day,1).slice(0,7))}
   for(const x of p.work.items||[])months.add(x.month);
@@ -75,7 +76,7 @@ function source665(){
  const w=Work30.work();
  if(statsSource665!==state){
   if(workName665!==w.name){scope665='active';workName665=w.name}
-  statsSource665=state;profiles665=createProfiles665(state,w,k=>Work30.summary(k),(...a)=>Payroll.book(...a));monthCache665=new Map()
+  statsSource665=state;profiles665=createProfiles665(state,w,k=>Work30.summary(k),(...a)=>Payroll.book(...a));monthCache665=new Map();insightCache671.clear()
  }
  if(scope665!=='all'&&scope665!=='active'&&!profiles665[Number(scope665)])scope665='active'
 }
@@ -93,7 +94,7 @@ function open26(){
  const k=selected.slice(0,7);
  month665=k;yr26=Number(k.slice(0,4));focus26=Number(k.slice(5))-1;day665=selected;
  right26=k;left26=k==='1900-01'?'1900-02':move(k+'-01',-1).slice(0,7);
- mode665='month';scope665='active';editTiles665=false;tiles665=getTiles665();
+ mode665='month';scope665='active';editTiles665=false;insightsOpen671=false;tiles665=getTiles665();
  $('calendar26').hidden=true;$('stats26').hidden=false;
  $('calendarBtn').setAttribute('aria-pressed','false');$('statsBtn').setAttribute('aria-pressed','true');draw26();
 }
@@ -101,7 +102,7 @@ function home26(){
  $('calendar26').hidden=false;$('stats26').hidden=true;
  $('calendarBtn').setAttribute('aria-pressed','true');$('statsBtn').setAttribute('aria-pressed','false');
  // Drop detached payroll indexes when leaving this tab.
- statsSource665=profiles665=monthCache665=null;
+ statsSource665=profiles665=monthCache665=null;insightCache671.clear();insightsOpen671=false;
 }
 const el665=(tag,text='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
 function b665(text,fn,cls=''){const b=el665('button',text,cls);b.type='button';b.onclick=fn;return b}
@@ -121,6 +122,119 @@ function tileValue665(m,k){
  const value={hours:()=>fmt26(m.n,1),days:()=>fmt26(m.days.size,2),tips:()=>fmt26(m.tips,3),hourly:()=>m.n?fmt26(Math.round(m.pay*60/m.n),0):'—',daily:()=>m.days.size?fmt26(Math.round(m.pay/m.days.size),0):'—',paid:()=>fmt26(m.paid,0),balance:()=>fmt26(m.balance,0),overtime:()=>fmt26(m.ot,1)};
  return value[k]()
 }
+// Insights 2.0: read-only, scoped, calculated only while the card is open.
+function delta671(current,previous){return {current,previous,diff:current-previous,pct:previous>0?Math.round((current-previous)*1000/previous)/10:null}}
+function periodSum671(m,k,cutoff,field){
+ let out=0;for(const [d,x] of m.daily)if(d.startsWith(k)&&+d.slice(8)<=cutoff)out+=x[field]||0;return out
+}
+function comparison671(m,prev,k,today){
+ if(!m.exists||!prev?.exists||k>today.slice(0,7)||k==='1900-01')return null;
+ const pk=move(k+'-01',-1).slice(0,7),partial=k===today.slice(0,7),[py,pm]=pk.split('-').map(Number),cut=partial?Math.min(+today.slice(8),new Date(py,pm,0).getDate()):31;
+ const make=(key,allowed)=>{const a=partial&&allowed?periodSum671(m,k,cut,key):m[key],b=partial&&allowed?periodSum671(prev,pk,cut,key):prev[key];return {...delta671(a,b),samePeriod:partial&&allowed,fullPartial:partial&&!allowed}};
+ const pay=make('pay',m.dailyPay&&prev.dailyPay),hours=make('n',true),tips=make('tips',m.dailyTips&&prev.dailyTips);const rate=!pay.fullPartial&&hours.current>0&&hours.previous>0?delta671(Math.round(pay.current*60/hours.current),Math.round(pay.previous*60/hours.previous)):null;return {previous:pk,partial,cut,pay,hours,tips,rate,estimated:m.estimated||prev.estimated}
+}
+function weekdays671(m,k,today){
+ if(!m.dailyPay||k>today.slice(0,7))return null;
+ const days=Array.from({length:7},()=>({sum:0,minutes:0,count:0}));
+ for(const d of m.days){if(d>today)continue;const x=m.daily.get(d);if(!x||!x.n)continue;const i=(date(d).getDay()+6)%7;days[i].sum+=x.pay;days[i].minutes+=x.n;days[i].count++}
+ const enough=days.map((x,i)=>({...x,i,average:x.count?Math.round(x.sum/x.count):0,hourly:x.minutes?Math.round(x.sum*60/x.minutes):0})).filter(x=>x.count>=2);
+ if(enough.length<2)return null; // no ranking based on a single weekday or single observation
+ const order=key=>[...enough].sort((a,b)=>b[key]-a[key]||a.i-b.i);
+ const daily=order('average')[0],hourly=order('hourly')[0];return {daily,hourly,dailyTies:enough.filter(x=>x.average===daily.average).map(x=>x.i),hourlyTies:enough.filter(x=>x.hourly===hourly.hourly).map(x=>x.i),sample:enough.reduce((n,x)=>n+x.count,0)}
+}
+function planForecast671(p,z,k,today,minute,P){
+ const w=p.work;
+ // Only unended shifts starting today or later; exclude marked absences and overlaps.
+ const candidates=w.plans.filter(x=>x.day>=today&&x.day.startsWith(k)&&(x.day>today||x.b<x.a||x.b>minute)&&!p.marks[x.day]&&!(x.b<x.a&&x.b>0&&p.marks[move(x.day,1)]));
+ if(!candidates.length)return null;
+ const rows=P.planProjection(candidates.map(x=>({...x,rate:P.term(w,x.day)?.rate??p.rate})),p.rows).rows;
+ if(!rows.length)return null;
+ const projected=P.book(w,p.rows.concat(rows),p.driver).get(k);
+ return projected.minutes>z.minutes?{kind:'plan',net:projected.net,estimated:projected.estimated,extraMinutes:projected.minutes-z.minutes,projected}:null
+}
+function profileForecast671(p,z,k,today,minute,P){
+ if(k!==today.slice(0,7))return null;
+ const plan=planForecast671(p,z,k,today,minute,P);if(plan)return plan;
+ const term=P.term(p.work,k+'-01');
+ if(z.fixed||term?.mode==='fixed')return {kind:'fixed',net:z.net,estimated:z.estimated,extraMinutes:0,projected:z};
+ // Pace extrapolation only for simple recorded hourly net pay, at least one week and three workdays.
+ const elapsed=+today.slice(8),[y,m]=k.split('-').map(Number),length=new Date(y,m,0).getDate();
+ const futureTerms=p.work.terms.some(t=>t.day>today&&t.day.startsWith(k)),currentTerm=P.term(p.work,today);
+ if(elapsed<7||z.days.size<3||z.net<=0||z.estimated||z.fixed||z.premium||z.commission||z.minus||z.correct||z.extra||futureTerms||currentTerm&&(currentTerm.mode!=='hour'||currentTerm.gross||currentTerm.ot||currentTerm.night)||!z.pieces.length||z.pieces.some(x=>x.d>today||x.mode!=='hour'||x.gross))return null;
+ const earned=z.pieces.reduce((n,x)=>n+x.value,0);if(earned!==z.net)return null;
+ return {kind:'pace',net:Math.round(z.net*length/elapsed),estimated:true,extraMinutes:null,projected:null}
+}
+function insightModel671(profiles,m,prev,k,today,minute,P){
+ const comparison=comparison671(m,prev,k,today),week=weekdays671(m,k,today);
+ const hour=m.n&&m.exists?Math.round(m.pay*60/m.n):null;
+ let forecast=null,goal=null;
+ if(k===today.slice(0,7)){
+  const projections=profiles.map(p=>{const z=p.get(k);return {p,z,f:profileForecast671(p,z,k,today,minute,P)}});
+  if(projections.length&&projections.every(x=>x.f)){
+   const types=[...new Set(projections.map(x=>x.f.kind))];forecast={kind:types.length===1?types[0]:'mixed',net:projections.reduce((sum,x)=>sum+x.f.net,0),estimated:projections.some(x=>x.f.estimated),extraMinutes:types.includes('pace')?null:projections.reduce((sum,x)=>sum+x.f.extraMinutes,0)}
+  }
+  if(projections.length===1){const {p,z,f}=projections[0],target=p.goals[k]?.pay;
+   if(target>0){const projected=f?.kind==='plan'?f.projected:z;
+    const guide=P.goalGuide652(p.work,k,p.goals[k],z,projected,p.rate,today);
+    goal={target,actual:z.net,projected:projected.net,estimated:z.estimated||projected.estimated,remaining:Math.max(0,target-z.net),gap:guide.pay.gap,extra:guide.extra,remainingCalendarMinutes:(new Date(+k.slice(0,4),+k.slice(5),0).getDate()-+today.slice(8))*1440+1440-minute,hasPlan:f?.kind==='plan'}
+   }
+  }
+ }else if(profiles.length===1&&k<today.slice(0,7)){const target=profiles[0].goals[k]?.pay;if(target>0&&m.exists)goal={target,actual:m.pay,projected:m.pay,estimated:m.estimated,remaining:Math.max(0,target-m.pay),gap:Math.max(0,target-m.pay),extra:null,hasPlan:false,past:true}}
+ return {comparison,week,hour,forecast,goal,estimated:m.estimated,partial:k===today.slice(0,7),scopeCount:profiles.length}
+}
+function getInsights671(m){
+ const now=new Date(),today=iso(now),minute=now.getHours()*60+now.getMinutes(),key=scope665+'|'+month665+'|'+today+'|'+minute;
+ if(insightCache671.has(key))return insightCache671.get(key);
+ const prev=month665==='1900-01'?null:getMonth665(move(month665+'-01',-1).slice(0,7));
+ const x=insightModel671(scopeProfiles665(profiles665,scope665),m,prev,month665,today,minute,Payroll);
+ if(insightCache671.size>=8)insightCache671.delete(insightCache671.keys().next().value);insightCache671.set(key,x);return x
+}
+function insightsCard671(m){
+ const card=el665('section','','insights671'),head=el665('div','','insightHead671'),title=el665('div'),icon=el665('span','✦','insightIcon671');
+ title.append(el665('b','Fajranto Insights'),el665('small',S665('Inteligentna analiza wynagrodzenia|Intelligent pay analysis|Розумний аналіз зарплати')));
+ const content=el665('div','','insightContent671');content.id='insightContent671';
+ const toggle=b665('',()=>{insightsOpen671=!insightsOpen671;update()},'insightToggle671');toggle.setAttribute('aria-controls',content.id);head.append(icon,title,toggle);card.append(head,content);
+ function update(){
+  content.hidden=!insightsOpen671;toggle.textContent=insightsOpen671?S665('Zwiń|Collapse|Згорнути'):S665('Analizuj|Analyze|Аналізувати');toggle.setAttribute('aria-expanded',String(insightsOpen671));content.replaceChildren();
+  if(!insightsOpen671)return;
+  if(masked){content.append(el665('p',S665('Odkryj kwoty ikoną oka, aby zobaczyć analizę.|Show amounts with the eye icon to view analysis.|Відкрийте суми значком ока, щоб побачити аналіз.')));return}
+  const x=getInsights671(m),approx=(n,est)=> (est?'≈ ':'')+fmt26(n,0),tile=(label,value,desc='')=>{const t=el665('article','','insightTile671');t.append(el665('small',S665(label)),el665('strong',value));if(desc)t.append(el665('p',desc));content.append(t);return t};
+  if(x.hour!==null)tile('Netto / zapisana godzina|Net per logged hour|Нетто за записану годину',approx(x.hour,x.estimated),S665('Rozliczenie netto podzielone przez wpisane godziny, nie stawka umowna.|Net statement divided by logged hours, not the contractual hourly rate.|Нетто поділено на записані години, а не договірна ставка.'));
+  if(x.comparison){
+   const c=x.comparison,box=el665('article','','insightTile671');box.append(el665('b',S665('Zmiana względem poprzedniego miesiąca|Change vs previous month|Зміна проти попереднього місяця')),el665('small',monthLabel(c.previous)+' → '+monthLabel(month665)));
+   for(const [k,v,i,label] of [['pay',c.pay,0,'Netto|Net|Нетто'],['hours',c.hours,1,'Godziny|Hours|Години'],['tips',c.tips,3,'Napiwki|Tips|Чайові']]){
+    if(k==='tips'&&!v.current&&!v.previous)continue;
+    const row=el665('div','','insightDelta671'),text=el665('div'),delta=(v.diff>0?'+':v.diff<0?'−':'')+fmt26(Math.abs(v.diff),i);
+    text.append(el665('b',S665(label)),el665('small',fmt26(v.previous,i)+' → '+fmt26(v.current,i)));
+    if(v.fullPartial)text.append(el665('small',S665('Całe zapisane rozliczenia; bieżący miesiąc trwa.|Full recorded statements; current month ongoing.|Повні записані розрахунки; поточний місяць триває.')));
+    else if(v.samePeriod)text.append(el665('small',S665('Dni 1–|Days 1–|Дні 1–')+c.cut));
+    const value=el665('strong',(k==='pay'&&c.estimated?'≈ ':'')+delta+(v.pct!==null&&!v.fullPartial?' · '+(v.pct>0?'+':'')+v.pct.toLocaleString(appLang312)+'%':''));row.append(text,value);box.append(row)
+   }
+   if(c.rate){const r=c.rate,direction=r.diff>0?S665('wyższa|higher|вище'):r.diff<0?S665('niższa|lower|нижче'):S665('bez zmian|unchanged|без змін');
+    box.append(el665('p',S665('Średnia netto na zapisaną godzinę: |Average net per logged hour: |Середнє нетто за записану годину: ')+(c.estimated?'≈ ':'')+fmt26(r.previous,0)+' → '+fmt26(r.current,0)+' · '+direction))}
+   content.append(box)
+  }else if(month665<=iso(new Date()).slice(0,7))tile('Porównanie|Comparison|Порівняння','—',S665('Potrzebne dane z dwóch kolejnych miesięcy.|Data from two consecutive months is needed.|Потрібні дані за два послідовні місяці.'));
+  if(x.week){const names=S665('Poniedziałek Wtorek Środa Czwartek Piątek Sobota Niedziela|Monday Tuesday Wednesday Thursday Friday Saturday Sunday|Понеділок Вівторок Середа Четвер П’ятниця Субота Неділя').split(' ');
+   tile('Najwyższa średnia dzienna|Highest average daily pay|Найвище середнє за день',x.week.dailyTies.map(i=>names[i]).join(', ')+' · '+fmt26(x.week.daily.average,0),S665('Co najmniej dwa zapisane dni pracy dla każdego porównywanego dnia tygodnia.|At least two recorded workdays for each compared weekday.|Щонайменше два записані робочі дні для кожного порівнюваного дня тижня.'));
+   tile('Najwyższa średnia godzinowa|Highest average hourly pay|Найвище середнє за годину',x.week.hourlyTies.map(i=>names[i]).join(', ')+' · '+fmt26(x.week.hourly.hourly,0),S665('Porównywane dni tygodnia mają co najmniej po 2 wpisane dni pracy.|Compared weekdays have at least 2 recorded workdays each.|Порівнювані дні тижня мають щонайменше по 2 записані робочі дні.'))
+  }else if(m.exists)tile('Najbardziej dochodowe dni|Highest earning days|Найприбутковіші дні','—',S665('Potrzebne jednoznaczne dzienne kwoty i co najmniej dwa dni pracy dla każdego z dwóch dni tygodnia.|Requires attributable daily pay and at least two workdays for each of two weekdays.|Потрібні однозначні денні суми та щонайменше два робочі дні для кожного з двох днів тижня.'));
+  if(x.partial){
+   if(x.forecast){const f=x.forecast,text={plan:'Zapisane godziny + pozostałe niekolidujące zmiany; bez nieznanych przyszłych prowizji i dodatków.|Logged hours plus remaining non-overlapping shifts; excludes unknown future commissions and extras.|Записані години + решта змін без перетинів; без майбутніх невідомих комісій і доплат.',fixed:'Zapisane rozliczenie pensji; bez przyszłych nieznanych dodatków.|Recorded salary statement; excludes unknown future extras.|Записаний розрахунок зарплати; без невідомих майбутніх доплат.',pace:'Szacunek przy utrzymaniu dotychczasowego tempa w przeliczeniu na dni kalendarzowe.|Estimate if the current calendar-day pace continues.|Оцінка за збереження поточного темпу за календарними днями.',mixed:'Suma dostępnych prognoz wybranych miejsc pracy; metody mogą się różnić.|Sum of available projections for selected workplaces; methods may differ.|Сума доступних прогнозів вибраних робіт; методи можуть різнитися.'}[f.kind];
+    tile('Prognoza netto na koniec miesiąca|Month-end net projection|Прогноз нетто на кінець місяця',approx(f.net,true),S665(text)+(f.extraMinutes>0?' · '+fmt26(f.extraMinutes,1):''))
+   }else tile('Prognoza netto na koniec miesiąca|Month-end net projection|Прогноз нетто на кінець місяця','—',S665('Za mało danych lub brak odpowiedniego grafiku. Nie szacujemy nieznanych prowizji ani wynagrodzenia brutto z tempa.|Insufficient data or suitable schedule. Unknown commissions and gross pay are not extrapolated by pace.|Недостатньо даних або відповідного графіка. Невідомі комісії та брутто не екстраполюються за темпом.'));
+  }
+  if(x.goal){const g=x.goal,box=tile('Cel finansowy netto|Net pay goal|Фінансова ціль нетто',approx(g.actual,g.estimated)+' / '+fmt26(g.target,0));
+   const bar=el665('progress');bar.max=g.target;bar.value=Math.max(0,Math.min(g.target,g.actual));bar.setAttribute('aria-label',S665('Postęp celu|Goal progress|Прогрес цілі'));box.append(bar);
+   box.append(el665('p',g.remaining?S665('Brakuje do celu: |Remaining to goal: |До цілі бракує: ')+approx(g.remaining,g.estimated):S665('Cel osiągnięty według rozliczenia.|Goal reached according to statement.|Ціль досягнута за розрахунком.')));
+   if(g.hasPlan)box.append(el665('p',S665('Po zapisanym grafiku pozostaje: |After planned shifts: |Після запланованих змін залишиться: ')+approx(g.gap,g.estimated)));
+   if(g.extra&&g.gap&&g.extra.minutes>g.remainingCalendarMinutes)box.append(el665('p',S665('Przy tej stawce cel przekracza pozostały czas kalendarzowy miesiąca.|At this rate the goal exceeds the calendar time left this month.|За цією ставкою ціль перевищує календарний час, що залишився цього місяця.')));
+   else if(g.extra&&g.gap)box.append(el665('p',S665('Orientacyjnie dodatkowe godziny przy aktualnej stawce netto: |Approx. extra hours at current net rate: |Орієнтовні додаткові години за поточною ставкою нетто: ')+fmt26(g.extra.minutes,1)+' · '+fmt26(g.extra.rate,0)+'/h'));
+   else if(g.gap&&!g.past)box.append(el665('p',S665('Nie da się bezpiecznie wyliczyć potrzebnych godzin dla tego modelu rozliczenia.|Required hours cannot be reliably calculated for this pay model.|Не можна надійно розрахувати потрібні години для цієї моделі оплати.')))
+  }else if(x.scopeCount>1)content.append(el665('p',S665('Aby analizować cel finansowy, wybierz jedno miejsce pracy.|Select one workplace to analyze its pay goal.|Виберіть одну роботу, щоб аналізувати її фінансову ціль.')));
+  content.append(el665('p',S665('Analiza lokalna, na podstawie zapisów. Kwoty netto nie obejmują napiwków. Prognozy nie są gwarancją wypłaty.|Local analysis from records. Net pay excludes tips. Projections are not guaranteed pay.|Локальний аналіз за записами. Нетто не включає чайові. Прогнози не гарантують виплату.')))
+ }
+ update();return card
+}
 function drawMonth665(){
  const view=$('view26'),m=getMonth665(month665);view.replaceChildren();
  const period=el665('div','','row period26'),prev=b665('‹',()=>go(-1)),next=b665('›',()=>go(1));prev.setAttribute('aria-label',S665('Poprzedni miesiąc|Previous month|Попередній місяць'));next.setAttribute('aria-label',S665('Następny miesiąc|Next month|Наступний місяць'));
@@ -133,6 +247,7 @@ function drawMonth665(){
   const editor=el665('section','','statEditor665');editor.append(el665('b',S665('Wybierz 1–6 kafelków|Choose 1–6 tiles|Виберіть 1–6 карток')),el665('small',S665('Układ zapisuje się na tym urządzeniu.|Layout is saved on this device.|Розклад зберігається на цьому пристрої.')));
   const options=el665('div','','statTiles665');for(const [k,icon,label] of statFields665){const on=tiles665.includes(k),b=b665((on?'✓ ':'＋ ')+S665(label),()=>{const x=on?tiles665.filter(v=>v!==k):[...tiles665,k];if(!validTiles665(x))return;if(!setTiles665(x))alert(S665('Nie udało się zapisać układu.|Could not save layout.|Не вдалося зберегти розклад.'));tiles665=x;drawMonth665()});b.setAttribute('aria-pressed',String(on));b.disabled=on?tiles665.length===1:tiles665.length===6;options.append(b)}editor.append(options,b665(S665('Gotowe|Done|Готово'),()=>{editTiles665=false;drawMonth665()}));view.append(editor)
  }
+ view.append(insightsCard671(m));
  if(!m.exists)return;
  const compare=b665(S665('Porównaj z poprzednim miesiącem →|Compare with previous month →|Порівняти з попереднім місяцем →'),()=>{right26=month665;left26=move(month665+'-01',-1).slice(0,7);mode665='compare';draw26()},'statCompare665');compare.disabled=month665==='1900-01';view.append(compare);
  const chart=el665('section','','statChart665'),head=el665('div','','row'),select=el665('select');head.append(el665('b',S665('Dni miesiąca|Days of month|Дні місяця')),select);chart.append(head);

@@ -85,3 +85,21 @@ header > b{font-family:merriweather,Georgia,serif;font-weight:700;letter-spacing
 .statBest665{display:block;margin:10px 0 8px;font-size:1.25em}.statWeekRow665{display:grid;grid-template-columns:minmax(47px,auto) minmax(30px,1fr) minmax(78px,auto);align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.81em}
 .statWeekRow665 progress{width:100%;height:8px;accent-color:var(--a)}.statWeekRow665 b{text-align:right;font-variant-numeric:tabular-nums}.statWeek665 p,.statChart665 p{color:var(--sub);font-size:.81em;line-height:1.4;margin:10px 0 0}
 @media(min-width:650px){.statTiles665{grid-template-columns:repeat(4,minmax(0,1fr))}.statTile665{min-height:96px}.statBar665{flex-basis:40px}}
+
+/* Fajranto Insights: local, collapsible analysis in the monthly statistics view. */
+#stats26 .insights671{background:linear-gradient(145deg,color-mix(in srgb,var(--a) 10%,var(--panel)),var(--panel) 70%);border:1px solid color-mix(in srgb,var(--a) 28%,var(--line));border-radius:19px;padding:12px}
+.insightHead671{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:9px}
+.insightHead671>div{display:grid;gap:3px;min-width:0}
+.insightHead671>div>b{font-size:16px;overflow-wrap:anywhere}
+.insightHead671 small,.insightTile671 small{color:var(--sub);font-size:.8em;line-height:1.35;letter-spacing:0}
+.insightIcon671{width:38px;height:38px;display:grid;place-items:center;color:var(--a);font-size:26px;border-radius:12px;background:color-mix(in srgb,var(--a) 14%,var(--bg));border:1px solid var(--line)}
+#stats26 .insightToggle671{min-height:44px;background:var(--a);color:var(--on);border-radius:11px;padding:8px 11px;font-size:.85em}
+.insightContent671{display:grid;gap:8px;margin-top:12px}
+.insightContent671[hidden]{display:none!important}
+.insightTile671{display:grid;gap:5px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:11px;min-width:0}
+#stats26 .insightTile671>strong{font:750 clamp(17px,5vw,25px)/1.2 system-ui;margin:0;overflow-wrap:anywhere}
+#stats26 .insightTile671 p,#stats26 .insightContent671>p{font-size:.8em;line-height:1.4;margin:0;color:var(--sub)}
+.insightDelta671{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.insightDelta671>div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+#stats26 .insightDelta671>strong{font:650 14px/1.3 system-ui;text-align:right;max-width:45%;overflow-wrap:anywhere;margin:0}
+.insightTile671 progress{width:100%;height:8px;accent-color:var(--a)}
