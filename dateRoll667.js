@@ -34,9 +34,16 @@ window.DateRoll667=(()=>{
  const now=()=>{const d=new Date();return {y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate()}};
  const el=(tag,cls,text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
  let pending=null;
- // Flush a mouse-wheel selection before the next form action; a driver day change may replace the old form.
+ const reduced=()=>document.body.dataset.motion==='0'||document.body.dataset.power41==='0'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const timestamp=e=>Number.isFinite(e.timeStamp)?e.timeStamp:0;
+ // Use the last 100 ms of motion, not the whole gesture, so stopping the finger stops inertia.
+ function remember(g,e){const t=timestamp(e);g.samples.push({t,y:e.clientY});while(g.samples.length>1&&t-g.samples[0].t>110)g.samples.shift();if(g.samples.length>12)g.samples.shift()}
+ function speed(g){const a=g.samples[0],z=g.samples[g.samples.length-1],dt=z.t-a.t;return dt>=8?clamp((a.y-z.y)/dt,-5,5):0}
+ // Flush a pending selection before the next form action; a driver day change may replace the old form.
  function flushPending(e){if(!pending||pending.root.contains(e.target))return;const target=e.target;pending.flush();if(target?.isConnected===false){e.preventDefault();e.stopImmediatePropagation()}}
  document.addEventListener('pointerdown',flushPending,true);document.addEventListener('click',flushPending,true);document.addEventListener('keydown',flushPending,true);document.addEventListener('submit',flushPending,true);
+ document.addEventListener('close',e=>{if(pending&&e.target?.contains?.(pending.root))pending.cancel()},true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pending?.cancel()});
  function attach(input,allowClear=false){
   if(!input?.parentElement)return;
   if(items.has(input)){items.get(input).sync();return}
@@ -45,7 +52,7 @@ window.DateRoll667=(()=>{
   const label=input.getAttribute('aria-label')||parent.firstChild?.textContent?.trim()||(time?T('Godzina','Time','Час'):T('Data','Date','Дата'));
   input.setAttribute('aria-label',label);parent.classList.add('dateRollLabel667');if(time)parent.classList.add('timeRollLabel667');input.classList.add('dateRollNative667');nativeIcon.setAttribute('aria-hidden','true');
   root.dataset.month=String(month);root.dataset.time=String(time);root.append(wheels);
-  const columns={},names=monthNames(),titles=labels();let current,b,empty,lastVibrate=0,gesture=null,timer=0,mousePart='',mouseBase=null,mouseDelta=0;
+  const columns={},names=monthNames(),titles=labels();let current,b,empty,lastVibrate=0,gesture=null,timer=0,mousePart='',mouseBase=null,mouseDelta=0,glide=null,manual=null;
   let controller;
   const usable=()=>input.isConnected&&!input.disabled&&!input.readOnly;
   const limits=(v,k)=>time?[0,timeMax(k)]:range(v,k,b,month);
@@ -61,12 +68,15 @@ window.DateRoll667=(()=>{
   }
   function paintAll(){root.dataset.empty=String(empty);for(const k of Object.keys(columns))paint(k)}
   function resetMouse(){clearTimeout(timer);timer=0;mousePart='';mouseBase=null;mouseDelta=0;if(pending===controller)pending=null}
+  function stopGlide(){if(glide?.frame)cancelAnimationFrame(glide.frame);glide=null}
+  function closeManual(){if(!manual)return;const m=manual;manual=null;m.node.remove();m.box.classList.remove('dateRollEditing669')}
+  function stopTransient(){stopGlide();closeManual();resetMouse();gesture=null}
   function sync(){
-   resetMouse();gesture=null;b=time?null:bounds(input,month);const parsed=time?timeParse(input.value):parse(input.value,month);empty=!parsed;current=time?(parsed||timeNow()):constrain(parsed||now(),b,month);paintAll()
+   stopTransient();b=time?null:bounds(input,month);const parsed=time?timeParse(input.value):parse(input.value,month);empty=!parsed;current=time?(parsed||timeNow()):constrain(parsed||now(),b,month);paintAll()
   }
   function commit(value){
    if(!usable()){sync();return}
-   resetMouse();gesture=null;
+   stopTransient();
    const before=input.value;input.value=value;
    if(before!==input.value){input.dispatchEvent(new Event('input',{bubbles:true}));if(input.isConnected)input.dispatchEvent(new Event('change',{bubbles:true}))}
    // onchange can cancel or switch to another driver day; never overwrite the new form.
@@ -74,18 +84,61 @@ window.DateRoll667=(()=>{
   }
   function finish(){commit(valueOf(current))}
   function vibrate(){
-   if(Date.now()-lastVibrate<60||document.body.dataset.motion==='0'||document.body.dataset.power41==='0'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   if(Date.now()-lastVibrate<60||reduced())return;
    lastVibrate=Date.now();try{navigator.vibrate?.(6)}catch{}
   }
   function chooseNative(){
    if(!usable())return;
-   if(mousePart)finish();if(!input.isConnected)return;
+   if(mousePart||glide||manual)controller.flush();if(!input.isConnected)return;
    try{if(typeof input.showPicker==='function'){input.showPicker();return}}catch{}
    // Browsers without showPicker retain an ordinary, visible native input on request.
    parent.classList.add('dateRollFallback667');input.focus()
   }
   function preview(k,base,n,offset=0,haptic=false){
-   const old=current,wasEmpty=empty;empty=false;current=move(base,k,n);if(wasEmpty||valueOf(old)!==valueOf(current))paintAll();if(offset)paint(k,offset);else columns[k].track.style.transform='translateY('+(-step)+'px)';if(haptic&&old[k]!==current[k])vibrate()
+   const old=current,wasEmpty=empty;empty=false;current=move(base,k,n);if(wasEmpty||valueOf(old)!==valueOf(current))paintAll();columns[k].track.style.transform='translateY('+(-step+offset)+'px)';if(haptic&&old[k]!==current[k])vibrate()
+  }
+  function position(k,base,distance,haptic=false){
+   const n=Math.round(distance/step),next=move(base,k,n),offset=(time||next[k]===base[k]+n)?clamp(n*step-distance,-step/2,step/2):0;
+   preview(k,base,n,offset,haptic)
+  }
+  function release(g,e){
+   const distance=g.y-e.clientY,v=speed(g),k=g.k,base=g.base,[lo,hi]=limits(base,k),limit=p=>time?p:clamp(p,(lo-base[k])*step,(hi-base[k])*step);
+   const noMotion=reduced(),from=limit(distance),duration=clamp(190+Math.abs(v)*125,190,650),extra=!noMotion&&Math.abs(v)>=.23?clamp(v*duration/3,-step*32,step*32):0;
+   const dest=limit(Math.round((from+extra)/step)*step);
+   if(noMotion||typeof requestAnimationFrame!=='function'||Math.abs(dest-from)<1){position(k,base,dest);if(Math.round(dest/step)||!g.wasEmpty)finish();else sync();return}
+   position(k,base,from);const anim={k,frame:0,start:null,wasEmpty:g.wasEmpty};glide=anim;pending=controller;
+   const tick=t=>{
+    if(glide!==anim)return;
+    if(!usable()||document.hidden){sync();return}
+    if(anim.start===null)anim.start=t;
+    const p=clamp((t-anim.start)/(extra?duration:130),0,1),ease=1-Math.pow(1-p,3);
+    position(k,base,from+(dest-from)*ease,true);
+    if(p===1){if(Math.round(dest/step)||!anim.wasEmpty)finish();else sync()}else anim.frame=requestAnimationFrame(tick)
+   };
+   anim.frame=requestAnimationFrame(tick)
+  }
+  const manualValue=m=>{
+   const raw=m.node.value.trim(),n=Number(raw),[lo,hi]=limits(m.base,m.k);
+   return /^\d+$/.test(raw)&&Number.isInteger(n)&&n>=lo&&n<=hi?n:null
+  };
+  function applyManual(strict=false){
+   if(!manual)return true;
+   const m=manual,n=manualValue(m);
+   if(n===null){m.node.setAttribute('aria-invalid','true');if(strict)return false;sync();return false}
+   preview(m.k,m.base,n-m.base[m.k]);finish();return true
+  }
+  function openManual(k){
+   if(!usable())return;
+   if(manual)applyManual();if(!input.isConnected)return;
+   const box=columns[k].box,node=el('input','dateRollManual669'),[lo,hi]=limits(current,k);
+   node.type='text';node.inputMode='numeric';node.maxLength=k==='y'?4:2;node.autocomplete='off';node.enterKeyHint='done';node.spellcheck=false;node.value=empty?'':k==='y'?String(current[k]):pad2(current[k]);
+   node.setAttribute('aria-label',label+' · '+titles[k]+' ('+lo+'–'+hi+')');node.setAttribute('title',lo+'–'+hi);node.setAttribute('aria-invalid','false');
+   manual={k,base:{...current},node,box};pending=controller;box.classList.add('dateRollEditing669');box.append(node);
+   node.addEventListener('input',e=>{e.stopPropagation();if(manual?.node===node)node.setAttribute('aria-invalid',String(manualValue(manual)===null))});
+   node.addEventListener('change',e=>e.stopPropagation());node.addEventListener('click',e=>e.stopPropagation());
+   node.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();if(e.key==='Escape')sync();else applyManual(true)}});
+   node.addEventListener('blur',()=>{if(manual?.node===node)applyManual()});
+   node.focus();node.select?.()
   }
   for(const k of time?['h','n']:month?['m','y']:['d','m','y']){
    const slot=el('div','dateRollSlot667'),heading=el('span','dateRollHeading667',titles[k]),box=el('div','dateRollColumn667'),track=el('div','dateRollTrack667'),rows=[];
@@ -93,26 +146,27 @@ window.DateRoll667=(()=>{
    for(let i=0;i<5;i++){const r=el('span','dateRollRow667');r.dataset.offset=String(i-2);track.append(r);rows.push(r)}
    heading.setAttribute('aria-hidden','true');box.append(track);slot.append(heading,box);wheels.append(slot);columns[k]={box,track,rows};
    box.addEventListener('pointerdown',e=>{
-    if(!usable()||e.button!==0||e.isPrimary===false)return;if(mousePart){finish();if(!input.isConnected)return}
-    e.preventDefault();e.stopPropagation();gesture={k,id:e.pointerId,y:e.clientY,base:{...current},moved:false,wasEmpty:empty};
+    if(!usable()||e.button!==0||e.isPrimary===false||manual?.node===e.target)return;
+    const stopped=glide?.k===k;
+    if(mousePart||glide||manual){controller.flush();if(!input.isConnected)return}
+    e.preventDefault();e.stopPropagation();gesture={k,id:e.pointerId,y:e.clientY,base:{...current},moved:false,wasEmpty:empty,stopped,samples:[]};remember(gesture,e);
     try{box.setPointerCapture(e.pointerId)}catch{}
    });
    box.addEventListener('pointermove',e=>{
     const g=gesture;if(!g||g.id!==e.pointerId||g.k!==k)return;
-    const distance=g.y-e.clientY;if(Math.abs(distance)>4)g.moved=true;if(!g.moved)return;
-    const n=Math.round(distance/step),next=move(g.base,k,n),residual=(time||next[k]===g.base[k]+n)?clamp(n*step-distance,-step/2,step/2):0;
-    preview(k,g.base,n,residual,e.pointerType==='touch')
+    const distance=g.y-e.clientY;remember(g,e);if(Math.abs(distance)>4)g.moved=true;if(!g.moved)return;position(k,g.base,distance,e.pointerType==='touch')
    });
    box.addEventListener('pointerup',e=>{
     const g=gesture;if(!g||g.id!==e.pointerId||g.k!==k)return;gesture=null;
-    if(g.moved){const n=Math.round((g.y-e.clientY)/step);preview(k,g.base,n);if(n!==0||!g.wasEmpty)finish();else sync()}
-    else{const rect=box.getBoundingClientRect(),n=clamp(Math.round((e.clientY-(rect.top+rect.height/2))/step),-1,1);if(n||g.wasEmpty){preview(k,g.base,n);finish()}else chooseNative()}
+    if(g.moved||Math.abs(g.y-e.clientY)>4){remember(g,e);release(g,e)}
+    else if(!g.stopped){const rect=box.getBoundingClientRect(),n=clamp(Math.round((e.clientY-(rect.top+rect.height/2))/step),-1,1);if(n){preview(k,g.base,n);finish()}else openManual(k)}
    });
    const cancel=e=>{if(gesture?.id===e.pointerId)sync()};box.addEventListener('pointercancel',cancel);box.addEventListener('lostpointercapture',cancel);
-   box.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+   box.addEventListener('click',e=>{if(manual?.node===e.target)return;e.preventDefault();e.stopPropagation()});
    box.addEventListener('wheel',e=>{
-    if(!usable()||!e.deltaY||e.ctrlKey)return;e.preventDefault();e.stopPropagation();
+    if(!usable()||!e.deltaY||e.ctrlKey||manual?.node===e.target)return;e.preventDefault();e.stopPropagation();
     if(pending&&pending!==controller){pending.flush();if(!input.isConnected)return}
+    if(glide||manual){controller.flush();if(!input.isConnected)return}
     if(mousePart&&mousePart!==k){finish();if(!input.isConnected)return}
     if(!mousePart){mousePart=k;mouseBase={...current};mouseDelta=0}
     const pixels=e.deltaY*(e.deltaMode===1?step:e.deltaMode===2?step*3:1);
@@ -120,19 +174,19 @@ window.DateRoll667=(()=>{
     preview(k,mouseBase,n);pending=controller;clearTimeout(timer);timer=setTimeout(()=>{if(input.isConnected&&mousePart){if(n||input.value)finish();else sync()}else resetMouse()},150)
    },{passive:false});
    box.addEventListener('keydown',e=>{
-    if(!usable())return;const key=e.key;if(!['ArrowUp','ArrowDown','PageUp','PageDown','Home','End','Enter',' '].includes(key))return;e.preventDefault();e.stopPropagation();
-    if(mousePart){finish();if(!input.isConnected)return}
-    if(key==='Enter'||key===' '){chooseNative();return}
+    if(!usable()||manual?.node===e.target)return;const key=e.key;if(!['ArrowUp','ArrowDown','PageUp','PageDown','Home','End','Enter',' '].includes(key))return;e.preventDefault();e.stopPropagation();
+    if(mousePart||glide||manual){controller.flush();if(!input.isConnected)return}
+    if(key==='Enter'||key===' '){if(e.altKey)chooseNative();else openManual(k);return}
     const [lo,hi]=limits(current,k),n=key==='ArrowUp'?-1:key==='ArrowDown'?1:key==='PageUp'?-5:key==='PageDown'?5:key==='Home'?lo-current[k]:hi-current[k];
     preview(k,current,n);finish()
    })
   }
   if(allowClear){const clear=el('button','dateRollClear667','×');clear.type='button';clear.setAttribute('aria-label',time?T('Wyczyść godzinę','Clear time','Очистити час'):T('Wyczyść datę','Clear date','Очистити дату'));clear.onclick=e=>{e.preventDefault();commit('')};root.append(clear)}
   root.append(nativeIcon);input.after(root);
-  controller={root,sync,flush:()=>{if(mousePart&&input.isConnected)finish();else resetMouse()}};items.set(input,controller);
+  controller={root,sync,cancel:sync,flush:()=>{if(!input.isConnected){stopTransient();return}if(manual)applyManual();else if(mousePart||glide)finish();else resetMouse()}};items.set(input,controller);
   input.addEventListener('input',()=>queueMicrotask(()=>{if(input.isConnected)sync()}));
   input.addEventListener('change',()=>queueMicrotask(()=>{if(input.isConnected)sync()}));
-  input.addEventListener('click',()=>{if(mousePart)finish();if(input.type!==type)parent.classList.add('dateRollFallback667')});
+  input.addEventListener('click',()=>{if(mousePart||glide||manual)controller.flush();if(input.type!==type)parent.classList.add('dateRollFallback667')});
   input.addEventListener('blur',()=>parent.classList.remove('dateRollFallback667'));
   sync()
  }

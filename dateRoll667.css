@@ -30,3 +30,15 @@ body label.dateRollLabel667 .dateRollClear667{flex:0 0 35px;min-width:35px;width
  body .pair label.timeRollLabel667.dateRollFallback667>input.dateRollNative667:not([hidden]),body .pair label.timeRollLabel667>input.dateRollNative667:focus-visible:not([hidden]){width:100%!important}
 }
 @media(max-width:360px){.pair:has(>label.timeRollLabel667){grid-template-columns:1fr!important;gap:0}}
+/* Direct numeric editing in the selected row. No form expansion. */
+.dateRollColumn667.dateRollEditing669 .dateRollRow667[data-offset="0"]{visibility:hidden}
+.dateRollColumn667.dateRollEditing669::after{pointer-events:none}
+body label.dateRollLabel667 input.dateRollManual669:not([hidden]){
+ position:absolute;z-index:3;top:50%;left:3px;right:3px;transform:translateY(-50%);
+ box-sizing:border-box;width:calc(100% - 6px)!important;height:30px!important;min-height:0!important;
+ margin:0!important;padding:0 2px!important;text-align:center;border-radius:7px;
+ border:1px solid var(--a);background:var(--panel);color:var(--ink);
+ font:750 16px/28px system-ui;font-size:16px!important;font-variant-numeric:tabular-nums;outline:0;cursor:text;
+ touch-action:manipulation;user-select:text;-webkit-user-select:text
+}
+body label.dateRollLabel667 input.dateRollManual669[aria-invalid="true"]{border-color:#f05d67!important;box-shadow:inset 0 0 0 1px #f05d67}
