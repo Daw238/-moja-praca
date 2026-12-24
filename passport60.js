@@ -1045,10 +1045,7 @@ function drop(e){
  const label=k==='food'?'delivery50':'mood51';w[label].on=false
  }else v.on=v.on.filter(x=>x!==k)
  }else{
- if(keys.includes('driver')&&keys.includes('cal')){
- if(k==='driver'){keys.splice(keys.indexOf('cal'),1);keys.splice(keys.indexOf('driver'),0,'cal')}
- else{keys.splice(keys.indexOf('driver'),1);keys.splice(keys.indexOf('cal')+1,0,'driver')}
- }
+ // Preserve the exact visible order, including independent driver and calendar cards.
  v.order=[...new Set([...keys.filter(x=>!(x in extras)),...v.order])];v.custom=true;
  v.flow62=keys;delete v.extra60
  }
