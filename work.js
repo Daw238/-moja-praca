@@ -108,8 +108,8 @@ function home(){
  if(on('tax'))row('tax',()=>calculator(home),T('Kalkulator wynagrodzenia|Pay calculator|Калькулятор зарплати'));
  section('Ustawienia|Settings|Налаштування');
  row('features',()=>{dlg.close();Desk40.edit('quick')},T('Wybierz opcje w menu Fajrant!|Choose quick menu items|Виберіть пункти швидкого меню'));
- const smart=btn(T('Fajranto Smart: '+(ui3().smart654===false?'wyłączone|Fajranto Smart: off|Fajranto Smart: вимкнено':'włączone|Fajranto Smart: on|Fajranto Smart: увімкнено')),()=>saveUI({...ui3(),smart654:ui3().smart654===false},dlg),'smartSetting654');
- smart.setAttribute('aria-pressed',String(ui3().smart654!==false));box.append(smart)
+ const smart=btn(T('Fajranto Smart: '+(ui3().smart654===false?'wyłączone|Fajranto Smart: off|Fajranto Smart: вимкнено':'włączone|Fajranto Smart: on|Fajranto Smart: увімкнено'))+' ›',()=>smartSettings661(home),'smartSetting654');
+ box.append(smart)
 }
 function features(){
  screen('features',home);const w=structuredClone(work());
@@ -720,17 +720,57 @@ const smartStorage654=()=>localName+accountSuffix()+':smart654';
 function smartDismissed654(today){
  const key=smartStorage654();try{return localStorage.getItem(key)===today||dismissed654===key+':'+today}catch{return dismissed654===key+':'+today}
 }
+const smartLabels661={
+ review:'Zakończone zmiany do zatwierdzenia|Completed shifts to review|Завершені зміни для підтвердження',
+ shift:'Dzisiejsze zmiany|Today’s shifts|Сьогоднішні зміни',
+ tomorrow:'Jutrzejsza zmiana|Tomorrow’s shift|Завтрашня зміна',
+ payday:'Termin wypłaty|Payday|Дата виплати',
+ report:'Rozliczenie miesiąca|Monthly statement|Місячний розрахунок',
+ goal:'Osiągnięte cele|Reached goals|Досягнуті цілі',
+ forecast:'Przewidywane osiągnięcie celu|Projected goal achievement|Прогноз досягнення цілі',
+ backup:'Kopia zapasowa|Backup|Резервна копія'
+};
+function smartSettings661(parent=null){
+ screen('config',parent);h.textContent='Fajranto Smart';
+ const origin=state.rev,u=ui3(),draft=structuredClone(u.smart661||{off:[],lead:3});let enabled=u.smart654!==false;
+ note('Podpowiedzi pojawiają się w aplikacji, maksymalnie jedna naraz. Nie są powiadomieniami systemowymi.|One suggestion at a time, inside the app. These are not system notifications.|Одна підказка за раз у застосунку. Це не системні сповіщення.');
+ toggle(T('Włącz Fajranto Smart|Enable Fajranto Smart|Увімкнути Fajranto Smart'),enabled,v=>{enabled=v;options.hidden=!v},'smartMaster661');
+ const options=el('div','smartOptions661');body.append(options);options.hidden=!enabled;
+ for(const k of P.smartKinds661){
+  const row=el('label','check30',T(smartLabels661[k])),input=el('input');input.type='checkbox';input.checked=!draft.off.includes(k);input.id='smart661_'+k;
+  input.onchange=()=>{draft.off=draft.off.filter(x=>x!==k);if(!input.checked)draft.off.push(k);if(k==='payday')leadRow.hidden=!input.checked};row.append(input);options.append(row)
+ }
+ const leadRow=el('label','field30',T('Przypomnij przed wypłatą|Remind before payday|Нагадати до виплати')),lead=el('select');lead.id='smartLead661';
+ for(const n of [1,3,7])lead.add(new Option(String(n)+' '+T(n===1?'dzień|day|день':'dni|days|днів'),String(n)));
+ lead.value=String(draft.lead);lead.onchange=()=>draft.lead=+lead.value;leadRow.append(lead);leadRow.hidden=draft.off.includes('payday');options.append(leadRow);
+ options.append(el('p','',T('Częstotliwość kopii ustawisz w Kopie i odzyskiwanie danych. Krzyżyk na podpowiedzi ukrywa Smart do jutra.|Set backup frequency in Backups & recovery. The close button hides Smart until tomorrow.|Періодичність копій задається в налаштуваннях резервних копій. Хрестик приховує Smart до завтра.')));
+ action('Zapisz|Save|Зберегти',()=>{
+  if(origin!==state.rev||!P.validSmart661(draft))throw Error(T('Dane się zmieniły. Otwórz ponownie.|Data changed. Reopen this panel.|Дані змінилися. Відкрийте знову.'));
+  saveUI({...ui3(),smart654:enabled,smart661:draft},dlg)
+ },'saveSmart661')
+}
 function smartModel654(now){
- const today=iso(now),minute=now.getHours()*60+now.getMinutes();
- if(page3!=='calendar'||document.hidden||masked||ui3().smart654===false||ui3().showCalendar19===false||M()!==today.slice(0,7))return null;
+ const today=iso(now),minute=now.getHours()*60+now.getMinutes(),u=ui3();
+ if(page3!=='calendar'||document.hidden||masked||u.smart654===false||u.showCalendar19===false||M()!==today.slice(0,7))return null;
  if(smartDismissed654(today))return {today,nextMinute:1440};
- const w=work(),shift=on('plan')&&!(typeof Desk40!=='undefined'&&Desk40.plannerVisible658?.()&&plannerShown660())?P.smartShift654(w,state.rows,state.look.marks32,today,minute):{nextMinute:1440};
+ const cfg=u.smart661||{off:[],lead:3},enabled=k=>!cfg.off.includes(k);
+ if(cfg.off.length===P.smartKinds661.length)return null;
+ const w=work(),plannerVisible=typeof Desk40!=='undefined'&&Desk40.plannerVisible658?.()&&plannerShown660();
+ const shift=on('plan')&&!plannerVisible?P.smartShift654(w,state.rows,state.look.marks32,today,minute,{review:enabled('review'),shift:enabled('shift'),tomorrow:enabled('tomorrow')}):{nextMinute:1440};
  let suggestion=shift.suggestion;
+ if(!suggestion||suggestion.kind==='tomorrow'){
+  const pay=enabled('payday')&&(state.rows.length||w.plans.length||w.items.length||w.terms.length||state.look.driver15?.on)&&(on('report')||on('history'))?P.smartPayday661(today,u.day,cfg.lead):null;
+  if(pay&&(!suggestion||pay.days===0))suggestion=pay
+ }
  if(!suggestion){
   const z=summary(),g=active3('goals')?state.look.goals?.[M()]:null;
-  if(on('report')&&z.minutes>0&&move(today,3).slice(0,7)!==M())suggestion={kind:'report'};
-  else if(g?.n>0&&z.minutes>=g.n)suggestion={kind:'hours'};
-  else if(g?.pay>0&&z.net>=g.pay)suggestion={kind:'pay',estimated:z.estimated}
+  if(enabled('report')&&on('report')&&z.minutes>0&&move(today,3).slice(0,7)!==M())suggestion={kind:'report'};
+  else if(enabled('goal')&&g?.n>0&&z.minutes>=g.n)suggestion={kind:'hours'};
+  else if(enabled('goal')&&g?.pay>0&&z.net>=g.pay)suggestion={kind:'pay',estimated:z.estimated};
+  else if(enabled('forecast')&&g?.pay>0&&z.net<g.pay&&on('plan')&&w.plans.length&&monthPlan().plans.some(p=>range(p)[0]>=offset(today)+minute)){
+   const pred=forecast();if(pred.net>=g.pay)suggestion={kind:'forecast'}
+  }
+  if(!suggestion&&enabled('backup')&&typeof toolsReady!=='undefined'&&toolsReady&&state.rows.length&&settings.interval>0&&(+now-(settings.confirmed||0)>=settings.interval*86400000))suggestion={kind:'backup'}
  }
  return {today,minute,nextMinute:shift.nextMinute,suggestion}
 }
@@ -747,18 +787,23 @@ function refreshSmart654(){
   review:['Plan czeka na zatwierdzenie|Planned shift awaiting review|Запланована зміна очікує підтвердження','Sprawdź godziny|Review hours|Перевірити години'],
   active:['Zaplanowana zmiana trwa|Scheduled shift in progress|Запланована зміна триває','Otwórz grafik|Open schedule|Відкрити графік'],
   upcoming:['Dziś masz zmianę w grafiku|Shift scheduled today|Сьогодні зміна за графіком','Otwórz grafik|Open schedule|Відкрити графік'],
+  tomorrow:['Jutro masz zmianę w grafiku|Shift scheduled tomorrow|Завтра зміна за графіком','Otwórz grafik|Open schedule|Відкрити графік'],
+  payday:[x.days===0?'Dzisiaj ustawiony dzień wypłaty|Today is your set payday|Сьогодні встановлений день виплати':'Zbliża się ustawiony termin wypłaty|Your set payday is approaching|Наближається встановлений день виплати','Zobacz wypłaty|View pay|Переглянути виплати'],
+  forecast:['Według grafiku możesz osiągnąć cel finansowy|Your schedule projects reaching the pay goal|За графіком можна досягти фінансової цілі','Zobacz cele|View goals|Переглянути цілі'],
+  backup:['Sprawdź kopię zapasową danych|Check your data backup|Перевірте резервну копію даних','Kopie i odzyskiwanie|Backups & recovery|Копії та відновлення'],
   report:['Koniec miesiąca coraz bliżej|Month end is approaching|Наближається кінець місяця','Sprawdź rozliczenie|Review pay statement|Перевірити розрахунок'],
   hours:['Cel godzinowy osiągnięty|Hours goal reached|Ціль у годинах досягнуто','Zobacz cele|View goals|Переглянути цілі'],
   pay:[x.estimated?'Szacunkowo cel finansowy osiągnięty|Estimated pay goal reached|Орієнтовно фінансової цілі досягнуто':'Cel finansowy osiągnięty|Pay goal reached|Фінансової цілі досягнуто','Zobacz cele|View goals|Переглянути цілі']
  }[x.kind];
  const content=el('div','smartBody654');content.append(el('small','','Fajranto Smart'),el('b','',T(copy[0])));
+ if(x.due)content.append(el('small','',dateLabel(x.due)));
  if(p)content.append(el('small','',dateLabel(p.day)+' · '+clock(p.a)+' – '+clock(p.b)+(p.b<p.a?' (+1)':'')));
  const go=btn(T(copy[1]),()=>{
   const current=smartModel654(new Date());if(smartSignature654(current)!==key){refreshSmart654();return}
   const choice=current.suggestion;
   if(choice.kind==='review')openEdit(undefined,{rev:state.rev,index:choice.index,plan:choice.plan});
   else if(choice.plan){selected=choice.plan.day;render();guard(()=>plan())}
-  else if(choice.kind==='report')guard(()=>report());else switch3('goals')
+  else if(choice.kind==='report')guard(()=>report());else if(choice.kind==='payday')guard(()=>on('history')?history():report());else if(choice.kind==='backup'){if(toolsReady)panel('safe')}else switch3('goals')
  },'smartAction654');
  const dismiss=btn('×',()=>{
   const current=smartModel654(new Date());if(smartSignature654(current)!==key){refreshSmart654();return}
@@ -903,5 +948,5 @@ function card40(k){
  report()
  })
 }
-return {calendarDays660,paintPlanner660,plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+return {openSmart661:()=>smartSettings661(),calendarDays660,paintPlanner660,plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();

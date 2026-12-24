@@ -5,7 +5,7 @@ function setupTools(){
  const m=s.get('settings'),old=s.get('start25'),live=s.get('all');
  old.onsuccess=()=>{if(!old.result)live.onsuccess=()=>{if(live.result)s.put({at:Date.now(),data:live.result},'start25')}};
  tx.oncomplete=()=>{
- settings={...settings,...m.result};toolsReady=true;
+ settings={...settings,...m.result};toolsReady=true;window.Work30?.refreshSmart654?.();
  $('bell').disabled=false;refreshTools();
  };
  tx.onabort=()=>warning(loc312("Nie udało się utworzyć punktu przywracania. Pobierz kopię na dysk.","Could not create a restore point. Download a JSON backup.","Не вдалося створити точку відновлення. Завантажте копію JSON."));
@@ -23,7 +23,7 @@ function meta(patch,done){
  const tx=db.transaction('data','readwrite'),s=tx.objectStore('data'),req=s.get('settings');
  let next;
  req.onsuccess=()=>{next={interval:7,...req.result,...patch};s.put(next,'settings')};
- tx.oncomplete=()=>{settings=next;refreshTools();done?.()};
+ tx.oncomplete=()=>{settings=next;refreshTools();window.Work30?.refreshSmart654?.();done?.()};
  tx.onabort=()=>alert(loc312("Nie udało się zapisać ustawienia.","Could not save setting.","Не вдалося зберегти налаштування."));
 }
 function panel(id='push31'){

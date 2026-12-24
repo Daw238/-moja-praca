@@ -288,3 +288,10 @@ body[data-fx="1"] #hero:has(#metrics[hidden]) #banner{height:calc(100% - 52px)}
 #calendarCard .plannerToggle660[hidden],.plannerDrawer660[hidden],[data-safe60] #calendarCard :is(.plannerToggle660,.plannerDrawer660){display:none!important}
 body:is([data-power41="0"],[data-power41="eco"],[data-motion="0"]) .plannerDrawer660,body:is([data-power41="0"],[data-power41="eco"],[data-motion="0"]) .plannerToggle660:after{transition:none!important}
 @media(prefers-reduced-motion:reduce){.plannerDrawer660,.plannerToggle660:after,#monthViewport660[data-settle660] :is(#grid,.monthGrid660){transition:none!important}}
+
+/* Smart 2.0: a compact settings group, separate from system push preferences. */
+.smartOptions661{display:grid;gap:8px;min-width:0}
+.smartOptions661[hidden],.smartOptions661 [hidden]{display:none!important}
+.smartOptions661 .check30{min-height:44px}
+.smartOptions661 p{font-size:.82rem;color:var(--sub);line-height:1.45}
+#smartBell661{width:100%;min-height:44px;white-space:normal;text-align:left}

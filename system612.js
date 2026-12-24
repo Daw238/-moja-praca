@@ -178,6 +178,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  ['awards615','trophy','Osiągnięcia|Achievements|Досягнення','Alerty o nowych odznakach|Alerts for new badges|Сповіщення про нові відзнаки']
  ];
  bar.after(status);
+ const smartAction=action('Fajranto Smart · podpowiedzi w aplikacji|Fajranto Smart · in-app suggestions|Fajranto Smart · підказки в застосунку',()=>window.Work30?.openSmart661?.());smartAction.id='smartBell661';status.after(smartAction);
  for(const [id,key,name,sub] of panels){
   const card=$(id);if(!card)continue;
   decorate(card.querySelector('summary'),key,name,sub);d.append(card)
