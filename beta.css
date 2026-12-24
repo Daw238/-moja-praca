@@ -255,3 +255,11 @@ body[data-fx="1"] #hero:has(.premiumScene622){outline:1px solid color-mix(in srg
 .awardDetail632{min-width:0;flex:1}
 @keyframes medalReveal632{0%{transform:scale(.5);opacity:0}55%{transform:scale(1.13);filter:drop-shadow(0 0 15px var(--tier620))}100%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:no-preference){.awardHero620.celebration620 .badgeArt632.medal620{animation:medalReveal632 1s cubic-bezier(.15,.85,.25,1) both}.awardHero620.celebration620.tier620-4 .badgeArt632.medal620{animation-duration:1.4s}}
+
+/* Passport Collection 2.0: vector-free lightweight metallic medallions. */
+.badgeArt632.badgeNew672{--medalDark672:#382015;--medalMid672:#a86438;--medalLight672:#ffe2ae;container-type:inline-size;display:grid;place-items:center;border-radius:50%!important;background:radial-gradient(circle at 30% 20%,var(--medalLight672),var(--medalMid672) 40%,var(--medalDark672) 72%,var(--medalMid672) 92%)!important;box-shadow:inset 0 0 0 2px var(--medalLight672),inset 0 0 0 5px var(--medalDark672),0 2px 6px #0005!important;color:var(--medalLight672)}
+.badgeArt632.medalTier672-1{--medalDark672:#071f44;--medalMid672:#347ac7;--medalLight672:#c6efff}
+.badgeArt632.medalTier672-2{--medalDark672:#301253;--medalMid672:#8a45ce;--medalLight672:#f5dcff}
+.badgeArt632.medalTier672-3{--medalDark672:#513306;--medalMid672:#c78c21;--medalLight672:#fff2b0}
+.badgeArt632.medalTier672-4{--medalDark672:#1b2446;--medalMid672:#477aa8;--medalLight672:#f4fffc;background:conic-gradient(from 25deg,#f9c9ff,#215e8d,#b3ffea,#725ac5,#ffd8aa,#347eb4,#f9c9ff)!important}
+.badgeGlyph672{display:grid;place-items:center;width:78%;aspect-ratio:1;border:1px solid var(--medalLight672);border-radius:50%;background:radial-gradient(circle at 30% 20%,var(--medalMid672),var(--medalDark672));text-shadow:0 2px 2px #0008;font-size:26px;font-size:45cqw;line-height:1;font-family:system-ui,sans-serif}
