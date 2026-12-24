@@ -194,7 +194,8 @@ function check(parent,title,on,change,id){
 }
 function sortOrder(order,v){
  if(!v.custom){const rank=[...new Set(order.map(group))];order.sort((a,b)=>rank.indexOf(group(a))-rank.indexOf(group(b)))}
- if(order.includes('driver')&&order.includes('cal')){order.splice(order.indexOf('driver'),1);order.splice(order.indexOf('cal')+1,0,'driver')}
+ // Keep the default grouping only for non-custom layouts. Explicit user order wins.
+ if(!v.custom&&order.includes('driver')&&order.includes('cal')){order.splice(order.indexOf('driver'),1);order.splice(order.indexOf('cal')+1,0,'driver')}
  return order
 }
 const extra62=['food','mood','timer'];
@@ -215,7 +216,7 @@ function arrange62(base,v={},add=[]){
  const following=saved.slice(i+1).find(x=>order.includes(x));
  i=following?order.indexOf(following):order.length
  }
- if(order[i]==='driver'&&order[i-1]==='cal')i++;
+ if(!v.custom&&order[i]==='driver'&&order[i-1]==='cal')i++;
  order.splice(i,0,k)
  }
  return order
@@ -367,15 +368,10 @@ function home(a,box,update){
  check(box,T('Ukryj puste podsumowania|Hide empty summaries|Ховати порожні підсумки'),a.v.hide,v=>a.v.hide=v,'empty40')
 }
 function reorder(a,box,update){
- const list=E('div','order40');box.append(E('p','hint40',T('Przeciągnij uchwyt lub użyj strzałek. Panel kierowcy pozostaje pod kalendarzem.|Drag the handle or use arrows. The driver panel stays below the calendar.|Перетягуйте або використовуйте стрілки. Панель водія під календарем.')),list);
+ const list=E('div','order40');box.append(E('p','hint40',T('Przeciągnij uchwyt lub użyj strzałek, aby zmienić kolejność każdego kafelka.|Drag the handle or use arrows to reorder any card.|Перетягуйте ручку або використовуйте стрілки, щоб змінити порядок будь-якої картки.')),list);
  function draw(){
  list.replaceChildren();const active=shown(a);
  function move(k,index){
- if(active.includes('driver')&&active.includes('cal')){
- if(k==='driver')k='cal';
- if(active[index]==='driver')index+=active.indexOf(k)<index?-1:1;
- if(k==='cal'&&index===active.indexOf(k)+1)index++
- }
  const other=active[index];if(!other||k===other)return;
  a.v.custom=true;
  const arr=[...active],pos=arr.indexOf(other);arr.splice(arr.indexOf(k),1);arr.splice(pos,0,k);
@@ -383,7 +379,7 @@ function reorder(a,box,update){
  }
  active.forEach((k,i)=>{
  const r=E('div','orderRow40');r.dataset.row=k;
- const handle=B('⠿',()=>{});handle.disabled=k==='driver'&&active.includes('cal');handle.className='drag40';handle.setAttribute('aria-label',names[k]);
+ const handle=B('⠿',()=>{});handle.className='drag40';handle.setAttribute('aria-label',names[k]);
  handle.onpointerdown=e=>{
  handle.setPointerCapture(e.pointerId);const y=e.clientY;let target=i;
  handle.onpointermove=p=>{
@@ -394,7 +390,7 @@ function reorder(a,box,update){
  handle.onpointercancel=()=>draw();handle.onpointerup=()=>{r.style.transform='';r.classList.remove('moving40');handle.onpointermove=null;move(k,target)}
  };
  const top=E('div','actions40');top.append(handle,E('b','',names[k]));
- for(const [label,j] of [['↑',i-1],['↓',i+1]]){const b=B(label,()=>move(k,j));b.disabled=!active[j]||k==='driver'&&active.includes('cal');top.append(b)}
+ for(const [label,j] of [['↑',i-1],['↓',i+1]]){const b=B(label,()=>move(k,j));b.disabled=!active[j];top.append(b)}
  r.append(top);
  const foot=E('div','actions40');
  const sizes=['cal','driver','summary','chart','latest','leave'].includes(k)?['M','L']:['S','M','L'];
