@@ -66,7 +66,7 @@ function show(t){
 function field(parent,t,v,id,type='n'){
  const l=el('label',tr(t)),i=el('input');i.id='drv'+id;i.value=v??'';
  if(type==='text')i.maxLength=55;else if(type==='date'){i.type='date';i.value=v;i.min='1900-01-01';i.max='2099-12-31'}else i.inputMode=type==='i'?'numeric':'decimal';
- l.append(i);parent.append(l);return i
+ l.append(i);parent.append(l);if(type==='date')window.DateRoll667?.attach(i);return i
 }
 function num(i,whole=false,optional=false){
  const v=i.value.trim().replace(',','.');

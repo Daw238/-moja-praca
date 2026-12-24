@@ -45,7 +45,7 @@ function field(key,label,val,kind='text'){
  const l=el('label','field30',T(label)),i=el(typeof kind==='object'?'select':'input');i.id='p30'+key;
  if(typeof kind==='object'){for(const [v,t] of Object.entries(kind))i.add(new Option(t,v))}
  else{if(kind==='cash'){i.inputMode='decimal';i.type='text'}else i.type=kind;i.maxLength=160;if(kind==='date'||kind==='month'){i.min=kind==='date'?'1900-01-01':'1900-01';i.max=kind==='date'?'2099-12-31':'2099-12'}}
- i.value=val??'';l.append(i);body.append(l);return i
+ i.value=val??'';l.append(i);body.append(l);if(kind==='date'||kind==='month')window.DateRoll667?.attach(i,key==='until');return i
 }
 function num(i,max=999999999,mult=100){
  const s=i.value.trim().replace(',','.'),v=Math.round(+s*mult);

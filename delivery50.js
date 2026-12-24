@@ -6,7 +6,7 @@ const el=(tag,txt='',cls='')=>{let e=document.createElement(tag);e.className=cls
 function button(txt,fn,id){const b=el('button',txt);b.type='button';b.onclick=fn;if(id)b.id=id;return b}
 function row(...nodes){const r=el('div','','row row50');r.append(...nodes);return r}
 function input(parent,label,id,value='',type='text'){
- const l=el('label',label),x=el('input');x.id=id;x.type=type;x.value=value;if(type==='text')x.inputMode='decimal';l.append(x);parent.append(l);return x
+ const l=el('label',label),x=el('input');x.id=id;x.type=type;x.value=value;if(type==='text')x.inputMode='decimal';l.append(x);parent.append(l);if(type==='date'||type==='month')window.DateRoll667?.attach(x);return x
 }
 const defaults=()=>({on:true,own:false,km:false,cash:false,per:0,perKm:0,fuel:0,price:0,logs:{}});
 const blank=()=>({events:[],km:0,kmPay:0,cost:0,float:0,received:0,held:0});
