@@ -295,3 +295,33 @@ body:is([data-power41="0"],[data-power41="eco"],[data-motion="0"]) .plannerDrawe
 .smartOptions661 .check30{min-height:44px}
 .smartOptions661 p{font-size:.82rem;color:var(--sub);line-height:1.45}
 #smartBell661{width:100%;min-height:44px;white-space:normal;text-align:left}
+
+/* Monthly reports 2.0 — theme-native cards and on-demand disclosures. */
+#work30 .reportHero670,#work30 .reportPay670,#work30 .reportExport670{padding:16px;border:1px solid var(--line);border-radius:19px;margin:9px 0;background:var(--bg);min-width:0}
+#work30 .reportHero670{display:grid;gap:3px;background:linear-gradient(135deg,color-mix(in srgb,var(--a) 18%,var(--bg)),var(--bg) 75%);border-color:color-mix(in srgb,var(--a) 32%,var(--line))}
+#work30 .reportWork670{font-weight:650;font-size:15px;overflow-wrap:anywhere}
+#work30 .reportHero670>strong{font:800 clamp(27px,8vw,40px)/1.13 system-ui;margin:0 0 7px;overflow-wrap:anywhere}
+#work30 .reportMetrics670,#work30 .reportPayRows670{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#work30 .reportMetrics670:has(>div:nth-child(3))>div:last-child{grid-column:1/-1}
+#work30 .reportMetrics670>div,#work30 .reportPayRows670>div{min-width:0;padding:9px;border:1px solid var(--line);background:var(--panel);border-radius:12px}
+#work30 .reportMetrics670 b,#work30 .reportPayRows670 b{font-size:clamp(15px,4.4vw,20px);overflow-wrap:anywhere}
+#work30 .reportTip670{margin:5px 0 0}
+#work30 .reportStatus670{border-left:3px solid var(--a);padding-left:12px;margin-bottom:12px}
+#work30 .reportStatus670[data-status=empty]{border-color:var(--sub)}
+#work30 .reportStatus670[data-status=over]{border-color:#e3aa55}
+#work30 .reportStatus670 strong{font:750 clamp(22px,6.6vw,32px)/1.2 system-ui;margin:0;overflow-wrap:anywhere}
+#work30 .reportPay670 progress{height:8px;width:100%;margin:12px 0 2px;accent-color:var(--a);border-radius:999px;overflow:hidden}
+#work30 .reportDetails670{margin:7px 0;background:var(--bg);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+#work30 .reportDetails670>summary{list-style:none;padding:14px 12px;min-height:44px;font-weight:650;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#work30 .reportDetails670>summary::-webkit-details-marker{display:none}
+#work30 .reportDetails670>summary::after{content:'⌄';color:var(--sub);font-size:18px}
+#work30 .reportDetails670[open]>summary::after{content:'⌃'}
+#work30 .reportDetails670[open]>summary{border-bottom:1px solid var(--line)}
+#work30 .reportBody670{padding:0 12px 10px}
+#work30 .reportBody670 .line30{gap:7px}
+#work30 .reportBody670 .line30>span{min-width:0;overflow-wrap:anywhere}
+#work30 .reportBody670 .line30>b{flex:none;max-width:48%;overflow-wrap:anywhere}
+#work30 .reportActions670:not(:empty){margin-top:12px}
+#work30 .reportExport670 h3{margin:0 0 7px}
+#work30 .reportExportButtons670{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}
+#work30 .reportExportButtons670 button{margin:0}
