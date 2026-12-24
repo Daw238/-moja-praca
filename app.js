@@ -280,6 +280,7 @@ function editContextCheck651(context){
 function submitEdit651(e){
  e.preventDefault();try{
  const context=editContext651;editContextCheck651(context);const r=current(),p=context?.plan;
+ if(!$('rate').disabled&&(!editing||editing.rate!==r.rate)&&typeof B01!=='undefined'&&B01.suspiciousRate663?.(r,state)&&!confirm(loc312('Ta stawka jest nietypowo wysoka. Sprawdź kwotę. Zapisać mimo to?','This rate is unusually high. Check the amount. Save anyway?','Ця ставка незвично висока. Перевірте суму. Все одно зберегти?')))return;
  const change={rows:[...rest(),r],rate:editing||$('rate').disabled||Payroll.term(Work30.work(),r.day)?state.rate:r.rate};
  if(p){
   const w=Payroll.linkPlan651(Work30.work(),state.rows,context.index,p,r);
