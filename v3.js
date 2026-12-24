@@ -154,7 +154,7 @@ function sort3(){
 $('saveUI').onclick=()=>{if(!integer(draft.day,31)||!draft.day){tab21=0;draft.on=[...new Set([...draft.on,'payday'])];buildControls();$('payDay').focus();return alert(loc312("Wybierz dzień od 1 do 31.","Choose a day from 1 to 31.","Виберіть день від 1 до 31."))}saveUI(draft,$('arrange'))};
 let page3='calendar',yearly=false;
 function switch3(k){
- page3=k;home26();
+ window.Calendar660?.reset();page3=k;home26();
  if(k==='stats')open26();
  $('calendar26').hidden=k!=='calendar';window.Work30?.refreshSmart654?.();window.Work30?.refreshPlanner658?.();
  for(const key of ['calendar','stats','goals','math']){

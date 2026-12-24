@@ -43,7 +43,7 @@
 #cards .extra3[data-size40=S] p{display:none}
 #cards .extra3[data-size40=L]{padding-block:26px}
 #cards #hero[data-size40=M] #total{font-size:1.85em}
-#cards #calendarCard[data-size40=M] #grid button{min-height:32px;height:34px}
+#cards #calendarCard[data-size40=M] :is(#grid,.monthGrid660) button{min-height:32px;height:34px}
 #cards #driverCard[data-size40=M] .drvPicture{min-height:90px}
 #cards #leave19[data-size40=L]{padding-block:24px}
 #cards [data-tile40]{-webkit-touch-callout:none;user-select:none}

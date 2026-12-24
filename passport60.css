@@ -148,7 +148,7 @@ main .tabs26 .menu60{touch-action:pan-y}
 @media(min-width:950px){
  body>main{padding-top:24px}
  body>main #cards{gap:20px}
- body>main #grid button{min-height:46px}
+ body>main :is(#grid,.monthGrid660) button{min-height:46px}
  body>main #hero #total{font-size:clamp(34px,3.5vw,47px)}
  body>main .tabs26{box-shadow:0 0 28px #0002}
  body>main #cards>#hero{min-height:205px}
@@ -164,7 +164,7 @@ main .tabs26 .menu60{touch-action:pan-y}
  body>main header{min-height:36px}
  body>main #syncLabel{margin-block:2px}
  body>main #calendar26>nav{margin-block:3px}
- body>main #calendarCard #grid button{min-height:34px}
+ body>main #calendarCard :is(#grid,.monthGrid660) button{min-height:34px}
  body>dialog:not(#intro13):not(#gate26){max-width:calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));max-height:94dvh}
  body>dialog #form label{margin-block:4px}
  body>dialog #form input{min-height:36px}

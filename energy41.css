@@ -59,9 +59,9 @@ main[data-cards43="light"] #cards43 svg>g,main[data-cards43="dark"] #cards43 svg
 main[data-cards43]{--bg:var(--field42);color-scheme:dark}
 main[data-cards43="light"]{color-scheme:light}
 main[data-cards43="light"] .tabs26 [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2px var(--a)}
-main[data-cards43="light"] :is(#grid,#legend) [data-k="5"]{--dot:#007851}
-main[data-cards43="light"] #grid button[data-k]:not([data-k="0"]):not(.worked):not(.selected){color:color-mix(in srgb,var(--dot) 50%,black);background:color-mix(in srgb,var(--dot) 30%,white)}
-body main[data-cards43="dark"] #grid button[data-k]:not([data-k="0"]):not(.worked):not(.selected){color:color-mix(in srgb,var(--dot) 68%,white);background:color-mix(in srgb,var(--dot) 15%,transparent)}
+main[data-cards43="light"] :is(:is(#grid,.monthGrid660),#legend) [data-k="5"]{--dot:#007851}
+main[data-cards43="light"] :is(#grid,.monthGrid660) button[data-k]:not([data-k="0"]):not(.worked):not(.selected){color:color-mix(in srgb,var(--dot) 50%,black);background:color-mix(in srgb,var(--dot) 30%,white)}
+body main[data-cards43="dark"] :is(#grid,.monthGrid660) button[data-k]:not([data-k="0"]):not(.worked):not(.selected){color:color-mix(in srgb,var(--dot) 68%,white);background:color-mix(in srgb,var(--dot) 15%,transparent)}
 body:not([data-wall="1"]) main[data-cards43] :is(header,#syncLabel,#calendar26 nav,.period26,#goals3>h2,#math3>h2){color:#fffafd}
 body.light:not([data-wall="1"]) main[data-cards43] :is(header,#syncLabel,#calendar26 nav,.period26,#goals3>h2,#math3>h2){color:#1d1926}
 body main>header>b{font-size:clamp(15px,4.5vw,21px)!important}

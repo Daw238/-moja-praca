@@ -4,9 +4,9 @@
 .scene{display:block;width:100%;height:100%;overflow:hidden}
 #banner:after,#sample32:after{content:'';position:absolute;inset:0;background:linear-gradient(95deg,var(--base) 0%,transparent 84%)}
 [data-k="1"]{--dot:#71bcff}[data-k="2"]{--dot:#c095ff}[data-k="3"]{--dot:#ff809c}[data-k="4"]{--dot:#ffc166}[data-k="5"]{--dot:#6ce4b5}
-#grid button:not([data-k="0"]):not(.worked):not(.selected){color:var(--dot);background:color-mix(in srgb,var(--dot) 15%,transparent)}
-#grid .worked:after{background:var(--dot);outline:none;width:4px;height:4px;bottom:2px}
-#grid .selected{color:#160e20;background:var(--a);box-shadow:none}
+:is(#grid,.monthGrid660) button:not([data-k="0"]):not(.worked):not(.selected){color:var(--dot);background:color-mix(in srgb,var(--dot) 15%,transparent)}
+:is(#grid,.monthGrid660) .worked:after{background:var(--dot);outline:none;width:4px;height:4px;bottom:2px}
+:is(#grid,.monthGrid660) .selected{color:#160e20;background:var(--a);box-shadow:none}
 #legend{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:10px;gap:4px;padding-top:7px;border-top:1px solid var(--line);color:#ede7f3}
 #legend span:before,#choices button:not([data-k="0"]):before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dot);margin-right:4px;vertical-align:middle}
 #mark{width:100%;margin-top:9px;min-height:35px;font-size:13px;color:var(--a)}
@@ -88,14 +88,14 @@ body[data-wall="1"] main :is(header,#syncLabel,#calendar26 nav){color:#fff;text-
 body[data-wall="1"] main :is(header,#calendar26 nav) button{text-shadow:inherit}
 body[data-wall="1"] header svg{filter:drop-shadow(0 1px 2px #0d081c99)}
 body[data-wall="1"] #bell.hasActions:after{border-color:#261930;box-shadow:none}
-body.light :is(#grid,#legend) [data-k="5"]{--dot:#007851}
-#calendarCard #grid button{min-height:max(40px,calc(34px * var(--sz,1)));padding-bottom:6px}
-#calendarCard #grid .worked:after,#legend span[data-k="5"]:before{
+body.light :is(:is(#grid,.monthGrid660),#legend) [data-k="5"]{--dot:#007851}
+#calendarCard :is(#grid,.monthGrid660) button{min-height:max(40px,calc(34px * var(--sz,1)));padding-bottom:6px}
+#calendarCard :is(#grid,.monthGrid660) .worked:after,#legend span[data-k="5"]:before{
  width:8px;height:8px;background:var(--dot);box-shadow:0 0 0 1px #073a2a,0 0 0 2px #fff9
 }
-#calendarCard #grid .worked:after{bottom:4px;left:calc(50% - 4px)}
-#calendarCard #grid .selected{color:var(--on)}
-#calendarCard #grid .worked.selected:after{box-shadow:0 0 0 1.5px #053528,0 0 0 2.5px white}
+#calendarCard :is(#grid,.monthGrid660) .worked:after{bottom:4px;left:calc(50% - 4px)}
+#calendarCard :is(#grid,.monthGrid660) .selected{color:var(--on)}
+#calendarCard :is(#grid,.monthGrid660) .worked.selected:after{box-shadow:0 0 0 1.5px #053528,0 0 0 2.5px white}
 #legend span[data-k]:before{width:8px;height:8px;margin-right:5px}
 #legend{gap:7px;padding-top:10px}
 
@@ -108,7 +108,7 @@ body[data-fx="1"] #hero #metrics{background:var(--base);margin:0;padding:10px 0 
 body[data-fx="1"] #hero #total{margin:8px 0 17px;width:78%;text-shadow:0 1px 5px #111}
 body[data-fx="1"] #hero small{color:white;text-shadow:0 1px 6px black}
 #legend{color:var(--sub)}
-body.light #grid button[data-k]:not([data-k="0"]):not(.worked):not(.selected){color:color-mix(in srgb,var(--dot) 50%,black);background:color-mix(in srgb,var(--dot) 30%,white)}
+body.light :is(#grid,.monthGrid660) button[data-k]:not([data-k="0"]):not(.worked):not(.selected){color:color-mix(in srgb,var(--dot) 50%,black);background:color-mix(in srgb,var(--dot) 30%,white)}
 #mark{color:var(--ink)}
 #studio,#finish{--panel:#211733;--ink:white;--sub:#f6eeff;color:white;background-color:var(--panel);--line:#fff2}
 #studio button:not(.primary),#studio select{color:white;background:#ffffff16}
@@ -125,7 +125,7 @@ body.light #grid button[data-k]:not([data-k="0"]):not(.worked):not(.selected){co
 #word32{line-height:1.2}
 @media(max-width:365px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs26 #add{margin-inline:0}.tabs26 button:not(#add){font-size:9px}}
 body{font-size:calc(16px * var(--sz,1))}
-#grid button{font-size:calc(14px * var(--sz,1))}
+:is(#grid,.monthGrid660) button{font-size:calc(14px * var(--sz,1))}
 #legend{font-size:calc(10px * var(--sz,1))}
 #metrics b{overflow-wrap:anywhere}
 #studioFoot button{overflow-wrap:anywhere}
