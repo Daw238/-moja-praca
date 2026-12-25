@@ -18,6 +18,8 @@
   return total+contactDistance(a,b,p=>region(k,p));
  }
  const threshold={joy:.65,hygiene:.48,greet:.20};
+ const titles701={joy:'Zabawa|Play|Гра',hygiene:'Mycie|Wash|Миття',greet:'Głaskanie|Petting|Погладжування',food:'Karmienie|Feeding|Годування',treat:'Przysmak|Treat|Ласощі'};
+ const percentage701=(kind,total)=>Math.floor(Math.max(0,Math.min(100,total/(threshold[kind]||1)*100)));
  const WALK_MS=1000;
  // A room is rebuilt after successful care; retain the atlas readiness across mounts.
  let atlasCached=0;
@@ -76,7 +78,9 @@
  function mount({room,scene,status,T,complete,greet,allowed,toy,life}){
   const el=(tag,cls)=>{const n=document.createElement(tag);n.className=cls;return n};
   const stage=el('span','petsStage695'),pet=el('span','petsActor695'),prop=el('span','petsProp695'),meter=el('span','petsGestureMeter695'),fill=el('span','');
-  stage.setAttribute('aria-hidden','true');meter.append(fill);
+  const readout=el('b','petsPercent701'),caption=el('small','petsCaption701'),progressLabel=el('span','petsProgressLabel701');
+  progressLabel.append(caption,readout);meter.append(fill,progressLabel);
+  stage.setAttribute('aria-hidden','true');
   for(const name of ['sit','walk1','walk2','sleep']){
    const im=el('img','petsPose695 petsPose-'+name+'695');im.src='pets695-'+name+'.webp';im.alt='';im.draggable=false;pet.append(im);
   }
@@ -99,7 +103,11 @@
   if(atlasReady)useAtlas();
   walk.append(atlas);pet.append(walk);
   stage.append(pet,prop,meter);scene.append(stage);room.dataset.interactive695='true';
+  const fx=el('span','petsGestureFX701'),particles=[];
+  for(let i=0;i<8;i++){const n=el('span','petsParticle701');particles.push(n);fx.append(n)}
+  stage.append(fx);
   let selected='',gesture=null,timer=0,fxTimer=0,sleeping=false,suppress=0;
+  let progressKind='',progressTotal=0,fxCursor=0,fxDistance=0,shownPercent=-1,shownCaption='';
   let rect,autoTimer=0,travel=null,autoNap=false,lastLife='',running=false,depthTimers=[];
   let pos=life?.initial&&Number.isFinite(life.initial.x)&&Number.isFinite(life.initial.b)?{...life.initial}:{...spots.home};
   const css=(k,v)=>pet.style.setProperty?pet.style.setProperty(k,v):pet.style[k]=v;
@@ -114,6 +122,27 @@
    for(const name of ['bed','rim','bowl','toy','sofa'])stage.append(el('span','petsDepth699 petsDepth-'+name+'699'));
    stage.dataset.day698=String(new Date().getHours()>=6&&new Date().getHours()<18)
   }
+  function clearEffects(){for(const n of particles)delete n.dataset.kind701;fxCursor=0;fxDistance=0;delete stage.dataset.live701}
+  function clearProgress(){progressKind='';progressTotal=0;shownPercent=-1;shownCaption='';delete stage.dataset.progress701;delete stage.dataset.ready701;fill.style.width='0%';readout.textContent='0%';caption.textContent='';clearEffects()}
+  function paintProgress(kind,total,on,foodReady=false){
+   const isFood=kind==='food'||kind==='treat';
+   const pct=isFood?(foodReady?100:0):percentage701(kind,total);
+   if(pct!==shownPercent){shownPercent=pct;fill.style.width=pct+'%';readout.textContent=pct+'%'}
+   const msg=pct===100?'Puść — gotowe!|Release — ready!|Відпусти — готово!':on?titles701[kind]:'Dotknij Luny|Touch Luna|Торкнися Луни';
+   if(msg!==shownCaption){shownCaption=msg;caption.textContent=T(msg)}
+   if(pct===100)stage.dataset.ready701='true';else delete stage.dataset.ready701;
+   if(selected||on||total>0)stage.dataset.progress701=kind;
+  }
+  function particle(kind,p,distance){
+   if(distance<=0)return;
+   fxDistance+=distance;
+   if(fxDistance<.025)return;
+   fxDistance=0;
+   const node=particles[fxCursor++%particles.length];
+   node.dataset.kind701=kind;node.dataset.burst701=node.dataset.burst701==='a'?'b':'a';
+   node.style.left=p.x*100+'%';node.style.top=p.y*100+'%';
+   node.textContent=kind==='joy'?(fxCursor%2?'✦':'✧'):kind==='greet'?'♥':'';
+  }
   function stopAuto(){clearTimeout(autoTimer);autoTimer=0;delete stage.dataset.idle698}
   function active(){return !!life&&running&&life.active()&&!reduced()}
   function stopTravel(){
@@ -124,7 +153,7 @@
    travel=null;delete stage.dataset.pose695;delete stage.dataset.dir698
   }
   function go(to,done){
-   stopTravel();
+   stopTravel();if(!selected&&progressKind==='greet')clearProgress();
    const distance=Math.hypot(to.x-pos.x,to.b-pos.b);
    if(reduced()||distance<.025){place(to);done();return}
    const ms=Math.round(Math.max(650,Math.min(2100,distance*4500)));
@@ -159,7 +188,7 @@
    delete stage.dataset.running698;delete stage.dataset.react695;
    if(autoNap){sleeping=autoNap=false;delete stage.dataset.pose695}
    if(sleeping&&stage.dataset.pose695!=='sleep'){place(spots.bed);stage.dataset.pose695='sleep'}
-   selected='';gesture=null;delete stage.dataset.tool695;delete stage.dataset.drag695;feedback(false);fill.style.width='0%'
+   selected='';gesture=null;delete stage.dataset.tool695;delete stage.dataset.drag695;feedback(false);clearProgress()
   }
   function resume(){if(!life||!life.active()||running)return;running=true;stage.dataset.running698='true';schedule(2500)}
   function local(p){const scale=depthScale(pos.b);return life?{x:spots.home.x+(p.x-pos.x)/scale,y:1-spots.home.b+(p.y-(1-pos.b))/scale}:p}
@@ -181,8 +210,8 @@
    if(life){if(wasInBed)go(spots.home,()=>schedule());else schedule();return}
    if(wasInBed&&!reduced()){stage.dataset.pose695='return';timer=setTimeout(()=>{if(stage.dataset.pose695==='return')wake()},WALK_MS)}
   }
-  function reset(){clearTimeout(fxTimer);delete stage.dataset.react695;wake();selected='';gesture=null;delete stage.dataset.tool695;delete stage.dataset.drag695;feedback(false);fill.style.width='0%';schedule()}
-  function select(k){if(!allowed())return;wake();selected=k;stage.dataset.tool695=k;prop.textContent=k==='joy'?(toy||icons[k]):icons[k];prop.style.left='50%';prop.style.top='90%';hint(k)}
+  function reset(){clearTimeout(fxTimer);delete stage.dataset.react695;wake();selected='';gesture=null;delete stage.dataset.tool695;delete stage.dataset.drag695;feedback(false);clearProgress();schedule()}
+  function select(k){if(!allowed())return;wake();if(progressKind!==k)clearProgress();selected=k;progressKind=k;stage.dataset.tool695=k;prop.textContent=k==='joy'?(toy||icons[k]):icons[k];prop.style.left='50%';prop.style.top='90%';hint(k);paintProgress(k,progressTotal,false)}
   function setProp(p){prop.style.left=Math.max(0,Math.min(1,p.x))*100+'%';prop.style.top=Math.max(0,Math.min(1,p.y))*100+'%'}
   function begin(e,k,source){
    if(!allowed()||e.button>0||gesture)return;
@@ -195,34 +224,42 @@
    if(life){stopAuto();stopTravel()}
    if(k)select(k);
    rect=stage.getBoundingClientRect();if(!rect.width||!rect.height)return;
-   const p=point(e);gesture={id:e.pointerId,k:selected||'greet',last:p,start:p,total:0,source};
-   stage.dataset.drag695='true';feedback(contact(p));if(selected)setProp(p);
+   const p=point(e),kind=selected||'greet';
+   if(progressKind!==kind){clearProgress();progressKind=kind}
+   gesture={id:e.pointerId,k:kind,last:p,start:p,total:progressTotal,source};
+   stage.dataset.drag695='true';const on=contact(p);feedback(on);if(selected)setProp(p);
+   paintProgress(kind,progressTotal,on,region('food',local(p)));
    try{source.setPointerCapture(e.pointerId)}catch{}
   }
   function move(e){if(!gesture||gesture.id!==e.pointerId)return;const p=point(e),g=gesture;
-   g.total+=contactDistance(g.last,p,contact,life?depthScale(pos.b):1);g.last=p;
-   feedback(contact(p));
+   const d=contactDistance(g.last,p,contact,life?depthScale(pos.b):1),on=contact(p);
+   const continuous=Object.prototype.hasOwnProperty.call(threshold,g.k);
+   if(continuous)g.total=Math.min(threshold[g.k],g.total+d);
+   g.last=p;feedback(on);
+   if(on&&d>0&&continuous){stage.dataset.live701=g.k;particle(g.k,p,d)}else if(!on)delete stage.dataset.live701;
    if(selected)setProp(p);
-   fill.style.width=Math.min(100,g.total/(threshold[g.k]||1)*100)+'%'
+   paintProgress(g.k,g.total,on,region('food',local(p)))
   }
   function end(e){
    if(!gesture||gesture.id!==e.pointerId)return;
-   move(e);const g=gesture,p=g.last;gesture=null;delete stage.dataset.drag695;feedback(false);fill.style.width='0%';suppress=Date.now()+550;
+   move(e);const g=gesture,p=g.last;gesture=null;delete stage.dataset.drag695;feedback(false);delete stage.dataset.live701;suppress=Date.now()+550;
    const isFood=g.k==='food'||g.k==='treat';
    const ok=isFood?region(g.k,local(p)):g.total>=(threshold[g.k]||1);
    if(ok){const k=g.k;reset();if(k==='greet')greet();else complete(k)}
    else if(g.k==='greet'){
+    progressTotal=g.total;
     if(Math.hypot(p.x-g.start.x,p.y-g.start.y)<.04){
-     if(contact(p)&&contact(g.start)){greet();schedule()}
+     if(contact(p)&&contact(g.start)&&g.total===0){clearProgress();greet();schedule()}
      else if(life&&p.y>=.68&&p.y<=.96&&p.x>=.12&&p.x<=.88){
       go(floorTarget(p),()=>schedule());return
      }
     }
+    if(progressTotal>0)paintProgress(g.k,progressTotal,false);else clearProgress();
     schedule()
    }
-   else {hint(g.k);fill.style.width='0%';prop.style.left='50%';prop.style.top='90%'}
+   else {progressTotal=isFood?0:g.total;hint(g.k);paintProgress(g.k,progressTotal,false);prop.style.left='50%';prop.style.top='90%'}
   }
-  function cancel(e){if(gesture?.id===e.pointerId){gesture=null;delete stage.dataset.drag695;feedback(false);fill.style.width='0%';suppress=Date.now()+550;schedule()}}
+  function cancel(e){if(gesture?.id===e.pointerId){const k=gesture.k;gesture=null;delete stage.dataset.drag695;feedback(false);clearEffects();suppress=Date.now()+550;if(selected||progressTotal>0)paintProgress(k,progressTotal,false);else clearProgress();schedule()}}
   function bind(node,k){
    node.addEventListener('pointerdown',e=>begin(e,k,node));
    node.addEventListener('pointermove',move);node.addEventListener('pointerup',end);
@@ -246,5 +283,5 @@
   function react(k){clearTimeout(fxTimer);delete stage.dataset.react695;stage.dataset.react695=k;fxTimer=setTimeout(()=>delete stage.dataset.react695,850)}
   return {button,click,sleep,reset,select,react,suspend:life?suspend:reset,resume,position:()=>({...pos})}
  }
- const api={mount,region,accumulate,threshold,WALK_MS,chooseLife,depthScale,floorTarget,spriteHit,contactDistance};if(typeof module!=='undefined')module.exports=api;else root.Pets695=api;
+ const api={mount,region,accumulate,threshold,WALK_MS,chooseLife,depthScale,floorTarget,spriteHit,contactDistance,percentage701};if(typeof module!=='undefined')module.exports=api;else root.Pets695=api;
 })(typeof window!=='undefined'?window:globalThis);

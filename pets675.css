@@ -965,3 +965,42 @@ body[data-power41=eco] .petsStage695[data-life698][data-pose695=roam] .petsActor
 .petsStage695[data-contact700] .petsProp695{filter:drop-shadow(0 2px 6px #f4c9ffb0)}
 /* Hold the silhouette steady during physical contact for exact hit mapping. */
 .petsStage695[data-drag695] .petsPose-sit695{animation:none!important}
+
+/* 0.6.101 — contact reactions and readable, persistent care progress. */
+.petsStage695[data-progress701] .petsGestureMeter695{display:block}
+.petsStage695 .petsGestureMeter695{left:18%;right:18%;bottom:3.2%;height:34px;border:1px solid #d5bbf070;background:#1a1027e8;border-radius:12px;box-shadow:0 3px 12px #16091c88;overflow:hidden}
+.petsStage695 .petsGestureMeter695>span:first-child{position:absolute;inset:0 auto 0 0;width:0%;height:100%;background:#9370b45e;border-radius:0;transition:width .08s linear}
+.petsStage695 .petsGestureMeter695>.petsProgressLabel701{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 10px;width:100%;height:100%;background:transparent;color:#fff;box-sizing:border-box}
+.petsStage695 .petsPercent701{font-size:clamp(14px,4cqw,20px);font-variant-numeric:tabular-nums;line-height:1;text-shadow:0 1px 3px #24102d}
+.petsStage695 .petsCaption701{font-size:clamp(10px,2.7cqw,14px);font-weight:650;line-height:1.15;text-align:left;white-space:normal}
+.petsStage695[data-contact700] .petsGestureMeter695>span:first-child{background:#bd8be69c}
+.petsStage695[data-ready701] .petsGestureMeter695>span:first-child{background:#238a61b0}
+.petsStage695[data-progress701=hygiene] .petsGestureMeter695{border-color:#9ae2f188}
+.petsStage695[data-progress701=joy] .petsGestureMeter695{border-color:#ffd18599}
+.petsStage695[data-progress701=greet] .petsGestureMeter695{border-color:#f7b7da99}
+.petsGestureFX701{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.petsParticle701{position:absolute;display:none;pointer-events:none;transform:translate(-50%,-50%);line-height:1}
+.petsParticle701[data-kind701=hygiene]{display:block;width:clamp(13px,4.7cqw,26px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0%,#e0f9ffdc 18%,#abdef4b0 62%,#7ebddf5a 84%);box-shadow:7px 5px 0 -3px #d5f7ffe0,-6px 6px 0 -4px #f4fcff,0 0 4px #15354d44}
+.petsParticle701[data-kind701=joy]{display:block;color:#ffdd91;font-size:clamp(16px,5cqw,28px);text-shadow:0 0 7px #ffbd52}
+.petsParticle701[data-kind701=greet]{display:block;color:#ffc1e6;font-size:clamp(15px,4.8cqw,26px);text-shadow:0 1px 4px #8f397b}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsParticle701[data-kind701=hygiene][data-burst701=a]{animation:petsFoam701a .26s ease-out both}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsParticle701[data-kind701=hygiene][data-burst701=b]{animation:petsFoam701b .26s ease-out both}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsParticle701:is([data-kind701=joy],[data-kind701=greet])[data-burst701=a]{animation:petsFloat701a .85s ease-out both}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsParticle701:is([data-kind701=joy],[data-kind701=greet])[data-burst701=b]{animation:petsFloat701b .85s ease-out both}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-drag695][data-contact700][data-live701=hygiene] .petsPose-sit695{animation:petsWash701 .28s ease-in-out infinite!important;transform-origin:center bottom}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-drag695][data-contact700][data-live701=joy] .petsPose-sit695{animation:petsPlay701 .5s ease-in-out infinite!important;transform-origin:center bottom}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-drag695][data-contact700][data-live701=greet] .petsPose-sit695{animation:petsPet701 .85s ease-in-out infinite!important;transform-origin:center bottom}
+}
+@keyframes petsFoam701a{from{transform:translate(-50%,-50%) scale(.3);opacity:.2}to{transform:translate(-50%,-50%) scale(1);opacity:.95}}
+@keyframes petsFoam701b{from{transform:translate(-50%,-50%) scale(.3);opacity:.2}to{transform:translate(-50%,-50%) scale(1);opacity:.95}}
+@keyframes petsFloat701a{0%{transform:translate(-50%,-50%) scale(.45);opacity:1}100%{transform:translate(-50%,-170%) scale(1.15);opacity:0}}
+@keyframes petsFloat701b{0%{transform:translate(-50%,-50%) scale(.45);opacity:1}100%{transform:translate(-50%,-170%) scale(1.15);opacity:0}}
+@keyframes petsWash701{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
+@keyframes petsPlay701{0%,100%{transform:scale(1)}45%{transform:scale(1.01,1.025) translateY(-.6%)}}
+@keyframes petsPet701{0%,100%{transform:rotate(0)}50%{transform:rotate(1.2deg) scale(1.005,.985)}}
+@media(prefers-reduced-motion:reduce){.petsStage695 .petsGestureMeter695>span:first-child{transition:none}}
+html[data-safe60] .petsStage695 .petsGestureMeter695>span:first-child,body[data-power41="0"] .petsStage695 .petsGestureMeter695>span:first-child,body[data-power41=eco] .petsStage695 .petsGestureMeter695>span:first-child{transition:none}
+/* The text layer stays transparent over the colored progress fill. */
+.petsStage695[data-progress701] .petsGestureMeter695>.petsProgressLabel701{background:transparent!important}
+.petsStage695[data-drag695]:not([data-tool695]):not([data-progress701]) .petsGestureMeter695{display:none}
