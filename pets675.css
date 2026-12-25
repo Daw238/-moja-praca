@@ -651,3 +651,27 @@ dialog:is(#petsShop679,#petsProgress680).sheet60[open]>section{
  0%,100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--eyeAngle691)) scaleY(.02)}
  23%,60%{opacity:1;transform:translate(-50%,-50%) rotate(var(--eyeAngle691)) scaleY(1)}
 }
+
+/* 0.6.92 — isolated 3D laboratory, never replaces the existing Pets scene. */
+dialog#petsLab692.sheet60[open]{
+ position:fixed;inset:0;display:flex;flex-direction:column;width:100dvw;max-width:none;height:100dvh;max-height:none;margin:0;
+ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+ box-sizing:border-box;border:0;border-radius:0;background:#1a1025;color:#fff4e3;overflow:hidden;color-scheme:dark;animation:none
+}
+#petsLab692.sheet60[open]>.head60{flex:none;position:relative;top:auto;width:100%;max-width:560px;align-self:center;gap:6px;padding:8px 10px;margin:0;background:#24162a;border-bottom:1px solid #6f4a61}
+#petsLab692.sheet60[open]>.head60 strong{font:700 clamp(17px,4.7vw,23px)/1.15 Georgia,serif;color:#ffe1a9}
+#petsLab692.sheet60[open]>.petsLabBody692{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;max-width:560px;align-self:center;gap:10px;padding:8px;box-sizing:border-box;margin:0;border:0;background:none;overflow:auto}
+.petsLabStage692{flex:1;min-height:240px;position:relative;overflow:hidden;isolation:isolate;border-radius:18px;border:1px solid #966b9e;background:radial-gradient(ellipse at 50% 48%,#674878 0,#332044 45%,#1d142c 76%);}
+.petsLabStage692::before{content:'';position:absolute;inset:70% 8% 6%;border-radius:50%;background:radial-gradient(ellipse,#0c0715aa,transparent 70%);pointer-events:none}
+#petsLab692 .petsLabCanvas692{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#petsLab692 .petsLabCanvas692[hidden],#petsLab692 .petsLabStatus692[hidden]{display:none}
+#petsLab692 .petsLabStatus692{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#fff0d6;background:#22152eaa}
+#petsLab692 .petsLabHint692{margin:0;text-align:center;font:500 13px/1.35 system-ui;color:#e3cce4}
+.petsLabControls692{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#petsLab692 .petsLabControls692 button{min-height:44px;margin:0;background:#35213e;border:1px solid #a47791;border-radius:12px;color:#ffe7bd;font-size:13px;font-weight:650}
+#petsLab692 .petsLabControls692 button[aria-pressed=true]{background:#81558b;color:white}
+#petsLab692 .petsLabControls692 button:disabled{opacity:.5}
+@media (orientation:landscape) and (hover:none) and (pointer:coarse){
+ #petsLab692[open]>.petsLabBody692{display:none!important}
+ #petsLab692[open]>.petsPortrait687{display:grid;place-content:center;justify-items:center;flex:1;min-height:140px;padding:16px;text-align:center;color:#ffdfaa}
+}
