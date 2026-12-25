@@ -828,7 +828,7 @@ addLogo626.addEventListener('keydown',e=>{
 function arcadeCard636(drawer=false){
  const card=drawer?B('',()=>action('arcade'),'drawerArcade636'):E('div');
  card.classList.add('arcadeFeature636');
- card.append(E('span','arcadeBrand636','FAJRANTO ARCADE'),E('strong','arcadeGame636','Drag Racing'),E('small','arcadeSub636',T('Drag 402 m · Garaż|Drag 402 m · Garage|Дрег 402 м · Гараж')),E('small','arcadeState636',drawer?T('Zagraj w demo ›|Play demo ›|Грати в демо ›'):T('Demo techniczne|Tech demo|Технічне демо')));
+ card.append(E('span','arcadeBrand636','FAJRANTO ARCADE'),E('strong','arcadeGame636',drawer?'Pets · Drag Racing':'Drag Racing'),E('small','arcadeSub636',drawer?T('Wybierz grę|Choose a game|Обери гру'):T('Drag 402 m · Garaż|Drag 402 m · Garage|Дрег 402 м · Гараж')),E('small','arcadeState636',drawer?T('Otwórz Arcade ›|Open Arcade ›|Відкрити Arcade ›'):T('Demo techniczne|Tech demo|Технічне демо')));
  return card
 }
 function arcadeCenter639(){
@@ -838,11 +838,19 @@ function arcadeCenter639(){
  url.searchParams.set('sound',get('fdrSound641',true)!==false?'1':'0');
  location.assign(url.href);
 }
+function arcadeHub675(){
+ if(busy||exiting||document.body.classList.contains('guarded')||document.getElementById('arcade60')?.open)return;
+ const dlg=sheet('Fajranto Arcade','arcade60'),pets=B('',()=>window.Pets675?.open(sheet)),race=B('',arcadeCenter639),copy=E('span','arcadePetsCopy675');
+ pets.classList.add('arcadePets675');const art=window.Pets675?.art('luna');if(art)pets.append(art);else pets.disabled=true;pets.append(copy);
+ copy.append(E('strong','','Fajranto Pets'),E('small','',T('Adoptuj swojego towarzysza|Adopt your companion|Прихисти свого товариша')),E('span','arcadeState636',T('Zagraj ›|Play ›|Грати ›')));
+ race.classList.add('arcadeRace675');race.append(arcadeCard636());
+ dlg.append(pets,race)
+}
 function action(k){
  expand(false);
  if(original.includes(k))return switch3(k);
  if(k==='passport')return passport();
- if(k==='arcade')return arcadeCenter639()
+ if(k==='arcade')return arcadeHub675()
  if(k==='trophy')return B01.openAlbum();
  if(k==='diag')return diagnose();
  if(k==='food')return state.look.work30?.delivery50?.on?Delivery50.details():Desk40.edit('preset');

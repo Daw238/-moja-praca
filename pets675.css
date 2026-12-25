@@ -1,0 +1,67 @@
+/* Fajranto Pets — one optimized art atlas, no timers or continuous animation. */
+.petsArt675{display:block;aspect-ratio:2/3;width:100%;background-image:url('pets675-atlas.webp');background-repeat:no-repeat;background-size:200% 200%;background-color:#1b1427;background-position:0 0;border-radius:12px}
+.petsArt675[data-species675=pyro]{background-position:100% 0}
+.petsArt675[data-species675=aqua]{background-position:0 100%}
+.petsArt675[data-species675=mossy]{background-position:100% 100%}
+dialog#arcade60.sheet60{width:min(95vw,560px)}
+#arcade60>.arcadePets675,#arcade60>.arcadeRace675{margin:8px 0;width:100%;text-align:start;overflow:hidden;padding:0;border-radius:20px}
+#arcade60>.arcadePets675{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:12px;padding:8px;background:linear-gradient(135deg,#21142b,#39234b);color:#fff3dc;border:1px solid #d5ab73}
+.arcadePets675>.petsArt675{height:132px;width:88px}
+.arcadePetsCopy675{display:grid;gap:7px;min-width:0;padding:4px 5px}
+.arcadePetsCopy675>strong{font-size:clamp(20px,5vw,26px);font-weight:850;color:#ffe0a6}
+.arcadePetsCopy675>small{font-size:13px;color:#e5d7ec;line-height:1.35}
+.arcadePetsCopy675 .arcadeState636{justify-self:start;margin:0;color:#ffe0a6;background:#221727;border-color:#d5ab73}
+#arcade60 .arcadeRace675 .arcadeFeature636{min-height:145px;border:0;border-radius:18px}
+body>main .tabs26 .tray60:is(.open60,.drag626) #drawerArcade636{background:radial-gradient(ellipse at 85% 5%,#553c8877,transparent 58%),linear-gradient(130deg,#17152b,#0b192c)}
+dialog#pets675.sheet60{--ink:#fff5e8;--panel:#1b1428;--bg:#181123;--sub:#d7c6de;--line:#795e8a;--soft60:#302139;--a:#f6c477;--on:#20152a;color:var(--ink);background:radial-gradient(ellipse at 80% 6%,#4a2d5a77,transparent 48%),var(--panel);border-color:#9c794f;padding:0 max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));width:min(97vw,530px);max-width:530px;max-height:94dvh;box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
+#pets675 .head60{background:#1b1428f5;border-bottom:1px solid #a87b4d;padding-top:max(8px,env(safe-area-inset-top));color:#ffe0a6;margin:0 0 9px}
+#pets675 .head60 strong{font:800 clamp(20px,5vw,26px)/1.2 system-ui}
+#pets675 .head60 .b60{flex:none;color:#ffe0a6;background:#2c2038;border-color:#b28b60;min-height:42px}
+.petsBody675{display:grid;gap:10px;min-width:0;padding-top:4px}
+#pets675 .petsTitle675{font-size:clamp(21px,5.7vw,27px);text-align:center;line-height:1.18;color:#ffe0a6;margin:0}
+.petsIntro675,.petsStatus675{text-align:center;margin:0;color:#e9d8e9;font-size:13px;overflow-wrap:anywhere;line-height:1.4}
+.petsLocal675,.petsNotice675{color:#d7c6de;font-size:11px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.petsNotice675{padding:9px;border:1px solid #927849;border-radius:12px;background:#30253a}
+.petsWelcomeArt675,.petsChoose675{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-width:390px;width:100%;justify-self:center}
+.petsWelcomeArt675 .petsArt675{border:1px solid #987454;box-sizing:border-box}
+#pets675 .petsButton675{margin:0;min-height:44px;background:linear-gradient(145deg,#392749,#281d34);color:#fff3e3;border-color:#8f719f;max-width:100%;min-width:0;overflow-wrap:anywhere}
+#pets675 .petsPrimary675{background:linear-gradient(135deg,#ffdfa5,#d69343);border:1px solid #ffdfa5;color:#2c190d;font-weight:850;box-shadow:0 2px 8px #fbc97944}
+#pets675 .petsChoice675{padding:5px;display:grid;gap:4px;text-align:center;align-content:start;border-radius:15px}
+#pets675 .petsChoice675[aria-pressed=true]{border:2px solid #f6c477;box-shadow:0 0 9px #f6c47766}
+.petsChoice675 b{font-size:17px;color:#fff4e6}.petsChoice675 small{font-size:11px;line-height:1.2;color:#decde7}
+.petsLabel675{display:grid;gap:5px;font-size:12px;color:#e6d5e8}
+#pets675 .petsName675{width:100%;padding:11px;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid #967bb0;background:#21182c;color:#fff7eb;font:16px/1.2 system-ui}
+.petsProfile675{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(135deg,#2c1f3a,#392449);border:1px solid #ae8959;border-radius:17px;padding:10px}
+.petsWho675,.petsBalance675{display:grid;gap:4px;min-width:0}
+.petsWho675 strong{font:850 clamp(20px,5vw,27px)/1.1 system-ui;overflow-wrap:anywhere;color:#fff2df}
+.petsWho675 small,.petsBalance675 small{font-size:11px;color:#d9c4e7}
+.petsBalance675{text-align:end;flex:none}.petsBalance675 b{font-size:19px;color:#ffe0a6;font-variant-numeric:tabular-nums}
+.petsMeters675{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.petsMeter675{--need675:#f0b564;display:grid;grid-template-columns:auto 1fr;gap:4px;align-items:center;justify-items:center;padding:6px 3px;border:1px solid color-mix(in srgb,var(--need675) 75%,#302139);border-radius:11px;background:#2a1e35;min-width:0}
+.petsMeter675[data-need675=energy]{--need675:#f7d96c}.petsMeter675[data-need675=joy]{--need675:#f5a1d5}.petsMeter675[data-need675=hygiene]{--need675:#7be6ed}
+.petsMeterIcon675{color:var(--need675);font-size:18px;line-height:1}
+.petsMeter675>b{font-size:12px}.petsMeter675>small{grid-column:1/-1;font-size:10px;text-align:center;overflow-wrap:anywhere}
+.petsMeter675>progress{grid-column:1/-1;width:100%;height:5px;accent-color:var(--need675);border-radius:6px}
+#pets675 .petsRoom675{position:relative;display:block;padding:0;width:min(100%,38dvh);justify-self:center;border:1px solid #ab8b6a;border-radius:19px;overflow:hidden;background:#1a1025}
+.petsRoom675>.petsScene675{width:100%;border-radius:0}
+.petsReaction675{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+.petsHeart675{color:#ffd0f5;font-size:clamp(30px,12vw,60px);text-shadow:0 0 18px #ee83ff;opacity:.85}
+@keyframes petsGreeting675{0%{opacity:0;transform:translateY(25px) scale(.5)}35%{opacity:1;transform:translateY(-12px) scale(1.15)}100%{opacity:0;transform:translateY(-75px) scale(.9)}}
+@media(prefers-reduced-motion:no-preference){html:not([data-safe60]) body:not([data-power41="0"]) #pets675[open] .petsHeart675{animation:petsGreeting675 1.15s ease-out both}}
+.petsKit675{display:grid;grid-template-columns:1fr 1fr;gap:7px;color:#ffe2b7;font-size:12px;text-align:center}
+.petsKit675 span{background:#302139;border:1px solid #84648e;padding:7px 4px;border-radius:10px}
+.petsRename675{border:1px solid #84648e;border-radius:12px;padding:9px}
+.petsRename675 summary{cursor:pointer;font-size:13px;font-weight:700;color:#e8c9fc}
+.petsRename675[open]>label,.petsRename675[open]>.b60{margin-top:8px;width:100%}
+#pets675 button:focus-visible,#pets675 input:focus-visible,#arcade60 button:focus-visible{outline:2px solid #ffe0a6;outline-offset:2px}
+@media(max-width:600px){
+ dialog#pets675.sheet60{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0;border:0;margin:0}
+}
+@media(max-width:350px){.petsMeter675>b{font-size:11px}.petsMeter675>small{font-size:9px}.petsMeterIcon675{font-size:15px}}
+.petsCare675{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#pets675 .petsCareButton675{display:grid;justify-items:center;align-content:center;gap:3px;padding:8px 3px;border-radius:13px;min-height:84px;font-size:12px;line-height:1.15;text-align:center}
+.petsCareIcon675{font-size:25px;line-height:1.15}
+.petsCareButton675 small{font-size:10px;color:#ffe0a6}
+.petsMeter675[data-low675=true]{--need675:#ff9b83;border-color:#ff9b83;background:#442635}
+#pets675 .petsRefresh675{font-size:12px;min-height:44px}
+@media(max-width:350px){.petsCare675{grid-template-columns:repeat(2,minmax(0,1fr))}}
