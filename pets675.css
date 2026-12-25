@@ -451,3 +451,56 @@ dialog:is(#petsShop679,#petsProgress680).sheet60[open]>section{
  #pets675.sheet60[open] .petsHome686 .petsMeter675>small::before{display:none}
  #pets675.sheet60[open] .petsHome686 .petsCareButton675{min-height:66px}
 }
+
+/* 0.6.89 — only the pet identity capsule, based on concept A. */
+#pets675.sheet60[open] .petsHome686 .petsProfile675{
+ display:flex;align-items:center;gap:clamp(7px,2.1vw,12px);min-height:0;
+ margin-inline:clamp(0px,1vw,5px);padding:4px 11px 4px 5px;
+ border:1.5px solid #bc849e;border-radius:999px;
+ background:linear-gradient(180deg,#513044 0%,#332034 43%,#28142c 100%);
+ box-shadow:inset 0 1px 5px #ffe4df26,0 3px 8px #170c198c;
+}
+#pets675.sheet60[open] .petsHome686 .petsAvatar686{
+ flex:none;width:clamp(47px,13.4vw,70px);aspect-ratio:1;border-radius:50%;
+ border:1.5px solid #e8ba7c;box-shadow:0 0 7px #f7b76b55;
+}
+#pets675.sheet60[open] .petsHome686 .petsAvatar686[data-species675=luna]{
+ background-image:url('pets689-moon.webp');background-size:cover;background-position:center;border:0;
+}
+#pets675.sheet60[open] .petsHome686 .petsWho675{
+ flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.43fr);
+ grid-template-rows:auto auto;gap:4px clamp(7px,2vw,13px);align-items:center;
+}
+#pets675.sheet60[open] .petsHome686 .petsWho675 strong{
+ grid-column:1;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ font:italic 700 clamp(19px,5.6vw,29px)/1.08 Georgia,serif;color:#fff4d9;
+ text-shadow:0 1px 3px #140b16;
+}
+#pets675.sheet60[open] .petsHome686 .petsWho675 .petsLevelBadge688{
+ grid-column:1;grid-row:2;justify-self:start;display:block;padding:2px 9px;
+ border:1.5px solid #ffd75e;border-radius:14px;background:#281a30;color:#ffdd73;
+ font:700 clamp(11px,3.3vw,16px)/1.05 system-ui;white-space:nowrap;
+}
+#pets675.sheet60[open] .petsHome686 .petsWho675 small:nth-child(4){
+ grid-column:2;grid-row:1;text-align:center;min-width:0;white-space:normal;
+ font:700 clamp(10px,3.1vw,15px)/1.15 system-ui;color:#fff4ed;
+}
+#pets675.sheet60[open] .petsHome686 .petsWho675 progress{
+ grid-column:2;grid-row:2;height:clamp(9px,2.8vw,15px);border:1px solid #e4a5d6;
+ border-radius:20px;margin:0;
+}
+#pets675.sheet60[open] .petsHome686 .petsWho675 progress::-webkit-progress-bar{
+ background:linear-gradient(180deg,#6a455d,#492b46);
+}
+#pets675.sheet60[open] .petsHome686 .petsWho675 progress::-webkit-progress-value{
+ background:linear-gradient(180deg,#fbd7ff 0%,#d98deb 32%,#ad5eda 65%,#c47ce9 100%);
+ box-shadow:inset 0 1px 1px #fff9,0 0 5px #db80ee;
+}
+#pets675.sheet60[open] .petsHome686 .petsWho675 progress::-moz-progress-bar{
+ background:linear-gradient(180deg,#fbd7ff,#d98deb 32%,#ad5eda 65%,#c47ce9);
+}
+@media(max-width:350px){
+ #pets675.sheet60[open] .petsHome686 .petsProfile675{margin-inline:0;padding-right:8px;gap:6px}
+ #pets675.sheet60[open] .petsHome686 .petsWho675{column-gap:5px}
+ #pets675.sheet60[open] .petsHome686 .petsWho675 .petsLevelBadge688{padding-inline:6px}
+}

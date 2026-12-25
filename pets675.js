@@ -341,12 +341,12 @@ window.Pets675=(()=>{
    profile.dataset.stage680=String(stage);
    const current=threshold680(l),next=threshold680(l+1);
    bar.max=l===maxLevel?1:next-current;bar.value=l===maxLevel?1:v.xp-current;bar.setAttribute('aria-label',T('Postęp poziomu pupila|Pet level progress|Прогрес рівня улюбленця'));
-   who.append(E('strong','',v.pet.name),E('small','petsLevelBadge688','LVL '+l),bar,E('small','',l===maxLevel?T('Maksymalny poziom|Maximum level|Максимальний рівень'):(v.xp-current)+' / '+(next-current)+' XP'));
+   const petName=E('strong','',v.pet.name);petName.setAttribute('title',v.pet.name);
+   who.append(petName,E('small','petsLevelBadge688','LVL '+l),bar,E('small','',l===maxLevel?T('Maksymalny poziom|Maximum level|Максимальний рівень'):(v.xp-current)+' / '+(next-current)+' XP'));
    headerCoins.textContent=v.coins.toLocaleString(appLang312);headerCoins.hidden=settingsButton.hidden=false;
    headerCoins.setAttribute('aria-label','Fajro Coins '+v.coins.toLocaleString(appLang312));
-   const avatar=art675(s.id,'petsAvatar686'),miniBond=E('div','petsMiniBond686'),miniBar=E('progress');
-   miniBar.max=100;miniBar.value=v.bond;miniBar.setAttribute('aria-label',T('Więź z pupilem|Pet bond|Зв’язок з улюбленцем'));
-   miniBond.append(E('span','','♥ '+v.bond+'/100'),miniBar);profile.append(avatar,who,miniBond);
+   const avatar=art675(s.id,'petsAvatar686');
+   profile.append(avatar,who); // Bond remains available in the separate Profile screen.
    if(!header){balance.append(E('small','','Fajro Coins'),E('b','',v.coins.toLocaleString(appLang312)));profile.append(balance)}
    const bond=E('div','petsBond677'),bondTop=E('div','petsBondTop677'),bondBar=E('progress'),bondStage=['Nowi znajomi|New friends|Нові друзі','Przyjaciele|Friends|Друзі','Bliska więź|Close bond|Близький зв’язок','Nierozłączni|Inseparable|Нерозлучні','Więź na zawsze|Forever bond|Зв’язок назавжди'][bondStage675(v.bond)];
    bond.dataset.stage677=String(bondStage675(v.bond));bondTop.append(E('strong','','♥ '+T(bondStage)),E('b','',v.bond+' / 100'));bondBar.max=100;bondBar.value=v.bond;bondBar.setAttribute('aria-label',T('Więź z pupilem|Pet bond|Зв’язок з улюбленцем'));
