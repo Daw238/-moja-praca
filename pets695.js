@@ -24,7 +24,14 @@
  const WALK_MS=1000;
  // A room is rebuilt after successful care; retain the atlas readiness across mounts.
  let atlasCached=0;
- function mount({room,scene,status,T,complete,greet,allowed,toy}){
+ const spots={home:{x:.62,b:.14},toy:{x:.29,b:.10},bowl:{x:.72,b:.19},window:{x:.52,b:.29},bed:{x:.34,b:.23}};
+ function chooseLife(needs={},last='',random=Math.random){
+  const options=[['toy',1+(100-(needs.joy??100))/25],['bowl',1+(100-(needs.food??100))/25],['window',2],['home',2],['nap',1+(100-(needs.energy??100))/20],['look',3]].filter(([k])=>k!==last);
+  let r=random()*options.reduce((sum,o)=>sum+o[1],0);
+  return options.find(o=>(r-=o[1])<0)?.[0]||options.at(-1)[0]
+ }
+
+ function mount({room,scene,status,T,complete,greet,allowed,toy,life}){
   const el=(tag,cls)=>{const n=document.createElement(tag);n.className=cls;return n};
   const stage=el('span','petsStage695'),pet=el('span','petsActor695'),prop=el('span','petsProp695'),meter=el('span','petsGestureMeter695'),fill=el('span','');
   stage.setAttribute('aria-hidden','true');meter.append(fill);
@@ -51,23 +58,76 @@
   walk.append(atlas);pet.append(walk);
   stage.append(pet,prop,meter);scene.append(stage);room.dataset.interactive695='true';
   let selected='',gesture=null,timer=0,fxTimer=0,sleeping=false,suppress=0;
-  let rect;
+  let rect,autoTimer=0,travel=null,autoNap=false,lastLife='',running=false;
+  let pos=life?.initial&&Number.isFinite(life.initial.x)&&Number.isFinite(life.initial.b)?{...life.initial}:{...spots.home};
+  const css=(k,v)=>pet.style.setProperty?pet.style.setProperty(k,v):pet.style[k]=v;
+  function place(p){pos={...p};css('--posX698',pos.x*100+'%');css('--posB698',pos.b*100+'%')}
+  if(life){
+   stage.dataset.life698='true';place(pos);
+   const world=el('span','petsWorld698');for(const name of ['light','stars','motes'])world.append(el('span','petsWorld-'+name+'698'));
+   stage.append(world);
+   stage.dataset.day698=String(new Date().getHours()>=6&&new Date().getHours()<18)
+  }
+  function stopAuto(){clearTimeout(autoTimer);autoTimer=0;delete stage.dataset.idle698}
+  function active(){return !!life&&running&&life.active()&&!reduced()}
+  function stopTravel(){
+   if(!travel)return;
+   clearTimeout(timer);
+   const t=Math.max(0,Math.min(1,(Date.now()-travel.start)/travel.ms));
+   place({x:travel.from.x+(travel.to.x-travel.from.x)*t,b:travel.from.b+(travel.to.b-travel.from.b)*t});
+   travel=null;delete stage.dataset.pose695;delete stage.dataset.dir698
+  }
+  function go(to,done){
+   stopTravel();
+   const distance=Math.hypot(to.x-pos.x,to.b-pos.b);
+   if(reduced()||distance<.025){place(to);done();return}
+   const ms=Math.round(Math.max(650,Math.min(2100,distance*4500)));
+   travel={from:{...pos},to:{...to},start:Date.now(),ms};
+   css('--dx698',(to.x-pos.x)/.53*100+'%');css('--dy698',-(to.b-pos.b)/.49*100+'%');css('--time698',ms+'ms');
+   stage.dataset.dir698=to.x>pos.x?'right':'left';stage.dataset.pose695='roam';
+   timer=setTimeout(()=>{if(!travel)return;place(to);travel=null;delete stage.dataset.pose695;delete stage.dataset.dir698;if(atlasReady)useAtlas();done()},ms)
+  }
+  function schedule(delay=4000+Math.random()*4500){
+   stopAuto();if(!active()||selected||gesture||sleeping||travel)return;
+   autoTimer=setTimeout(()=>{autoTimer=0;if(!active()||selected||gesture||sleeping||travel)return;
+    const k=chooseLife(life.needs(),lastLife);lastLife=k;
+    if(k==='look'){stage.dataset.idle698='look';autoTimer=setTimeout(()=>schedule(),1500);return}
+    go(k==='nap'?spots.bed:spots[k],()=>{
+     if(k==='nap'){
+      sleeping=true;autoNap=true;stage.dataset.pose695='sleep';
+      autoTimer=setTimeout(()=>{if(!active())return;wake();schedule(1200)},6500+Math.random()*3500)
+     }else{stage.dataset.idle698=k;autoTimer=setTimeout(()=>schedule(),1800)}
+    })
+   },delay)
+  }
+  function suspend(){
+   running=false;stopAuto();stopTravel();clearTimeout(timer);clearTimeout(fxTimer);
+   delete stage.dataset.running698;delete stage.dataset.react695;
+   if(autoNap){sleeping=autoNap=false;delete stage.dataset.pose695}
+   if(sleeping&&stage.dataset.pose695!=='sleep'){place(spots.bed);stage.dataset.pose695='sleep'}
+   selected='';gesture=null;delete stage.dataset.tool695;delete stage.dataset.drag695;fill.style.width='0%'
+  }
+  function resume(){if(!life||!life.active()||running)return;running=true;stage.dataset.running698='true';schedule(2500)}
+  function local(p){return life?{x:p.x-(pos.x-spots.home.x),y:p.y+(pos.b-spots.home.b)}:p}
+
   function point(e){return {x:(e.clientX-rect.left)/rect.width,y:(e.clientY-rect.top)/rect.height}}
   function hint(k){status.textContent=T(instructions[k])}
   function reduced(){return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.documentElement.hasAttribute('data-safe60')||['0','eco'].includes(document.body.dataset.power41)}
-  function wake(){clearTimeout(timer);sleeping=false;delete stage.dataset.pose695;if(atlasReady)useAtlas()}
+  function wake(){stopAuto();stopTravel();clearTimeout(timer);sleeping=false;autoNap=false;delete stage.dataset.pose695;if(atlasReady)useAtlas()}
   function wakeFromTap(){
    const wasInBed=stage.dataset.pose695==='sleep';wake();
    status.textContent=T('Pupil się obudził.|Your pet is awake.|Улюбленець прокинувся.');
+   if(life){if(wasInBed)go(spots.home,()=>schedule());else schedule();return}
    if(wasInBed&&!reduced()){stage.dataset.pose695='return';timer=setTimeout(()=>{if(stage.dataset.pose695==='return')wake()},WALK_MS)}
   }
-  function reset(){clearTimeout(fxTimer);delete stage.dataset.react695;wake();selected='';gesture=null;delete stage.dataset.tool695;delete stage.dataset.drag695;fill.style.width='0%'}
+  function reset(){clearTimeout(fxTimer);delete stage.dataset.react695;wake();selected='';gesture=null;delete stage.dataset.tool695;delete stage.dataset.drag695;fill.style.width='0%';schedule()}
   function select(k){if(!allowed())return;wake();selected=k;stage.dataset.tool695=k;prop.textContent=k==='joy'?(toy||icons[k]):icons[k];prop.style.left='50%';prop.style.top='90%';hint(k)}
   function setProp(p){prop.style.left=Math.max(0,Math.min(1,p.x))*100+'%';prop.style.top=Math.max(0,Math.min(1,p.y))*100+'%'}
   function begin(e,k,source){
    if(!allowed()||e.button>0||gesture)return;
    if(sleeping&&!k){wakeFromTap();suppress=Date.now()+500;return}
    if(stage.dataset.pose695==='return'&&!k){suppress=Date.now()+500;return}
+   if(life){stopAuto();stopTravel()}
    if(k)select(k);
    rect=stage.getBoundingClientRect();if(!rect.width||!rect.height)return;
    const p=point(e);gesture={id:e.pointerId,k:selected||'greet',last:p,start:p,total:0,source};
@@ -75,19 +135,27 @@
    try{source.setPointerCapture(e.pointerId)}catch{}
   }
   function move(e){if(!gesture||gesture.id!==e.pointerId)return;const p=point(e),g=gesture;
-   g.total=accumulate(g.k,g.last,p,g.total);g.last=p;
+   g.total=accumulate(g.k,local(g.last),local(p),g.total);g.last=p;
    if(selected){setProp(p);fill.style.width=Math.min(100,g.total/(threshold[g.k]||1)*100)+'%'}
   }
   function end(e){
    if(!gesture||gesture.id!==e.pointerId)return;
    move(e);const g=gesture,p=g.last;gesture=null;delete stage.dataset.drag695;suppress=Date.now()+550;
    const isFood=g.k==='food'||g.k==='treat';
-   const ok=isFood?region(g.k,p):g.total>=(threshold[g.k]||1);
+   const ok=isFood?region(g.k,local(p)):g.total>=(threshold[g.k]||1);
    if(ok){const k=g.k;reset();if(k==='greet')greet();else complete(k)}
-   else if(g.k==='greet'){if(region('greet',p)&&Math.hypot(p.x-g.start.x,p.y-g.start.y)<.04)greet()}
+   else if(g.k==='greet'){
+    if(Math.hypot(p.x-g.start.x,p.y-g.start.y)<.04){
+     if(region('greet',local(p))){greet();schedule()}
+     else if(life&&p.y>=.53&&p.y<=.96&&p.x>=.12&&p.x<=.88){
+      go({x:Math.max(.29,Math.min(.72,p.x)),b:Math.max(.10,Math.min(.29,1-p.y))},()=>schedule());return
+     }
+    }
+    schedule()
+   }
    else {hint(g.k);fill.style.width='0%';prop.style.left='50%';prop.style.top='90%'}
   }
-  function cancel(e){if(gesture?.id===e.pointerId){gesture=null;delete stage.dataset.drag695;fill.style.width='0%';suppress=Date.now()+550}}
+  function cancel(e){if(gesture?.id===e.pointerId){gesture=null;delete stage.dataset.drag695;fill.style.width='0%';suppress=Date.now()+550;schedule()}}
   function bind(node,k){
    node.addEventListener('pointerdown',e=>begin(e,k,node));
    node.addEventListener('pointermove',move);node.addEventListener('pointerup',end);
@@ -100,14 +168,16 @@
    if(sleeping){wakeFromTap();return}
    if(stage.dataset.pose695==='return')return;
    if(selected){if(e?.detail===0){const k=selected;reset();complete(k)}return}
+   if(life){stopAuto();stopTravel();schedule()}
    greet()
   }
   function sleep(){reset();sleeping=true;status.textContent += ' · '+T(instructions.energy);
+   if(life){stopAuto();go(spots.bed,()=>{stage.dataset.pose695='sleep'});return}
    if(reduced()){stage.dataset.pose695='sleep';return}
    stage.dataset.pose695='walk';timer=setTimeout(()=>{if(sleeping)stage.dataset.pose695='sleep'},WALK_MS)
   }
   function react(k){clearTimeout(fxTimer);delete stage.dataset.react695;stage.dataset.react695=k;fxTimer=setTimeout(()=>delete stage.dataset.react695,850)}
-  return {button,click,sleep,reset,select,react}
+  return {button,click,sleep,reset,select,react,suspend:life?suspend:reset,resume,position:()=>({...pos})}
  }
- const api={mount,region,accumulate,threshold,WALK_MS};if(typeof module!=='undefined')module.exports=api;else root.Pets695=api;
+ const api={mount,region,accumulate,threshold,WALK_MS,chooseLife};if(typeof module!=='undefined')module.exports=api;else root.Pets695=api;
 })(typeof window!=='undefined'?window:globalThis);

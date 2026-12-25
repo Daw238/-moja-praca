@@ -901,3 +901,34 @@ body.hidden41 #pets675 .petsReaction675,body:has(#petsShop679[open],#petsProgres
  96.66666667%{transform:translate(-80%,-83.33333333%)}
  98.33333333%,100%{transform:translate(-90%,-83.33333333%)}
 }
+
+/* 0.6.98: autonomous room. Only transforms and opacity animate. */
+.petsStage695[data-life698] .petsActor695{left:var(--posX698,62%);bottom:var(--posB698,14%);z-index:1}
+.petsStage695[data-life698][data-pose695=roam] .petsActor695{width:53%;height:49%;animation:petsTravel698 var(--time698) linear both}
+@keyframes petsTravel698{from{transform:translate(-50%,0)}to{transform:translate(calc(-50% + var(--dx698)),var(--dy698))}}
+.petsStage695[data-pose695=roam] .petsPose-sit695{display:none}
+.petsStage695[data-pose695=roam][data-atlas696=ready] .petsWalk696{display:block}
+.petsStage695[data-pose695=roam][data-atlas696=ready] .petsWalkAtlas696{animation:petsFrames696 1s steps(1,end) infinite}
+.petsStage695[data-pose695=roam][data-atlas696=ready][data-frames697="60"] .petsWalkAtlas696{animation:petsFrames697 1s steps(1,end) infinite}
+.petsStage695[data-pose695=roam]:not([data-atlas696=ready]) .petsPose-walk1695{display:block;animation:petsStepA695 .46s steps(1,end) infinite}
+.petsStage695[data-pose695=roam]:not([data-atlas696=ready]) .petsPose-walk2695{display:block;animation:petsStepB695 .46s steps(1,end) infinite}
+.petsStage695[data-pose695=roam][data-dir698=right] :is(.petsWalk696,.petsPose-walk1695,.petsPose-walk2695){transform:scaleX(-1)}
+.petsStage695[data-life698] :is(.petsProp695,.petsGestureMeter695){z-index:2}
+.petsWorld698{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.petsWorld698 span{position:absolute;display:block;opacity:0}
+.petsWorld-light698{left:24%;top:9%;width:48%;height:32%;background:radial-gradient(ellipse,rgba(160,170,255,.25),transparent 72%)}
+.petsWorld-stars698{left:36%;top:15%;width:3px;height:3px;border-radius:50%;background:#fff5da;box-shadow:28px 20px #f4dbff,64px 8px #f4dbff,92px 46px #f4dbff}
+.petsWorld-motes698{left:51%;top:49%;width:3px;height:3px;border-radius:50%;background:#ffeeb8;box-shadow:-48px 32px #ffeeb8,45px -60px #ffeeb8}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-running698] .petsWorld-light698{animation:petsGlow698 7s ease-in-out infinite}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-running698][data-day698=false] .petsWorld-stars698{animation:petsGlow698 5s ease-in-out infinite}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-running698] .petsWorld-motes698{animation:petsMotes698 9s ease-in-out infinite}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-running698][data-idle698] .petsPose-sit695{animation:petsLook698 1.6s ease-in-out both;transform-origin:center bottom}
+}
+.petsStage695[data-life698]:not([data-running698]) .petsPose-sit695{animation:none!important}
+@keyframes petsGlow698{0%,100%{opacity:.12}50%{opacity:.58}}
+@keyframes petsMotes698{0%,100%{opacity:0;transform:translateY(8px)}50%{opacity:.5;transform:translateY(-15px)}}
+@keyframes petsLook698{0%,100%{transform:none}40%{transform:rotate(-2deg) scale(1.015)}70%{transform:rotate(1deg)}}
+html[data-safe60] .petsStage695[data-life698][data-pose695=roam] .petsActor695,
+body[data-power41="0"] .petsStage695[data-life698][data-pose695=roam] .petsActor695,
+body[data-power41=eco] .petsStage695[data-life698][data-pose695=roam] .petsActor695{animation:none!important}
