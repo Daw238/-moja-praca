@@ -73,6 +73,7 @@ function refreshTools(){
 }
 function notices(){
  if(!toolsReady)return;
+ window.Pets678?.check();
  const n=$('notices');n.replaceChildren();
  const undo=$('undo261'),copy=$('copy261'),bell=$('bell'),options=$('options');
  undo.hidden=!undoRow;
