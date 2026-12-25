@@ -158,3 +158,16 @@ body[data-fx="1"] #hero[data-size40="S"]:has(#banner .logoScene105657){padding-t
 #sample32:has(.logoScene105657):after{background:linear-gradient(95deg,var(--base) 5%,transparent 62%)}
 body[data-power41="eco"] .logoSweep105657,body[data-power41="0"] .logoSweep105657,body[data-motion="0"] .logoSweep105657{animation:none;display:none}
 @media(prefers-reduced-motion:reduce){.logoSweep105657{animation:none;display:none}}
+
+/* L4 foundation: native modal, theme-aware colors and accessible calendar conflict marker. */
+#l4105{width:min(94vw,480px);max-height:90dvh;overflow:auto}
+.l4105Body,.l4105Body form{display:grid;gap:12px}
+.l4105Body{padding-block:12px}
+.l4105Body [hidden]{display:none!important}
+.l4105Metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.l4105Metrics>div,.l4105Entry{border:1px solid currentColor;border-radius:12px;padding:12px;display:grid;gap:4px;text-align:start}
+.l4105Metrics b{font-size:1.55em}
+.l4105Entry{width:100%;overflow-wrap:anywhere}
+.l4105Entry small,.l4105Hint{font-size:.875em}
+:is(#grid,.monthGrid660) button[data-l4105-conflict="true"]{outline:2px solid #ff809c;outline-offset:-3px}
+.plannerDay649[data-l4105="true"]{box-shadow:inset 0 0 0 2px #ff809c}

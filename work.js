@@ -19,7 +19,7 @@ function calendarDays660(k){
  return {worked:new Set((book().partsByMonth.get(k)||[]).map(p=>p.d)),planned:on('plan')?P.planMonth(work(),k).days:new Set()}
 }
 let forecastSource649,forecastMonth649,forecastCache649;
-function forecast(){const k=M();if(forecastSource649!==state||forecastMonth649!==k){const w=work();forecastCache649=w.plans.length?P.forecast(w,state.rows,state.look.driver15,k):summary(k);forecastSource649=state;forecastMonth649=k}return forecastCache649}
+function forecast(){const k=M();if(forecastSource649!==state||forecastMonth649!==k){const w=work();forecastCache649=w.plans.length?P.forecast(w,state.rows,state.look.driver15,k,state.look.marks32):summary(k);forecastSource649=state;forecastMonth649=k}return forecastCache649}
 let planSource648,month648,planCache648;
 function monthPlan(){
  const k=M();
@@ -148,9 +148,9 @@ function jobs(){
  group('Przełącz miejsce pracy|Switch workplace|Змінити місце роботи');
  note('Każde miejsce ma własny kalendarz, godziny, dodatki i rozliczenia. Powiadomienia z chmury dotyczą aktywnego miejsca. Zdjęcia pojazdów pozostają lokalne.|Each workplace has its own calendar, hours, extras and pay. Cloud reminders use the active workplace. Photos stay local.|Кожне місце має окремі календар, години, доплати й розрахунки. Нагадування стосуються активного місця. Фото залишаються локально.');
  function swap(o,i){
- const old={w:{...w,others:[]},rows:state.rows,rate:state.rate,marks32:state.look.marks32||{},quota32:state.look.quota32??26,goals:state.look.goals||{},driver15:state.look.driver15};
+ const old={w:{...w,others:[]},rows:state.rows,rate:state.rate,marks32:state.look.marks32||{},l4105:state.look.l4105,quota32:state.look.quota32??26,goals:state.look.goals||{},driver15:state.look.driver15};
  const others=w.others.filter((_,j)=>i!==j).concat(old);
- persist({...o.w,others},{rows:o.rows,rate:o.rate,look:{marks32:o.marks32||{},quota32:o.quota32??26,goals:o.goals||{},driver15:o.driver15}},selected,'restore')
+ persist({...o.w,others},{rows:o.rows,rate:o.rate,look:{marks32:o.marks32||{},l4105:o.l4105,quota32:o.quota32??26,goals:o.goals||{},driver15:o.driver15}},selected,'restore')
  }
  w.others.forEach((o,i)=>bullet('jobs',o.w.name,()=>swap(o,i),o.rows.length+' × '+T('zmiana|shift|зміна')));
  const n=field('new','Nowe miejsce pracy|New workplace|Нове місце роботи','');
@@ -412,7 +412,8 @@ function plan(parent=null,view='month',focus=selected,ui={summaryOpen:false,pend
  for(let i=0;i<(first.getDay()+6)%7;i++)grid.append(el('span'));
  for(let i=1;i<=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();i++){
  const d=k+'-'+pad(i),worked=z.days.has(d),planned=onDate.has(d),b=btn(String(i),()=>showDay(d),'planner649-'+d,'plannerDay649');
- const done=planned&&onDate.get(d).every(p=>confirmed.has(p));b.dataset.confirmed=String(done);b.dataset.worked=String(worked);b.dataset.planned=String(planned);b.dataset.today=String(d===today);if(d===today)b.setAttribute('aria-current','date');b.setAttribute('aria-pressed',String(d===chosen));b.setAttribute('aria-label',dateLabel(d)+(worked?' · '+T('Praca|Worked|Робота'):'')+(planned?' · '+(done?T('Potwierdzony plan|Confirmed plan|Підтверджений план'):T('Plan|Planned|План')):''));
+ const sick=state.look.marks32?.[d]===3;if(sick)b.dataset.l4105='true';
+ const done=planned&&onDate.get(d).every(p=>confirmed.has(p));b.dataset.confirmed=String(done);b.dataset.worked=String(worked);b.dataset.planned=String(planned);b.dataset.today=String(d===today);if(d===today)b.setAttribute('aria-current','date');b.setAttribute('aria-pressed',String(d===chosen));b.setAttribute('aria-label',dateLabel(d)+(sick?' · L4':'')+(worked?' · '+T('Praca|Worked|Робота'):'')+(planned?' · '+(done?T('Potwierdzony plan|Confirmed plan|Підтверджений план'):T('Plan|Planned|План')):''));
  if(worked||planned){const marks=el('span','plannerMarks649');if(worked)marks.append(el('i','worked649'));if(planned)marks.append(done?el('span','confirmedMark651','✓'):el('i','planned649'));b.append(marks)}grid.append(b);cells.set(d,b)
  }body.append(grid);
  const legend=el('div','plannerLegend649');for(const [cls,label] of [['worked649','Przepracowane|Worked|Відпрацьовано'],['planned649','Zaplanowane|Planned|Заплановано'],['confirmedMark651','Zatwierdzone|Confirmed|Підтверджено']]){const e=el('span');e.append(cls==='confirmedMark651'?el('span',cls,'✓'):el('i',cls),el('span','',T(label)));legend.append(e)}body.append(legend);
@@ -430,6 +431,7 @@ function plan(parent=null,view='month',focus=selected,ui={summaryOpen:false,pend
  function drawRows(){
   dateHead.textContent=view==='month'?dateLabel(chosen):T('Zmiany w miesiącu|Shifts this month|Зміни за місяць');
   rowsBox.replaceChildren();
+  if(view==='month'&&state.look.marks32?.[chosen]===3)rowsBox.append(el('p','','L4 · '+T('Zwolnienie lekarskie|Sick leave|Лікарняний')));
   const list=view==='month'?onDate.get(chosen)||[]:ui.pendingOnly?plans.filter(p=>!confirmed.has(p)):plans;
   if(view==='month'&&z.days.has(chosen)){const minutes=z.pieces.filter(p=>p.d===chosen).reduce((n,p)=>n+p.n,0);rowsBox.append(el('small','',T('Przepracowano|Worked|Відпрацьовано')+' · '+duration(minutes)))}
   if(!list.length)rowsBox.append(el('p','',view==='list'&&ui.pendingOnly?T('Brak niezatwierdzonych zmian.|No unconfirmed shifts.|Немає непідтверджених змін.'):T('Brak zaplanowanych zmian.|No planned shifts.|Немає запланованих змін.')));
@@ -447,7 +449,8 @@ function confirmPlan651(i,p,after){
 function planRow651(p,i,back,after,blocked,done,showDate,resume=null){
  const box=el('div','plannerShift651');
  const actual=done?actualFor651(p):null;
- const label=done?T('Zatwierdzona|Confirmed|Підтверджено')+(actual?' · '+T('Faktycznie|Actual|Фактично')+' '+(actual.day!==p.day?dateLabel(actual.day)+' · ':'')+(actual.only50?duration(actual.b-actual.a):clock(actual.a)+' – '+clock(actual.b)):''):blocked?T('Pokrywa się z wpisem|Overlaps logged work|Є перетин із записом'):T('Plan|Planned|План');
+ const sick=state.look.marks32?.[p.day]===3||p.b<p.a&&p.b>0&&state.look.marks32?.[move(p.day,1)]===3;
+ const label=(sick?'L4 · ':'')+(done?T('Zatwierdzona|Confirmed|Підтверджено')+(actual?' · '+T('Faktycznie|Actual|Фактично')+' '+(actual.day!==p.day?dateLabel(actual.day)+' · ':'')+(actual.only50?duration(actual.b-actual.a):clock(actual.a)+' – '+clock(actual.b)):''):blocked?T('Pokrywa się z wpisem|Overlaps logged work|Є перетин із записом'):T('Plan|Planned|План'));
  const b=bullet('plan',(showDate?dateLabel(p.day)+' · ':'')+clock(p.a)+' – '+clock(p.b),()=>{const ret=resume?.();planEdit(i,ret||back,p.day,ret||after)},[p.note,label].filter(Boolean).join(' · '));b.id='plannerRow653-'+i;b.dataset.planColor=p.color649||'accent';b.setAttribute('aria-label',T('Edytuj plan|Edit plan|Редагувати план')+' · '+dateLabel(p.day)+' · '+clock(p.a)+' – '+clock(p.b)+' · '+label);box.append(b);
  const quick=btn(done?T('Edytuj faktyczny wpis|Edit logged shift|Редагувати запис'):T('✓ Zatwierdź zmianę|✓ Confirm shift|✓ Підтвердити зміну'),()=>{const ret=resume?.();confirmPlan651(i,p,ret||after)},'plannerConfirm653-'+i,done?'soft30 plannerConfirmed651':'primary plannerConfirm651');quick.setAttribute('aria-label',(done?T('Edytuj faktyczny wpis|Edit logged shift|Редагувати запис'):T('Zatwierdź zmianę|Confirm shift|Підтвердити зміну'))+' · '+dateLabel(p.day)+' · '+clock(p.a)+' – '+clock(p.b));box.append(quick);
  return box
@@ -980,6 +983,7 @@ function dayMenu(){
  for(const p of list)bullet('shift',p.r.only50?T('Czas pracy|Duration|Тривалість'):clock(p.a)+' – '+clock(p.b),close(()=>openEdit(p.r)),duration(p.n))
 }
 function card40(k){
+ if(k==='sick'&&window.L4105){window.L4105.showHistory();return}
  guard(()=>{
  if(k==='shifts'||['free','sick','holiday'].includes(k)){
  const back=()=>card40(k);screen(k==='shifts'?'shift':'absence');nav(back);

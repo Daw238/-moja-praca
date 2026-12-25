@@ -167,21 +167,23 @@ const dateLabel=d=>date(d).toLocaleDateString(appLang312,{day:'numeric',month:'l
 function decorate(){
  for(const b of $('grid').querySelectorAll('button')){
  const d=selected.slice(0,8)+pad(b.textContent);
- const k=days[d]?5:marks[d]||0;
+ const k=marks[d]===3?3:days[d]?5:marks[d]||0;
+ b.dataset.l4105Conflict=String(!!days[d]&&k===3);
  b.dataset.k=k;
- b.setAttribute('aria-label',d+(k===5?loc312(' — praca',' — work',' — робота'):k?' · '+kinds[k]:''))
+ b.setAttribute('aria-label',d+(k===5?loc312(' — praca',' — work',' — робота'):k?' · '+kinds[k]+(days[d]&&k===3?loc312(' · praca',' · work',' · робота'):''):''))
  }
- $('mark').textContent=Number(selected.slice(-2))+' '+date(selected).toLocaleString(appLang312,{month:'short'})+'  ·  '+(days[selected]?loc312('Praca','Work','Робота'):kinds[marks[selected]]||loc312('Oznacz dzień','Mark day','Позначити день'))+'   ›';
+ $('mark').textContent=Number(selected.slice(-2))+' '+date(selected).toLocaleString(appLang312,{month:'short'})+'  ·  '+(marks[selected]===3?'L4'+(days[selected]?loc312(' · praca',' · work',' · робота'):''):days[selected]?loc312('Praca','Work','Робота'):kinds[marks[selected]]||loc312('Oznacz dzień','Mark day','Позначити день'))+'   ›';
  $('legend').innerHTML=[loc312('Praca','Work','Робота'),...kinds.slice(1)].map((t,k)=>'<span data-k="'+(k||5)+'">'+t+'</span>').join('');
 }
 function openMark(){
+ if(marks[selected]===3&&window.L4105){window.L4105.open(selected);return}
  kind=marks[selected]||1;
  $('quota').value=cap;
  $('dFrom').value=$('dTo').value=selected;window.DateRoll667?.refresh($('dFrom'));window.DateRoll667?.refresh($('dTo'));drawChoices();$('absence').showModal()
 }
 function drawChoices(){
  $('choices').innerHTML=[1,2,3,4,0].map(k=>'<button type="button" aria-pressed="'+(kind===k)+'" data-k="'+k+'">'+kinds[k]+'</button>').join('');
- for(const b of $('choices').children)b.onclick=()=>{kind=+b.dataset.k;drawChoices()};
+ for(const b of $('choices').children)b.onclick=()=>{kind=+b.dataset.k;if(kind===3&&window.L4105){const a=$('dFrom').value,z=$('dTo').value;$('absence').close();window.L4105.open(a,z);return}drawChoices()};
  const yr=$('dFrom').value.slice(0,4);const n=Object.keys(marks).filter(d=>d.startsWith(yr)&&marks[d]===2).length;
  $('balance').textContent=B01.leave(yr,+$('quota').value);
 }
@@ -194,6 +196,7 @@ $('absenceForm').onsubmit=e=>{
  const worked=new Set(state.rows.flatMap(parts).map(p=>p.d));
  const draftMarks={...marks};let count=0;
  for(let d=start;d<=end;d=move(d,1)){
+ if(marks[d]===3&&window.L4105)return alert(loc312('Edytuj istniejące L4 w jego historii. Nic nie zmieniono.','Edit existing sick leave in its history. Nothing was changed.','Редагуйте наявний лікарняний в історії. Нічого не змінено.'));
  if(worked.has(d))continue;
  if(kind)draftMarks[d]=kind;else delete draftMarks[d];count++;
  }
