@@ -932,3 +932,28 @@ body.hidden41 #pets675 .petsReaction675,body:has(#petsShop679[open],#petsProgres
 html[data-safe60] .petsStage695[data-life698][data-pose695=roam] .petsActor695,
 body[data-power41="0"] .petsStage695[data-life698][data-pose695=roam] .petsActor695,
 body[data-power41=eco] .petsStage695[data-life698][data-pose695=roam] .petsActor695{animation:none!important}
+
+/* 0.6.99: artwork-aligned occlusion planes, perspective and contact shadow.
+   All fragments reuse the room texture; there are no new image downloads. */
+.petsStage695[data-life698] .petsActor695{transform:translateX(-50%) scale(var(--scale699,1));transform-origin:center bottom;z-index:2}
+.petsStage695[data-life698][data-pose695=roam] .petsActor695{animation:petsTravel699 var(--time698) linear both}
+@keyframes petsTravel699{
+ from{transform:translate(-50%,0) scale(var(--scale699,1))}
+ to{transform:translate(calc(-50% + var(--dx698)),var(--dy698)) scale(var(--endScale699,1))}
+}
+.petsStage695[data-life698] .petsActor695::before{content:"";position:absolute;left:16%;right:16%;bottom:-1%;height:8%;background:radial-gradient(ellipse at center,rgba(17,5,28,.62) 0%,rgba(17,5,28,.32) 38%,transparent 73%);pointer-events:none}
+.petsStage695[data-life698][data-pose695=sleep] .petsActor695::before{display:none}
+.petsStage695[data-life698] :is(.petsProp695,.petsGestureMeter695){z-index:5}
+.petsDepth699{display:none;position:absolute;inset:0;pointer-events:none;background:url('pets695-room.webp') center/100% 100% no-repeat;z-index:3}
+@supports (clip-path:polygon(0 0,100% 0,100% 100%)){
+ .petsDepth-bed699{clip-path:polygon(13% 73%,13.2% 70%,15% 68%,19% 66.5%,26% 65.3%,34% 64.9%,43% 65.5%,50% 67%,54% 69%,55.5% 72%,56% 77%,54.6% 79%,49% 80.4%,40% 81%,29% 81%,19% 80%,13.5% 77.5%)}
+ .petsDepth-rim699{clip-path:polygon(13% 71%,16% 73%,21% 74%,29% 74.4%,36% 74.6%,44% 74%,50% 72.8%,55% 70.5%,56% 76%,54.5% 79%,49% 80.4%,40% 81%,29% 81%,19% 80%,13.5% 77.5%)}
+ .petsDepth-bowl699{clip-path:polygon(76% 75.5%,79% 74%,84% 73.3%,89% 74%,93% 75.4%,95.6% 81.1%,94.6% 82.4%,89% 83.3%,80% 83.5%,74.4% 82.4%,73% 81.3%)}
+ .petsDepth-toy699{clip-path:polygon(5% 79.6%,9% 76.4%,14% 75.2%,20% 76.1%,24% 79%,25% 82%,24.5% 85%,27% 87.6%,31% 88.4%,35% 88.5%,38.4% 89.7%,39.3% 91.5%,37.4% 92.4%,34.4% 91.9%,29.2% 90.5%,24% 89%,20% 91%,14% 92%,8% 90.8%,4.5% 87.8%,3.5% 83.4%)}
+ .petsDepth-sofa699{clip-path:polygon(100% 39.5%,87% 40%,83% 42%,79% 42.8%,80% 48%,75% 49.4%,72% 52.3%,72% 60.5%,74% 66%,76% 68%,76% 71%,78% 72%,79% 69%,87% 70%,90% 72%,100% 72.5%)}
+ .petsStage695[data-frontbed699=true]:not([data-pose695=sleep]) .petsDepth-bed699,
+ .petsStage695[data-pose695=sleep] .petsDepth-rim699,
+ .petsStage695[data-frontbowl699=true] .petsDepth-bowl699,
+ .petsStage695[data-fronttoy699=true] .petsDepth-toy699,
+ .petsStage695[data-frontsofa699=true] .petsDepth-sofa699{display:block}
+}

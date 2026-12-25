@@ -24,7 +24,16 @@
  const WALK_MS=1000;
  // A room is rebuilt after successful care; retain the atlas readiness across mounts.
  let atlasCached=0;
- const spots={home:{x:.62,b:.14},toy:{x:.29,b:.10},bowl:{x:.72,b:.19},window:{x:.52,b:.29},bed:{x:.34,b:.23}};
+ const spots={home:{x:.62,b:.14},toy:{x:.29,b:.10},bowl:{x:.72,b:.19},window:{x:.59,b:.29},bed:{x:.34,b:.23}};
+ // The floor plane is normalized to the original room artwork.
+ const depthScale=b=>Math.max(.66,Math.min(1.13,1-(b-.14)*1.8));
+ const depthCuts={bed:.205,bowl:.175,toy:.092,sofa:.29};
+ function floorTarget(p){
+  let x=Math.max(.29,Math.min(.72,p.x)),b=Math.max(.10,Math.min(.29,1-p.y));
+  // Keep the walk target outside the bed footprint, and off the sofa.
+  if(x<.56&&b>.16)b=.14;
+  return {x,b}
+ }
  function chooseLife(needs={},last='',random=Math.random){
   const options=[['toy',1+(100-(needs.joy??100))/25],['bowl',1+(100-(needs.food??100))/25],['window',2],['home',2],['nap',1+(100-(needs.energy??100))/20],['look',3]].filter(([k])=>k!==last);
   let r=random()*options.reduce((sum,o)=>sum+o[1],0);
@@ -58,21 +67,25 @@
   walk.append(atlas);pet.append(walk);
   stage.append(pet,prop,meter);scene.append(stage);room.dataset.interactive695='true';
   let selected='',gesture=null,timer=0,fxTimer=0,sleeping=false,suppress=0;
-  let rect,autoTimer=0,travel=null,autoNap=false,lastLife='',running=false;
+  let rect,autoTimer=0,travel=null,autoNap=false,lastLife='',running=false,depthTimers=[];
   let pos=life?.initial&&Number.isFinite(life.initial.x)&&Number.isFinite(life.initial.b)?{...life.initial}:{...spots.home};
   const css=(k,v)=>pet.style.setProperty?pet.style.setProperty(k,v):pet.style[k]=v;
-  function place(p){pos={...p};css('--posX698',pos.x*100+'%');css('--posB698',pos.b*100+'%')}
+  function depth(b){for(const [name,cut] of Object.entries(depthCuts))stage.dataset['front'+name+'699']=String(b>=cut)}
+  function clearDepth(){for(const id of depthTimers)clearTimeout(id);depthTimers=[]}
+  function place(p){pos={...p};css('--posX698',pos.x*100+'%');css('--posB698',pos.b*100+'%');css('--scale699',depthScale(pos.b));if(life)depth(pos.b)}
+
   if(life){
    stage.dataset.life698='true';place(pos);
    const world=el('span','petsWorld698');for(const name of ['light','stars','motes'])world.append(el('span','petsWorld-'+name+'698'));
    stage.append(world);
+   for(const name of ['bed','rim','bowl','toy','sofa'])stage.append(el('span','petsDepth699 petsDepth-'+name+'699'));
    stage.dataset.day698=String(new Date().getHours()>=6&&new Date().getHours()<18)
   }
   function stopAuto(){clearTimeout(autoTimer);autoTimer=0;delete stage.dataset.idle698}
   function active(){return !!life&&running&&life.active()&&!reduced()}
   function stopTravel(){
    if(!travel)return;
-   clearTimeout(timer);
+   clearTimeout(timer);clearDepth();
    const t=Math.max(0,Math.min(1,(Date.now()-travel.start)/travel.ms));
    place({x:travel.from.x+(travel.to.x-travel.from.x)*t,b:travel.from.b+(travel.to.b-travel.from.b)*t});
    travel=null;delete stage.dataset.pose695;delete stage.dataset.dir698
@@ -84,8 +97,16 @@
    const ms=Math.round(Math.max(650,Math.min(2100,distance*4500)));
    travel={from:{...pos},to:{...to},start:Date.now(),ms};
    css('--dx698',(to.x-pos.x)/.53*100+'%');css('--dy698',-(to.b-pos.b)/.49*100+'%');css('--time698',ms+'ms');
+   css('--endScale699',depthScale(to.b));
+   // Update occlusion only at depth crossings, not on animation frames.
+   for(const [name,cut] of Object.entries(depthCuts)){
+    if((pos.b>=cut)!==(to.b>=cut)){
+     const at=Math.abs((cut-pos.b)/(to.b-pos.b))*ms;
+     depthTimers.push(setTimeout(()=>{stage.dataset['front'+name+'699']=String(to.b>=cut)},at))
+    }
+   }
    stage.dataset.dir698=to.x>pos.x?'right':'left';stage.dataset.pose695='roam';
-   timer=setTimeout(()=>{if(!travel)return;place(to);travel=null;delete stage.dataset.pose695;delete stage.dataset.dir698;if(atlasReady)useAtlas();done()},ms)
+   timer=setTimeout(()=>{if(!travel)return;clearDepth();place(to);travel=null;delete stage.dataset.pose695;delete stage.dataset.dir698;if(atlasReady)useAtlas();done()},ms)
   }
   function schedule(delay=4000+Math.random()*4500){
    stopAuto();if(!active()||selected||gesture||sleeping||travel)return;
@@ -108,7 +129,7 @@
    selected='';gesture=null;delete stage.dataset.tool695;delete stage.dataset.drag695;fill.style.width='0%'
   }
   function resume(){if(!life||!life.active()||running)return;running=true;stage.dataset.running698='true';schedule(2500)}
-  function local(p){return life?{x:p.x-(pos.x-spots.home.x),y:p.y+(pos.b-spots.home.b)}:p}
+  function local(p){const scale=depthScale(pos.b);return life?{x:spots.home.x+(p.x-pos.x)/scale,y:1-spots.home.b+(p.y-(1-pos.b))/scale}:p}
 
   function point(e){return {x:(e.clientX-rect.left)/rect.width,y:(e.clientY-rect.top)/rect.height}}
   function hint(k){status.textContent=T(instructions[k])}
@@ -147,8 +168,8 @@
    else if(g.k==='greet'){
     if(Math.hypot(p.x-g.start.x,p.y-g.start.y)<.04){
      if(region('greet',local(p))){greet();schedule()}
-     else if(life&&p.y>=.53&&p.y<=.96&&p.x>=.12&&p.x<=.88){
-      go({x:Math.max(.29,Math.min(.72,p.x)),b:Math.max(.10,Math.min(.29,1-p.y))},()=>schedule());return
+     else if(life&&p.y>=.68&&p.y<=.96&&p.x>=.12&&p.x<=.88){
+      go(floorTarget(p),()=>schedule());return
      }
     }
     schedule()
@@ -179,5 +200,5 @@
   function react(k){clearTimeout(fxTimer);delete stage.dataset.react695;stage.dataset.react695=k;fxTimer=setTimeout(()=>delete stage.dataset.react695,850)}
   return {button,click,sleep,reset,select,react,suspend:life?suspend:reset,resume,position:()=>({...pos})}
  }
- const api={mount,region,accumulate,threshold,WALK_MS,chooseLife};if(typeof module!=='undefined')module.exports=api;else root.Pets695=api;
+ const api={mount,region,accumulate,threshold,WALK_MS,chooseLife,depthScale,floorTarget};if(typeof module!=='undefined')module.exports=api;else root.Pets695=api;
 })(typeof window!=='undefined'?window:globalThis);
