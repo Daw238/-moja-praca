@@ -795,3 +795,39 @@ body.hidden41 #pets675 .petsReaction675,body:has(#petsShop679[open],#petsProgres
 @keyframes petsIdle695{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.015)}}
 @keyframes petsReact695{0%,100%{transform:scale(1)}40%{transform:translateY(-2%) scale(1.025)}}
 #pets675.sheet60[open] .petsHome686 .petsRoom675[data-interactive695=true] .petsScene675[data-species675=luna]{background-image:none}
+
+/* 0.6.96 — 12-frame Luna gait. Animate a clipped texture + the travel transform.
+   Old two-frame art is an offline/error fallback. */
+.petsWalk696{display:none;position:absolute;left:0;right:0;bottom:0;aspect-ratio:326/300;overflow:hidden;pointer-events:none}
+.petsWalkAtlas696{position:absolute;left:0;top:0;width:400%;height:300%;max-width:none;max-height:none;object-fit:fill;display:block}
+.petsStage695[data-atlas696=ready][data-pose695=walk] .petsWalk696,
+.petsStage695[data-atlas696=ready][data-pose695=return] .petsWalk696{display:block}
+.petsStage695[data-atlas696=ready][data-pose695=walk] .petsWalkAtlas696,
+.petsStage695[data-atlas696=ready][data-pose695=return] .petsWalkAtlas696{animation:petsFrames696 1.08s steps(1,end) 1 both}
+.petsStage695[data-atlas696=ready][data-pose695=walk] .petsPose-walk1695,
+.petsStage695[data-atlas696=ready][data-pose695=walk] .petsPose-walk2695,
+.petsStage695[data-atlas696=ready][data-pose695=return] .petsPose-walk1695,
+.petsStage695[data-atlas696=ready][data-pose695=return] .petsPose-walk2695{display:none}
+.petsStage695[data-pose695=walk] .petsActor695,
+.petsStage695[data-pose695=return] .petsActor695{left:62%;bottom:14%;width:53%;height:49%;animation:petsTravel696 1.08s linear both}
+.petsStage695[data-pose695=return] .petsActor695{animation-direction:reverse}
+.petsStage695[data-pose695=return] .petsWalk696{transform:scaleX(-1)}
+.petsStage695[data-pose695=return] .petsPose-sit695{display:none}
+.petsStage695[data-pose695=return]:not([data-atlas696=ready]) .petsPose-walk1695{display:block;transform:scaleX(-1);animation:petsStepA695 .46s steps(1,end) infinite}
+.petsStage695[data-pose695=return]:not([data-atlas696=ready]) .petsPose-walk2695{display:block;transform:scaleX(-1);animation:petsStepB695 .46s steps(1,end) infinite}
+@keyframes petsTravel696{from{transform:translate(-50%,0)}to{transform:translate(-102.8301887%,-18.3673469%)}}
+@keyframes petsFrames696{
+ 0%{transform:translate(0,0)}
+ 8.333333%{transform:translate(-25%,0)}
+ 16.666667%{transform:translate(-50%,0)}
+ 25%{transform:translate(-75%,0)}
+ 33.333333%{transform:translate(0,-33.333333%)}
+ 41.666667%{transform:translate(-25%,-33.333333%)}
+ 50%{transform:translate(-50%,-33.333333%)}
+ 58.333333%{transform:translate(-75%,-33.333333%)}
+ 66.666667%{transform:translate(0,-66.666667%)}
+ 75%{transform:translate(-25%,-66.666667%)}
+ 83.333333%{transform:translate(-50%,-66.666667%)}
+ 91.666667%,100%{transform:translate(-75%,-66.666667%)}
+}
+@media(prefers-reduced-motion:reduce){.petsStage695 .petsWalkAtlas696,.petsStage695 .petsActor695{animation:none!important}}
