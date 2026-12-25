@@ -2,7 +2,7 @@
 // Fajranto Pets 3D Lab — original glTF model, bounded native WebGL2 preview.
 // No game state, storage, network beyond the bundled same-origin model or external libraries.
 window.Pets692=(()=>{
- const model='pets692-luna.glb',I=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+ const model='pets693-luna.glb',I=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
  function mul(a,b){const r=new Float32Array(16);for(let c=0;c<4;c++)for(let row=0;row<4;row++)for(let k=0;k<4;k++)r[c*4+row]+=a[k*4+row]*b[c*4+k];return r}
  function trs(n){if(n.matrix)return n.matrix;const [x,y,z,w]=n.rotation||[0,0,0,1],[sx,sy,sz]=n.scale||[1,1,1],[tx,ty,tz]=n.translation||[0,0,0];
   return [(1-2*(y*y+z*z))*sx,2*(x*y+z*w)*sx,2*(x*z-y*w)*sx,0,2*(x*y-z*w)*sy,(1-2*(x*x+z*z))*sy,2*(y*z+x*w)*sy,0,2*(x*z+y*w)*sz,2*(y*z-x*w)*sz,(1-2*(x*x+y*y))*sz,0,tx,ty,tz,1]}
@@ -11,7 +11,7 @@ window.Pets692=(()=>{
  function view(eye,target){const z=normalize(eye.map((x,i)=>x-target[i])),x=normalize(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]}
  function projection(aspect){const f=1/Math.tan(36*Math.PI/360),n=.1,fm=25;return [f/aspect,0,0,0,0,f,0,0,0,0,(fm+n)/(n-fm),-1,0,0,2*fm*n/(n-fm),0]}
  function parse(buffer){
-  if(buffer.byteLength<28||buffer.byteLength>3000000)throw Error('GLB size');
+  if(buffer.byteLength<28||buffer.byteLength>4000000)throw Error('GLB size');
   const d=new DataView(buffer);if(d.getUint32(0,true)!==0x46546c67||d.getUint32(4,true)!==2||d.getUint32(8,true)!==buffer.byteLength)throw Error('GLB header');
   const len=d.getUint32(12,true),offset=20+len;if(offset+8>buffer.byteLength||d.getUint32(16,true)!==0x4e4f534a||d.getUint32(offset+4,true)!==0x004e4942)throw Error('GLB chunks');
   const size=d.getUint32(offset,true);if(offset+8+size!==buffer.byteLength)throw Error('GLB length');
@@ -24,17 +24,37 @@ window.Pets692=(()=>{
   for(const m of j.meshes)for(const p of m.primitives){
    const attrs=[p.attributes.POSITION,p.attributes.NORMAL,p.indices];if(p.mode!==undefined&&p.mode!==4||attrs.some(i=>!j.accessors[i]))throw Error('Primitive');
    for(const [k,i] of attrs.entries()){const a=j.accessors[i],v=j.bufferViews[a.bufferView],unit={5123:2,5125:4,5126:4,5121:1}[a.componentType],width=k===2?1:3;if(!v||!unit||a.sparse||a.count<1||a.count>200000||a.type!==(k===2?'SCALAR':'VEC3')||k<2&&a.componentType!==5126||k===2&&![5121,5123,5125].includes(a.componentType)||(a.byteOffset||0)+(a.count-1)*(v.byteStride||unit*width)+unit*width>v.byteLength)throw Error('Accessor')}
+   if(p.attributes.COLOR_0!==undefined){const a=j.accessors[p.attributes.COLOR_0],v=a&&j.bufferViews[a.bufferView],unit={5121:1,5123:2,5126:4}[a?.componentType],width=a?.type==='VEC4'?4:a?.type==='VEC3'?3:0;if(!v||!unit||!width||a.sparse||a.count!==j.accessors[p.attributes.POSITION].count||a.componentType!==5126&&!a.normalized||(a.byteOffset||0)+(a.count-1)*(v.byteStride||unit*width)+unit*width>v.byteLength)throw Error('Color accessor')}
   }
   return {j,bin}
  }
  const vertex=`#version 300 es
- in vec3 position;in vec3 normal;uniform mat4 world;uniform mat4 vp;out vec3 n;out vec3 p;
- void main(){vec4 q=world*vec4(position,1.);p=q.xyz;n=normalize(transpose(inverse(mat3(world)))*normal);gl_Position=vp*q;}`;
+ layout(location=0) in vec3 position;layout(location=1) in vec3 normal;layout(location=2) in vec3 tint;
+ uniform mat4 world;uniform mat4 vp;out vec3 n;out vec3 p;out vec3 localP;out vec3 vertexTint;
+ void main(){vec4 q=world*vec4(position,1.);p=q.xyz;localP=position;vertexTint=tint;n=normalize(transpose(inverse(mat3(world)))*normal);gl_Position=vp*q;}`;
  const fragment=`#version 300 es
- precision highp float;in vec3 n;in vec3 p;uniform vec3 color;uniform vec3 camera;out vec4 outColor;
- void main(){vec3 N=normalize(n),V=normalize(camera-p);vec3 L=normalize(vec3(-.6,.9,1.));float a=max(dot(N,L),0.);float b=max(dot(N,normalize(vec3(.8,.55,-.4))),0.);float rim=pow(1.-max(dot(N,V),0.),2.5);
- float spec=pow(max(dot(N,normalize(L+V)),0.),36.);vec3 c=color*(.40+.74*a+.30*b)+vec3(.17,.055,.23)*rim*.55+vec3(.11)*spec;
- outColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`;
+ precision highp float;in vec3 n;in vec3 p;in vec3 localP;in vec3 vertexTint;uniform vec3 color;uniform vec3 camera;uniform vec3 style;out vec4 outColor;
+ void main(){
+ vec3 N=normalize(n),V=normalize(camera-p),L=normalize(vec3(-.6,.9,1.));vec3 W=normalize(vec3(-.9,.45,-.5)),C=normalize(vec3(.85,.5,-.4));
+ float a=max(dot(N,L),0.),b=max(dot(N,C),0.),warm=max(dot(N,W),0.);
+ float rim=pow(1.-clamp(dot(N,V),0.,1.),2.3);vec3 base=color*vertexTint;
+ // Fine directional coat grain, derivative-filtered when distant; actual geometric hairs carry their own color.
+ float q=localP.x*166.+sin(localP.z*23.+localP.y*19.)*2.7+sin(localP.y*42.)*1.6;
+ float grain=sin(q)*.6+sin(q*1.73+localP.z*38.)*.4;
+ float detail=1.-smoothstep(.9,4.5,fwidth(q));
+ if(style.x<.5&&style.x>-.5)base*=1.+grain*detail*.125;
+ float rough=style.y;float spec=pow(max(dot(N,normalize(L+V)),0.),mix(85.,12.,rough));
+ vec3 lit=base*(vec3(.47,.37,.53)+a*vec3(.83,.69,.79)+b*vec3(.30,.20,.48)+warm*vec3(.60,.33,.13));
+ if(style.x<1.5&&style.x>-.5){
+   lit+=rim*(warm*vec3(.37,.145,.045)+b*vec3(.12,.06,.24))*.75;
+   lit+=spec*vec3(.025,.013,.043)*(.35+detail*.32);
+ }else if(style.x>1.5&&style.x<2.5){
+   lit=mix(base,lit,.38)+spec*vec3(.12,.085,.19);
+ }else{
+   lit+=spec*vec3(.17)*max(.12,1.-rough);
+ }
+ outColor=vec4(pow(clamp(lit,0.,1.),vec3(1./2.2)),1.);
+ }`;
  function renderer(canvas,data){
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:false,powerPreference:'low-power'});if(!gl)throw Error('WebGL2');
   const {j,bin}=data,assets=[],vaos=[],shaders=[];let prog=null,disposed=false;
@@ -42,15 +62,18 @@ window.Pets692=(()=>{
   try{
    function shader(type,src){const s=gl.createShader(type);if(!s)throw Error('Shader allocation');shaders.push(s);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error('Shader');return s}
    prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('Link');
-   gl.useProgram(prog);const pos=gl.getAttribLocation(prog,'position'),nor=gl.getAttribLocation(prog,'normal'),uniform=Object.fromEntries(['world','vp','color','camera'].map(x=>[x,gl.getUniformLocation(prog,x)]));
+   gl.useProgram(prog);const pos=gl.getAttribLocation(prog,'position'),nor=gl.getAttribLocation(prog,'normal'),tint=gl.getAttribLocation(prog,'tint'),uniform=Object.fromEntries(['world','vp','color','camera','style'].map(x=>[x,gl.getUniformLocation(prog,x)]));
    const buffers=new Map();function bufferAt(index,target){const k=index+':'+target;if(!buffers.has(k)){const v=j.bufferViews[index],b=gl.createBuffer();if(!b)throw Error('Buffer allocation');assets.push(b);gl.bindBuffer(target,b);gl.bufferData(target,bin.subarray(v.byteOffset||0,(v.byteOffset||0)+v.byteLength),gl.STATIC_DRAW);buffers.set(k,b)}const b=buffers.get(k);gl.bindBuffer(target,b)}
    const meshes=j.meshes.map(m=>m.primitives.map(p=>{const vao=gl.createVertexArray();if(!vao)throw Error('VAO');vaos.push(vao);gl.bindVertexArray(vao);
     for(const [idx,loc] of [[p.attributes.POSITION,pos],[p.attributes.NORMAL,nor]]){const a=j.accessors[idx],v=j.bufferViews[a.bufferView];bufferAt(a.bufferView,gl.ARRAY_BUFFER);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,a.componentType,false,v.byteStride||0,a.byteOffset||0)}
-    const a=j.accessors[p.indices];bufferAt(a.bufferView,gl.ELEMENT_ARRAY_BUFFER);return {vao,count:a.count,type:a.componentType,offset:a.byteOffset||0,color:(j.materials?.[p.material]?.pbrMetallicRoughness?.baseColorFactor||[.5,.4,.6]).slice(0,3)}
+    const ci=p.attributes.COLOR_0;if(ci!==undefined){const a=j.accessors[ci],v=j.bufferViews[a.bufferView];bufferAt(a.bufferView,gl.ARRAY_BUFFER);gl.enableVertexAttribArray(tint);gl.vertexAttribPointer(tint,a.type==='VEC4'?4:3,a.componentType,!!a.normalized,v.byteStride||0,a.byteOffset||0)}else{gl.disableVertexAttribArray(tint);gl.vertexAttrib3f(tint,1,1,1)}
+    const a=j.accessors[p.indices],m=j.materials?.[p.material],mat=m?.pbrMetallicRoughness||{},name=m?.name||'';
+    const style=[name.startsWith('Fur velvet')?0:name.startsWith('Fur fine')?1:name.startsWith('Iris luminous')?2:3,mat.roughnessFactor??.65,mat.metallicFactor??0];
+    bufferAt(a.bufferView,gl.ELEMENT_ARRAY_BUFFER);return {vao,count:a.count,type:a.componentType,offset:a.byteOffset||0,color:(mat.baseColorFactor||[1,1,1]).slice(0,3),style}
    }));gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,0);
    function draw(yaw,pitch,distance,t,motion){
     if(disposed||gl.isContextLost())return;
-    const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5,960/Math.max(rect.width,rect.height,1));
+    const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,motion?1.25:1.5,(motion?820:960)/Math.max(rect.width,rect.height,1));
     const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
     gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(prog);
     const target=[0,1.22,0],eye=[Math.sin(yaw)*Math.cos(pitch)*distance,target[1]+Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance];gl.uniform3fv(uniform.camera,eye);
@@ -65,7 +88,7 @@ window.Pets692=(()=>{
       if(anim)local=mul(local,anim)
      }
      const world=mul(parent,local);
-     if(n.mesh!==undefined){gl.uniformMatrix4fv(uniform.world,false,world);for(const p of meshes[n.mesh]){gl.bindVertexArray(p.vao);gl.uniform3fv(uniform.color,p.color);gl.drawElements(gl.TRIANGLES,p.count,p.type,p.offset)}}
+     if(n.mesh!==undefined){gl.uniformMatrix4fv(uniform.world,false,world);for(const p of meshes[n.mesh]){gl.bindVertexArray(p.vao);gl.uniform3fv(uniform.color,p.color);gl.uniform3fv(uniform.style,p.style);gl.drawElements(gl.TRIANGLES,p.count,p.type,p.offset)}}
      for(const c of n.children||[])node(c,world)
     }
     for(const i of j.scenes[j.scene||0].nodes)node(i,I());gl.bindVertexArray(null)
@@ -75,7 +98,7 @@ window.Pets692=(()=>{
  }
  function open(dlg,wrap,T,E){
   const panel=E('div','petsLabStage692'),canvas=E('canvas','petsLabCanvas692'),status=E('p','petsLabStatus692',T('Wczytywanie modelu…|Loading model…|Завантаження моделі…'));
-  const buttons=E('div','petsLabControls692');let yaw=0.25,pitch=.12,distance=4.8,anim=false,frame=0,last=0,start=0,render=null,closed=false,drag=null,observer=null,modeObserver=null;
+  const buttons=E('div','petsLabControls692');let yaw=0.10,pitch=.08,distance=5.25,anim=false,frame=0,last=0,start=0,render=null,closed=false,drag=null,observer=null,modeObserver=null;
   const controller=new AbortController(),mq=window.matchMedia('(prefers-reduced-motion: reduce)'),land=window.matchMedia('(orientation:landscape) and (hover:none) and (pointer:coarse)');
   function button(label,fn){const b=E('button','b60 petsButton675',T(label));b.type='button';b.onclick=fn;buttons.append(b);return b}
   canvas.setAttribute('aria-label',T('Model Luny 3D|Luna 3D model|3D-модель Луни'));canvas.setAttribute('role','img');status.setAttribute('role','status');
@@ -84,7 +107,7 @@ window.Pets692=(()=>{
   const rotateRight=button('Obróć ▶|Rotate ▶|Повернути ▶',()=>{yaw+=Math.PI/6;paint()});
   const zoomIn=button('Przybliż +|Zoom +|Наблизити +',()=>{distance=Math.max(3.9,distance-.4);paint()});
   const zoomOut=button('Oddal −|Zoom −|Віддалити −',()=>{distance=Math.min(6.8,distance+.4);paint()});
-  const reset=button('Reset widoku|Reset view|Скинути вид',()=>{yaw=.25;pitch=.12;distance=4.8;paint()});
+  const reset=button('Reset widoku|Reset view|Скинути вид',()=>{yaw=.10;pitch=.08;distance=5.25;paint()});
   const toggle=button('Test ruchu|Motion test|Тест руху',()=>{if(!render||blocked())return;anim=!anim;start=performance.now();toggle.setAttribute('aria-pressed',String(anim));if(anim)queue();else{stopFrame();paint()}});
   const controls=[rotateLeft,rotateRight,zoomIn,zoomOut,reset,toggle];controls.forEach(b=>b.disabled=true);toggle.setAttribute('aria-pressed','false');
   function blocked(){return mq.matches||document.documentElement.hasAttribute('data-safe60')||['0','eco'].includes(document.body.dataset.power41)}
