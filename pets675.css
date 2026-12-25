@@ -1158,3 +1158,40 @@ html[data-safe60] .petsStage695 .petsGestureMeter695>span:first-child,body[data-
 #pets675 .petsInventoryTile703 .petsItemArt703{padding:0;border:0}
 .petsStage695[data-room703=garden] .petsEnv-candle703::before{content:'';position:absolute;left:45%;top:-9%;width:9%;height:28%;border-radius:65% 35% 45% 45%;background:radial-gradient(ellipse at bottom,#fffbdc,#ffb344 60%,transparent 80%);box-shadow:0 0 7px #ffe4a8}
 #pets675 .petsProductArt702:not([data-frame702]) .petsProductIllustration703{width:64%;height:auto}
+
+/* 0.6.104 – functional rooms. Each room has its own illustration and activity. */
+.petsStage695[data-room703=kitchen]{--roomArt703:url('pets704-kitchen.webp')}
+.petsStage695[data-room703=bath]{--roomArt703:url('pets704-bath.webp')}
+.petsStage695[data-room703=play]{--roomArt703:url('pets704-play.webp')}
+#pets675 .petsRoomChoice703[data-room703=kitchen] .petsRoomThumb703,#pets675 .petsProductArt702[data-room703=kitchen] .petsFramePreview702[data-species675=luna]{background-image:url('pets704-kitchen.webp')}
+#pets675 .petsRoomChoice703[data-room703=bath] .petsRoomThumb703,#pets675 .petsProductArt702[data-room703=bath] .petsFramePreview702[data-species675=luna]{background-image:url('pets704-bath.webp')}
+#pets675 .petsRoomChoice703[data-room703=play] .petsRoomThumb703,#pets675 .petsProductArt702[data-room703=play] .petsFramePreview702[data-species675=luna]{background-image:url('pets704-play.webp')}
+#pets675 .petsRoomPicker703{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+#pets675 .petsRoomChoice703{flex-direction:column;min-height:48px;padding:3px 1px;gap:2px;font-size:clamp(9px,2.4vw,11px);overflow-wrap:anywhere}
+#pets675 .petsRoomThumb703{width:24px;height:29px}
+#pets675.sheet60[open] .petsHome686 .petsCare675[data-treat704]{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+#pets675 .petsCare675[data-treat704] .petsCareButton675{min-width:0;padding-inline:2px}
+#pets675 .petsCare675[data-treat704] .petsCareButton675 small{font-size:10px;overflow-wrap:anywhere}
+#pets675 .petsCareButton675[data-here704=false] small{color:#e9d8b8}
+#pets675 .petsTreatAction704{width:clamp(28px,9vw,42px);margin:auto}
+.petsRoomActivity704{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.petsRoomParticle704{position:absolute;display:block;opacity:0;pointer-events:none;--i:0}
+.petsRoomParticle704:nth-child(2){--i:1}
+.petsRoomParticle704:nth-child(3){--i:2}
+.petsRoomParticle704:nth-child(4){--i:3}
+.petsRoomParticle704:nth-child(5){--i:4}
+.petsStage695[data-room703=kitchen] .petsRoomParticle704{left:calc(87% + var(--i)*1.6%);top:47%;width:4%;height:4%;border-radius:50%;background:radial-gradient(ellipse,#fff5d8aa,transparent 70%)}
+.petsStage695[data-room703=bath] .petsRoomParticle704{left:calc(16% + var(--i)*4%);top:50%;width:3%;aspect-ratio:1;border:1px solid #e4ffffb0;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff8,transparent 50%)}
+.petsStage695[data-room703=play] .petsRoomParticle704{left:calc(75% + var(--i)*4%);top:calc(43% + var(--i)*2%);width:2.5%;aspect-ratio:1;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);background:#ffdf92}
+.petsStage695[data-room703=bath] .petsEnv-orb703{top:22%;left:5%}
+.petsStage695[data-room703=bath] .petsEnv-candle703{top:42%;left:3%}
+.petsStage695[data-room703=kitchen] .petsEnv-orb703{top:24%;left:3%}
+.petsStage695[data-room703=play] .petsEnv-orb703{top:24%;left:3%}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-running698][data-room703=kitchen] .petsRoomParticle704{animation:petsSteam704 3.8s calc(var(--i)*-.76s) infinite}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-running698][data-room703=bath] .petsRoomParticle704{animation:petsBubble704 4s calc(var(--i)*-.8s) infinite}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-running698][data-room703=play] .petsRoomParticle704{animation:petsGlint704 3s calc(var(--i)*-.6s) infinite}
+}
+@keyframes petsSteam704{0%{opacity:0;transform:translateY(0) scale(.5)}35%{opacity:.55}100%{opacity:0;transform:translateY(-230%) scale(1.7)}}
+@keyframes petsBubble704{0%{opacity:0;transform:translateY(0) scale(.6)}35%{opacity:.8}100%{opacity:0;transform:translateY(-350%) translateX(40%) scale(1.2)}}
+@keyframes petsGlint704{0%,100%{opacity:0;transform:scale(.3)}45%{opacity:.9;transform:scale(1.2)}}

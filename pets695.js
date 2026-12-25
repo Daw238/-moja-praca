@@ -25,12 +25,33 @@
  let atlasCached=0;
  const spots={home:{x:.62,b:.14},toy:{x:.29,b:.10},bowl:{x:.72,b:.19},window:{x:.59,b:.29},bed:{x:.34,b:.23}};
  // The floor plane is normalized to the original room artwork.
+ const roomSpots704={
+  lounge:{...spots},garden:{...spots,home:{x:.59,b:.17},window:{x:.59,b:.27},plants:{x:.38,b:.12}},
+  dream:{...spots,home:{x:.54,b:.13},window:{x:.60,b:.27}},
+  kitchen:{...spots,home:{x:.63,b:.15},bowl:{x:.70,b:.13},window:{x:.63,b:.27}},
+  bath:{...spots,home:{x:.59,b:.12},water:{x:.46,b:.14},window:{x:.60,b:.26}},
+  play:{...spots,home:{x:.62,b:.12},toy:{x:.44,b:.09},window:{x:.61,b:.24}}
+ };
+ const roomHotspot704=(room,p)=>{
+  const box=(x,y,w,h)=>p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h;
+  if(room==='kitchen'&&box(.73,.73,.23,.11))return 'food';
+  if(room==='bath'&&(box(.04,.44,.36,.19)||box(.71,.71,.24,.13)))return 'hygiene';
+  if(room==='play'&&(box(.69,.39,.31,.29)||box(.73,.69,.23,.15)||box(.04,.76,.22,.16)))return 'joy';
+  if(room==='dream'&&box(.13,.65,.43,.16))return 'energy';
+  if(room==='garden'&&box(.05,.13,.25,.40))return 'plants';
+  if(room==='lounge'&&box(.02,.23,.14,.12))return 'window';
+  return ''
+ };
  const depthScale=b=>Math.max(.66,Math.min(1.13,1-(b-.14)*1.8));
  const depthCuts={bed:.205,bowl:.175,toy:.092,sofa:.29};
- function floorTarget(p){
+ function floorTarget(p,room){
   let x=Math.max(.29,Math.min(.72,p.x)),b=Math.max(.10,Math.min(.29,1-p.y));
   // Keep the walk target outside the bed footprint, and off the sofa.
   if(x<.56&&b>.16)b=.14;
+  if(room==='kitchen'&&x<.58&&b>.16)x=.60;
+  if(room==='bath'&&x<.56&&b>.15)b=.13;
+  if(room==='play'&&x>.64&&b>.20)x=.60;
+  if(room==='garden'&&x<.40)b=.12;
   return {x,b}
  }
  // Hit masks sampled from alpha of the existing sitting and sleeping sprites.
@@ -53,6 +74,27 @@
    bowl:[[.75,.758],[.79,.744],[.84,.735],[.892,.74],[.936,.756],[.957,.81],[.95,.824],[.89,.837],[.80,.835],[.745,.824],[.73,.812]],
    toy:[[.046,.793],[.083,.765],[.14,.752],[.20,.765],[.239,.79],[.255,.829],[.249,.86],[.275,.882],[.324,.883],[.366,.897],[.386,.91],[.379,.926],[.355,.93],[.338,.915],[.279,.903],[.236,.892],[.196,.911],[.145,.92],[.09,.909],[.048,.882],[.037,.838]],
    sofa:[[1,.396],[.897,.401],[.836,.43],[.823,.48],[.761,.487],[.729,.512],[.714,.55],[.719,.61],[.743,.664],[.76,.713],[.78,.717],[.795,.69],[.87,.69],[.92,.72],[1,.729]]
+  },
+  kitchen:{
+   bed:[[.133,.74],[.15,.715],[.19,.70],[.25,.693],[.34,.69],[.43,.694],[.50,.708],[.54,.73],[.543,.76],[.53,.783],[.48,.797],[.37,.80],[.25,.798],[.16,.78]],
+   rim:[[.135,.743],[.20,.756],[.29,.761],[.38,.762],[.48,.754],[.54,.735],[.543,.76],[.53,.783],[.48,.797],[.37,.80],[.25,.798],[.16,.78]],
+   bowl:[[.732,.809],[.755,.762],[.79,.746],[.83,.734],[.88,.737],[.922,.752],[.947,.79],[.957,.813],[.936,.826],[.85,.836],[.77,.828]],
+   toy:[[.038,.836],[.05,.80],[.083,.772],[.13,.758],[.18,.762],[.225,.782],[.246,.828],[.263,.85],[.31,.87],[.37,.897],[.405,.918],[.37,.93],[.27,.915],[.20,.895],[.13,.914],[.07,.90]],
+   sofa:[[1,.33],[.92,.337],[.85,.36],[.81,.40],[.805,.476],[.743,.485],[.715,.51],[.71,.56],[.722,.618],[.743,.68],[.76,.704],[.79,.699],[.88,.712],[1,.728]]
+  },
+  bath:{
+   bed:[[.12,.729],[.117,.695],[.15,.669],[.21,.648],[.32,.637],[.42,.64],[.50,.659],[.54,.683],[.55,.719],[.546,.762],[.524,.789],[.47,.805],[.35,.81],[.22,.805],[.135,.776]],
+   rim:[[.12,.706],[.16,.728],[.22,.742],[.31,.748],[.40,.747],[.49,.733],[.548,.702],[.546,.762],[.524,.789],[.47,.805],[.35,.81],[.22,.805],[.135,.776]],
+   bowl:[[.708,.807],[.735,.763],[.77,.745],[.79,.723],[.83,.715],[.866,.72],[.89,.74],[.92,.752],[.94,.793],[.95,.813],[.92,.827],[.82,.835],[.75,.828]],
+   toy:[[.035,.836],[.045,.80],[.075,.766],[.123,.752],[.175,.76],[.217,.788],[.25,.84],[.28,.866],[.34,.893],[.38,.908],[.387,.925],[.36,.931],[.28,.92],[.20,.902],[.14,.912],[.08,.90],[.042,.877]],
+   sofa:[[1,.389],[.92,.395],[.87,.42],[.83,.442],[.768,.452],[.733,.467],[.716,.504],[.72,.558],[.735,.605],[.746,.666],[.77,.676],[.785,.657],[.89,.676],[.95,.697],[1,.695]]
+  },
+  play:{
+   bed:[[.13,.736],[.13,.705],[.16,.678],[.21,.658],[.30,.65],[.40,.651],[.48,.663],[.53,.684],[.55,.72],[.555,.763],[.545,.787],[.49,.80],[.40,.815],[.30,.816],[.20,.806],[.14,.78]],
+   rim:[[.13,.714],[.17,.739],[.23,.751],[.32,.756],[.42,.753],[.50,.738],[.55,.713],[.555,.763],[.545,.787],[.49,.80],[.40,.815],[.30,.816],[.20,.806],[.14,.78]],
+   bowl:[[.73,.807],[.75,.75],[.79,.708],[.82,.72],[.86,.697],[.89,.69],[.925,.701],[.94,.76],[.95,.81],[.936,.826],[.88,.837],[.78,.829]],
+   toy:[[.038,.835],[.05,.795],[.09,.77],[.14,.752],[.19,.76],[.235,.789],[.25,.825],[.245,.861],[.27,.88],[.31,.888],[.355,.895],[.382,.913],[.385,.926],[.35,.93],[.32,.916],[.27,.9],[.231,.888],[.18,.91],[.12,.919],[.075,.906],[.04,.874]],
+   sofa:[[1,.397],[.91,.392],[.83,.409],[.79,.429],[.76,.461],[.77,.488],[.72,.492],[.686,.52],[.69,.591],[.70,.653],[.73,.674],[.755,.665],[.77,.65],[.86,.66],[.90,.69],[1,.706]]
   }
  };
  const roomOcclusion703=room=>alternateOcclusion703[room]||occlusion;
@@ -89,13 +131,13 @@
   for(let i=1;i<n;i++)if(!hit({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n}))return 0;
   return Math.min(.16,length)
  }
- function chooseLife(needs={},last='',random=Math.random){
-  const options=[['toy',1+(100-(needs.joy??100))/25],['bowl',1+(100-(needs.food??100))/25],['window',2],['home',2],['nap',1+(100-(needs.energy??100))/20],['look',3]].filter(([k])=>k!==last);
+ function chooseLife(needs={},last='',random=Math.random,room){
+  const options=[['toy',1+(100-(needs.joy??100))/25],['bowl',1+(100-(needs.food??100))/25],['window',2],['home',2],['nap',1+(100-(needs.energy??100))/20],['look',3],['water',room==='bath'?5:0],['plants',room==='garden'?5:0]].filter(([k,w])=>w>0&&k!==last&&(!room||room==='dream'||k!=='nap')&&(!room||k!=='bowl'||room==='kitchen')&&(!room||k!=='toy'||room==='play'));
   let r=random()*options.reduce((sum,o)=>sum+o[1],0);
   return options.find(o=>(r-=o[1])<0)?.[0]||options.at(-1)[0]
  }
 
- function mount({room,scene,status,T,complete,greet,allowed,toy,life}){
+ function mount({room,scene,status,T,complete,greet,allowed,toy,life,roomAction}){
   const el=(tag,cls)=>{const n=document.createElement(tag);n.className=cls;return n};
   const stage=el('span','petsStage695'),pet=el('span','petsActor695'),prop=el('span','petsProp695'),meter=el('span','petsGestureMeter695'),fill=el('span','');
   const readout=el('b','petsPercent701'),caption=el('small','petsCaption701'),progressLabel=el('span','petsProgressLabel701');
@@ -129,17 +171,21 @@
   let selected='',gesture=null,timer=0,fxTimer=0,sleeping=false,suppress=0;
   let progressKind='',progressTotal=0,fxCursor=0,fxDistance=0,shownPercent=-1,shownCaption='';
   let rect,autoTimer=0,travel=null,autoNap=false,lastLife='',running=false,depthTimers=[];
-  let pos=life?.initial&&Number.isFinite(life.initial.x)&&Number.isFinite(life.initial.b)?{...life.initial}:{...spots.home};
+  const destinations=roomSpots704[life?.room]||spots;
+  let pos=life?.initial&&Number.isFinite(life.initial.x)&&Number.isFinite(life.initial.b)?{...life.initial}:{...destinations.home};
   const css=(k,v)=>pet.style.setProperty?pet.style.setProperty(k,v):pet.style[k]=v;
   function depth(b){for(const [name,cut] of Object.entries(depthCuts))stage.dataset['front'+name+'699']=String(b>=cut)}
   function clearDepth(){for(const id of depthTimers)clearTimeout(id);depthTimers=[]}
   function place(p){pos={...p};css('--posX698',pos.x*100+'%');css('--posB698',pos.b*100+'%');css('--scale699',depthScale(pos.b));if(life)depth(pos.b)}
 
   if(life){
-   stage.dataset.life698='true';stage.dataset.room703=['garden','dream'].includes(life.room)?life.room:'lounge';place(pos);
+   stage.dataset.life698='true';stage.dataset.room703=['garden','dream','kitchen','bath','play'].includes(life.room)?life.room:'lounge';place(pos);
    const world=el('span','petsWorld698');for(const name of ['light','stars','motes'])world.append(el('span','petsWorld-'+name+'698'));
    stage.append(world);
    const environment=el('span','petsEnvironment703');for(const name of ['window','orb','candle','lantern'])environment.append(el('span','petsEnv-'+name+'703'));stage.append(environment);
+   if(['kitchen','bath','play'].includes(stage.dataset.room703)){
+    const activity=el('span','petsRoomActivity704');for(let i=0;i<5;i++)activity.append(el('span','petsRoomParticle704'));stage.append(activity)
+   }
    for(const name of ['bed','rim','bowl','toy','sofa']){
     const layer=el('span','petsDepth699 petsDepth-'+name+'699');
     if(stage.dataset.room703!=='lounge')layer.style.clipPath=clip703(roomOcclusion703(stage.dataset.room703)[name]);
@@ -198,9 +244,9 @@
   function schedule(delay=4000+Math.random()*4500){
    stopAuto();if(!active()||selected||gesture||sleeping||travel)return;
    autoTimer=setTimeout(()=>{autoTimer=0;if(!active()||selected||gesture||sleeping||travel)return;
-    const k=chooseLife(life.needs(),lastLife);lastLife=k;
+    const k=chooseLife(life.needs(),lastLife,Math.random,life.room);lastLife=k;
     if(k==='look'){stage.dataset.idle698='look';autoTimer=setTimeout(()=>schedule(),1500);return}
-    go(k==='nap'?spots.bed:spots[k],()=>{
+    go(k==='nap'?destinations.bed:destinations[k],()=>{
      if(k==='nap'){
       sleeping=true;autoNap=true;stage.dataset.pose695='sleep';
       autoTimer=setTimeout(()=>{if(!active())return;wake();schedule(1200)},6500+Math.random()*3500)
@@ -212,7 +258,7 @@
    running=false;stopAuto();stopTravel();clearTimeout(timer);clearTimeout(fxTimer);
    delete stage.dataset.running698;delete stage.dataset.react695;
    if(autoNap){sleeping=autoNap=false;delete stage.dataset.pose695}
-   if(sleeping&&stage.dataset.pose695!=='sleep'){place(spots.bed);stage.dataset.pose695='sleep'}
+   if(sleeping&&stage.dataset.pose695!=='sleep'){place(destinations.bed);stage.dataset.pose695='sleep'}
    selected='';gesture=null;delete stage.dataset.tool695;delete stage.dataset.drag695;feedback(false);clearProgress()
   }
   function resume(){if(!life||!life.active()||running)return;running=true;stage.dataset.running698='true';schedule(2500)}
@@ -232,7 +278,7 @@
   function wakeFromTap(){
    const wasInBed=stage.dataset.pose695==='sleep';wake();
    status.textContent=T('Pupil się obudził.|Your pet is awake.|Улюбленець прокинувся.');
-   if(life){if(wasInBed)go(spots.home,()=>schedule());else schedule();return}
+   if(life){if(wasInBed)go(destinations.home,()=>schedule());else schedule();return}
    if(wasInBed&&!reduced()){stage.dataset.pose695='return';timer=setTimeout(()=>{if(stage.dataset.pose695==='return')wake()},WALK_MS)}
   }
   function reset(){clearTimeout(fxTimer);delete stage.dataset.react695;wake();selected='';gesture=null;delete stage.dataset.tool695;delete stage.dataset.drag695;feedback(false);clearProgress();schedule()}
@@ -275,8 +321,13 @@
     progressTotal=g.total;
     if(Math.hypot(p.x-g.start.x,p.y-g.start.y)<.04){
      if(contact(p)&&contact(g.start)&&g.total===0){clearProgress();greet();schedule()}
+     else if(life&&roomHotspot704(life.room,p)){
+      const action=roomHotspot704(life.room,p);clearProgress();
+      if(action==='plants'||action==='window'){go(destinations[action],()=>schedule());return}
+      roomAction?.(action);return
+     }
      else if(life&&p.y>=.68&&p.y<=.96&&p.x>=.12&&p.x<=.88){
-      go(floorTarget(p),()=>schedule());return
+      go(floorTarget(p,life.room),()=>schedule());return
      }
     }
     if(progressTotal>0)paintProgress(g.k,progressTotal,false);else clearProgress();
@@ -301,12 +352,13 @@
    greet()
   }
   function sleep(){reset();sleeping=true;status.textContent += ' · '+T(instructions.energy);
-   if(life){stopAuto();go(spots.bed,()=>{stage.dataset.pose695='sleep'});return}
+   if(life){stopAuto();go(destinations.bed,()=>{stage.dataset.pose695='sleep'});return}
    if(reduced()){stage.dataset.pose695='sleep';return}
    stage.dataset.pose695='walk';timer=setTimeout(()=>{if(sleeping)stage.dataset.pose695='sleep'},WALK_MS)
   }
+  function arrive(){if(life&&allowed()&&active()){stopAuto();go(destinations.home,()=>schedule())}}
   function react(k){clearTimeout(fxTimer);delete stage.dataset.react695;stage.dataset.react695=k;fxTimer=setTimeout(()=>delete stage.dataset.react695,850)}
-  return {button,click,sleep,reset,select,react,suspend:life?suspend:reset,resume,position:()=>({...pos})}
+  return {button,click,sleep,reset,select,react,arrive,suspend:life?suspend:reset,resume,position:()=>({...pos})}
  }
- const api={mount,region,accumulate,threshold,WALK_MS,chooseLife,depthScale,floorTarget,spriteHit,contactDistance,percentage701,roomOcclusion703,clip703};if(typeof module!=='undefined')module.exports=api;else root.Pets695=api;
+ const api={mount,region,accumulate,threshold,WALK_MS,chooseLife,depthScale,floorTarget,spriteHit,contactDistance,percentage701,roomOcclusion703,clip703,roomHotspot704,roomSpots704};if(typeof module!=='undefined')module.exports=api;else root.Pets695=api;
 })(typeof window!=='undefined'?window:globalThis);
