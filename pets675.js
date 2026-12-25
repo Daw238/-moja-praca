@@ -194,12 +194,39 @@ window.Pets675=(()=>{
   layers.setAttribute('aria-hidden','true');
   layers.append(E('span','petsBreath691'),E('span','petsGlow691'),E('span','petsMotes691'),
    E('span','petsEye691 petsEyeLeft691'),E('span','petsEye691 petsEyeRight691'));
+  // One reusable effect container. Replacing only the effect nodes restarts
+  // a finite animation even if the same care action is repeated.
+  const fx=E('span','petsCareFX694');layers.append(fx);
   scene.append(layers);
-  let variant=0;
-  return {scene,react(kind){
+  const effects={
+   greet:['heart','heart','heart'],
+   food:['crumb','crumb','crumb','muzzle'],
+   energy:['night','sleep','sleep'],
+   joy:['toy','trail','trail'],
+   hygiene:['bubble','bubble','bubble','bubble']
+  };
+  let variant=0,run=0;
+  function clear(){
+   run++;
+   fx.replaceChildren();
+   delete fx.dataset.action694;
+   delete layers.dataset.response691;
+   delete layers.dataset.variant691
+  }
+  return {scene,clear,react(kind){
+   if(!Object.prototype.hasOwnProperty.call(effects,kind))return false;
    layers.dataset.response691=kind;
-   // Alternating names restart the response even on rapid repeated taps, without timers or layout reads.
-   layers.dataset.variant691=String(variant^=1)
+   // Alternating names restart the eye response without timers or layout reads.
+   layers.dataset.variant691=String(variant^=1);
+   fx.dataset.action694=kind;
+   const ticket=++run,parts=effects[kind].map((shape,i)=>
+    E('span','petsFX694 petsFX-'+shape+'694 petsFX-slot'+i+'694',shape==='heart'?'♥':shape==='sleep'?'z':''));
+   // Only the longest finite effect owns cleanup. Keep the action marker so
+   // the already-suppressed fallback sparks do not replay at animation end.
+   const last=parts[kind==='energy'||kind==='joy'?0:parts.length-1];
+   last.onanimationend=e=>{if(e.target===last&&ticket===run)fx.replaceChildren()};
+   fx.replaceChildren(...parts);
+   return true
   }}
  }
  function button675(text,fn,cls=''){
@@ -234,7 +261,10 @@ window.Pets675=(()=>{
   if(header&&back?.tagName==='BUTTON'){header.prepend(back);header.append(headerCoins,settingsButton)}
   dlg.append(body);portrait687(dlg,true);
   const read=()=>store.read(),allowed=()=>dlg.open&&!exiting&&!busy&&!document.body.classList.contains('guarded')&&scope675()===scope;
-  let cloud,record=read(),choice='luna',chosenName='Luna',view686='room';
+  let cloud,record=read(),choice='luna',chosenName='Luna',view686='room',clearRoomFX=()=>{};
+  const suspendRoomFX=()=>{if(document.hidden)clearRoomFX()};
+  document.addEventListener?.('visibilitychange',suspendRoomFX);
+  dlg.addEventListener?.('close',()=>{clearRoomFX();document.removeEventListener?.('visibilitychange',suspendRoomFX)},{once:true});
   function message(el,status){
    el.textContent=status==='conflict'?T('Zapis zmienił się w innej karcie. Wczytaj ponownie.|Another tab changed the save. Reload it.|Інша вкладка змінила збереження. Завантаж знову.'):T('Nie udało się zapisać pupila. Sprawdź pamięć urządzenia i spróbuj ponownie.|Could not save your pet. Check device storage and try again.|Не вдалося зберегти улюбленця. Перевір пам’ять пристрою й повтори.')
   }
@@ -290,6 +320,7 @@ window.Pets675=(()=>{
   }
   function showShop(collection=false){
    if(!allowed()||document.getElementById('petsShop679')?.open)return;
+   clearRoomFX();
    const shopDlg=sheet(T(collection?'Kolekcja Pets|Pets Collection|Колекція Pets':'Sklep Pets|Pets Shop|Магазин Pets'),'petsShop679'),panel=E('section','petsShopBody679');
    shopDlg.append(panel);portrait687(shopDlg);
    const usable=()=>allowed()&&shopDlg.open;
@@ -331,13 +362,9 @@ window.Pets675=(()=>{
    renderShop()
   }
   function levelLabel(l){return T('Poziom|Level|Рівень')+' '+l}
-  function showLab692(){
-   if(!allowed()||document.getElementById('petsLab692')?.open||!window.Pets692)return;
-   const d=sheet(T('Laboratorium 3D · Luna|3D Lab · Luna|3D-лабораторія · Луна'),'petsLab692'),wrap=E('section','petsLabBody692');
-   d.append(wrap);portrait687(d);window.Pets692.open(d,wrap,T,E)
-  }
   function showProgress(){
    if(!allowed()||document.getElementById('petsProgress680')?.open)return;
+   clearRoomFX();
    const d=sheet(T('Rozwój pupila|Pet progression|Розвиток улюбленця'),'petsProgress680'),wrap=E('section','petsProgressBody680'),v=record.value,l=level680(v.xp);
    const hero=E('div','petsProgressHero680');hero.append(E('strong','',levelLabel(l)+' · '+T(stageNames680[stage680(l)])),E('b','',v.xp.toLocaleString(appLang312)+' XP'),E('small','',v.progress.earned+' / '+xpLimit+' XP · '+T('cykl 24 h|24 h cycle|цикл 24 год')));
    wrap.append(hero,E('h3','petsShopTitle679',T('Etapy rozwoju|Growth stages|Етапи розвитку')));
@@ -350,6 +377,7 @@ window.Pets675=(()=>{
   }
   function showLevelUp(result){
    if(!allowed()||document.getElementById('petsLevel680')?.open)return;
+   clearRoomFX();
    const d=sheet(T('Awans pupila!|Pet level up!|Новий рівень улюбленця!'),'petsLevel680'),wrap=E('section','petsLevelBody680'),l=level680(record.value.xp);
    wrap.append(E('span','petsLevelMedal680','✦'),E('h2','',levelLabel(l)),E('p','',T(stageNames680[stage680(l)])),E('strong','petsLevelPrize680','+'+result.levelCoins+' FC'));
    for(const id of result.unlocked){const item=byId(id);wrap.append(E('div','petsLevelUnlock680',item.icon+' '+T(item.name)+' · '+T('Odblokowano|Unlocked|Відкрито')))}
@@ -381,6 +409,7 @@ window.Pets675=(()=>{
    reaction.setAttribute('aria-hidden','true');status.setAttribute('role','status');
    const moods={food:'🍎 Głodny|🍎 Hungry|🍎 Голодний',energy:'🌙 Śpiący|🌙 Sleepy|🌙 Сонний',joy:'🧸 Chce się bawić|🧸 Wants to play|🧸 Хоче грати',hygiene:'🫧 Potrzebuje kąpieli|🫧 Needs a bath|🫧 Потребує купання',care:'💛 Potrzebuje uwagi|💛 Needs attention|💛 Потребує уваги',happy:'✨ Szczęśliwy|✨ Happy|✨ Щасливий',calm:'☺ Zadowolony|☺ Content|☺ Задоволений'};
    const mood=mood675(v),living=living691(s.id,mood);
+   clearRoomFX=()=>{living.clear();reaction.replaceChildren();delete reaction.dataset.effect677};
    const reactions={greet:['♥','♥','✧'],food:['🍎','✧','♥'],energy:['🌙','Z','Z'],joy:['✨','♥','✦'],hygiene:['🫧','✧','🫧']};
    function animate(kind){
     if(!reactions[kind])return;
@@ -441,9 +470,10 @@ window.Pets675=(()=>{
    const home=E('section','petsHome686'),panel=E('section','petsPanel686'),nav=E('nav','petsNav686'),tabs={};
    nav.setAttribute('aria-label',T('Menu pupila|Pet navigation|Меню улюбленця'));
    home.append(profile,room,meters,status,actions);
-   panel.append(E('h2','petsTitle675',T('Profil pupila|Pet profile|Профіль улюбленця')),kit,wallet,progression,bond,refresh,...(window.Pets692?[button675(T('🧪 Laboratorium 3D · Luna|🧪 3D Lab · Luna|🧪 3D-лабораторія · Луна'),showLab692)]:[]),...(!first&&reminders?[reminders]:[]),rename,note,localNote());
+   panel.append(E('h2','petsTitle675',T('Profil pupila|Pet profile|Профіль улюбленця')),kit,wallet,progression,bond,refresh,...(!first&&reminders?[reminders]:[]),rename,note,localNote());
    function setView(view,scroll){
     if(!allowed())return;
+    if(view!=='room')clearRoomFX();
     view686=view;dlg.dataset.view686=view;home.hidden=view!=='room';panel.hidden=view!=='profile';
     for(const key of ['room','profile'])tabs[key]?.setAttribute('aria-pressed',String(key===view));
     if(scroll)dlg.scrollTop=0
@@ -465,7 +495,7 @@ window.Pets675=(()=>{
   route()
   cloud=window.Pets681?.connect(scope,dlg,r=>{
    record=r;
-   for(const id of ['petsShop679','petsProgress680','petsLevel680','petsLab692']){const d=document.getElementById(id);if(d?.open)d.close()}
+   for(const id of ['petsShop679','petsProgress680','petsLevel680']){const d=document.getElementById(id);if(d?.open)d.close()}
    showRoom()
   })
  }
