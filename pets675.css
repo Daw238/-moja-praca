@@ -158,3 +158,11 @@ dialog:is(#petsProgress680,#petsLevel680).sheet60{--ink:#fff5e8;--panel:#1b1428;
 #petsLevel680 .petsPrimary675{background:linear-gradient(135deg,#ffdfa5,#d69343);border:1px solid #ffdfa5;color:#2c190d;font-weight:850}
 @keyframes petsLevelBurst680{0%{opacity:0;transform:scale(.35) rotate(-35deg)}55%{opacity:1;transform:scale(1.15) rotate(7deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 @media(prefers-reduced-motion:no-preference){html:not([data-safe60]) body:not([data-power41="0"]) #petsLevel680[open] .petsLevelMedal680{animation:petsLevelBurst680 .85s cubic-bezier(.2,.8,.2,1) both}}
+.petsCloud681{display:grid;gap:8px;margin:10px 0;padding:12px;border:1px solid #977bb3;background:#30213f;border-radius:16px;color:#ffe4af}
+.petsCloud681 small{display:block;color:#ecdffa;line-height:1.4;font-size:12px;overflow-wrap:anywhere}
+.petsCloud681>div{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+.petsCloud681>div:empty{display:none}
+#pets675 .petsCloud681 button{white-space:normal;font-size:13px;padding:8px;display:grid;gap:4px}
+.petsCloud681[data-ready681=yes]{padding:6px 10px;gap:4px}
+.petsCloud681[data-ready681=yes] strong{font-size:13px}
+.petsCloud681>div>small{grid-column:1/-1}

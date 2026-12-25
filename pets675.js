@@ -191,7 +191,7 @@ window.Pets675=(()=>{
   const b=E('button','b60 petsButton675'+(cls?' '+cls:''),text);b.type='button';b.onclick=fn;return b
  }
  function erase675(scope){
-  try{localStorage.removeItem(keyFor675(scope));localStorage.removeItem(scope+':pets678:notice');return true}catch{return false}
+  try{localStorage.removeItem(keyFor675(scope));localStorage.removeItem(scope+':pets678:notice');localStorage.removeItem(scope+':pets681:sync');return true}catch{return false}
  }
  function open675(sheet){
   if(busy||exiting||document.body.classList.contains('guarded')||document.getElementById('pets675')?.open)return;
@@ -201,14 +201,14 @@ window.Pets675=(()=>{
   if(back?.tagName==='BUTTON'){back.textContent='‹';back.setAttribute('aria-label',T('Wróć do Arcade|Back to Arcade|Назад до Arcade'))}
   dlg.append(body);
   const read=()=>store.read(),allowed=()=>dlg.open&&!exiting&&!busy&&!document.body.classList.contains('guarded')&&scope675()===scope;
-  let record=read(),choice='luna',chosenName='Luna';
+  let cloud,record=read(),choice='luna',chosenName='Luna';
   function message(el,status){
    el.textContent=status==='conflict'?T('Zapis zmienił się w innej karcie. Wczytaj ponownie.|Another tab changed the save. Reload it.|Інша вкладка змінила збереження. Завантаж знову.'):T('Nie udało się zapisać pupila. Sprawdź pamięć urządzenia i spróbuj ponownie.|Could not save your pet. Check device storage and try again.|Не вдалося зберегти улюбленця. Перевір пам’ять пристрою й повтори.')
   }
   function commit(value,status,notice,effect,levelResult){
    if(!allowed())return;
    const result=store.write(record.raw,value);
-   if(result.status==='ok'){record=result;showRoom(notice,effect);if(levelResult?.levels?.length)showLevelUp(levelResult);return}
+   if(result.status==='ok'){record=result;showRoom(notice,effect);cloud?.run();if(levelResult?.levels?.length)showLevelUp(levelResult);return}
    message(status,result.status);
    if(result.status==='conflict')status.append(button675(T('Wczytaj zapis|Reload save|Перезавантаж збереження'),()=>{record=read();route()}))
   }
@@ -229,7 +229,7 @@ window.Pets675=(()=>{
    const msg=record.status==='invalid'?T('Zapis pupila jest nieczytelny. Nie zostanie nadpisany.|Your pet save is unreadable. It will not be overwritten.|Збереження улюбленця нечитабельне. Його не буде перезаписано.'):T('Pamięć urządzenia jest niedostępna. Nie utworzymy pupila bez możliwości zapisu.|Device storage is unavailable. We will not create a pet without saving it.|Пам’ять пристрою недоступна. Ми не створимо улюбленця без можливості збереження.');
    body.replaceChildren(E('p','petsNotice675',msg),button675(T('Spróbuj ponownie|Retry|Спробуй знову'),()=>{if(!allowed())return;record=read();route()}))
   }
-  function localNote(){return E('p','petsLocal675',T('Postęp pupila zapisuje się na tym urządzeniu, dla bieżącego konta. Nie jest jeszcze synchronizowany ani objęty kopią danych pracy.|Pet progress is saved on this device for the current account. It is not yet synced or included in work data backups.|Прогрес улюбленця зберігається на цьому пристрої для поточного облікового запису. Він ще не синхронізується і не входить до резервної копії робочих даних.'))}
+  function localNote(){return E('p','petsLocal675',T('Kopia danych pracy nie zawiera pupila. Po zalogowaniu możesz włączyć Pets Cloud na każdym urządzeniu.|Work backups exclude your pet. Sign in to enable Pets Cloud on each device.|Робочі копії не містять улюбленця. Увійди й увімкни Pets Cloud на кожному пристрої.'))}
   function welcome(){
    const heroes=E('div','petsWelcomeArt675');for(const s of species)heroes.append(art675(s.id));
    body.replaceChildren(E('h2','petsTitle675',T('Witaj w Fajranto Pets|Welcome to Fajranto Pets|Вітаємо в Fajranto Pets')),heroes,E('p','petsIntro675',T('Wybierz swojego pierwszego towarzysza. Adopcja jest darmowa.|Choose your first companion. Adoption is free.|Обери першого товариша. Прихистити його можна безкоштовно.')),button675(T('Rozpocznij|Get started|Почати'),choose,'petsPrimary675'),localNote())
@@ -269,7 +269,7 @@ window.Pets675=(()=>{
      if(r.status!=='ok'){status.textContent=T(r.status==='funds'?'Za mało FC.|Not enough FC.|Недостатньо FC.':r.status==='capacity'?'Zapas jest pełny.|Stock is full.|Запас повний.':'Nie można wykonać tej akcji.|This action is unavailable.|Дія недоступна.');return}
      const result=store.write(seen,r.value);
      if(result.status!=='ok'){message(status,result.status);if(result.status==='conflict')status.append(button675(T('Wczytaj zapis|Reload save|Перезавантаж збереження'),()=>{if(!usable())return;record=read();if(record.status!=='ok'){shopDlg.close();route();return}route();if(record.status!=='ok'){shopDlg.close();return}renderShop()}));return}
-     record=result;showRoom();renderShop(success)
+     record=result;showRoom();renderShop(success);cloud?.run()
     }
     const parts=[hero,status];
     for(const [type,title] of [['supplies','Jedzenie|Food|Їжа'],['toy','Zabawki|Toys|Іграшки'],['decor','Oprawy salonu|Room frames|Рамки вітальні']]){
@@ -391,6 +391,11 @@ window.Pets675=(()=>{
    const reminders=window.Pets678?.panel();body.replaceChildren(profile,meters,room,status,actions,kit,wallet,progression,bond,refresh,...(reminders?[reminders]:[]),rename,note,localNote())
   }
   route()
+  cloud=window.Pets681?.connect(scope,dlg,r=>{
+   record=r;
+   for(const id of ['petsShop679','petsProgress680','petsLevel680']){const d=document.getElementById(id);if(d?.open)d.close()}
+   showRoom()
+  })
  }
  return {open:open675,erase:erase675,art:art675,valid:valid675,starter:starter675,store:store675,keyFor:keyFor675,advance:advance675,care:care675,greet:greet675,mood:mood675,bondStage:bondStage675,purchase:purchase679,equip:equip679,level:level680,threshold:threshold680}
 })();
