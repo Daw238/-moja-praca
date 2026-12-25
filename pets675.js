@@ -34,7 +34,16 @@ window.Pets675=(()=>{
   {id:'celestial',type:'decor',rewardLevel:20,icon:'💎',name:'Celestial|Celestial|Celestial',desc:'Kryształowa oprawa salonu|Crystal room frame|Кришталева рамка вітальні'}
  ];
  const byId=id=>catalog.find(x=>x.id===id);
- const rooms703=[['lounge','Salon|Lounge|Вітальня'],['garden','Ogród zimowy|Conservatory|Зимовий сад'],['dream','Sypialnia|Bedroom|Спальня']];
+ const rooms703=[
+  ['lounge','Salon|Lounge|Вітальня','Salon|Lounge|Зала'],
+  ['kitchen','Kuchnia|Kitchen|Кухня','Kuchnia|Kitchen|Кухня'],
+  ['bath','Łazienka|Bathroom|Ванна','Łazienka|Bath|Ванна'],
+  ['dream','Sypialnia|Bedroom|Спальня','Sypialnia|Bedroom|Спальня'],
+  ['play','Pokój zabaw|Playroom|Ігрова кімната','Zabawa|Play|Гра'],
+  ['garden','Ogród zimowy|Conservatory|Зимовий сад','Ogród|Garden|Сад']
+ ];
+ const careRoom704={food:'kitchen',treat:'kitchen',energy:'dream',joy:'play',hygiene:'bath'};
+ const roomLabel704=id=>rooms703.find(row=>row[0]===id)?.[1]||rooms703[0][1];
  const icons703={food5:0,treat3:1,ball:2,plush:3,rose:4,star:5,crown:6,moon:7,cometToy:8,aurora:9,celestial:10,basic:11,none:12,bond:13,coins:14,chest:15};
  function itemArt703(id,cls=''){const art=E('span','petsItemArt703 '+cls);art.dataset.icon703=String(icons703[id]??15);art.setAttribute('aria-hidden','true');return art}
 
@@ -265,11 +274,20 @@ window.Pets675=(()=>{
   if(header&&back?.tagName==='BUTTON'){header.prepend(back);header.append(headerCoins,settingsButton)}
   dlg.append(body);portrait687(dlg,true);
   const read=()=>store.read(),allowed=()=>dlg.open&&!exiting&&!busy&&!document.body.classList.contains('guarded')&&scope675()===scope;
-  let cloud,record=read(),choice='luna',chosenName='Luna',view686='room',clearRoomFX=()=>{},resumeRoomFX=()=>{},roomPosition698=null,marketRevision702=0;
+  let cloud,record=read(),choice='luna',chosenName='Luna',view686='room',clearRoomFX=()=>{},resumeRoomFX=()=>{},roomPosition698=null,marketRevision702=0,roomRevision704=0;
   const marketFilter702={shop:'all',collection:'all'};
   const prefsKey=scope+':pets703:prefs';let prefs={room:'lounge',sound:true},sound703=null;
   try{const p=JSON.parse(localStorage.getItem(prefsKey)||'{}');if(rooms703.some(([id])=>id===p.room))prefs.room=p.room;if(typeof p.sound==='boolean')prefs.sound=p.sound}catch{}
   function savePrefs703(){try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{}}
+  function switchRoom704(id,prepare){
+   if(!allowed()||record.status!=='ok'||record.value.pet.species!=='luna'||!window.Pets695||!rooms703.some(([key])=>key===id))return;
+   if(view686==='room'&&prefs.room===id&&!prepare)return;
+   stopSound703();clearRoomFX();clearRoomFX=()=>{};
+   const changed=prefs.room!==id;
+   prefs.room=id;savePrefs703();view686='room';
+   if(changed)roomPosition698={x:.70,b:.13};
+   showRoom(T(roomLabel704(id)),undefined,0,prepare,changed)
+  }
   function stopSound703(){if(sound703){try{sound703.pause()}catch{}sound703=null}}
   function playSound703(kind){
    if(!prefs.sound||!allowed()||document.hidden||view686!=='room'||record.value?.pet.species!=='luna'||typeof window.Audio!=='function')return;
@@ -411,8 +429,8 @@ window.Pets675=(()=>{
    for(const id of result.unlocked){const item=byId(id);wrap.append(E('div','petsLevelUnlock680',item.icon+' '+T(item.name)+' · '+T('Odblokowano|Unlocked|Відкрито')))}
    wrap.append(button675(T('Super!|Great!|Чудово!'),()=>d.close(),'petsPrimary675'));d.append(wrap);portrait687(d);d.addEventListener?.("close",()=>resumeRoomFX(),{once:true})
   }
-  function showRoom(notice,effect,marketTop=0){
-   marketRevision702++;
+  function showRoom(notice,effect,marketTop=0,prepare704,arrival704=false){
+   marketRevision702++;const roomRevision=++roomRevision704;
    clearRoomFX();
    const v=record.value,s=species.find(x=>x.id===v.pet.species),profile=E('div','petsProfile675'),who=E('div','petsWho675'),balance=E('div','petsBalance675');
    const l=level680(v.xp),stage=stage680(l),bar=E('progress','petsXP680');
@@ -438,7 +456,8 @@ window.Pets675=(()=>{
    const reaction=E('span','petsReaction675'),status=E('p','petsStatus675',notice||T('Dotknij pupila, żeby się przywitać.|Tap your pet to say hello.|Торкнися улюбленця, щоб привітатися.'));
    reaction.setAttribute('aria-hidden','true');status.setAttribute('role','status');
    const moods={food:'🍎 Głodny|🍎 Hungry|🍎 Голодний',energy:'🌙 Śpiący|🌙 Sleepy|🌙 Сонний',joy:'🧸 Chce się bawić|🧸 Wants to play|🧸 Хоче грати',hygiene:'🫧 Potrzebuje kąpieli|🫧 Needs a bath|🫧 Потребує купання',care:'💛 Potrzebuje uwagi|💛 Needs attention|💛 Потребує уваги',happy:'✨ Szczęśliwy|✨ Happy|✨ Щасливий',calm:'☺ Zadowolony|☺ Content|☺ Задоволений'};
-   const mood=mood675(v),living=living691(s.id,mood);
+   const mood=mood675(v),living=living691(s.id,mood),hasRooms=s.id==='luna'&&!!window.Pets695;
+   const roomAllowed=()=>allowed()&&view686==='room'&&roomRevision===roomRevision704;
    let interactive;
    clearRoomFX=()=>{interactive?.suspend();if(interactive)roomPosition698=interactive.position();living.clear();reaction.replaceChildren();delete reaction.dataset.effect677};
    const reactions={greet:['♥','♥','✧'],food:['🍎','✧','♥'],energy:['🌙','Z','Z'],joy:['✨','♥','✦'],hygiene:['🫧','✧','🫧']};
@@ -450,12 +469,12 @@ window.Pets675=(()=>{
    }
    function rewardText(msg,gained,coinsGained,xpGained){return msg+(gained?' · +'+gained+' '+T('więzi|bond|зв’язку'):'')+(coinsGained?' · +'+coinsGained+' FC':'')+(xpGained?' · +'+xpGained+' XP':'')}
    function greetRoom(){
-    if(!allowed())return;
+    if(!allowed()||hasRooms&&!roomAllowed())return;
     const result=greet675(record.value),msg=rewardText(record.value.pet.name+' · '+T('Miło Cię widzieć!|Happy to see you!|Раді бачити тебе!'),result.gained);
     if(result.value!==record.value)commit(result.value,status,msg,'greet');
     else{animate('greet');status.textContent=msg;playSound703('greet')}
    }
-   const room=button675('',e=>{if(interactive)interactive.click(e);else greetRoom()},'petsRoom675');room.setAttribute('aria-label',T('Przywitaj pupila: |Greet pet: |Привітай улюбленця: ')+v.pet.name);room.dataset.decor679=v.shop.decor;room.append(living.scene,reaction);
+   const room=button675('',e=>{if(interactive)interactive.click(e);else greetRoom()},'petsRoom675');room.setAttribute('aria-label',T('Przywitaj pupila: |Greet pet: |Привітай улюбленця: ')+v.pet.name);room.dataset.decor679=v.shop.decor;if(hasRooms)room.dataset.room704=prefs.room;room.append(living.scene,reaction);
    if(!notice&&['food','energy','joy','hygiene'].includes(mood))status.textContent=T(moods[mood]);status.dataset.mood677=mood;
    if(v.shop.decor!=='none')room.append(E('span','petsDecor679',byId(v.shop.decor).icon));
 
@@ -466,27 +485,41 @@ window.Pets675=(()=>{
     ['joy','🧸','Baw się|Play|Грати','Ale zabawa!|So much fun!|Як весело!'],
     ['hygiene','🫧','Umyj|Wash|Помити','Czyściutko!|All clean!|Чистенько!']
    ];
+   if(hasRooms&&prefs.room==='kitchen')careLabels.push(['treat','🍓','Przysmak|Treat|Ласощі','Pyszny przysmak!|Delicious treat!|Смачні ласощі!']);
    function performCare(k){
-     const success=careLabels.find(row=>row[0]===k)?.[3];
-
-     if(!allowed())return;
-     const result=care675(record.value,k);
-     const msg=result.status==='ok'?T(success):result.status==='noFood'?T('Brak karmy. Darmowy zapas odnawia się co 24 godziny.|No food. Free supply renews every 24 hours.|Немає корму. Безкоштовний запас оновлюється кожні 24 години.'):result.status==='noToy'?T('Brak zabawki.|No toy.|Немає іграшки.'):T('Ta potrzeba jest już zaspokojona.|This need is already satisfied.|Ця потреба вже задоволена.');
-     if(result.value!==record.value){commit(result.value,status,rewardText(msg,result.gained,result.coinsGained,result.xpGained),result.status==='ok'?k:undefined,result)}
-     else{status.textContent=msg;if(k==='energy'){interactive?.sleep();playSound703('energy')}}
+    if(!allowed()||hasRooms&&(!roomAllowed()||careRoom704[k]!==prefs.room))return;
+    const premium=k==='treat',need=premium?'food':k;
+    const success=premium?'Pyszny przysmak!|Delicious treat!|Смачні ласощі!':careLabels.find(row=>row[0]===k)?.[3];
+    if(!success)return;
+    const result=care675(record.value,need,Date.now(),premium);
+    const msg=result.status==='ok'?T(success):result.status==='noFood'?T('Brak karmy. Darmowy zapas odnawia się co 24 godziny.|No food. Free supply renews every 24 hours.|Немає корму. Безкоштовний запас оновлюється кожні 24 години.'):result.status==='noTreat'?T('Brak przysmaków.|No treats.|Немає ласощів.'):result.status==='noToy'?T('Brak zabawki.|No toy.|Немає іграшки.'):T('Ta potrzeba jest już zaspokojona.|This need is already satisfied.|Ця потреба вже задоволена.');
+    if(result.value!==record.value){commit(result.value,status,rewardText(msg,result.gained,result.coinsGained,result.xpGained),result.status==='ok'||need==='energy'&&result.status==='full'?need:undefined,result)}
+    else{status.textContent=msg;if(need==='energy'){interactive?.sleep();playSound703('energy')}}
    }
-   if(s.id==='luna'&&window.Pets695){
-    interactive=window.Pets695.mount({room,scene:living.scene,status,T,complete:performCare,greet:greetRoom,allowed,toy:byId(v.shop.toy)?.icon,life:{room:prefs.room,initial:roomPosition698,needs:()=>record.value.needs,active:()=>allowed()&&view686==='room'&&!document.hidden&&!['petsProgress680','petsLevel680'].some(id=>document.getElementById(id)?.open)}});
+   function requestCare704(k){
+    if(!allowed()||hasRooms&&!roomAllowed())return;
+    if(k==='treat'&&(!record.value.shop.treats||record.value.needs.food>80))return;
+    if(hasRooms&&careRoom704[k]!==prefs.room){switchRoom704(careRoom704[k],k);return}
+    if(interactive&&k!=='energy'){interactive.select?.(k);return}
+    performCare(k)
+   }
+   if(hasRooms){
+    interactive=window.Pets695.mount({room,scene:living.scene,status,T,complete:performCare,greet:greetRoom,allowed:roomAllowed,roomAction:requestCare704,toy:byId(v.shop.toy)?.icon,life:{room:prefs.room,initial:roomPosition698,needs:()=>record.value.needs,active:()=>roomAllowed()&&!document.hidden&&!['petsProgress680','petsLevel680'].some(id=>document.getElementById(id)?.open)}});
    }
    resumeRoomFX=()=>interactive?.resume();
    if(effect==='energy'&&interactive)interactive.sleep();else if(effect)animate(effect);
    if(interactive)room.setAttribute('aria-label',T('Pokój pupila. Wybierz narzędzie i przeciągnij je na pupila.|Pet room. Select a tool and drag it to the pet.|Кімната улюбленця. Обери інструмент і перетягни його до улюбленця.'));
    for(const [k,icon,label,success] of careLabels){
-    const b=button675('',()=>performCare(k),'petsCareButton675');
-    if(interactive&&k!=='energy'){interactive.button(b,k);b.style.touchAction='none';}
-
-    b.dataset.care675=k;b.dataset.urgent686=String(v.needs[k]<=30);const iconArt=E('span','petsCareIcon675 petsActionArt686');iconArt.setAttribute('aria-hidden','true');b.append(iconArt,E('b','',T(label)),E('small','',v.needs[k]>80?T('Dobrze|Good|Добре'):k==='food'&&!v.inventory.food?T('Brak karmy|No food|Немає корму'):'+'+Math.min(gains[k]+(k==='joy'?(byId(v.shop.toy)?.bonus||0):0),100-v.needs[k])+'%'));actions.append(b)
+    const b=button675('',()=>requestCare704(k),'petsCareButton675');
+    const here=!hasRooms||careRoom704[k]===prefs.room,need=k==='treat'?'food':k;
+    if(interactive&&here&&k!=='energy'){interactive.button(b,k);b.style.touchAction='none';}
+    b.dataset.care675=k;b.dataset.urgent686=String(v.needs[need]<=30);b.dataset.here704=String(here);
+    const iconArt=k==='treat'?itemArt703('treat3','petsTreatAction704'):E('span','petsCareIcon675 petsActionArt686');iconArt.setAttribute('aria-hidden','true');
+    const detail=!here?'→ '+T(rooms703.find(row=>row[0]===careRoom704[k])[2]):k==='treat'?(v.shop.treats+' · +'+Math.min(75,100-v.needs.food)+'%'):v.needs[need]>80?T('Dobrze|Good|Добре'):k==='food'&&!v.inventory.food?T('Brak karmy|No food|Немає корму'):'+'+Math.min(gains[need]+(k==='joy'?(byId(v.shop.toy)?.bonus||0):0),100-v.needs[need])+'%';
+    if(k==='treat')b.disabled=!v.shop.treats||v.needs.food>80;
+    b.append(iconArt,E('b','',T(label)),E('small','',detail));actions.append(b)
    }
+   if(hasRooms&&prefs.room==='kitchen')actions.dataset.treat704='true';
    const refresh=button675(T('Odśwież potrzeby|Refresh needs|Оновити потреби'),()=>{if(!allowed())return;record=read();route()},'petsRefresh675');
    const kit=E('div','petsKit675');
    for(const [id,count,label] of [['food5',v.inventory.food,'Karma|Food|Корм'],['treat3',v.shop.treats,'Przysmaki|Treats|Ласощі'],[v.shop.toy,null,byId(v.shop.toy)?.name||'Zabawka|Toy|Іграшка']]){
@@ -494,6 +527,7 @@ window.Pets675=(()=>{
    }
    const premium=button675('🍓 '+T('Przysmak|Treat|Ласощі')+' · '+v.shop.treats+' · +75%',()=>{
     if(!allowed())return;
+    if(hasRooms){switchRoom704('kitchen','treat');return}
     const r=care675(record.value,'food',Date.now(),true);
     if(r.status==='ok')commit(r.value,status,rewardText(T('Pyszny przysmak!|Delicious treat!|Смачні ласощі!'),r.gained,r.coinsGained,r.xpGained),'food',r);
     else if(r.value!==record.value)commit(r.value,status,T('Nie można teraz użyć przysmaku.|Cannot use a treat right now.|Зараз не можна використати ласощі.'));
@@ -517,11 +551,11 @@ window.Pets675=(()=>{
    home.append(profile,room,meters,status,actions);
    if(s.id==='luna'&&window.Pets695){
     const picker=E('div','petsRoomPicker703');picker.setAttribute('aria-label',T('Wybierz pokój|Choose room|Обери кімнату'));
-    for(const [id,label] of rooms703){
-     const b=button675('',()=>{if(!allowed()||view686!=='room'||id===prefs.room)return;stopSound703();clearRoomFX();clearRoomFX=()=>{};prefs.room=id;savePrefs703();roomPosition698=null;showRoom(T(label))},'petsRoomChoice703');
-     b.dataset.room703=id;b.setAttribute('aria-pressed',String(prefs.room===id));b.append(E('span','petsRoomThumb703'),E('span','',T(label)));picker.append(b)
+    for(const [id,label,short] of rooms703){
+     const b=button675('',()=>{if(roomAllowed())switchRoom704(id)},'petsRoomChoice703');
+     b.dataset.room703=id;b.setAttribute('aria-label',T(label));b.setAttribute('aria-pressed',String(prefs.room===id));b.append(E('span','petsRoomThumb703'),E('span','',T(short)));picker.append(b)
     }
-    home.dataset.rooms703='true';home.append(picker)
+    home.dataset.rooms703='true';home.dataset.room704=prefs.room;home.append(picker)
    }
    const profileHero=E('div','petsProfileHero702'),profileCopy=E('div','petsProfileCopy702'),profileXP=E('progress');
    profileXP.max=bar.max;profileXP.value=bar.value;profileXP.setAttribute('aria-label',T('Postęp poziomu pupila|Pet level progress|Прогрес рівня улюбленця'));
@@ -555,7 +589,10 @@ window.Pets675=(()=>{
    }
    body.replaceChildren(...(first&&reminders?[reminders]:[]),home,panel,market,nav);
    settingsButton.onclick=()=>setView('profile',true);
-   setView(view686,false)
+   setView(view686,false);
+   if(prepare704&&roomAllowed()&&interactive){
+    if(prepare704==='energy')performCare('energy');else interactive.select?.(prepare704)
+   }else if(arrival704&&roomAllowed())interactive?.arrive?.()
   }
   route()
   cloud=window.Pets681?.connect(scope,dlg,r=>{
