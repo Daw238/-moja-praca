@@ -330,38 +330,47 @@ body:is([data-power41="0"],[data-power41="eco"],[data-motion="0"]) .plannerDrawe
 .payL4108{padding:8px 0;border:0;border-top:0;border-radius:0;background:transparent;color:inherit;font:inherit;width:100%;text-align:left;min-height:40px;box-shadow:none}
 button.payL4108{cursor:pointer}
 
-/* 109: gallery lives in its own non-overlapping stage. Financial content
-   is in normal flow below it: adding details never stretches the artwork. */
-#hero,.payPreview655{--payInset109:20px;--sceneRatio109:1.75;--sceneMax109:235px}
-#hero{padding:var(--payInset109)}
-#hero .payScene109,.payPreview655 .payScene109{position:relative;overflow:hidden;isolation:isolate;margin:calc(-1 * var(--payInset109)) calc(-1 * var(--payInset109)) 15px;pointer-events:none}
-#hero[data-paystyle655=minimal],.payPreview655[data-paystyle655=minimal]{--sceneRatio109:2.55;--sceneMax109:150px}
-#hero[data-paystyle655=extended],.payPreview655[data-paystyle655=extended]{--sceneRatio109:1.51;--sceneMax109:330px}
-body[data-fx="1"] #hero{--payInset109:16px;padding:var(--payInset109)}
-body[data-fx="1"] #hero:has(#banner .logoScene105657),body[data-fx="1"] #hero:is([data-size40="M"],[data-size40="S"]):has(#banner .logoScene105657){padding-top:var(--payInset109)}
-body[data-fx="1"] #hero .payScene109,.payPreview655:has(.previewBanner109) .payScene109{aspect-ratio:var(--sceneRatio109);max-height:var(--sceneMax109);background:var(--base);border-bottom:1px solid color-mix(in srgb,var(--a) 25%,transparent)}
-body[data-fx="1"] #hero #banner,body[data-fx="1"] #hero:has(#metrics[hidden]) #banner,.payPreview655 .previewBanner109{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:hidden}
-body[data-fx="1"] #hero #banner:after{display:none}
-#hero .payScene109 .still31:not(.framed032),.payPreview655 .payScene109 .still31:not(.framed032){background-size:contain!important;background-position:center!important}
-body[data-fx="1"] #hero #banner .logoScene105657 .logo105657{top:50%;transform:translate(-50%,-50%);max-height:94%;width:min(86%,280px)}
-body[data-fx="1"] #hero #banner .logoScene105657 .logo105657 img{max-height:100%;object-fit:contain}
+/* 110: the theme is integrated into the amount header again. Its height
+   follows only the amount header; optional statistics and L4 are below it. */
+#hero,.payPreview655{--payInset110:20px;--sceneMin110:clamp(132px,40vw,184px)}
+#hero{padding:var(--payInset110)}
+#hero .payScene109,.payPreview655 .payScene109{position:relative;overflow:hidden;isolation:isolate;margin:calc(-1 * var(--payInset110)) calc(-1 * var(--payInset110)) 0;padding:var(--payInset110);box-sizing:border-box}
+#hero[data-paystyle655=minimal],.payPreview655[data-paystyle655=minimal]{--sceneMin110:clamp(108px,34vw,150px)}
+#hero[data-paystyle655=extended],.payPreview655[data-paystyle655=extended]{--sceneMin110:clamp(164px,45vw,235px)}
+#hero .payScene109>small,.payPreview655 .payScene109>small{display:block;max-width:100%;line-height:1.4;text-wrap:pretty;position:relative}
+#hero .payScene109>strong,.payPreview655 .payScene109>strong{position:relative}
+body[data-fx="1"] #hero{--payInset110:16px;padding:var(--payInset110)}
+body[data-fx="1"] #hero:has(#total[hidden]){padding-top:var(--payInset110)}
+body[data-fx="1"] #hero:has(#banner .logoScene105657),body[data-fx="1"] #hero:is([data-size40="M"],[data-size40="S"]):has(#banner .logoScene105657){padding-top:var(--payInset110)}
+body[data-fx="1"] #hero .payScene109,.payPreview655:has(.previewBanner109) .payScene109{min-height:var(--sceneMin110);background:var(--base)}
+body[data-fx="1"] #hero #banner,body[data-fx="1"] #hero:has(#metrics[hidden]) #banner,.payPreview655 .previewBanner109{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:hidden;pointer-events:none}
+body[data-fx="1"] #hero #banner:after,.payPreview655 .previewBanner109:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(95deg,var(--base) 0%,transparent 80%),linear-gradient(0deg,var(--base),transparent 25%)}
+body[data-fx="1"] #hero .payScene109:has(.logoScene105657),.payPreview655 .payScene109:has(.logoScene105657){padding-top:106px}
+body[data-fx="1"] #hero[data-size40="M"] .payScene109:has(.logoScene105657){padding-top:82px}
+body[data-fx="1"] #hero[data-size40="S"] .payScene109:has(.logoScene105657){padding-top:66px}
+body[data-fx="1"] #hero #banner:has(.logoScene105657):after,.payPreview655 .previewBanner109:has(.logoScene105657):after{background:linear-gradient(to bottom,transparent 0 82px,var(--base) 170px)}
+.payPreview655 .previewBanner109 .logoScene105657 .logo105657{left:50%;top:10px;transform:translateX(-50%);width:min(82%,280px)}
 body[data-fx="1"] #hero .art,.payScene109:has(.previewBanner109) .art{display:none}
-body:not([data-fx="1"])[data-art="0"] #hero .payScene109,body:not([data-fx="1"])[data-art="0"] .payPreview655 .payScene109{display:none}
-body:not([data-fx="1"]) #hero .payScene109 .art,.payPreview655 .payScene109 .art{margin:0;position:relative;inset:auto!important;width:100%;mask-image:none;z-index:0}
-body[data-scene=yes]:not([data-fx="1"]) #hero .payScene109 .art{aspect-ratio:480/140;background-size:100% 100%!important}
-body[data-scene=yes]:not([data-fx="1"]) #hero:has(#total[hidden]){padding-top:var(--payInset109)}
-body[data-fx="1"] #hero #total,body[data-scene=yes] #hero #total{width:100%;text-shadow:none;margin:6px 0 15px}
-body[data-fx="1"] #hero small,body[data-scene=yes] #hero small{text-shadow:none}
+body[data-fx="1"] #hero #total,.payPreview655:has(.previewBanner109) .payScene109>strong{width:78%;text-shadow:0 1px 5px #111;margin:8px 0 5px}
+body[data-fx="1"] #hero:has(#banner .logoScene105657) #total,.payPreview655:has(.logoScene105657) .payScene109>strong{width:100%}
+body[data-fx="1"] #hero .payScene109>small,.payPreview655:has(.previewBanner109) .payScene109>small{color:white;text-shadow:0 1px 6px black}
+body[data-scene=yes]:not([data-fx="1"]) #hero{padding:var(--payInset110)}
+body[data-scene=yes]:not([data-fx="1"]) #hero:has(#total[hidden]){padding-top:var(--payInset110)}
+body[data-scene=yes]:not([data-fx="1"]):not([data-art="0"]) #hero .payScene109,body[data-scene=yes]:not([data-fx="1"]):not([data-art="0"]) .payPreview655 .payScene109{min-height:var(--sceneMin110)}
+body[data-scene=yes]:not([data-fx="1"]) #hero .payScene109 .art,body[data-scene=yes]:not([data-fx="1"]) #hero:has(#metrics[hidden]) .payScene109 .art,body[data-scene=yes]:not([data-fx="1"]) .payPreview655 .payScene109 .art{position:absolute;inset:auto 0 0!important;margin:0;width:100%;z-index:-1;aspect-ratio:480/140;background-size:100% 100%!important}
+body[data-art="0"] .payScene109 .art{display:none}
+body:not([data-scene=yes]):not([data-fx="1"]) #hero .payScene109 .art,body:not([data-scene=yes]):not([data-fx="1"]) .payPreview655 .payScene109 .art{margin:calc(-1 * var(--payInset110)) calc(-1 * var(--payInset110)) 14px}
 body[data-fx="1"] #hero #metrics,body[data-scene=yes] #hero #metrics{background:transparent;margin:0;padding:12px 0 0;min-height:0}
 #hero .payExtra655,.payPreview655 .payExtra655{background:transparent;color:inherit;border:0;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:0;margin:12px 0 0;padding:5px 0 0;gap:4px}
 #hero .payL4108,.payPreview655 .payL4108{padding:7px 0;min-height:44px;background:transparent;color:inherit}
 #hero .payL4108:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.payPreview655{--payInset109:14px}
-.payPreview655[data-paystyle655=minimal]{--payInset109:12px}
+.payPreview655{--payInset110:14px}
+.payPreview655[data-paystyle655=minimal]{--payInset110:12px}
+.payPreview655 .payScene109>small{font-size:.75rem;letter-spacing:.3px}
+.payPreview655 .payScene109>strong{font-variant-numeric:tabular-nums;font-size:clamp(23px,6vw,34px);margin:7px 0 12px}
 .payPreview655:has(.previewBanner109){background:var(--base);color:white}
-@media(max-width:365px){#hero{--payInset109:14px}body[data-fx="1"] #hero{--payInset109:16px}}
+@media(max-width:365px){#hero{--payInset110:14px}body[data-fx="1"] #hero{--payInset110:16px}}
 
-body[data-scene=yes]:not([data-fx="1"]) #hero{padding:var(--payInset109)}
 /* Settlement disclosure blocks: accessible input and compact vertical flow. */
 #l4105 .l4105Body details{min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 #l4105 .l4105Body details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650;overflow-wrap:anywhere}
