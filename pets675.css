@@ -108,3 +108,28 @@ html[data-safe60] :is(.petsSpark1677,.petsSpark2677),body[data-power41="0"] :is(
 .petsToastCopy678{display:grid;gap:4px;flex:1;min-width:0;font:13px/1.3 system-ui}.petsToastCopy678 strong{color:#ffe0a6}
 #petsToast678 button{flex:none;padding:7px;min-height:44px;background:#4b345b;border:1px solid #a68abb;border-radius:10px;color:#fff4e8;font-size:12px}
 body.guarded #petsToast678,body:has(dialog[open]) #petsToast678{display:none!important}
+/* 0.6.79: shop, reusable items, room frames, no new image assets. */
+.petsKit675>.petsButton675{grid-column:1/-1}
+.petsWallet679{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #d6ae6d;border-radius:15px;background:linear-gradient(130deg,#453047,#543921);color:#ffe8b7}
+.petsWallet679>div{display:grid;gap:4px;min-width:0}.petsWallet679 small{font-size:11px;color:#f5dcba}
+#pets675 .petsWallet679>.b60{flex:none;padding:9px 16px}
+#pets675 .petsRoom675[data-decor679=rose]{border:3px solid #f4a1dd;box-shadow:0 0 15px #f4a1dd88,inset 0 0 10px #f4a1dd}
+#pets675 .petsRoom675[data-decor679=star]{border:3px solid #96d9ff;box-shadow:0 0 16px #75baf6aa,inset 0 0 10px #8bd1ff}
+#pets675 .petsRoom675[data-decor679=crown]{border:3px solid #ffdc84;box-shadow:0 0 16px #ffc65f99,inset 0 0 10px #ffecad}
+.petsDecor679{position:absolute;bottom:8px;right:8px;padding:6px;border-radius:11px;font-size:23px;background:#1a1025d9;color:#fff4df;pointer-events:none}
+dialog#petsShop679.sheet60{--ink:#fff5e8;--panel:#1b1428;--bg:#181123;--sub:#d7c6de;--line:#795e8a;--soft60:#302139;--a:#f6c477;--on:#20152a;color:var(--ink);background:radial-gradient(ellipse at 80% 6%,#4a2d5a77,transparent 48%),var(--panel);border-color:#9c794f;width:min(97vw,530px);max-width:530px;max-height:94dvh;padding:0 12px max(16px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
+#petsShop679 .head60{background:#1b1428f5;color:#ffe0a6;border-bottom:1px solid #a87b4d;padding-top:max(8px,env(safe-area-inset-top))}
+#petsShop679 .head60 .b60{color:#ffe0a6;background:#2c2038;border-color:#b28b60;min-height:42px}
+.petsShopBody679{display:grid;gap:10px}
+.petsShopHero679{display:grid;gap:5px;border:1px solid #d7ad6f;border-radius:17px;padding:12px 15px;background:linear-gradient(135deg,#402c41,#624627);color:#ffe1a0}
+.petsShopHero679>b{font:800 30px/1.1 system-ui;font-variant-numeric:tabular-nums}.petsShopHero679 small{color:#ffe9cf;font-size:12px}
+.petsShopTitle679{margin:6px 0 0;color:#ffe2b7;font-size:16px}
+.petsShopGrid679{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.petsProduct679{display:grid;align-content:start;grid-template-rows:auto auto 1fr auto;gap:6px;padding:9px;border:1px solid #9676a3;border-radius:14px;background:linear-gradient(145deg,#392749,#281d34);color:#fff3e3;min-width:0;text-align:center;overflow-wrap:anywhere}
+.petsProductIcon679{font-size:clamp(30px,8vw,48px);line-height:1.5;text-shadow:0 0 12px #f6c47744}
+.petsProduct679 small{color:#e0cde9;font-size:11px;line-height:1.35}
+#petsShop679 .petsButton675{margin:0;min-height:44px;background:#332442;color:#fff3e3;border-color:#8f719f;max-width:100%;min-width:0;overflow-wrap:anywhere;font-size:12px;padding:8px 4px;align-self:end}
+#petsShop679 .petsBuy679{background:linear-gradient(135deg,#ffdfa5,#d69343);border:1px solid #ffdfa5;color:#2c190d;font-weight:800}
+#petsShop679 .petsButton675:disabled{opacity:.55;color:#dfcddf;background:#392c40;border-color:#786383}
+#petsShop679 button:focus-visible{outline:2px solid #ffe0a6;outline-offset:2px}
+@media(max-width:600px){dialog#petsShop679.sheet60{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0;border:0;margin:0}}
