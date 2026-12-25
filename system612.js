@@ -93,6 +93,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  $('options').setAttribute('aria-label',title);
  const menu=E('div','menu613');
  const glyphs={
+ arcade:'M8 6h8q4 0 5 5l1 6q0 4-4 2l-4-4h-4l-4 4q-4 2-4-2l1-6q1-5 5-5z M6 11h4 M8 9v4 M15 12h.5 M18 10h.5',
  trophy:'M6 3h12v6a6 6 0 0 1-12 0z M6 5H2q0 7 5 7 M18 5h4q0 7-5 7 M12 15v5 M7 21h10',
  updates:'M20 5v6h-6 M4 19v-6h6 M20 11a8 8 0 0 0-15-3 M4 13a8 8 0 0 0 15 3',
  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2',
@@ -173,7 +174,16 @@ window.addEventListener('DOMContentLoaded',()=>{
  const headingText=T('Powiadomienia|Notifications|Сповіщення');
  heading.replaceChildren(badge('notices'),E('span','',headingText));d.setAttribute('aria-label',headingText);
  const status=E('div','state615'),indicator=E('i'),message=E('span');status.append(indicator,message);
+ const arcade=$('arcade683'),games=$('arcadeGames683');
+ arcade.ontoggle=()=>{
+  games.replaceChildren();
+  if(!arcade.open||!d.open)return;
+  $('push31').open=false;
+  games.append(window.Pets678?.panel(true)??E('p','',T('Ustawienia Pets są niedostępne.|Pets settings unavailable.|Налаштування Pets недоступні.')))
+ };
+ d.addEventListener?.('close',()=>{if(!d.open){arcade.open=false;games.replaceChildren()}});
  const panels=[
+ ['arcade683','arcade','Fajranto Arcade','Pets · potrzeby pupila i godziny ciszy|Pets · pet needs and quiet hours|Pets · потреби улюбленця та години тиші'],
  ['push31','clock','Powiadomienia na telefon|Device notifications|Сповіщення на телефон','Godziny, cele, podsumowania i nowe wersje|Hours, goals, summaries and new versions|Години, цілі, підсумки й нові версії'],
  ['awards615','trophy','Osiągnięcia|Achievements|Досягнення','Alerty o nowych odznakach|Alerts for new badges|Сповіщення про нові відзнаки']
  ];

@@ -72,9 +72,10 @@ window.Pets678=(()=>{
    }
   }catch{}finally{checking=false}
  }
- function panel(){
-  const s=scope(),wrap=E('details','petsNoticePanel678'),summary=E('summary','',T('🔔 Przypomnienia o pupilu|🔔 Pet reminders|🔔 Нагадування про улюбленця')),status=E('p','petsStatus675');
+ function panel(arcade=false){
+  const s=scope(),wrap=E(arcade?'section':'details','petsNoticePanel678'),summary=arcade?E('h3','','Fajranto Pets'):E('summary','',T('🔔 Przypomnienia o pupilu|🔔 Pet reminders|🔔 Нагадування про улюбленця')),status=E('p','petsStatus675');
   wrap.append(summary);status.setAttribute('role','status');
+  if(arcade)wrap.append(E('p','shared683',T('Te same ustawienia znajdziesz w salonie Pets na tym urządzeniu.|These settings are shared with the Pets lounge on this device.|Ці ж налаштування доступні у вітальні Pets на цьому пристрої.')));
   let rec=read(localStorage,s);
   if(rec.status==='invalid'){wrap.append(E('p','petsNotice675',T('Ustawienia przypomnień są niedostępne. Nie zostaną nadpisane.|Reminder settings unavailable. They will not be overwritten.|Налаштування нагадувань недоступні. Їх не буде перезаписано.')));return wrap}
   const p=rec.p;
@@ -88,7 +89,8 @@ window.Pets678=(()=>{
   const refresh=()=>{fields.hidden=!on.checked;sys.hidden=!on.checked;silent.hidden=!on.checked;times.hidden=!on.checked||!quietBox.checked};on.onchange=quietBox.onchange=refresh;refresh();
   const save=button(T('Zapisz przypomnienia|Save reminders|Зберегти нагадування'),async()=>{
    if(!contextOK()||scope()!==s||!wrap.isConnected)return;
-   if(!timeOK(from.value)||!timeOK(to.value)||quietBox.checked&&from.value===to.value){status.textContent=T('Ustaw różne, poprawne godziny ciszy.|Choose different, valid quiet times.|Обери різні, коректні години тиші.');return}
+   if(times.hidden){from.value=rec.p.from;to.value=rec.p.to}
+   if(!timeOK(from.value)||!timeOK(to.value)||on.checked&&quietBox.checked&&from.value===to.value){status.textContent=T('Ustaw różne, poprawne godziny ciszy.|Choose different, valid quiet times.|Обери різні, коректні години тиші.');return}
    if(on.checked&&!keys.some(k=>inputs[k].checked)){status.textContent=T('Wybierz przynajmniej jedną potrzebę.|Choose at least one need.|Обери хоча б одну потребу.');return}
    save.disabled=true;
    try{
@@ -98,14 +100,14 @@ window.Pets678=(()=>{
     }
     if(!contextOK()||scope()!==s||!wrap.isConnected)return;
     const token=rec.p.token||crypto.randomUUID().replace(/-/g,'');
-    const next={version:1,on:on.checked,system:sysOK,types:Object.fromEntries(keys.map(k=>[k,inputs[k].checked])),quiet:quietBox.checked,from:from.value,to:to.value,last:rec.p.last,token};
+    const next={version:1,on:on.checked,system:sysOK,types:Object.fromEntries(keys.map(k=>[k,inputs[k].checked])),quiet:on.checked?quietBox.checked:rec.p.quiet,from:from.value,to:to.value,last:rec.p.last,token};
     if(!write(localStorage,s,rec.raw,next)){status.textContent=T('Zapis niepotwierdzony. Otwórz ustawienia ponownie.|Save unconfirmed. Reopen settings.|Збереження не підтверджено. Відкрий налаштування знову.');return}
     const denied=on.checked&&system.checked&&!sysOK;system.checked=sysOK;rec=read(localStorage,s);hide();
     status.textContent=denied?T('Zapisano przypomnienia w aplikacji. Brak zgody systemowej.|In-app reminders saved. System permission unavailable.|Нагадування в застосунку збережено. Системний дозвіл відсутній.'):T('Zapisano ustawienia.|Settings saved.|Налаштування збережено.');
     if(!next.on||!next.system){try{const reg=await navigator.serviceWorker?.getRegistration();for(const n of await reg?.getNotifications({tag:'fajranto-pets-'+token})||[])n.close()}catch{}}
    }catch{status.textContent=T('Nie udało się zapisać ustawień.|Could not save settings.|Не вдалося зберегти налаштування.')}finally{save.disabled=false}
   });
-  const note=E('p','petsNotice675',T('Przy otwartym i widocznym Fajranto: potrzeba 30% lub mniej, maksymalnie jedno przypomnienie na 6 godzin. Po zamknięciu aplikacji przypomnienia jeszcze nie działają. Godziny według urządzenia.','While Fajranto is open and visible: needs at 30% or below, at most one reminder per 6 hours. Reminders do not yet work when the app is closed. Device-local time.','Коли Fajranto відкритий і видимий: потреба 30% або менше, щонайбільше одне нагадування за 6 годин. Після закриття застосунку нагадування ще не працюють. Місцевий час пристрою.'));
+  const note=E('p','petsNotice675',T('Przy otwartym i widocznym Fajranto: potrzeba 30% lub mniej, maksymalnie jedno przypomnienie na 6 godzin. Po zamknięciu aplikacji przypomnienia jeszcze nie działają. Godziny według urządzenia.|While Fajranto is open and visible: needs at 30% or below, at most one reminder per 6 hours. Reminders do not yet work when the app is closed. Device-local time.|Коли Fajranto відкритий і видимий: потреба 30% або менше, щонайбільше одне нагадування за 6 годин. Після закриття застосунку нагадування ще не працюють. Місцевий час пристрою.'));
   wrap.append(main,fields,sys,silent,times,save,status,note);return wrap
  }
  // No server subscription changes. Ignore stale/deactivated tokens and never bypass app lock.
