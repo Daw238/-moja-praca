@@ -75,12 +75,12 @@ function start26(){
 async function exit26(remove=false){
  if(exiting||!ownerId)return;
  if(busy||syncing)return alert(loc312("Trwa zapis. Spróbuj za chwilę.","Saving. Try again shortly.","Триває збереження. Спробуйте за мить."));
- const erase=remove||$('wipe26').checked;
+ const erase=remove||$('wipe26').checked,petScope=localName+accountSuffix();
  if(erase&&(!known||state.token!==state.base||conflictRow))return alert(loc312("Najpierw potwierdź synchronizację. Zachowaj kopię JSON.","Confirm sync first. Keep a JSON backup.","Спочатку перевірте синхронізацію. Збережіть копію JSON."));
  if(remove){
- if(!confirm(loc312("Usuniesz konto Fajranto i jego historię ze wszystkich synchronizowanych urządzeń. Eksportuj dane przed usunięciem. Kontynuować?","This will delete your Fajranto account and history on all synced devices. Export your data first. Continue?","Обліковий запис Fajranto та історію на всіх синхронізованих пристроях буде видалено. Спершу експортуйте дані. Продовжити?")))return;
+ if(!confirm(loc312("Usuniesz konto Fajranto i jego historię ze wszystkich synchronizowanych urządzeń. Zapis pupila na tym urządzeniu również zostanie usunięty. Eksportuj dane pracy przed usunięciem. Kontynuować?","This will delete your Fajranto account and history on all synced devices. Your pet save on this device will also be deleted. Export work data first. Continue?","Обліковий запис Fajranto та історію на всіх синхронізованих пристроях буде видалено. Збереження улюбленця на цьому пристрої також буде видалено. Спершу експортуйте робочі дані. Продовжити?")))return;
  if(prompt(loc312("Wpisz USUŃ, aby trwale usunąć konto i historię z chmury.","Type DELETE to permanently delete your account and cloud history.","Введіть ВИДАЛИТИ, щоб назавжди видалити обліковий запис та історію в хмарі."))!==loc312("USUŃ","DELETE","ВИДАЛИТИ"))return;
- }else if(erase&&!confirm(loc312("Usunąć z tego urządzenia pamięć konta, jego kopie lokalne, zdjęcie i przypomnienia? Chmura i osobny tryb lokalny pozostaną.","Erase this account’s offline data, local backups, photo and reminders from this device? Cloud and separate local mode stay unchanged.","Видалити з цього пристрою локальні дані облікового запису, копії, фото й нагадування? Хмара та окремий локальний режим залишаться без змін.")))return;
+ }else if(erase&&!confirm(loc312("Usunąć z tego urządzenia pamięć konta, jego kopie lokalne, zdjęcie, przypomnienia i lokalny zapis pupila? Zapis pupila nie jest w chmurze. Chmura i osobny tryb lokalny pozostaną.","Erase this account’s offline data, local backups, photo, reminders and local pet save from this device? Pet progress is not in the cloud. Cloud and separate local mode stay unchanged.","Видалити з цього пристрою локальні дані облікового запису, копії, фото, нагадування й локальне збереження улюбленця? Прогрес улюбленця не в хмарі. Хмара та окремий локальний режим залишаться без змін.")))return;
  else if(!erase&&state.token!==state.base&&!confirm(loc312("Masz niewysłane dane na tym urządzeniu. Wylogować?","Unsynced changes on this device. Sign out anyway?","На пристрої є несинхронізовані зміни. Усе одно вийти?")))return;
  exiting=true;stopped=true;
  let deleted=false;
@@ -94,6 +94,7 @@ async function exit26(remove=false){
  const result=await api.auth.signOut({scope:'local'});
  if(result.error&&!deleted)throw result.error;
  if(erase){
+ if(window.Pets675?.erase(petScope)===false)alert(loc312('Nie potwierdzono usunięcia lokalnego zapisu pupila.','Local pet save deletion was not confirmed.','Не підтверджено видалення локального збереження улюбленця.'));
  document.body.classList.add('guarded');
  db.close();
  await new Promise(resolve=>{
