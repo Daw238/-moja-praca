@@ -712,7 +712,7 @@ const Calendar660=window.Calendar660=(()=>{
    const d=k.slice(0,8)+pad(i),b=document.createElement('button');b.type='button';b.textContent=i;b.tabIndex=-1;
    if(i===1)b.style.gridColumnStart=(first.getDay()+6)%7+1;
    if(d===k)b.classList.add('selected');if(d===today)b.classList.add('now');if(data.worked.has(d))b.classList.add('worked');if(data.planned.has(d))b.classList.add('planned30');
-   b.dataset.k=data.worked.has(d)?5:state.look.marks32?.[d]||0;el.append(b)
+   b.dataset.k=state.look.marks32?.[d]===3?3:data.worked.has(d)?5:state.look.marks32?.[d]||0;b.dataset.l4105Conflict=String(data.worked.has(d)&&state.look.marks32?.[d]===3);el.append(b)
   }
   previews.set(k,el);return el
  }

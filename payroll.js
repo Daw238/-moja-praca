@@ -238,8 +238,8 @@ function planMonth(w,k){
  const pieces=planProjection(plans).rows.flatMap(parts).filter(p=>p.d.startsWith(k));
  return {plans,minutes:pieces.reduce((n,p)=>n+p.n,0),days:new Set(pieces.map(p=>p.d))}
 }
-function forecast(w,rows,driver,k){
- const plans=w.plans.map(p=>({...p,rate:term(w,p.day)?.rate??state.rate}));
+function forecast(w,rows,driver,k,marks){
+ const plans=w.plans.filter(p=>marks?.[p.day]!==3&&!(p.b<p.a&&p.b>0&&marks?.[move(p.day,1)]===3)).map(p=>({...p,rate:term(w,p.day)?.rate??state.rate}));
  const future=planProjection(plans,rows).rows;
  return book(w,rows.concat(future),driver).get(k)
 }

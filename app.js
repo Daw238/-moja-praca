@@ -16,9 +16,9 @@ function validate(x){
  const l=x.look;
  if(l.work30!==undefined){
  if(!Payroll.valid(l.work30))throw Error(loc312('Sprawdź dane pracy','Check work details','Перевірте дані роботи'));
- for(const o of l.work30.others)validate({...x,rows:o.rows,rate:o.rate,look:{...l,work30:undefined,driver15:o.driver15,goals:o.goals,marks32:o.marks32,quota32:o.quota32}})
+ for(const o of l.work30.others)validate({...x,rows:o.rows,rate:o.rate,look:{...l,work30:undefined,driver15:o.driver15,goals:o.goals,marks32:o.marks32,quota32:o.quota32,l4105:o.l4105}})
  }
- if(!Driver15.valid(l.driver15)||l.truckPics15&&Object.entries(l.truckPics15).some(([id,img])=>!/^v[0-9]+$/.test(id)||typeof img!=='string'||img.length>2000000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(img))||!B01.valid(l.beta01)||!(window.Hub60?.validPassport621(l.passport621)??(l.passport621===undefined))||!valid32(l)||x.version!==21||!integer(x.rate,9999999)||!integer(l.art??0,25)||!valid3(l)||!integer(l.crop??50,100)||(l.art===9&&!l.photo)||(l.photo!==undefined&&(typeof l.photo!=='string'||l.photo.length>3000000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(l.photo)))||!integer(l.font??0,15)||!integer(l.theme,4)||!integer(l.pattern,14)||!integer(l.radius,2)||typeof l.color!=='string'||!/^#[0-9a-f]{6}$/i.test(l.color)||!Array.isArray(x.rows)||x.rows.length>100000)throw Error(loc312("Nieprawidłowa kopia v2.1–3.2.","Invalid Fajranto backup.","Неправильна копія Fajranto."));
+ if(!Driver15.valid(l.driver15)||l.truckPics15&&Object.entries(l.truckPics15).some(([id,img])=>!/^v[0-9]+$/.test(id)||typeof img!=='string'||img.length>2000000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(img))||!B01.valid(l.beta01)||!(window.Hub60?.validPassport621(l.passport621)??(l.passport621===undefined))||!valid32(l)||!(window.L4105?.valid(l.l4105,l.marks32)??(l.l4105===undefined))||x.version!==21||!integer(x.rate,9999999)||!integer(l.art??0,25)||!valid3(l)||!integer(l.crop??50,100)||(l.art===9&&!l.photo)||(l.photo!==undefined&&(typeof l.photo!=='string'||l.photo.length>3000000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(l.photo)))||!integer(l.font??0,15)||!integer(l.theme,4)||!integer(l.pattern,14)||!integer(l.radius,2)||typeof l.color!=='string'||!/^#[0-9a-f]{6}$/i.test(l.color)||!Array.isArray(x.rows)||x.rows.length>100000)throw Error(loc312("Nieprawidłowa kopia v2.1–3.2.","Invalid Fajranto backup.","Неправильна копія Fajranto."));
  const ids=new Set(),used50=new Map();
  for(const r of x.rows){
  if(!validDate(r.day)||!integer(r.a,1439)||!integer(r.b,1439)||r.a===r.b||!integer(r.rate,9999999)||!integer(r.tip,9999999)||!integer(r.id,Number.MAX_SAFE_INTEGER)||ids.has(r.id)||!validDate(move(r.day,Number(r.b<r.a))))throw Error(loc312("Niepoprawna data, godziny lub kwota.","Invalid date, time or amount.","Неправильна дата, час або сума."));
@@ -216,7 +216,7 @@ function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=nu
  const before41=state;if(ownerId)remember41(state);
  const next={...state,...change,rev:state.rev+1};const added=dialog===$('edit')&&!editing&&change.rows&&mode==='';
  if(dialog===$('edit')&&change.rows&&mode===''&&next.look.marks32){
- const m={...next.look.marks32};for(const p of parts(next.rows.at(-1)))delete m[p.d];
+ const m={...next.look.marks32};for(const p of parts(next.rows.at(-1)))if(m[p.d]!==3)delete m[p.d];
  next.look={...next.look,marks32:m}
  }
  validate(next);
@@ -281,6 +281,7 @@ function submitEdit651(e){
  e.preventDefault();try{
  const context=editContext651;editContextCheck651(context);const r=current(),p=context?.plan;
  if(!$('rate').disabled&&(!editing||editing.rate!==r.rate)&&typeof B01!=='undefined'&&B01.suspiciousRate663?.(r,state)&&!confirm(loc312('Ta stawka jest nietypowo wysoka. Sprawdź kwotę. Zapisać mimo to?','This rate is unusually high. Check the amount. Save anyway?','Ця ставка незвично висока. Перевірте суму. Все одно зберегти?')))return;
+ if(parts(r).some(p=>state.look.marks32?.[p.d]===3)&&!confirm(loc312('Ta zmiana obejmuje L4. Zachować oba wpisy?','This shift overlaps sick leave. Keep both entries?','Зміна перетинається з лікарняним. Зберегти обидва записи?')))return;
  const change={rows:[...rest(),r],rate:editing||$('rate').disabled||Payroll.term(Work30.work(),r.day)?state.rate:r.rate};
  if(p){
   const w=Payroll.linkPlan651(Work30.work(),state.rows,context.index,p,r);
