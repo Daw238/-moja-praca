@@ -37,6 +37,26 @@
  // No canvas reads during interaction. Transparent pixels do not count.
  const masks={sit:{w:24,h:36,ratio:338/500,aw:0.43,ah:0.62,rows:[0x0,0x30000,0x78000,0x7c000,0x7e038,0xffdf8,0xffff8,0xffff8,0x1ffff8,0x3ffff8,0x7ffff0,0x7ffff0,0x7fffe0,0x7fffe0,0x3fffe0,0x3fffc0,0x1fff80,0x1fff00,0x1fff00,0x3fffc0,0x3fffe0,0x3fffe0,0x3ffff0,0x1ffff0,0x1ffff8,0x1ffff8,0x1ffff8,0x3ffff8,0x3ffffc,0x3ffffe,0x3ffffe,0x3fffff,0x3ffffe,0x3ffffe,0x7fffc,0x1fe0]},sleep:{w:30,h:20,ratio:500/339,aw:0.39,ah:0.32,rows:[0x1000,0x3800,0x3c00,0x7e00,0xfe7f00,0x1ffffc0,0x7fffffe,0x7ffffff,0xfffffff,0x1ffffffe,0x1ffffffe,0x1ffffffe,0x3ffffffc,0x3ffffffc,0x3ffffff8,0x1ffffff8,0x1ffffff8,0xffffff0,0x7ffff00,0xffe000]}};
  const occlusion={bed:[[0.13,0.73],[0.132,0.7],[0.15,0.68],[0.19,0.665],[0.26,0.653],[0.34,0.649],[0.43,0.655],[0.5,0.67],[0.54,0.69],[0.555,0.72],[0.56,0.77],[0.546,0.79],[0.49,0.804],[0.4,0.81],[0.29,0.81],[0.19,0.8],[0.135,0.775]],rim:[[0.13,0.71],[0.16,0.73],[0.21,0.74],[0.29,0.7440000000000001],[0.36,0.746],[0.44,0.74],[0.5,0.728],[0.55,0.705],[0.56,0.76],[0.545,0.79],[0.49,0.804],[0.4,0.81],[0.29,0.81],[0.19,0.8],[0.135,0.775]],bowl:[[0.76,0.755],[0.79,0.74],[0.84,0.733],[0.89,0.74],[0.93,0.754],[0.956,0.8109999999999999],[0.946,0.8240000000000001],[0.89,0.833],[0.8,0.835],[0.7440000000000001,0.8240000000000001],[0.73,0.813]],toy:[[0.05,0.7959999999999999],[0.09,0.764],[0.14,0.752],[0.2,0.7609999999999999],[0.24,0.79],[0.25,0.82],[0.245,0.85],[0.27,0.8759999999999999],[0.31,0.884],[0.35,0.885],[0.384,0.897],[0.39299999999999996,0.915],[0.374,0.924],[0.344,0.919],[0.292,0.905],[0.24,0.89],[0.2,0.91],[0.14,0.92],[0.08,0.9079999999999999],[0.045,0.878],[0.035,0.8340000000000001]],sofa:[[1.0,0.395],[0.87,0.4],[0.83,0.42],[0.79,0.428],[0.8,0.48],[0.75,0.494],[0.72,0.523],[0.72,0.605],[0.74,0.66],[0.76,0.68],[0.76,0.71],[0.78,0.72],[0.79,0.69],[0.87,0.7],[0.9,0.72],[1.0,0.725]]};
+ // The new room illustrations share the floor plan, but foreground contours
+ // were traced independently; the same polygons drive rendering and hit tests.
+ const alternateOcclusion703={
+  garden:{
+   bed:[[.126,.74],[.128,.704],[.149,.681],[.185,.667],[.257,.654],[.35,.648],[.435,.652],[.508,.669],[.542,.688],[.56,.723],[.56,.76],[.547,.786],[.507,.802],[.43,.814],[.34,.815],[.26,.809],[.18,.797],[.132,.778]],
+   rim:[[.127,.723],[.15,.74],[.20,.751],[.29,.754],[.37,.754],[.45,.748],[.51,.738],[.558,.71],[.56,.76],[.547,.786],[.507,.802],[.43,.814],[.34,.815],[.26,.809],[.18,.797],[.132,.778]],
+   bowl:[[.75,.759],[.78,.743],[.836,.733],[.894,.74],[.934,.756],[.955,.813],[.947,.825],[.89,.836],[.80,.836],[.744,.824],[.73,.812]],
+   toy:[[.044,.792],[.085,.765],[.137,.751],[.192,.758],[.237,.785],[.252,.822],[.246,.86],[.274,.88],[.319,.883],[.365,.891],[.388,.908],[.38,.925],[.355,.928],[.34,.915],[.28,.902],[.234,.889],[.205,.9],[.16,.914],[.10,.913],[.055,.884],[.037,.84]],
+   sofa:[[1,.396],[.89,.405],[.833,.429],[.82,.474],[.758,.486],[.728,.512],[.714,.555],[.722,.623],[.744,.671],[.76,.713],[.78,.716],[.79,.689],[.87,.69],[.92,.723],[1,.725]]
+  },
+  dream:{
+   bed:[[.128,.74],[.132,.699],[.154,.68],[.203,.662],[.276,.652],[.35,.648],[.433,.654],[.501,.67],[.543,.693],[.56,.729],[.557,.769],[.542,.79],[.492,.805],[.407,.815],[.329,.815],[.244,.81],[.18,.798],[.13,.778]],
+   rim:[[.13,.722],[.165,.741],[.216,.753],[.295,.755],[.376,.754],[.452,.748],[.514,.735],[.557,.711],[.557,.769],[.542,.79],[.492,.805],[.407,.815],[.329,.815],[.244,.81],[.18,.798],[.13,.778]],
+   bowl:[[.75,.758],[.79,.744],[.84,.735],[.892,.74],[.936,.756],[.957,.81],[.95,.824],[.89,.837],[.80,.835],[.745,.824],[.73,.812]],
+   toy:[[.046,.793],[.083,.765],[.14,.752],[.20,.765],[.239,.79],[.255,.829],[.249,.86],[.275,.882],[.324,.883],[.366,.897],[.386,.91],[.379,.926],[.355,.93],[.338,.915],[.279,.903],[.236,.892],[.196,.911],[.145,.92],[.09,.909],[.048,.882],[.037,.838]],
+   sofa:[[1,.396],[.897,.401],[.836,.43],[.823,.48],[.761,.487],[.729,.512],[.714,.55],[.719,.61],[.743,.664],[.76,.713],[.78,.717],[.795,.69],[.87,.69],[.92,.72],[1,.729]]
+  }
+ };
+ const roomOcclusion703=room=>alternateOcclusion703[room]||occlusion;
+ const clip703=poly=>'polygon('+poly.map(([x,y])=>(x*100).toFixed(2)+'% '+(y*100).toFixed(2)+'%').join(',')+')';
  function insidePolygon(p,poly){
   let inside=false;
   for(let i=0,j=poly.length-1;i<poly.length;j=i++){
@@ -55,7 +75,7 @@
   if(!(mask.rows[Math.floor(y*mask.h)]&(1<<Math.floor(x*mask.w))))return false;
   if(front)for(const name of Object.keys(occlusion)){
    const on=name==='rim'?pose==='sleep':name==='bed'?pose!=='sleep'&&front.frontbed699==='true':front['front'+name+'699']==='true';
-   if(on&&insidePolygon(p,occlusion[name]))return false
+   if(on&&insidePolygon(p,roomOcclusion703(front.room703)[name]))return false
   }
   return true
  }
@@ -116,10 +136,15 @@
   function place(p){pos={...p};css('--posX698',pos.x*100+'%');css('--posB698',pos.b*100+'%');css('--scale699',depthScale(pos.b));if(life)depth(pos.b)}
 
   if(life){
-   stage.dataset.life698='true';place(pos);
+   stage.dataset.life698='true';stage.dataset.room703=['garden','dream'].includes(life.room)?life.room:'lounge';place(pos);
    const world=el('span','petsWorld698');for(const name of ['light','stars','motes'])world.append(el('span','petsWorld-'+name+'698'));
    stage.append(world);
-   for(const name of ['bed','rim','bowl','toy','sofa'])stage.append(el('span','petsDepth699 petsDepth-'+name+'699'));
+   const environment=el('span','petsEnvironment703');for(const name of ['window','orb','candle','lantern'])environment.append(el('span','petsEnv-'+name+'703'));stage.append(environment);
+   for(const name of ['bed','rim','bowl','toy','sofa']){
+    const layer=el('span','petsDepth699 petsDepth-'+name+'699');
+    if(stage.dataset.room703!=='lounge')layer.style.clipPath=clip703(roomOcclusion703(stage.dataset.room703)[name]);
+    stage.append(layer)
+   }
    stage.dataset.day698=String(new Date().getHours()>=6&&new Date().getHours()<18)
   }
   function clearEffects(){for(const n of particles)delete n.dataset.kind701;fxCursor=0;fxDistance=0;delete stage.dataset.live701}
@@ -283,5 +308,5 @@
   function react(k){clearTimeout(fxTimer);delete stage.dataset.react695;stage.dataset.react695=k;fxTimer=setTimeout(()=>delete stage.dataset.react695,850)}
   return {button,click,sleep,reset,select,react,suspend:life?suspend:reset,resume,position:()=>({...pos})}
  }
- const api={mount,region,accumulate,threshold,WALK_MS,chooseLife,depthScale,floorTarget,spriteHit,contactDistance,percentage701};if(typeof module!=='undefined')module.exports=api;else root.Pets695=api;
+ const api={mount,region,accumulate,threshold,WALK_MS,chooseLife,depthScale,floorTarget,spriteHit,contactDistance,percentage701,roomOcclusion703,clip703};if(typeof module!=='undefined')module.exports=api;else root.Pets695=api;
 })(typeof window!=='undefined'?window:globalThis);

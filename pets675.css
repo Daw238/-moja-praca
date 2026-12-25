@@ -1070,3 +1070,91 @@ html[data-safe60] .petsStage695 .petsGestureMeter695>span:first-child,body[data-
 #pets675 .petsProfilePage702 :is(.petsBond677,.petsKit675,.petsWallet679,.petsRename675){background:linear-gradient(140deg,#48324d,#30243b);border:1px solid #85627f;border-radius:14px;padding:12px}
 #pets675 .petsProfilePage702>button{border-radius:12px;min-height:44px}
 @media(max-width:350px){#pets675.sheet60[open] :is(.petsMarketPage702,.petsProfilePage702){padding:6px;gap:8px}#pets675 .petsMarketHero702,#pets675 .petsProfileHero702{padding:10px;min-height:110px}#pets675 .petsMarketPage702 .petsProduct679{padding:6px}}
+
+/* 0.6.103 – Living Rooms; all depth layers sample the same room texture. */
+.petsStage695[data-room703=lounge]{--roomArt703:url('pets695-room.webp')}
+.petsStage695[data-room703=garden]{--roomArt703:url('pets703-garden.webp')}
+.petsStage695[data-room703=dream]{--roomArt703:url('pets703-dream.webp')}
+.petsStage695[data-room703],.petsStage695[data-room703] .petsDepth699{background-image:var(--roomArt703)}
+#pets675.sheet60[open] .petsHome686[data-rooms703]{
+ grid-template-areas:"scene" "rooms" "needs" "notice" "actions";
+ grid-template-rows:minmax(230px,1fr) auto auto auto auto
+}
+#pets675 .petsRoomPicker703{grid-area:rooms;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#pets675 .petsRoomChoice703{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px;margin:0;min-width:0;min-height:44px;background:#37253e;border:1px solid #795b7d;border-radius:10px;font:650 clamp(10px,2.7vw,12px)/1.1 system-ui;color:#f6e1d3;white-space:normal}
+#pets675 .petsRoomChoice703[aria-pressed=true]{border-color:#e6bc7c;background:#674639;color:#ffe8b7}
+#pets675 .petsRoomThumb703{width:26px;height:34px;flex:none;border-radius:6px;background:url('pets695-room.webp') center/cover}
+#pets675 .petsRoomChoice703[data-room703=garden] .petsRoomThumb703{background-image:url('pets703-garden.webp')}
+#pets675 .petsRoomChoice703[data-room703=dream] .petsRoomThumb703{background-image:url('pets703-dream.webp')}
+.petsEnvironment703{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.petsEnvironment703>span{display:block;position:absolute;opacity:0;pointer-events:none}
+.petsEnv-window703{left:45%;top:18%;width:17%;height:13%;overflow:hidden;clip-path:polygon(0 6%,100% 0,100% 91%,0 100%)}
+.petsEnv-window703::before{content:'';position:absolute;left:2%;top:15%;width:40%;height:2px;transform:rotate(-30deg);background:linear-gradient(90deg,transparent,#f7e6ff);box-shadow:0 0 6px #f4d8ff}
+.petsEnv-orb703{left:2.3%;top:24.4%;width:14%;height:10%;border-radius:50%;background:radial-gradient(circle,#ffe9ac80 0,#e7b6ff45 35%,transparent 69%)}
+.petsEnv-orb703::before{content:'';position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle at 30% 26%,#fff5dc 0 2%,transparent 6%),radial-gradient(circle at 68% 63%,#ffbaff 0 3%,transparent 7%),radial-gradient(circle at 74% 21%,#fff1c1 0 2%,transparent 6%);animation:none}
+.petsEnv-candle703{left:4%;top:46.5%;width:12%;height:8%;border-radius:50%;background:radial-gradient(ellipse,#ffe39c88,transparent 70%)}
+.petsEnv-lantern703{left:0;top:58.3%;width:14%;height:14%;border-radius:50%;background:radial-gradient(ellipse,#ffcf7599,transparent 70%)}
+.petsStage695[data-room703=garden] .petsEnv-window703::before{height:5px;background:radial-gradient(ellipse,#ffffdc,transparent 70%);box-shadow:none;transform:none;width:22%}
+.petsStage695[data-room703=garden] .petsEnv-orb703{background:radial-gradient(circle,#c6ffb080,transparent 70%)}
+.petsStage695[data-room703=dream] .petsEnv-orb703{background:radial-gradient(circle,#bedcff99,transparent 70%)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-running698] .petsEnv-window703{animation:petsWindow703 12s linear infinite}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-running698] .petsEnv-orb703{animation:petsOrb703 5s ease-in-out infinite}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-running698] .petsEnv-orb703::before{animation:petsOrbTurn703 13s linear infinite}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-running698] .petsEnv-candle703{animation:petsFlicker703 2.8s ease-in-out infinite}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-running698] .petsEnv-lantern703{animation:petsFlicker703 3.7s ease-in-out infinite reverse}
+}
+@keyframes petsWindow703{0%,55%,100%{opacity:0;transform:translate(0,0)}58%{opacity:.8}66%{opacity:0;transform:translate(65%,36%)}}
+@keyframes petsOrb703{0%,100%{opacity:.25;transform:scale(.94)}50%{opacity:.8;transform:scale(1.05)}}
+@keyframes petsOrbTurn703{to{transform:rotate(360deg)}}
+@keyframes petsFlicker703{0%,100%{opacity:.32;transform:scale(.92)}18%{opacity:.57;transform:scale(1.03)}32%{opacity:.38}67%{opacity:.68;transform:scale(1.08)}85%{opacity:.45}}
+/* Illustrated game inventory: a single 4x4 atlas shared across screens. */
+#pets675 .petsItemArt703{display:block;aspect-ratio:1;width:100%;background-image:url('pets703-items.webp');background-repeat:no-repeat;background-size:400% 400%;border-radius:10px}
+#pets675 .petsItemArt703[data-icon703="0"]{background-position:0.0% 0.0%}
+#pets675 .petsItemArt703[data-icon703="1"]{background-position:33.3333% 0.0%}
+#pets675 .petsItemArt703[data-icon703="2"]{background-position:66.6667% 0.0%}
+#pets675 .petsItemArt703[data-icon703="3"]{background-position:100.0% 0.0%}
+#pets675 .petsItemArt703[data-icon703="4"]{background-position:0.0% 33.3333%}
+#pets675 .petsItemArt703[data-icon703="5"]{background-position:33.3333% 33.3333%}
+#pets675 .petsItemArt703[data-icon703="6"]{background-position:66.6667% 33.3333%}
+#pets675 .petsItemArt703[data-icon703="7"]{background-position:100.0% 33.3333%}
+#pets675 .petsItemArt703[data-icon703="8"]{background-position:0.0% 66.6667%}
+#pets675 .petsItemArt703[data-icon703="9"]{background-position:33.3333% 66.6667%}
+#pets675 .petsItemArt703[data-icon703="10"]{background-position:66.6667% 66.6667%}
+#pets675 .petsItemArt703[data-icon703="11"]{background-position:100.0% 66.6667%}
+#pets675 .petsItemArt703[data-icon703="12"]{background-position:0.0% 100.0%}
+#pets675 .petsItemArt703[data-icon703="13"]{background-position:33.3333% 100.0%}
+#pets675 .petsItemArt703[data-icon703="14"]{background-position:66.6667% 100.0%}
+#pets675 .petsItemArt703[data-icon703="15"]{background-position:100.0% 100.0%}
+#pets675 .petsProductArt702{background:#30243e;aspect-ratio:1.55}
+#pets675 .petsProductArt702::after{display:none}
+#pets675 .petsProductIllustration703{width:auto;height:100%;max-width:100%;position:relative;z-index:1;border-radius:8px}
+#pets675 .petsProductArt702[data-frame702] .petsProductIllustration703{width:44%;height:auto;position:absolute;right:3%;bottom:3%;border:1px solid #e8c1a8;border-radius:9px;box-shadow:0 2px 6px #1f0b2b}
+#pets675 .petsProductArt702[data-room703=garden] .petsFramePreview702[data-species675=luna]{background-image:url('pets703-garden.webp')}
+#pets675 .petsProductArt702[data-room703=dream] .petsFramePreview702[data-species675=luna]{background-image:url('pets703-dream.webp')}
+#pets675 .petsCollectionHero703{max-width:120px;border:1px solid #c7a6da;box-shadow:0 4px 10px #180f2d66}
+#pets675 .petsProfilePage702 .petsProfileHero702{background:linear-gradient(100deg,#4b3351ed,#3b2344db),url('pets695-room.webp') center 40%/cover}
+#pets675 .petsProfilePage702 .petsProfilePortrait702{border-radius:25%;border:3px double #f4d2a0}
+#pets675 .petsProfilePage702 .petsKit675{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pets675 .petsInventoryTile703{display:grid;justify-items:center;gap:5px;text-align:center;min-width:0;background:#31243d;border-radius:10px;padding:6px;border:1px solid #7d5d80}
+#pets675 .petsInventoryTile703 .petsItemArt703{max-width:78px}
+#pets675 .petsInventoryTile703 b{font-size:12px;line-height:1.12;overflow-wrap:anywhere}
+#pets675 .petsInventoryTile703 small{font-size:11px;color:#ffdc94}
+#pets675 .petsProfilePage702 .petsKit675>button{grid-column:1/-1}
+#pets675 .petsWalletArt703{width:54px;flex:none}
+#pets675 .petsProfilePage702 .petsWallet679{display:flex;align-items:center;gap:12px}
+#pets675 .petsSoundToggle703[aria-pressed=true]{border-color:#d6b97d;background:#604839;color:#ffe4b2}
+@media(max-width:350px){#pets675 .petsRoomChoice703{min-height:38px}#pets675 .petsRoomThumb703{width:22px;height:27px}}
+.petsEnv-window703{left:45.2%;top:20.3%;width:9%;height:8.9%;clip-path:inset(0 round 2px)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-running698] .petsEnv-window703{animation:none;opacity:1}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-running698] .petsEnv-window703::before{animation:petsAcrossPane703 12s linear infinite}
+}
+@keyframes petsAcrossPane703{0%,55%,100%{opacity:0;transform:translate(-90%,-40%) rotate(-24deg)}58%{opacity:.9}68%{opacity:0;transform:translate(260%,900%) rotate(-24deg)}}
+.petsStage695[data-room703=garden] .petsEnv-orb703{top:26%;height:11%}
+.petsStage695[data-room703=dream] .petsEnv-orb703{top:24%;height:10%;width:14%}
+#pets675 .petsBondArt703{width:36px;flex:none;border:1px solid #c6937c}
+#pets675 .petsBondTop677>strong{flex:1}
+#pets675 .petsInventoryTile703 .petsItemArt703{padding:0;border:0}
+.petsStage695[data-room703=garden] .petsEnv-candle703::before{content:'';position:absolute;left:45%;top:-9%;width:9%;height:28%;border-radius:65% 35% 45% 45%;background:radial-gradient(ellipse at bottom,#fffbdc,#ffb344 60%,transparent 80%);box-shadow:0 0 7px #ffe4a8}
+#pets675 .petsProductArt702:not([data-frame702]) .petsProductIllustration703{width:64%;height:auto}
