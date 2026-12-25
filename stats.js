@@ -59,7 +59,7 @@ function monthData665(profiles,k,now){
   const sick=Object.entries(p.marks||{}).filter(([d,v])=>v===3&&d.startsWith(k));for(const [d] of sick)result.l4days.add(d);if(sick.length)result.exists=true;
   if(k>now&&!p.recordedMonths.has(k))continue; // do not project configured salaries into unrecorded future months
   const z=p.get(k);if(!(z.net||z.tips||z.minutes||z.items.length||z.pieces.length||z.paid||z.l4?.days))continue;
-  result.exists=true;result.pay+=z.net;result.n+=z.minutes;result.tips+=z.tips;result.paid+=z.paid+(z.l4?.received||0);result.balance+=z.balance+(z.l4?.outstanding||0);result.ot+=z.ot;result.estimated||=z.estimated;result.l4net+=z.l4?.net||0;
+  result.exists=true;result.pay+=z.net;result.n+=z.minutes;result.tips+=z.tips;result.paid+=z.paid+(z.l4?.received||0);result.balance+=z.balance+(z.l4?.outstanding||0);result.ot+=z.ot;result.estimated||=z.estimated;result.l4net+=z.l4?.net||0;if(z.l4?.estimated)result.l4estimated=true;
   for(const d of z.days)result.days.add(d);
   let pay=0,tips=0;
   for(const x of z.pieces){const a=at(x.d);a.n+=x.n;a.tips+=x.tip;a.pay+=x.value;pay+=x.value;tips+=x.tip}
@@ -122,7 +122,7 @@ function draw26(){
  scope.value=scope665;scope.onchange=()=>{scope665=scope.value;renderStats665()};root.replaceChildren(seg,scope,view);renderStats665()
 }
 function tileValue665(m,k){
- const value={hours:()=>fmt26(m.n,1),days:()=>fmt26(m.days.size,2),tips:()=>fmt26(m.tips,3),hourly:()=>m.n?fmt26(Math.round(m.pay*60/m.n),0):'—',daily:()=>m.days.size?fmt26(Math.round(m.pay/m.days.size),0):'—',paid:()=>fmt26(m.paid,0),balance:()=>fmt26(m.balance,0),overtime:()=>fmt26(m.ot,1),l4days:()=>fmt26(m.l4days.size,2),l4net:()=>fmt26(m.l4net,0)};
+ const value={hours:()=>fmt26(m.n,1),days:()=>fmt26(m.days.size,2),tips:()=>fmt26(m.tips,3),hourly:()=>m.n?fmt26(Math.round(m.pay*60/m.n),0):'—',daily:()=>m.days.size?fmt26(Math.round(m.pay/m.days.size),0):'—',paid:()=>fmt26(m.paid,0),balance:()=>fmt26(m.balance,0),overtime:()=>fmt26(m.ot,1),l4days:()=>fmt26(m.l4days.size,2),l4net:()=>(m.l4estimated&&!masked?'≈ ':'')+fmt26(m.l4net,0)};
  return value[k]()
 }
 // Insights 2.0: read-only, scoped, calculated only while the card is open.

@@ -325,3 +325,7 @@ body:is([data-power41="0"],[data-power41="eco"],[data-motion="0"]) .plannerDrawe
 #work30 .reportExport670 h3{margin:0 0 7px}
 #work30 .reportExportButtons670{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}
 #work30 .reportExportButtons670 button{margin:0}
+
+/* L4 shortcut inherits the pay card theme and foreground. */
+.payL4108{padding:8px 0;border:0;border-top:1px solid currentColor;border-radius:0;background:transparent;color:inherit;font:inherit;width:100%;text-align:left;min-height:40px;box-shadow:none}
+button.payL4108{cursor:pointer}

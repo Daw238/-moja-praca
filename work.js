@@ -565,7 +565,7 @@ function reportModel670(z){
    ['Podstawa|Base|База',z.base,'PLN',est],['Nadgodziny|Overtime|Понаднормові',z.ot,'min'],['Godziny nocne|Night hours|Нічні години',z.night,'min'],['Dodatek za nadgodziny|Overtime premium|Доплата за понаднормові',z.overtimePay,'PLN',est],['Dodatek nocny|Night premium|Нічна доплата',z.nightPay,'PLN',est],['Premie i dodatki|Bonuses and extras|Премії й доплати',z.premium,'PLN',est],['Zlecenia i prowizje|Jobs and commissions|Замовлення й комісії',z.commission,'PLN',est],['Potrącenia|Deductions|Утримання',-z.minus],['Korekta|Adjustment|Корекція',z.correct]]),
   group('Rozliczenie wypłaty|Payment statement|Розрахунок виплати',[
    ['Zaliczki|Advances|Аванси',-z.advance],[z.l4?.external?'Poza przelewem pracodawcy|Outside employer transfer|Поза переказом роботодавця':'Wypłacono osobno|Paid separately|Виплачено окремо',-z.separate-(z.l4?.external||0),'PLN',est],['Oczekiwany przelew|Expected transfer|Очікуваний переказ',z.due,'PLN',est],['Otrzymane przelewy|Transfers received|Отримані перекази',z.paid],[balance,Math.abs(z.balance),'PLN',est,true]]),
-  ...(z.l4?[group('Zwolnienie L4|Sick leave|Лікарняний',[['Dni L4|Sick days|Дні лікарняних',z.l4.days,'count'],['Świadczenie netto|Net benefit|Виплата нетто',z.l4.net],['Pomniejszenie brutto|Gross reduction|Зменшення брутто',z.l4.appliedGross],['Pomniejszenie netto|Net reduction|Зменшення нетто',z.l4.appliedNet],['Świadczenie wypłacane osobno|Benefit paid separately|Окрема виплата',z.l4.external],['Otrzymano osobno|Received separately|Отримано окремо',z.l4.received],['Saldo osobnego świadczenia|Separate benefit balance|Залишок окремої виплати',z.l4.outstanding],['Nierozliczone okresy|Unsettled periods|Нерозраховані періоди',z.l4.pending,'count'],['Pomniejszenia do sprawdzenia|Reductions to review|Зменшення для перевірки',z.l4.blocked,'count']])]:[])
+  ...(z.l4?[group('Zwolnienie L4|Sick leave|Лікарняний',[['Dni L4|Sick days|Дні лікарняних',z.l4.days,'count'],[z.l4.estimated?'Świadczenie netto (szacunek)|Net benefit (estimate)|Виплата нетто (оцінка)':'Świadczenie netto|Net benefit|Виплата нетто',z.l4.net],['Pomniejszenie brutto|Gross reduction|Зменшення брутто',z.l4.appliedGross],['Pomniejszenie netto|Net reduction|Зменшення нетто',z.l4.appliedNet],['Świadczenie wypłacane osobno|Benefit paid separately|Окрема виплата',z.l4.external],['Otrzymano osobno|Received separately|Отримано окремо',z.l4.received],['Saldo osobnego świadczenia|Separate benefit balance|Залишок окремої виплати',z.l4.outstanding],['Nierozliczone okresy|Unsettled periods|Нерозраховані періоди',z.l4.pending,'count'],['Pomniejszenia do sprawdzenia|Reductions to review|Зменшення для перевірки',z.l4.blocked,'count']])]:[])
  ]}
 }
 const reportFmt670=x=>(x.estimate?'≈ ':'')+(x.unit==='min'?duration(x.value):x.unit==='count'?String(x.value):money(x.value||0));
@@ -882,7 +882,7 @@ const cardNames655=Object.fromEntries(Object.entries({
  minutes:'Czas pracy|Hours worked|Відпрацьовано',count:'Dni pracy|Workdays|Робочі дні',tips:'Napiwki|Tips|Чайові',
  hourly:'Śr. netto / h|Avg. net / h|Сер. нетто / год',daily:'Śr. netto / dzień|Avg. net / day|Сер. нетто / день',dailyTips:'Śr. dziennie z napiwkami|Avg. day incl. tips|Сер. день з чайовими',
  premium:'Premie netto|Net bonuses|Премії нетто',total:'Łącznie z napiwkami|Total incl. tips|Разом з чайовими',base:'Podstawa netto|Net base|База нетто',
- ot:'Nadgodziny|Overtime|Понаднормові',paid:'Otrzymana wypłata|Pay received|Отримана виплата',forecast:'Prognoza netto|Projected net|Прогноз нетто',goal:'Cel finansowy|Pay goal|Фінансова ціль'
+ ot:'Nadgodziny|Overtime|Понаднормові',paid:'Otrzymana wypłata|Pay received|Отримана виплата',forecast:'Prognoza netto|Projected net|Прогноз нетто',goal:'Cel finansowy|Pay goal|Фінансова ціль',l4days:'Dni L4|Sick days|Дні лікарняних',l4net:'L4 netto|Sick leave net|Лікарняні нетто'
 }).map(([k,v])=>[k,T(v)]));
 function payModel655(u=ui3(),w=work()){
  const c=P.cardConfig655(w,u),z=summary(),k=M(),t=P.term(w,k+'-01'),fixed=!!z.fixed||['fixed','sales'].includes(t?.mode);
@@ -890,14 +890,19 @@ function payModel655(u=ui3(),w=work()){
  const keys=P.cardSelection655(c,fixed,tipped,!!z.premium,!!z.paid),days=z.days.size,goal=u.on.includes('goals')?state.look.goals?.[k]?.pay:0;
  const amt=n=> (z.estimated&&!masked?'≈ ':'')+money(n);
  const ratio=(n,d)=>d?amt(Math.round(n/d)):'—';
+ const sickDays=Math.max(z.l4?.days||0,Object.entries(state.look.marks32||{}).filter(([d,v])=>d.startsWith(k)&&v===3).length);
+ const sickPending=sickDays>(z.l4?.days||0)||!!(z.l4?.pending||z.l4?.blocked);
+ const sickNet=()=>!sickDays?'—':sickPending&&!z.l4?.net?T('Do rozliczenia|Pending settlement|До розрахунку'):(z.l4?.estimated&&!masked?'≈ ':'')+money(z.l4?.net||0)+(sickPending?' · '+T('częściowo|partial|частково'):'');
+
  const values={
   minutes:()=>duration(z.minutes),count:()=>String(days),tips:()=>money(z.tips),hourly:()=>ratio(z.net,z.minutes/60),
   daily:()=>ratio(z.net,days),dailyTips:()=>ratio(z.net+z.tips,days),premium:()=>amt(z.premium),total:()=>amt(z.net+z.tips),base:()=>amt(z.base),
   ot:()=>duration(z.ot),paid:()=>money(z.paid),forecast:()=>{const f=forecast();return (f.estimated&&!masked?'≈ ':'')+money(f.net)},
-  goal:()=>goal?(masked?'•••':Math.floor(z.net/goal*100)+'%'):'—'
+  goal:()=>goal?(masked?'•••':Math.floor(z.net/goal*100)+'%'):'—',l4days:()=>String(sickDays),l4net:sickNet
  };
  const metric=keys.map(k=>({key:k,label:cardNames655[k],value:values[k](),...(k==='goal'&&goal&&!masked?{progress:Math.max(0,Math.min(100,z.net/goal*100))}:{})}));
  const details=[];
+ if(c.l4!==false&&sickDays&&(!keys.includes('l4days')||!keys.includes('l4net')))details.push({key:'l4',label:keys.includes('l4days')?cardNames655.l4net:'L4 · '+sickDays+' '+T('dni|days|дн.'),value:keys.includes('l4net')?(sickPending?T('Do rozliczenia|Pending settlement|До розрахунку'):T('Historia L4|Leave history|Історія лікарняних')):sickNet()});
  if(c.pay&&c.auto&&tipped)details.push({label:cardNames655.tips,value:money(z.tips)},{label:cardNames655.total,value:amt(z.net+z.tips)});
  if(c.pay&&c.style==='extended'&&!masked){
   const prev=M()>'1900-01'?summary(move(k+'-01',-1).slice(0,7)):null;
@@ -932,7 +937,7 @@ function payCard655(root,u=ui3(),w=work(),animate=false){
  if(!extra){extra=el('div','payExtra655');total.after(extra)}
  root.dataset.paystyle655=m.c.style;title.textContent=m.title;title.hidden=total.hidden=!m.c.pay;total.textContent=m.amount;metrics.replaceChildren();extra.replaceChildren();
  for(const x of m.metric){const cell=el('div','payMetric655',x.label);cell.append(el('b','',x.value));if(x.progress!==undefined){const bar=el('progress');bar.max=100;bar.value=x.progress;bar.setAttribute('aria-label',x.label);cell.append(bar)}metrics.append(cell)}
- for(const x of m.details){const row=el('div','payDetail655');row.append(el('span','',x.label),el('b','',x.value));extra.append(row);if(x.progress!==undefined){const bar=el('progress');bar.max=100;bar.value=x.progress;bar.setAttribute('aria-label',x.label);extra.append(bar)}}
+ for(const x of m.details){const row=el(x.key==='l4'&&animate?'button':'div','payDetail655');if(x.key==='l4'){row.classList?.add('payL4108');if(animate){row.type='button';row.onclick=()=>window.L4105?.showHistory(M().slice(0,4));}}row.append(el('span','',x.label),el('b','',x.value));extra.append(row);if(x.progress!==undefined){const bar=el('progress');bar.max=100;bar.value=x.progress;bar.setAttribute('aria-label',x.label);extra.append(bar)}}
  metrics.hidden=!m.metric.length;extra.hidden=!m.details.length;root.hidden=!m.c.pay&&!m.metric.length;
  if(animate)animatePay655(total,m);return m
 }

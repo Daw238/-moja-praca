@@ -35,11 +35,12 @@ const L4107=(()=>{
   for(const m of months){
    const dates=ds.filter(d=>d.startsWith(m.month));if(!dates.length)continue;
    m.minutes=finance.planned(plans,dates,worked);
-   const v=finance.month(data,m.month,worked);m.net=v.net;m.external=v.external;m.received=v.received;
+   const v=finance.month(data,m.month,worked);m.net=v.net;if(v.estimated)m.estimated=true;m.external=v.external;m.received=v.received;
    // Old visual-only days are unknown, not zero-paid.
    m.pending=v.pending+(dates.length>v.days?1:0);
   }
   const total=months.reduce((a,m)=>{for(const k of ['days','minutes','net','external','received','pending'])a[k]+=m[k];return a},{days:0,minutes:0,net:0,external:0,received:0,pending:0});
+  if(months.some(m=>m.estimated))total.estimated=true;
   return {months,total,longest,balance:total.external-total.received};
  }
  function reminder(marks,today,settings){
@@ -49,7 +50,7 @@ const L4107=(()=>{
  }
  function csv(model,labels){
   const cell=x=>'"'+String(x??'').replace(/"/g,'""')+'"',money=n=>(n/100).toFixed(2).replace('.',',');
-  return '\ufeff'+[labels,...model.months.map(m=>[m.month,m.days,m.minutes,money(m.net),money(m.external),money(m.received),money(m.external-m.received),m.pending])].map(r=>r.map(cell).join(';')).join('\r\n')+'\r\n';
+  return '\ufeff'+[labels,...model.months.map(m=>[m.month,m.days,m.minutes,money(m.net),money(m.external),money(m.received),money(m.external-m.received),m.pending,...(labels.length>8?[m.estimated?1:0]:[])])].map(r=>r.map(cell).join(';')).join('\r\n')+'\r\n';
  }
  return {initial,valid,annual,cycle,report,reminder,csv};
 })();
