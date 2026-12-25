@@ -957,3 +957,11 @@ body[data-power41=eco] .petsStage695[data-life698][data-pose695=roam] .petsActor
  .petsStage695[data-fronttoy699=true] .petsDepth-toy699,
  .petsStage695[data-frontsofa699=true] .petsDepth-sofa699{display:block}
 }
+
+/* Care progress is earned on the visible sprite, not the room. */
+.petsStage695[data-drag695]:not([data-tool695]) .petsGestureMeter695{display:block}
+.petsStage695[data-contact700] .petsGestureMeter695>span{background:#e8c6ff}
+.petsStage695[data-drag695]:not([data-contact700]) .petsGestureMeter695>span{background:#8c7797}
+.petsStage695[data-contact700] .petsProp695{filter:drop-shadow(0 2px 6px #f4c9ffb0)}
+/* Hold the silhouette steady during physical contact for exact hit mapping. */
+.petsStage695[data-drag695] .petsPose-sit695{animation:none!important}
