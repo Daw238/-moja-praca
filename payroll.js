@@ -6,9 +6,9 @@ const blank=name=>({name,terms:[],items:[],plans:[],hidden:[],others:[]});
 const term=(w,d)=>w.terms.filter(t=>t.day<=d).sort((a,b)=>b.day.localeCompare(a.day))[0];
 const color649=c=>['accent','violet','blue','green'].includes(c);
 const validTemplate649=t=>!!t&&typeof t.name==='string'&&t.name.trim().length>0&&t.name.length<=40&&integer(t.a,1439)&&integer(t.b,1439)&&t.a!==t.b&&color649(t.color);
-const cardMetrics655=['minutes','count','tips','hourly','daily','dailyTips','premium','total','base','ot','paid','forecast','goal'];
+const cardMetrics655=['minutes','count','tips','hourly','daily','dailyTips','premium','total','base','ot','paid','forecast','goal','l4days','l4net'];
 function validCard655(c){
- return c===undefined||!!(c&&['minimal','standard','extended'].includes(c.style)&&typeof c.auto==='boolean'&&typeof c.pay==='boolean'&&Array.isArray(c.metrics)&&c.metrics.length<=3&&new Set(c.metrics).size===c.metrics.length&&c.metrics.every(k=>cardMetrics655.includes(k))&&(c.pay||c.auto||c.metrics.length>0))
+ return c===undefined||!!(c&&['minimal','standard','extended'].includes(c.style)&&typeof c.auto==='boolean'&&typeof c.pay==='boolean'&&(c.l4===undefined||typeof c.l4==='boolean')&&Array.isArray(c.metrics)&&c.metrics.length<=3&&new Set(c.metrics).size===c.metrics.length&&c.metrics.every(k=>cardMetrics655.includes(k))&&(c.pay||c.auto||c.metrics.length>0))
 }
 function cardConfig655(w,u){
  if(w.card655)return {...w.card655,metrics:[...w.card655.metrics]};
@@ -138,7 +138,7 @@ function calc(k,w,list,driver,prior={},leave){
  }
  z.due=z.net-z.advance-z.separate-(z.l4?.external||0);z.balance=z.due-z.paid;
  z.gross40=Object.values(sums).every(([n])=>!n)?gross:undefined;
- z.estimated=!!gross;
+ z.estimated=!!gross||!!z.l4?.estimated;
  return z
 }
 function book(w,rows,driver,leave){

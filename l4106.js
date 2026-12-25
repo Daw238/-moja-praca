@@ -4,12 +4,25 @@ const L4106=(()=>{
  const dayMs=86400000,amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=999999999;
  function days(x){const a=Date.parse(x.start+'T00:00Z'),b=Date.parse(x.end+'T00:00Z'),n=(b-a)/dayMs+1;if(!Number.isInteger(n)||n<1||n>366)return [];return Array.from({length:n},(_,i)=>new Date(a+i*dayMs).toISOString().slice(0,10))}
  function months(x){const result={};for(const d of days(x)){const k=d.slice(0,7);(result[k]??=[]).push(d)}return result}
+ // Indicative, isolated calculation, not a payroll reconciliation. Costs/reduction
+ // are omitted deliberately; the actual monthly PIT depends on all taxable income.
+ function estimate(wage,benefit,rate){
+  if(!amount(wage)||!amount(benefit)||!amount(wage+benefit)||![12,32].includes(rate))return;
+  const health=Math.round(wage*9/100),pit=Math.round(Math.round((wage+benefit)/100)*rate/100)*100;
+  return {net:Math.max(0,wage+benefit-health-pit),health,pit};
+ }
+ function validEstimate(r,x){
+  if(r.estimate===undefined)return true;
+  const e=r.estimate;if(!e||x.mode!=='auto')return false;
+  const result=estimate(e.wage,e.benefit,e.rate);
+  return !!result&&r.net===result.net;
+ }
  function valid(x){
   const f=x.finance;if(f===undefined)return true;
   if(!f||typeof f!=='object'||Array.isArray(f)||f.basis!==undefined&&!amount(f.basis)||!f.months||typeof f.months!=='object'||Array.isArray(f.months))return false;
   const allowed=months(x);
   return Object.entries(f.months).every(([k,r])=>!!allowed[k]&&r&&typeof r==='object'&&
-   (r.net===undefined||amount(r.net))&&amount(r.external)&&r.external<=(r.net??0)&&amount(r.received)&&
+   (r.net===undefined||amount(r.net))&&validEstimate(r,x)&&amount(r.external)&&r.external<=(r.net??0)&&amount(r.received)&&
    (r.external>0||r.received===0)&&['none','net','gross','auto'].includes(r.deductionMode)&&amount(r.deduction)&&
    (r.deductionMode==='net'||r.deductionMode==='gross'||r.deduction===0)&&
    (x.mode!=='none'||r.net===0||r.net===undefined)&& (r.deductionMode!=='auto'||x.mode==='auto'));
@@ -35,6 +48,7 @@ const L4106=(()=>{
    const r=x.finance?.months?.[k];
    if(!r){if(x.mode!=='none')z.pending++;continue}
    if(r.net===undefined&&x.mode!=='none')z.pending++;
+   if(r.estimate)z.estimated=true;
    z.net+=r.net??0;z.external+=r.external;z.received+=r.received;
    if(r.deductionMode==='net')z.netDeduction+=r.deduction;
    if(r.deductionMode==='gross')z.grossDeduction+=r.deduction;
@@ -66,7 +80,7 @@ const L4106=(()=>{
   }
   return Math.round(sum/12);
  }
- return {valid,months,statutory,simple,planned,month,automatic,basisCandidate,amount};
+ return {valid,months,statutory,simple,planned,month,automatic,basisCandidate,amount,estimate};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=L4106;
 if(typeof window!=='undefined')window.L4106=L4106;

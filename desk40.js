@@ -306,6 +306,7 @@ function payEditor655(a,box,update,standalone=false){
  let c=Payroll.cardConfig655(a.w,a.u);if(!c.pay&&!c.auto&&!c.metrics.length)c.pay=true;
  const commit=()=>{a.w.card655={...c,metrics:[...c.metrics]};draw();update()};
  const payCheck=check(root,T('Pokaż główną kwotę netto|Show net amount|Показати суму нетто'),c.pay,v=>{if(!v&&!c.auto&&!c.metrics.length){payCheck.checked=true;return}c.pay=v;commit()},'payAmount655');
+ check(root,T('Pokaż skrót L4 na karcie wypłaty|Show sick leave on pay card|Показати лікарняні на картці зарплати'),c.l4!==false,v=>{c.l4=v;commit()},'payL4108');
  root.prepend(title,E('p','hint40',T('Ustawienia dotyczą: |Workplace: |Місце роботи: ')+a.w.name),preview,styleBox,modeBox);
  root.append(own);own.append(choice,options);
  box.append(root);
