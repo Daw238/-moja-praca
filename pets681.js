@@ -115,6 +115,7 @@ window.Pets681=(()=>{
    if(enabled)controls.append(button('Synchronizuj|Sync now|Синхронізувати',()=>run()));
    controls.append(button(enabled?'Wyłącz tutaj|Disable here|Вимкнути тут':'Włącz synchronizację|Enable sync|Увімкнути синхронізацію',()=>{
     if(!active()||!dlg.open||running)return;
+    if(enabled&&window.Pets684?.active()){status.textContent=T('Najpierw wyłącz przypomnienia w tle w Pets.|Turn off Pets background reminders first.|Спочатку вимкни фонові нагадування Pets.');return}
     try{sync.toggle(!enabled);enabled=!enabled;if(enabled)run();else draw({status:'off'})}catch{status.textContent=T(labels.error)}
    }))
   }

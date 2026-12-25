@@ -170,3 +170,6 @@ dialog:is(#petsProgress680,#petsLevel680).sheet60{--ink:#fff5e8;--panel:#1b1428;
 .petsSyncSettings682 summary{cursor:pointer;color:#ffe4af;padding:8px 0;font-size:13px;font-weight:650}
 .petsSyncSettings682>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:6px}
 .petsSyncSettings682[hidden]{display:none!important}
+.petsHint684{display:block;color:inherit;line-height:1.45;font-size:13px;overflow-wrap:anywhere}
+#pets675 .petsNoticePanel678 .petsButton675{display:block;width:100%;margin:8px 0}
+#pets675 .petsNoticePanel678 label{min-height:44px}

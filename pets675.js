@@ -191,7 +191,7 @@ window.Pets675=(()=>{
   const b=E('button','b60 petsButton675'+(cls?' '+cls:''),text);b.type='button';b.onclick=fn;return b
  }
  function erase675(scope){
-  try{localStorage.removeItem(keyFor675(scope));localStorage.removeItem(scope+':pets678:notice');localStorage.removeItem(scope+':pets681:sync');return true}catch{return false}
+  try{localStorage.removeItem(keyFor675(scope));localStorage.removeItem(scope+':pets678:notice');localStorage.removeItem(scope+':pets684:later');localStorage.removeItem(scope+':pets681:sync');return true}catch{return false}
  }
  function open675(sheet){
   if(busy||exiting||document.body.classList.contains('guarded')||document.getElementById('pets675')?.open)return;
@@ -391,7 +391,8 @@ window.Pets675=(()=>{
     commit({...record.value,pet:{...record.value.pet,name:value}},renameStatus)
    }),renameStatus);
    const note=E('p','petsNotice675',T('Potrzeby ubywają również poza aplikacją. Pupil nie umiera i zawsze można się nim zaopiekować po przerwie. Co 24 godziny odnawia się do 3 porcji karmy (do 10 w zapasie). Odpoczynek, zabawa i mycie są darmowe.','Needs decrease even outside the app. Your pet never dies and you can always care for it after a break. Up to 3 food portions refill every 24 hours (up to 10 in stock). Rest, play and washing are free.','Потреби знижуються навіть поза застосунком. Улюбленець не помирає, і після перерви про нього завжди можна подбати. Кожні 24 години додається до 3 порцій корму (до 10 у запасі). Відпочинок, гра та миття безкоштовні.'));
-   const reminders=window.Pets678?.panel();body.replaceChildren(profile,meters,room,status,actions,kit,wallet,progression,bond,refresh,...(reminders?[reminders]:[]),rename,note,localNote())
+   const first=window.Pets684?.intro(scope),reminders=window.Pets678?.panel(false,first);
+   body.replaceChildren(...(first&&reminders?[reminders]:[]),profile,meters,room,status,actions,kit,wallet,progression,bond,refresh,...(!first&&reminders?[reminders]:[]),rename,note,localNote())
   }
   route()
   cloud=window.Pets681?.connect(scope,dlg,r=>{

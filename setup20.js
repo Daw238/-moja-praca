@@ -159,7 +159,7 @@ window.Setup20=(()=>{
  if(enabled){
  if((permission?await permission:Notification.permission)!=='granted'||a.account!==ownerId)throw Error();
  await enablePush613(reg,sub,data,p,a.account)
- }else if(sub&&data.prefs){await register31(sub,null);await sub.unsubscribe()}
+ }else if(sub&&data.prefs){await register31(sub,null);if(!window.Pets684?.active())await sub.unsubscribe()}
  clearPush22({key,raw});clearPush22(a.pending);R19.dismiss(!enabled)
  }catch{fail()}
  }
