@@ -12,14 +12,14 @@ const dlg=el('dialog');dlg.id='work30';dlg.setAttribute('aria-labelledby','headi
 const head=el('div','wh30'),h=el('b'),body=el('div','wb30'),prev=btn('‹',()=>parentView?.(),'prev30'),exit=btn('×',()=>dlg.close(),'exit30');
 h.id='heading30';prev.setAttribute('aria-label',T('Wstecz|Back|Назад'));exit.setAttribute('aria-label',T('Zamknij|Close|Закрити'));head.append(prev,h,exit);dlg.append(head,body);
 let parentView,rev,cache,source;
-const book=()=>{if(source!==state){source=state;cache=P.book(work(),state.rows,state.look.driver15)}return cache};
+const book=()=>{if(source!==state){source=state;cache=P.book(work(),state.rows,state.look.driver15,state.look.l4105)}return cache};
 const summary=(k=M())=>book().get(k);
 // Neighbouring month preview: use the already indexed actual days, without computing payroll.
 function calendarDays660(k){
  return {worked:new Set((book().partsByMonth.get(k)||[]).map(p=>p.d)),planned:on('plan')?P.planMonth(work(),k).days:new Set()}
 }
 let forecastSource649,forecastMonth649,forecastCache649;
-function forecast(){const k=M();if(forecastSource649!==state||forecastMonth649!==k){const w=work();forecastCache649=w.plans.length?P.forecast(w,state.rows,state.look.driver15,k,state.look.marks32):summary(k);forecastSource649=state;forecastMonth649=k}return forecastCache649}
+function forecast(){const k=M();if(forecastSource649!==state||forecastMonth649!==k){const w=work();forecastCache649=w.plans.length?P.forecast(w,state.rows,state.look.driver15,k,state.look.marks32,state.look.l4105):summary(k);forecastSource649=state;forecastMonth649=k}return forecastCache649}
 let planSource648,month648,planCache648;
 function monthPlan(){
  const k=M();
@@ -556,7 +556,7 @@ function rows(z){return reportModel670(z).sections.flatMap(g=>g.rows.map(x=>[x.n
 // Monthly report: all figures come from the existing payroll result, never recomputed here.
 function reportModel670(z){
  const group=(title,rows)=>({title:T(title),rows:rows.map(([name,value,unit='PLN',estimate=false,strong=false])=>({name:T(name),value,unit,estimate,strong}))});
- const est=z.estimated,known=!!(z.days.size||z.items.length||z.net||z.tips||z.paid||z.advance||z.separate);
+ const est=z.estimated,known=!!(z.days.size||z.items.length||z.net||z.tips||z.paid||z.advance||z.separate||z.l4?.days);
  const balance=z.balance<0?'Nadwyżka wypłaty|Overpayment|Переплата':'Pozostało do wypłaty|Outstanding|Залишок до виплати';
  return {known,progress:z.due>0?Math.max(0,Math.min(1,z.paid/z.due)):null,status:!known?'empty':z.balance<0?'over':z.balance>0?'due':'done',sections:[
   group('Podsumowanie|Summary|Підсумок',[
@@ -564,7 +564,8 @@ function reportModel670(z){
   group('Składniki wynagrodzenia|Pay breakdown|Складові зарплати',[
    ['Podstawa|Base|База',z.base,'PLN',est],['Nadgodziny|Overtime|Понаднормові',z.ot,'min'],['Godziny nocne|Night hours|Нічні години',z.night,'min'],['Dodatek za nadgodziny|Overtime premium|Доплата за понаднормові',z.overtimePay,'PLN',est],['Dodatek nocny|Night premium|Нічна доплата',z.nightPay,'PLN',est],['Premie i dodatki|Bonuses and extras|Премії й доплати',z.premium,'PLN',est],['Zlecenia i prowizje|Jobs and commissions|Замовлення й комісії',z.commission,'PLN',est],['Potrącenia|Deductions|Утримання',-z.minus],['Korekta|Adjustment|Корекція',z.correct]]),
   group('Rozliczenie wypłaty|Payment statement|Розрахунок виплати',[
-   ['Zaliczki|Advances|Аванси',-z.advance],['Wypłacono osobno|Paid separately|Виплачено окремо',-z.separate,'PLN',est],['Oczekiwany przelew|Expected transfer|Очікуваний переказ',z.due,'PLN',est],['Otrzymane przelewy|Transfers received|Отримані перекази',z.paid],[balance,Math.abs(z.balance),'PLN',est,true]])
+   ['Zaliczki|Advances|Аванси',-z.advance],[z.l4?.external?'Poza przelewem pracodawcy|Outside employer transfer|Поза переказом роботодавця':'Wypłacono osobno|Paid separately|Виплачено окремо',-z.separate-(z.l4?.external||0),'PLN',est],['Oczekiwany przelew|Expected transfer|Очікуваний переказ',z.due,'PLN',est],['Otrzymane przelewy|Transfers received|Отримані перекази',z.paid],[balance,Math.abs(z.balance),'PLN',est,true]]),
+  ...(z.l4?[group('Zwolnienie L4|Sick leave|Лікарняний',[['Dni L4|Sick days|Дні лікарняних',z.l4.days,'count'],['Świadczenie netto|Net benefit|Виплата нетто',z.l4.net],['Pomniejszenie brutto|Gross reduction|Зменшення брутто',z.l4.appliedGross],['Pomniejszenie netto|Net reduction|Зменшення нетто',z.l4.appliedNet],['Świadczenie wypłacane osobno|Benefit paid separately|Окрема виплата',z.l4.external],['Otrzymano osobno|Received separately|Отримано окремо',z.l4.received],['Saldo osobnego świadczenia|Separate benefit balance|Залишок окремої виплати',z.l4.outstanding],['Nierozliczone okresy|Unsettled periods|Нерозраховані періоди',z.l4.pending,'count'],['Pomniejszenia do sprawdzenia|Reductions to review|Зменшення для перевірки',z.l4.blocked,'count']])]:[])
  ]}
 }
 const reportFmt670=x=>(x.estimate?'≈ ':'')+(x.unit==='min'?duration(x.value):x.unit==='count'?String(x.value):money(x.value||0));
@@ -590,9 +591,10 @@ function report(parent=null){
  headline.append(el('small','',(z.estimated?'≈ ':'')+T(status)),el('strong','',m.status==='empty'?'—':reportFmt670(pr[4])));pay.append(headline);
  const received=el('div','reportPayRows670');for(const x of [pr[2],pr[3]]){const card=el('div');card.append(el('small','',x.name),el('b','',reportFmt670(x)));received.append(card)}pay.append(received);
  if(m.progress!==null){const bar=el('progress');bar.max=1;bar.value=m.progress;bar.setAttribute('aria-label',T('Otrzymana część przelewu|Share of transfer received|Отримана частина переказу'));pay.append(bar)}
- if(z.advance||z.separate){for(const x of pr.slice(0,2))if(x.value)pair(x.name,reportFmt670(x),'',pay)}
+ if(z.advance||z.separate||z.l4?.external){for(const x of pr.slice(0,2))if(x.value)pair(x.name,reportFmt670(x),'',pay)}
  if(on('paid'))pay.append(btn(T('＋ Zapisz otrzymaną wypłatę|＋ Log pay received|＋ Записати отриману виплату'),()=>item('paid',-1,back),'go30paid','soft30'));body.append(pay);
  // Expensive detail lists are mounted only when opened; retain the legacy entry editor.
+ if(z.l4){const group=m.sections[3];const l4card=el('div','reportPay670');l4card.append(el('b','',T('Zwolnienie L4|Sick leave|Лікарняний')));for(const x of [group.rows[1],group.rows[4],group.rows[5],group.rows[6]])pair(x.name,reportFmt670(x),'',l4card);body.append(l4card);reportDetails670(group.title,target=>{for(const x of group.rows)pair(x.name,reportFmt670(x),'',target);target.append(btn(T('Otwórz L4|Open sick leave|Відкрити лікарняні'),()=>{dlg.close();window.L4105.showHistory()},'reportL4106','soft30'))});if(z.l4.pending||z.l4.blocked)note('L4 wymaga uzupełnienia kwot lub weryfikacji pomniejszenia. Podsumowanie może być niepełne.|Sick leave needs amounts or reduction review. Summary may be incomplete.|Лікарняний потребує сум або перевірки. Підсумок може бути неповним.')}
  reportDetails670(m.sections[1].title,target=>{for(const x of m.sections[1].rows)pair(x.name,reportFmt670(x),'',target)});
  if(z.estimated)reportDetails670(T('Przeliczenie brutto i założenia|Gross conversion and assumptions|Перерахунок брутто й припущення'),target=>{breakdown(z.tax,target);target.append(el('p','',T('Kwoty netto podane ręcznie pozostają bez zmian. Przy mieszanych stawkach szacujemy brutto podstawy. Podatek według ostatnich warunków miesiąca.|Manual net amounts stay fixed. For mixed rates we estimate gross base. Last monthly terms apply.|Введені нетто зберігаються. Для змішаних ставок оцінюємо базу брутто за останніми умовами місяця.')));disclaimer(z.k,target)});
  reportDetails670(T('Wpisy finansowe|Pay entries|Фінансові записи')+' · '+z.items.length,target=>{if(z.items.length)itemRows(z,back,target);else target.append(el('p','',T('Brak wpisów finansowych.|No pay entries.|Немає фінансових записів.')));bullet('list',name('list'),()=>entries(back),T('Przeglądaj i dodawaj wpisy|Browse and add entries|Переглядайте й додавайте записи'),'go30list',target)});
@@ -609,11 +611,11 @@ function report(parent=null){
 }
 function history(parent=home){
  screen('history',typeof parent==='function'?parent:home);const w=work();
- const keys=new Set([M(),...book().partsByMonth.keys(),...w.items.map(x=>x.month),...w.terms.map(t=>t.day.slice(0,7)),...Object.keys(w.delivery50?.logs||{}).map(d=>d.slice(0,7)),...Object.keys(state.look.driver15?.salaries||{})]);
+ const keys=new Set([M(),...book().partsByMonth.keys(),...w.items.map(x=>x.month),...w.terms.map(t=>t.day.slice(0,7)),...Object.keys(w.delivery50?.logs||{}).map(d=>d.slice(0,7)),...Object.keys(state.look.driver15?.salaries||{}),...(state.look.l4105?.entries||[]).flatMap(x=>Object.keys(x.finance?.months||{}))]);
  const min=[...keys].sort()[0];
  for(let k=day().slice(0,7),i=0;i<120&&k>=min;i++,k=move(k+'-01',-1).slice(0,7))keys.add(k);
  for(const k of [...keys].sort().reverse()){
- const z=summary(k);if(!z.net&&!z.paid&&!z.advance&&!z.items.length&&!z.minutes&&!z.tips&&!z.separate&&k!==M())continue;
+ const z=summary(k);if(!z.net&&!z.paid&&!z.advance&&!z.items.length&&!z.minutes&&!z.tips&&!z.separate&&!z.l4?.days&&k!==M())continue;
  bullet('history',monthLabel(k)+' · '+(z.estimated?'≈ ':'')+money(z.net),()=>{selected=k+'-01';render();report(()=>history(parent))},T('Przelew|Transfer|Переказ')+' '+money(z.paid)+' · '+(z.balance===0?T('Brak pozostałej kwoty|No amount outstanding|Немає залишку'):T('Różnica|Difference|Різниця')+' '+(z.estimated?'≈ ':'')+money(z.balance)))
  }
 }

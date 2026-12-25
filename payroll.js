@@ -82,7 +82,7 @@ function prep(rows,w){
  for(const v of months.values())v.sort((a,b)=>a.d.localeCompare(b.d)||a.a-b.a);
  return months
 }
-function calc(k,w,list,driver,prior={}){
+function calc(k,w,list,driver,prior={},leave){
  const fixed=driver?.on?Driver15.salary(driver,k):0;
  const z={k,prior:{...prior},minutes:0,tips:0,ot:0,night:0,days:new Set(),base:0,overtimePay:0,nightPay:0,extra:0,premium:0,commission:0,minus:0,advance:0,paid:0,correct:0,separate:0,items:entries(w,k),pieces:[],fixed,byDay:{}};
  const t=term(w,k+'-31')||defaults,first=term(w,k+'-01')||defaults;
@@ -106,6 +106,14 @@ function calc(k,w,list,driver,prior={}){
  if(w.delivery50){
  const d=Delivery50.month(w.delivery50,k);z.tips+=d.tip;z.deliveryPay=d.pay;add('commission',d.pay)
  }
+ const l4=leave&&typeof L4106!=='undefined'?L4106.month(leave,k,z.days):null;
+ if(l4?.days){
+  const auto=L4106.automatic(l4,k,first,fixed,list,w.terms),deduct=l4.grossDeduction+auto;
+  if(deduct>sums.base[1])l4.blocked++;
+  l4.appliedGross=Math.min(sums.base[1],deduct);
+  sums.base[1]-=l4.appliedGross;
+  z.l4=l4;
+ }
  let paidGross=0;
  for(const x of z.items){
  if(['bonus','piece','sales'].includes(x.kind)){
@@ -122,19 +130,25 @@ function calc(k,w,list,driver,prior={}){
  }
  z.extra=z.overtimePay+z.nightPay;z.tax=prev;z.separate+=prev.net-tax(g-paidGross,t,prior).net;
  z.net=z.base+z.extra+z.premium+z.commission+z.correct-z.minus;
- z.due=z.net-z.advance-z.separate;z.balance=z.due-z.paid;
+ if(z.l4){
+  z.l4.appliedNet=Math.min(Math.max(0,z.base),z.l4.netDeduction);
+  if(z.l4.appliedNet!==z.l4.netDeduction)z.l4.blocked++;
+  z.net+=z.l4.net-z.l4.appliedNet;
+  z.l4.outstanding=z.l4.external-z.l4.received;
+ }
+ z.due=z.net-z.advance-z.separate-(z.l4?.external||0);z.balance=z.due-z.paid;
  z.gross40=Object.values(sums).every(([n])=>!n)?gross:undefined;
  z.estimated=!!gross;
  return z
 }
-function book(w,rows,driver){
+function book(w,rows,driver,leave){
  const partsByMonth=prep(rows,w),cache=new Map();
  function get(k){
  if(!cache.has(k)){
  const prior={year:+k.slice(0,4),base:0,z:0,free:0};
  for(let i=1;i<=Number(k.slice(5));i++){
  const m=k.slice(0,5)+pad(i);
- if(!cache.has(m))cache.set(m,calc(m,w,partsByMonth.get(m)||[],driver,prior));
+ if(!cache.has(m))cache.set(m,calc(m,w,partsByMonth.get(m)||[],driver,prior,leave));
  const y=cache.get(m).tax;prior.base+=y.base;prior.z+=y.z;prior.free+=y.free
  }
  }
@@ -238,10 +252,10 @@ function planMonth(w,k){
  const pieces=planProjection(plans).rows.flatMap(parts).filter(p=>p.d.startsWith(k));
  return {plans,minutes:pieces.reduce((n,p)=>n+p.n,0),days:new Set(pieces.map(p=>p.d))}
 }
-function forecast(w,rows,driver,k,marks){
+function forecast(w,rows,driver,k,marks,leave){
  const plans=w.plans.filter(p=>marks?.[p.day]!==3&&!(p.b<p.a&&p.b>0&&marks?.[move(p.day,1)]===3)).map(p=>({...p,rate:term(w,p.day)?.rate??state.rate}));
  const future=planProjection(plans,rows).rows;
- return book(w,rows.concat(future),driver).get(k)
+ return book(w,rows.concat(future),driver,leave).get(k)
 }
 // The goal uses the same net and projected minutes as the planner (not tips or transfers).
 function goalGuide652(w,k,goal,actual,projected,baseRate,today){
