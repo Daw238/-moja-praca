@@ -193,16 +193,31 @@ window.Pets675=(()=>{
  function erase675(scope){
   try{localStorage.removeItem(keyFor675(scope));localStorage.removeItem(scope+':pets678:notice');localStorage.removeItem(scope+':pets684:later');localStorage.removeItem(scope+':pets681:sync');return true}catch{return false}
  }
+ // Full viewport game surfaces use the existing dialog stack for focus, lock and back navigation.
+ function portrait687(dlg,owner=false){
+  const guard=E('div','petsPortrait687');
+  guard.append(E('strong','',T('Obróć telefon do pionu|Turn your phone upright|Поверни телефон вертикально')),E('p','',T('Fajranto Pets jest grą w pionie.|Fajranto Pets is played in portrait.|Fajranto Pets працює у вертикальному режимі.')));
+  guard.setAttribute('role','status');dlg.append(guard);
+  if(!owner||!window.matchMedia?.('(pointer:coarse) and (hover:none)').matches)return;
+  const orientation=window.screen?.orientation;
+  if(!orientation?.lock)return;
+  let closed=false,locked=false;
+  const unlock=()=>{try{orientation.unlock?.()}catch{}};
+  dlg.addEventListener?.('close',()=>{closed=true;if(locked)unlock()},{once:true});
+  // Best effort: platforms that prohibit dynamic locking use the CSS portrait guard.
+  try{Promise.resolve(orientation.lock('portrait')).then(()=>{locked=true;if(closed)unlock()}).catch(()=>{})}catch{}
+ }
  function open675(sheet){
   if(busy||exiting||document.body.classList.contains('guarded')||document.getElementById('pets675')?.open)return;
   const scope=scope675();let store;
   try{store=store675(localStorage,scope)}catch{store={read:()=>({status:'unavailable'}),write:()=>({status:'unavailable'})}}
   const dlg=sheet('Fajranto Pets','pets675'),body=E('section','petsBody675'),header=dlg.firstElementChild,back=header?.lastElementChild;
   if(back?.tagName==='BUTTON'){back.textContent='‹';back.setAttribute('aria-label',T('Wróć do Arcade|Back to Arcade|Назад до Arcade'))}
-  const headerCoins=E('span','petsHeaderCoins686');
-  headerCoins.hidden=true;
-  if(header&&back?.tagName==='BUTTON'){header.prepend(back);header.append(headerCoins)}
-  dlg.append(body);
+  const headerCoins=E('span','petsHeaderCoins686'),settingsButton=button675('⚙',()=>{},'petsSettings687');
+  settingsButton.setAttribute('aria-label',T('Ustawienia pupila|Pet settings|Налаштування улюбленця'));
+  headerCoins.hidden=settingsButton.hidden=true;
+  if(header&&back?.tagName==='BUTTON'){header.prepend(back);header.append(headerCoins,settingsButton)}
+  dlg.append(body);portrait687(dlg,true);
   const read=()=>store.read(),allowed=()=>dlg.open&&!exiting&&!busy&&!document.body.classList.contains('guarded')&&scope675()===scope;
   let cloud,record=read(),choice='luna',chosenName='Luna',view686='room';
   function message(el,status){
@@ -225,7 +240,7 @@ window.Pets675=(()=>{
     }
     showRoom()
    }
-   else {delete dlg.dataset.view686;headerCoins.hidden=true;if(record.status==='empty')welcome();else blocked()}
+   else {delete dlg.dataset.view686;headerCoins.hidden=settingsButton.hidden=true;if(record.status==='empty')welcome();else blocked()}
   }
   function blocked(){
    const msg=record.status==='invalid'?T('Zapis pupila jest nieczytelny. Nie zostanie nadpisany.|Your pet save is unreadable. It will not be overwritten.|Збереження улюбленця нечитабельне. Його не буде перезаписано.'):T('Pamięć urządzenia jest niedostępna. Nie utworzymy pupila bez możliwości zapisu.|Device storage is unavailable. We will not create a pet without saving it.|Пам’ять пристрою недоступна. Ми не створимо улюбленця без можливості збереження.');
@@ -261,7 +276,7 @@ window.Pets675=(()=>{
   function showShop(collection=false){
    if(!allowed()||document.getElementById('petsShop679')?.open)return;
    const shopDlg=sheet(T(collection?'Kolekcja Pets|Pets Collection|Колекція Pets':'Sklep Pets|Pets Shop|Магазин Pets'),'petsShop679'),panel=E('section','petsShopBody679');
-   shopDlg.append(panel);
+   shopDlg.append(panel);portrait687(shopDlg);
    const usable=()=>allowed()&&shopDlg.open;
    function renderShop(msg){
     if(!usable()||record.status!=='ok')return;
@@ -311,14 +326,14 @@ window.Pets675=(()=>{
     card.dataset.unlocked680=String(l>=n);card.append(E('span','petsMilestoneIcon680',item?.icon||'🐾'));
     copy.append(E('strong','',levelLabel(n)+' · '+T(stageNames680[stage680(n)])),E('small','',threshold680(n)+' XP'+(item?' · '+T(item.name):'')));card.append(copy,E('b','',l>=n?'✓':'🔒'));wrap.append(card)
    }
-   wrap.append(E('p','petsNotice675',T('XP za odzyskane punkty potrzeb (do 60 za czynność, 240 w cyklu 24 h). Każdy awans przyznaje FC, a etapy odblokowują przedmioty. Poziom nie spada po przerwie.|XP for restored need points (up to 60 per action, 240 per 24 h cycle). Every level awards FC and milestones unlock items. Levels never decrease after a break.|XP за відновлені потреби (до 60 за дію, 240 за цикл 24 год). Кожний рівень дає FC, а етапи відкривають предмети. Рівень не знижується після перерви.')),button675(T('Wróć do salonu|Back to living room|Назад до вітальні'),()=>d.close()));d.append(wrap)
+   wrap.append(E('p','petsNotice675',T('XP za odzyskane punkty potrzeb (do 60 za czynność, 240 w cyklu 24 h). Każdy awans przyznaje FC, a etapy odblokowują przedmioty. Poziom nie spada po przerwie.|XP for restored need points (up to 60 per action, 240 per 24 h cycle). Every level awards FC and milestones unlock items. Levels never decrease after a break.|XP за відновлені потреби (до 60 за дію, 240 за цикл 24 год). Кожний рівень дає FC, а етапи відкривають предмети. Рівень не знижується після перерви.')),button675(T('Wróć do salonu|Back to living room|Назад до вітальні'),()=>d.close()));d.append(wrap);portrait687(d)
   }
   function showLevelUp(result){
    if(!allowed()||document.getElementById('petsLevel680')?.open)return;
    const d=sheet(T('Awans pupila!|Pet level up!|Новий рівень улюбленця!'),'petsLevel680'),wrap=E('section','petsLevelBody680'),l=level680(record.value.xp);
    wrap.append(E('span','petsLevelMedal680','✦'),E('h2','',levelLabel(l)),E('p','',T(stageNames680[stage680(l)])),E('strong','petsLevelPrize680','+'+result.levelCoins+' FC'));
    for(const id of result.unlocked){const item=byId(id);wrap.append(E('div','petsLevelUnlock680',item.icon+' '+T(item.name)+' · '+T('Odblokowano|Unlocked|Відкрито')))}
-   wrap.append(button675(T('Super!|Great!|Чудово!'),()=>d.close(),'petsPrimary675'));d.append(wrap)
+   wrap.append(button675(T('Super!|Great!|Чудово!'),()=>d.close(),'petsPrimary675'));d.append(wrap);portrait687(d)
   }
   function showRoom(notice,effect){
    const v=record.value,s=species.find(x=>x.id===v.pet.species),profile=E('div','petsProfile675'),who=E('div','petsWho675'),balance=E('div','petsBalance675');
@@ -327,7 +342,7 @@ window.Pets675=(()=>{
    const current=threshold680(l),next=threshold680(l+1);
    bar.max=l===maxLevel?1:next-current;bar.value=l===maxLevel?1:v.xp-current;bar.setAttribute('aria-label',T('Postęp poziomu pupila|Pet level progress|Прогрес рівня улюбленця'));
    who.append(E('strong','',v.pet.name),E('small','',levelLabel(l)),bar,E('small','',l===maxLevel?T('Maksymalny poziom|Maximum level|Максимальний рівень'):(v.xp-current)+' / '+(next-current)+' XP'));
-   headerCoins.textContent='FC '+v.coins.toLocaleString(appLang312);headerCoins.hidden=false;
+   headerCoins.textContent='FC '+v.coins.toLocaleString(appLang312);headerCoins.hidden=settingsButton.hidden=false;
    headerCoins.setAttribute('aria-label','Fajro Coins '+v.coins.toLocaleString(appLang312));
    const avatar=art675(s.id,'petsAvatar686'),miniBond=E('div','petsMiniBond686'),miniBar=E('progress');
    miniBar.max=100;miniBar.value=v.bond;miniBar.setAttribute('aria-label',T('Więź z pupilem|Pet bond|Зв’язок з улюбленцем'));
@@ -423,6 +438,7 @@ window.Pets675=(()=>{
     b.append(icon,E('span','',T(label)));b.dataset.nav686=key;tabs[key]=b;nav.append(b)
    }
    body.replaceChildren(...(first&&reminders?[reminders]:[]),home,panel,nav);
+   settingsButton.onclick=()=>setView('profile',true);
    setView(view686,false)
   }
   route()
