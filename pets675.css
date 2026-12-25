@@ -65,3 +65,32 @@ dialog#pets675.sheet60{--ink:#fff5e8;--panel:#1b1428;--bg:#181123;--sub:#d7c6de;
 .petsMeter675[data-low675=true]{--need675:#ff9b83;border-color:#ff9b83;background:#442635}
 #pets675 .petsRefresh675{font-size:12px;min-height:44px}
 @media(max-width:350px){.petsCare675{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 0.6.77: visible mood, permanent bond and one-shot action overlays. */
+.petsMood677{position:absolute;top:8px;left:8px;right:8px;margin:auto;width:max-content;max-width:calc(100% - 16px);box-sizing:border-box;padding:6px 10px;border:1px solid #e8c79499;border-radius:20px;background:#1a1025ed;font:700 12px/1.2 system-ui;color:#fff4dd;text-align:center;overflow-wrap:anywhere;z-index:1}
+.petsMood677:is([data-mood677=food],[data-mood677=energy],[data-mood677=joy],[data-mood677=hygiene]){border-color:#ffbd9a;background:#522a2de8}
+.petsBond677{--bond677:#f3a5d6;display:grid;gap:6px;padding:10px 12px;border:1px solid #b985a0;border-radius:15px;background:linear-gradient(125deg,#33213e,#41273c);color:#ffe7f5}
+.petsBond677[data-stage677="2"],.petsBond677[data-stage677="3"]{--bond677:#ffd088;border-color:#deb775}
+.petsBond677[data-stage677="4"]{--bond677:#ffe8b3;border-color:#ffe8b3;background:linear-gradient(125deg,#51314e,#5a412b);box-shadow:inset 0 0 12px #ffdca024}
+.petsBondTop677{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}.petsBondTop677 b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.petsBond677 progress{width:100%;height:8px;accent-color:var(--bond677)}.petsBond677 small{font-size:11px;color:#e8cde4}
+.petsSpark677{grid-area:1/1;display:block;font:800 clamp(24px,8vw,48px)/1 system-ui;color:#ffd3ec;text-shadow:0 2px 8px #170f22,0 0 18px #f4a5e0;opacity:.95}
+.petsSpark1677{transform:translate(-45px,-25px) scale(.7)}.petsSpark2677{transform:translate(42px,22px) scale(.65)}
+.petsReaction675[data-effect677=energy] .petsSpark677{color:#c4caff;text-shadow:0 0 12px #b1b8ff}
+.petsReaction675[data-effect677=hygiene] .petsSpark677{color:#a7f4fd}
+@keyframes petsSpark677{0%{opacity:0;transform:translate(var(--sx,0px),20px) scale(.45)}25%{opacity:1;transform:translate(var(--sx,0px),-9px) scale(1.12)}100%{opacity:0;transform:translate(var(--sx,0px),-85px) scale(.65)}}
+@keyframes petsRest677{0%{opacity:0;transform:translate(var(--sx,0px),15px) scale(.6)}35%{opacity:1}100%{opacity:0;transform:translate(var(--sx,0px),-70px) scale(.9)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-safe60]) body:not([data-power41="0"]) #pets675[open] .petsSpark677{animation:petsSpark677 1.45s ease-out both}
+ html:not([data-safe60]) body:not([data-power41="0"]) #pets675[open] .petsSpark1677{--sx:-47px;animation-duration:1.55s}
+ html:not([data-safe60]) body:not([data-power41="0"]) #pets675[open] .petsSpark2677{--sx:45px;animation-duration:1.7s}
+ html:not([data-safe60]) body:not([data-power41="0"]) #pets675[open] .petsReaction675[data-effect677=energy] .petsSpark677{animation-name:petsRest677}
+}
+/* Welfare actions remain above bond details; reduced motion uses a small static cue. */
+@media(max-width:600px){#pets675 .petsRoom675{width:min(100%,34dvh)}}
+@media(prefers-reduced-motion:reduce){
+ .petsReaction675{align-items:end;justify-items:end;padding:9px}
+ .petsSpark677{font-size:24px;transform:none}.petsSpark1677,.petsSpark2677{display:none}
+}
+html[data-safe60] .petsReaction675,body[data-power41="0"] .petsReaction675{align-items:end;justify-items:end;padding:9px}
+html[data-safe60] .petsSpark677,body[data-power41="0"] .petsSpark677{font-size:24px;transform:none;animation:none}
+html[data-safe60] :is(.petsSpark1677,.petsSpark2677),body[data-power41="0"] :is(.petsSpark1677,.petsSpark2677){display:none}
