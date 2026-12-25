@@ -229,7 +229,10 @@ window.Pets675=(()=>{
    const msg=record.status==='invalid'?T('Zapis pupila jest nieczytelny. Nie zostanie nadpisany.|Your pet save is unreadable. It will not be overwritten.|Збереження улюбленця нечитабельне. Його не буде перезаписано.'):T('Pamięć urządzenia jest niedostępna. Nie utworzymy pupila bez możliwości zapisu.|Device storage is unavailable. We will not create a pet without saving it.|Пам’ять пристрою недоступна. Ми не створимо улюбленця без можливості збереження.');
    body.replaceChildren(E('p','petsNotice675',msg),button675(T('Spróbuj ponownie|Retry|Спробуй знову'),()=>{if(!allowed())return;record=read();route()}))
   }
-  function localNote(){return E('p','petsLocal675',T('Kopia danych pracy nie zawiera pupila. Po zalogowaniu możesz włączyć Pets Cloud na każdym urządzeniu.|Work backups exclude your pet. Sign in to enable Pets Cloud on each device.|Робочі копії не містять улюбленця. Увійди й увімкни Pets Cloud на кожному пристрої.'))}
+  function localNote(){
+   const guest=typeof ownerId==='undefined'||!ownerId;
+   return E('p','petsLocal675',T(guest?'Tryb lokalny. Pupil jest zapisany tylko na tym urządzeniu, poza kopią danych pracy.|Local mode. Your pet is saved only on this device, outside work backups.|Локальний режим. Улюбленець зберігається лише на цьому пристрої, окремо від резервних копій роботи.':'Kopia danych pracy nie zawiera pupila. Stan synchronizacji sprawdzisz w Pets Cloud.|Work backups exclude your pet. Check sync status in Pets Cloud.|Резервна копія роботи не містить улюбленця. Перевір стан синхронізації в Pets Cloud.'))
+  }
   function welcome(){
    const heroes=E('div','petsWelcomeArt675');for(const s of species)heroes.append(art675(s.id));
    body.replaceChildren(E('h2','petsTitle675',T('Witaj w Fajranto Pets|Welcome to Fajranto Pets|Вітаємо в Fajranto Pets')),heroes,E('p','petsIntro675',T('Wybierz swojego pierwszego towarzysza. Adopcja jest darmowa.|Choose your first companion. Adoption is free.|Обери першого товариша. Прихистити його можна безкоштовно.')),button675(T('Rozpocznij|Get started|Почати'),choose,'petsPrimary675'),localNote())

@@ -2,7 +2,8 @@
 // Separate per-account sync. The pet save stays usable when offline or signed out.
 window.Pets681=(()=>{
  const P=window.Pets675,T=tr21,E=make21,key=s=>s+':pets681:sync';
- const blank=()=>({on:false,base:null,pending:null,backup:null});
+ // 0.6.81 wrote on:false only after an explicit opt-out. Default only missing preferences.
+ const blank=()=>({on:true,base:null,pending:null,backup:null});
  const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
  const equal=(a,b,now)=>!!a&&!!b&&JSON.stringify(canonical(P.advance(a,now)))===JSON.stringify(canonical(P.advance(b,now)));
  const validRow=r=>r&&typeof r.token==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(r.token)&&P.valid(r.payload)&&r.payload.version===5;
@@ -67,7 +68,7 @@ window.Pets681=(()=>{
   return {meta,toggle,run}
  }
  function connect(scope,dlg,reload){
-  if(!ownerId||!api)return null;
+  if(!ownerId||!api||scope!==localName+accountSuffix())return null;
   const owner=ownerId,active=()=>dlg.open&&!exiting&&!stopped&&owner===ownerId&&scope===localName+accountSuffix();
   const table=()=>api.from('pets681');
   const remote={
@@ -79,14 +80,16 @@ window.Pets681=(()=>{
   };
   const button=(label,fn)=>{const b=E('button','b60 petsButton675',T(label));b.type='button';b.onclick=fn;return b};
   const box=E('section','petsCloud681'),status=E('small'),controls=E('div'),detail=E('div');
-  status.setAttribute('role','status');box.append(E('strong','','Pets Cloud'),status,detail,controls);dlg.insertBefore(box,dlg.children[1]);
+  const prefs=E('details','petsSyncSettings682'),summary=E('summary','',T('Ustawienia synchronizacji|Sync settings|Налаштування синхронізації'));
+  prefs.append(summary,controls);
+  status.setAttribute('role','status');box.append(E('strong','','Pets Cloud'),status,detail,prefs);dlg.insertBefore(box,dlg.children[1]);
   let sync,running=false,queued=false,enabled=false;
   try{sync=engine(localStorage,scope,remote,active,()=>crypto.randomUUID());enabled=sync.meta().m.on}
   catch{status.textContent=T('Ustawienia chmury niedostępne.|Cloud settings unavailable.|Налаштування хмари недоступні.');return null}
   const labels={
    off:'Tylko na tym urządzeniu. Włączenie zapisze pupila na Twoim koncie.|On this device only. Enable to save your pet to your account.|Лише на цьому пристрої. Увімкни для збереження в обліковому записі.',
    wait:'Sprawdzam zapis…|Checking save…|Перевіряю збереження…',
-   ok:'Zsynchronizowano|Synced|Синхронізовано',
+   ok:'Synchronizacja automatyczna · zapisano|Auto-sync · saved|Автосинхронізація · збережено',
    download:'Pobrano pupila z chmury.|Pet restored from cloud.|Улюбленця відновлено з хмари.',
    empty:'Po adopcji pupil zapisze się na koncie.|Your pet will sync after adoption.|Після усиновлення улюбленця буде синхронізовано.',
    conflict:'Dwa różne zapisy. Wybierz, który zachować na obu urządzeniach.|Two saves differ. Choose one for both devices.|Два різні збереження. Обери одне для обох пристроїв.',
@@ -98,7 +101,9 @@ window.Pets681=(()=>{
   function draw(r){
    if(!dlg.open||!active())return;
    status.textContent=T(labels[r.status]||labels.error);detail.replaceChildren();controls.replaceChildren();
-   if(r.status==='wait')return;
+   prefs.hidden=r.status==='wait';
+   if(prefs.hidden)return;
+   if(['error','missing','stale','invalid','off'].includes(r.status))prefs.open=true;
    if(r.status==='ok'||r.status==='download')box.dataset.ready681='yes';else delete box.dataset.ready681;
    if(r.status==='conflict'){
     detail.append(E('small','',T('Wybór zastąpi drugi zapis. Nie sumujemy XP ani FC.|Choosing replaces the other save. XP and FC will not be added together.|Вибір замінить іншу версію. XP і FC не додаються.')));

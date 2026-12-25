@@ -166,3 +166,7 @@ dialog:is(#petsProgress680,#petsLevel680).sheet60{--ink:#fff5e8;--panel:#1b1428;
 .petsCloud681[data-ready681=yes]{padding:6px 10px;gap:4px}
 .petsCloud681[data-ready681=yes] strong{font-size:13px}
 .petsCloud681>div>small{grid-column:1/-1}
+
+.petsSyncSettings682 summary{cursor:pointer;color:#ffe4af;padding:8px 0;font-size:13px;font-weight:650}
+.petsSyncSettings682>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:6px}
+.petsSyncSettings682[hidden]{display:none!important}
