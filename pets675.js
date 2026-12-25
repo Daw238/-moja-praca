@@ -419,7 +419,7 @@ window.Pets675=(()=>{
    const first=window.Pets684?.intro(scope),reminders=window.Pets678?.panel(false,first);
    const home=E('section','petsHome686'),panel=E('section','petsPanel686'),nav=E('nav','petsNav686'),tabs={};
    nav.setAttribute('aria-label',T('Menu pupila|Pet navigation|Меню улюбленця'));
-   home.append(profile,meters,room,status,actions);
+   home.append(profile,room,meters,status,actions);
    panel.append(E('h2','petsTitle675',T('Profil pupila|Pet profile|Профіль улюбленця')),kit,wallet,progression,bond,refresh,...(!first&&reminders?[reminders]:[]),rename,note,localNote());
    function setView(view,scroll){
     if(!allowed())return;

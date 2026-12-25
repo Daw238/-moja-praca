@@ -504,3 +504,35 @@ dialog:is(#petsShop679,#petsProgress680).sheet60[open]>section{
  #pets675.sheet60[open] .petsHome686 .petsWho675{column-gap:5px}
  #pets675.sheet60[open] .petsHome686 .petsWho675 .petsLevelBadge688{padding-inline:6px}
 }
+
+/* 0.6.90 — concept A placement: identity overlays the room, needs follow the artwork. */
+#pets675.sheet60[open] .petsHome686{
+ grid-template-columns:minmax(0,1fr);
+ grid-template-areas:"scene" "needs" "notice" "actions";
+ grid-template-rows:minmax(245px,1fr) auto auto auto;
+ gap:5px;position:relative;isolation:isolate;
+}
+#pets675.sheet60[open] .petsHome686 .petsRoom675{
+ grid-area:scene;align-self:stretch;justify-self:stretch;min-height:0;
+ width:100%;height:100%;max-height:none;z-index:0;
+}
+#pets675.sheet60[open] .petsHome686 .petsProfile675{
+ grid-area:scene;align-self:start;justify-self:stretch;
+ position:relative;z-index:2;margin:clamp(7px,2.1vw,12px) clamp(10px,4.2vw,24px) 0;
+ min-width:0;
+}
+#pets675.sheet60[open] .petsHome686 .petsMeters675{grid-area:needs}
+#pets675.sheet60[open] .petsHome686>.petsStatus675{grid-area:notice}
+#pets675.sheet60[open] .petsHome686 .petsCare675{grid-area:actions}
+/* Keep the character below the floating HUD when a short/wide room would crop its face. */
+@container (min-aspect-ratio: 1/1){
+ #pets675.sheet60[open] .petsHome686 .petsScene675[data-species675=luna]{
+  top:62px;bottom:0;height:auto;background-position:center bottom;background-size:contain;
+ }
+ #pets675.sheet60[open] .petsHome686 .petsScene675:not([data-species675=luna]){
+  top:auto;bottom:0;transform:translateX(-50%);width:calc((100cqh - 62px)*.66667);
+ }
+}
+@media(max-width:350px){
+ #pets675.sheet60[open] .petsHome686 .petsProfile675{margin:7px 8px 0}
+}
