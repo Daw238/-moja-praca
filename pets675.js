@@ -187,6 +187,21 @@ window.Pets675=(()=>{
  function art675(id,cls=''){
   const art=E('span','petsArt675'+(cls?' '+cls:''));art.dataset.species675=id;art.setAttribute('aria-hidden','true');return art
  }
+ // 0.6.91: cosmetic layers only. The original artwork remains the static fallback.
+ function living691(id,mood){
+  const scene=art675(id,'petsScene675'),layers=E('span','petsLiving691');
+  layers.dataset.mood691=mood;
+  layers.setAttribute('aria-hidden','true');
+  layers.append(E('span','petsBreath691'),E('span','petsGlow691'),E('span','petsMotes691'),
+   E('span','petsEye691 petsEyeLeft691'),E('span','petsEye691 petsEyeRight691'));
+  scene.append(layers);
+  let variant=0;
+  return {scene,react(kind){
+   layers.dataset.response691=kind;
+   // Alternating names restart the response even on rapid repeated taps, without timers or layout reads.
+   layers.dataset.variant691=String(variant^=1)
+  }}
+ }
  function button675(text,fn,cls=''){
   const b=E('button','b60 petsButton675'+(cls?' '+cls:''),text);b.type='button';b.onclick=fn;return b
  }
@@ -360,10 +375,11 @@ window.Pets675=(()=>{
    const reaction=E('span','petsReaction675'),status=E('p','petsStatus675',notice||T('Dotknij pupila, żeby się przywitać.|Tap your pet to say hello.|Торкнися улюбленця, щоб привітатися.'));
    reaction.setAttribute('aria-hidden','true');status.setAttribute('role','status');
    const moods={food:'🍎 Głodny|🍎 Hungry|🍎 Голодний',energy:'🌙 Śpiący|🌙 Sleepy|🌙 Сонний',joy:'🧸 Chce się bawić|🧸 Wants to play|🧸 Хоче грати',hygiene:'🫧 Potrzebuje kąpieli|🫧 Needs a bath|🫧 Потребує купання',care:'💛 Potrzebuje uwagi|💛 Needs attention|💛 Потребує уваги',happy:'✨ Szczęśliwy|✨ Happy|✨ Щасливий',calm:'☺ Zadowolony|☺ Content|☺ Задоволений'};
-   const mood=mood675(v);
+   const mood=mood675(v),living=living691(s.id,mood);
    const reactions={greet:['♥','♥','✧'],food:['🍎','✧','♥'],energy:['🌙','Z','Z'],joy:['✨','♥','✦'],hygiene:['🫧','✧','🫧']};
    function animate(kind){
     if(!reactions[kind])return;
+    living.react(kind);
     reaction.dataset.effect677=kind;
     reaction.replaceChildren(...reactions[kind].map((symbol,i)=>E('span','petsSpark677 petsSpark'+i+'677'+(kind==='greet'&&i===0?' petsHeart675':''),symbol)))
    }
@@ -373,7 +389,7 @@ window.Pets675=(()=>{
     const result=greet675(record.value),msg=rewardText(record.value.pet.name+' · '+T('Miło Cię widzieć!|Happy to see you!|Раді бачити тебе!'),result.gained);
     if(result.value!==record.value)commit(result.value,status,msg,'greet');
     else{animate('greet');status.textContent=msg}
-   },'petsRoom675');room.setAttribute('aria-label',T('Przywitaj pupila: |Greet pet: |Привітай улюбленця: ')+v.pet.name);room.dataset.decor679=v.shop.decor;room.append(art675(s.id,'petsScene675'),reaction);
+   },'petsRoom675');room.setAttribute('aria-label',T('Przywitaj pupila: |Greet pet: |Привітай улюбленця: ')+v.pet.name);room.dataset.decor679=v.shop.decor;room.append(living.scene,reaction);
    if(!notice&&['food','energy','joy','hygiene'].includes(mood))status.textContent=T(moods[mood]);status.dataset.mood677=mood;
    if(v.shop.decor!=='none')room.append(E('span','petsDecor679',byId(v.shop.decor).icon));
 
