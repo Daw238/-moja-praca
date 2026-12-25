@@ -171,3 +171,4 @@ body[data-power41="eco"] .logoSweep105657,body[data-power41="0"] .logoSweep10565
 .l4105Entry small,.l4105Hint{font-size:.875em}
 :is(#grid,.monthGrid660) button[data-l4105-conflict="true"]{outline:2px solid #ff809c;outline-offset:-3px}
 .plannerDay649[data-l4105="true"]{box-shadow:inset 0 0 0 2px #ff809c}
+.l4106Month{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px}

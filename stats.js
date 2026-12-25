@@ -37,16 +37,17 @@ function setTiles665(x){try{localStorage.setItem(tileKey665(),JSON.stringify(x))
 let insightsOpen671=false,insightCache671=new Map();
 let mode665='month',month665,scope665='active',statsSource665,profiles665,monthCache665,chartMetric665='pay',day665='',editTiles665=false,tiles665,workName665;
 function createProfiles665(s,w,activeSummary,makeBook){
- const create=(name,work,rows,driver,summary,rate,goals,marks)=>({name,work,rows,driver,summary,rate:rate??0,goals:goals||{},marks:marks||{},book:null,months:null});
- return [create(w.name,w,s.rows,s.look.driver15,activeSummary,s.rate,s.look.goals,s.look.marks32),...(w.others||[]).map(o=>create(o.w.name,o.w,o.rows,o.driver15,null,o.rate,o.goals,o.marks32))].map(p=>{
+ const create=(name,work,rows,driver,summary,rate,goals,marks,leave)=>({name,work,rows,driver,summary,rate:rate??0,goals:goals||{},marks:marks||{},leave,book:null,months:null});
+ return [create(w.name,w,s.rows,s.look.driver15,activeSummary,s.rate,s.look.goals,s.look.marks32,s.look.l4105),...(w.others||[]).map(o=>create(o.w.name,o.w,o.rows,o.driver15,null,o.rate,o.goals,o.marks32,o.l4105))].map(p=>{
   const months=new Set();
   for(const r of p.rows){months.add(r.day.slice(0,7));if(r.b<r.a&&r.b>0)months.add(move(r.day,1).slice(0,7))}
   for(const x of p.work.items||[])months.add(x.month);
   for(const d of Object.keys(p.work.delivery50?.logs||{}))months.add(d.slice(0,7));
+  for(const x of p.leave?.entries||[])for(const k of Object.keys(x.finance?.months||{}))months.add(k);
   p.recordedMonths=new Set(months);
   for(const t of p.work.terms||[])months.add(t.day.slice(0,7));
   for(const d of Object.keys(p.driver?.salaries||{}))months.add(d);
-  p.months=months;p.get=k=>{if(p.summary)return p.summary(k);if(!p.book)p.book=makeBook(p.work,p.rows,p.driver);return p.book.get(k)};return p
+  p.months=months;p.get=k=>{if(p.summary)return p.summary(k);if(!p.book)p.book=makeBook(p.work,p.rows,p.driver,p.leave);return p.book.get(k)};return p
  })
 }
 function scopeProfiles665(profiles,scope){return scope==='all'?profiles:[profiles[scope==='active'?0:Number(scope)]||profiles[0]]}
@@ -55,8 +56,8 @@ function monthData665(profiles,k,now){
  const at=d=>{if(!result.daily.has(d))result.daily.set(d,{pay:0,tips:0,n:0});return result.daily.get(d)};
  for(const p of profiles){
   if(k>now&&!p.recordedMonths.has(k))continue; // do not project configured salaries into unrecorded future months
-  const z=p.get(k);if(!(z.net||z.tips||z.minutes||z.items.length||z.pieces.length||z.paid))continue;
-  result.exists=true;result.pay+=z.net;result.n+=z.minutes;result.tips+=z.tips;result.paid+=z.paid;result.balance+=z.balance;result.ot+=z.ot;result.estimated||=z.estimated;
+  const z=p.get(k);if(!(z.net||z.tips||z.minutes||z.items.length||z.pieces.length||z.paid||z.l4?.days))continue;
+  result.exists=true;result.pay+=z.net;result.n+=z.minutes;result.tips+=z.tips;result.paid+=z.paid+(z.l4?.received||0);result.balance+=z.balance+(z.l4?.outstanding||0);result.ot+=z.ot;result.estimated||=z.estimated;
   for(const d of z.days)result.days.add(d);
   let pay=0,tips=0;
   for(const x of z.pieces){const a=at(x.d);a.n+=x.n;a.tips+=x.tip;a.pay+=x.value;pay+=x.value;tips+=x.tip}
@@ -149,7 +150,7 @@ function planForecast671(p,z,k,today,minute,P){
  if(!candidates.length)return null;
  const rows=P.planProjection(candidates.map(x=>({...x,rate:P.term(w,x.day)?.rate??p.rate})),p.rows).rows;
  if(!rows.length)return null;
- const projected=P.book(w,p.rows.concat(rows),p.driver).get(k);
+ const projected=P.book(w,p.rows.concat(rows),p.driver,p.leave).get(k);
  return projected.minutes>z.minutes?{kind:'plan',net:projected.net,estimated:projected.estimated,extraMinutes:projected.minutes-z.minutes,projected}:null
 }
 function profileForecast671(p,z,k,today,minute,P){
