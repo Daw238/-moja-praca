@@ -1,4 +1,4 @@
-/* Fajranto Pets — one optimized art atlas, no timers or continuous animation. */
+/* Fajranto Pets — optimized original artwork, no animation timers. */
 .petsArt675{display:block;aspect-ratio:2/3;width:100%;background-image:url('pets675-atlas.webp');background-repeat:no-repeat;background-size:200% 200%;background-color:#1b1427;background-position:0 0;border-radius:12px}
 .petsArt675[data-species675=pyro]{background-position:100% 0}
 .petsArt675[data-species675=aqua]{background-position:0 100%}
@@ -535,4 +535,119 @@ dialog:is(#petsShop679,#petsProgress680).sheet60[open]>section{
 }
 @media(max-width:350px){
  #pets675.sheet60[open] .petsHome686 .petsProfile675{margin:7px 8px 0}
+}
+
+/* 0.6.91 Living Pets — registered, independent cosmetic layers over the approved artwork.
+   Only local chest fur moves; the original room, silhouette, HUD and controls stay fixed. */
+.petsLiving691{display:none;pointer-events:none;position:absolute;inset:0;isolation:isolate}
+.petsLiving691>span{position:absolute;display:block;pointer-events:none}
+.petsScene675[data-species675=luna]{
+ --livingArt691:url('pets688-luna.webp');--livingSize691:100% 100%;--livingPos691:center;
+ --chestX691:54%;--chestY691:62%;--chestW691:17%;--chestH691:16%;
+ --leftX691:47.2%;--leftY691:41.6%;--leftW691:9.1%;--leftH691:4.7%;--leftAngle691:-15deg;
+ --rightX691:61.3%;--rightY691:38.2%;--rightW691:6.7%;--rightH691:5%;--rightAngle691:-25deg;
+ --lid691:#40243f;--lidDark691:#190f25;
+ --lightX691:82%;--lightY691:27%;--lightColor691:#ffce86;
+ --moteX691:20%;--moteY691:43%;--moteColor691:#f8cbff;
+}
+.petsScene675[data-species675=pyro]{
+ --livingArt691:url('pets675-atlas.webp');--livingSize691:200% 200%;--livingPos691:100% 0;
+ --chestX691:44%;--chestY691:52%;--chestW691:15%;--chestH691:15%;
+ --leftX691:41%;--leftY691:37.9%;--leftW691:5.7%;--leftH691:3.7%;--leftAngle691:-22deg;
+ --rightX691:52.8%;--rightY691:41%;--rightW691:7.8%;--rightH691:3.8%;--rightAngle691:22deg;
+ --lid691:#ae5d28;--lidDark691:#492116;
+ --lightX691:15%;--lightY691:38%;--lightColor691:#ff9e38;
+ --moteX691:23%;--moteY691:59%;--moteColor691:#ffd293;
+}
+.petsScene675[data-species675=aqua]{
+ --livingArt691:url('pets675-atlas.webp');--livingSize691:200% 200%;--livingPos691:0 100%;
+ --chestX691:70%;--chestY691:59%;--chestW691:12%;--chestH691:15%;
+ --leftX691:59.3%;--leftY691:40%;--leftW691:11.8%;--leftH691:6%;--leftAngle691:-8deg;
+ --rightX691:73.6%;--rightY691:34.5%;--rightW691:4.9%;--rightH691:4.7%;--rightAngle691:-22deg;
+ --lid691:#318fae;--lidDark691:#0c3555;
+ --lightX691:23%;--lightY691:22%;--lightColor691:#83dfff;
+ --moteX691:17%;--moteY691:49%;--moteColor691:#b8f5ff;
+}
+.petsScene675[data-species675=mossy]{
+ --livingArt691:url('pets675-atlas.webp');--livingSize691:200% 200%;--livingPos691:100% 100%;
+ --chestX691:51%;--chestY691:59%;--chestW691:19%;--chestH691:15%;
+ --leftX691:39.8%;--leftY691:39.8%;--leftW691:7.6%;--leftH691:4.6%;--leftAngle691:-19deg;
+ --rightX691:54.5%;--rightY691:42.9%;--rightW691:9.3%;--rightH691:5%;--rightAngle691:14deg;
+ --lid691:#9b9060;--lidDark691:#443b22;
+ --lightX691:18%;--lightY691:31%;--lightColor691:#ffda8b;
+ --moteX691:20%;--moteY691:56%;--moteColor691:#fcf7ac;
+}
+/* Use the exact source aspect ratio/position for the overlay, including the short-room fallback.
+   No ResizeObserver, per-frame JS, extra network requests or canvas. Unsupported CSS stays static. */
+@supports(width:1cqh) and ((mask-image:radial-gradient(black,transparent)) or (-webkit-mask-image:radial-gradient(black,transparent))){
+ .petsScene675[data-species675=luna]>.petsLiving691{
+  inset:auto;width:max(100%,82.39845cqh);height:max(100%,121.3615cqw);
+  left:50%;top:56%;transform:translate(-50%,-56%);
+ }
+ @container (min-aspect-ratio: 1/1){
+  .petsScene675[data-species675=luna]>.petsLiving691{
+   width:calc((100cqh - 62px)*.8239845);height:100%;
+   top:auto;bottom:0;left:50%;transform:translateX(-50%);
+  }
+ }
+ .petsBreath691{
+  inset:0;background-image:var(--livingArt691);background-size:var(--livingSize691);
+  background-position:var(--livingPos691);background-repeat:no-repeat;
+  -webkit-mask-image:radial-gradient(ellipse var(--chestW691) var(--chestH691) at var(--chestX691) var(--chestY691),#000 12%,#000b 50%,transparent 100%);
+  mask-image:radial-gradient(ellipse var(--chestW691) var(--chestH691) at var(--chestX691) var(--chestY691),#000 12%,#000b 50%,transparent 100%);
+  transform-origin:var(--chestX691) var(--chestY691);opacity:0;
+ }
+ .petsGlow691{
+  left:var(--lightX691);top:var(--lightY691);width:29%;aspect-ratio:1;
+  background:radial-gradient(circle,var(--lightColor691),transparent 68%);
+  transform:translate(-50%,-50%);opacity:0;
+ }
+ .petsMotes691{
+  left:var(--moteX691);top:var(--moteY691);width:3px;height:3px;border-radius:50%;
+  color:var(--moteColor691);background:currentColor;
+  box-shadow:12px 25px 1px currentColor,-9px -15px 1px currentColor,25px -34px 1px currentColor;
+  opacity:0;
+ }
+ .petsEye691{
+  --eyeX691:var(--leftX691);--eyeY691:var(--leftY691);--eyeW691:var(--leftW691);--eyeH691:var(--leftH691);--eyeAngle691:var(--leftAngle691);
+  left:var(--eyeX691);top:var(--eyeY691);width:var(--eyeW691);height:var(--eyeH691);
+  opacity:0;transform:translate(-50%,-50%) rotate(var(--eyeAngle691)) scaleY(.02);
+  border-radius:50%;background:radial-gradient(ellipse at 50% 25%,var(--lid691) 28%,var(--lidDark691) 86%);
+  box-shadow:inset 0 -2px 0 var(--lidDark691);
+ }
+ .petsEyeRight691{--eyeX691:var(--rightX691);--eyeY691:var(--rightY691);--eyeW691:var(--rightW691);--eyeH691:var(--rightH691);--eyeAngle691:var(--rightAngle691)}
+ @media(prefers-reduced-motion:no-preference){
+  html:not([data-safe60]) body:not([data-power41="0"]):not(.hidden41):not(:has(#petsShop679[open],#petsProgress680[open],#petsLevel680[open])) #pets675[open][data-view686=room] .petsLiving691{display:block}
+  .petsLiving691[data-mood691=energy]{--blinkTime691:5.6s;--breathTime691:5.9s}
+  .petsLiving691[data-mood691=happy]{--blinkTime691:8.4s;--breathTime691:3.4s}
+  .petsBreath691{animation:petsBreathe691 var(--breathTime691,4.6s) ease-in-out infinite}
+  .petsGlow691{animation:petsGlow691 6.7s ease-in-out infinite}
+  .petsMotes691{animation:petsMotes691 9.1s ease-in-out infinite}
+  .petsEye691{animation:petsBlink691 var(--blinkTime691,7.3s) ease-in-out infinite}
+  .petsLiving691[data-response691=energy]{--responseTime691:1.55s}
+  .petsLiving691[data-response691=joy]{--responseTime691:.75s}
+  .petsLiving691[data-response691=food]{--responseTime691:.95s}
+  .petsLiving691[data-variant691="1"] .petsEye691{animation:petsRespondA691 var(--responseTime691,1.05s) ease-in-out,petsBlink691 var(--blinkTime691,7.3s) var(--responseTime691,1.05s) ease-in-out infinite}
+  .petsLiving691[data-variant691="0"] .petsEye691{animation:petsRespondB691 var(--responseTime691,1.05s) ease-in-out,petsBlink691 var(--blinkTime691,7.3s) var(--responseTime691,1.05s) ease-in-out infinite}
+  /* Eco retains breathing and blink, without moving particles or pulsing lights. */
+  body[data-power41=eco] .petsGlow691,body[data-power41=eco] .petsMotes691{display:none}
+ }
+}
+@keyframes petsBreathe691{
+ 0%,100%{opacity:0;transform:none}
+ 48%,55%{opacity:.94;transform:scale(1.025,1.033)}
+}
+@keyframes petsGlow691{0%,100%{opacity:.035}45%{opacity:.15}62%{opacity:.09}}
+@keyframes petsMotes691{0%,100%{opacity:0;transform:translate(0,8px)}35%{opacity:.5}75%{opacity:.16;transform:translate(8px,-15px)}}
+@keyframes petsBlink691{
+ 0%,33%,39%,85%,91%,100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--eyeAngle691)) scaleY(.02)}
+ 36%,88%{opacity:1;transform:translate(-50%,-50%) rotate(var(--eyeAngle691)) scaleY(1)}
+}
+@keyframes petsRespondA691{
+ 0%,100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--eyeAngle691)) scaleY(.02)}
+ 23%,60%{opacity:1;transform:translate(-50%,-50%) rotate(var(--eyeAngle691)) scaleY(1)}
+}
+@keyframes petsRespondB691{
+ 0%,100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--eyeAngle691)) scaleY(.02)}
+ 23%,60%{opacity:1;transform:translate(-50%,-50%) rotate(var(--eyeAngle691)) scaleY(1)}
 }
