@@ -296,12 +296,14 @@ function quick(a,box,update){
  for(const k of ks)if(k!=='driver'||a.driver)check(row,W.name(k),!a.w.hidden.includes(k),v=>{set(a.w.hidden,k,!v);update()},'fast40_'+k)
  }
 }
-const styles655={minimal:'Minimalistyczny|Minimal|Мінімальний',standard:'Standardowy|Standard|Стандартний',extended:'Rozbudowany|Extended|Розширений'};
+const styles655={minimal:'Kompaktowy|Compact|Компактний',standard:'Standardowy|Standard|Стандартний',extended:'Kinowy|Cinematic|Кінематографічний'};
 function payEditor655(a,box,update,standalone=false){
  const root=E('div','payEditor655');root.id='payEditor655';
  const title=E('h3','',T('Karta wynagrodzenia|Pay card|Картка зарплати'));title.hidden=standalone;
  const preview=E('div','payPreview655'),label=E('small'),amount=E('strong'),met=E('div','payMetricsPreview655');
- label.dataset.pay655='title';amount.dataset.pay655='total';met.dataset.pay655='metrics';preview.append(label,amount,met);
+ label.dataset.pay655='title';amount.dataset.pay655='total';met.dataset.pay655='metrics';const artSource=typeof document!=='undefined'?$('hero')?.querySelector('.payScene109'):null,scene=artSource?.cloneNode(true);
+ if(scene){scene.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));const banner=scene.querySelector('.scene')?.parentElement;if(banner)banner.classList.add('previewBanner109');scene.querySelectorAll('.air31,.fx01').forEach(n=>n.remove());preview.append(scene)}
+ preview.append(label,amount,met);
  const styleBox=E('div','payStyles655'),modeBox=E('div','payModes655'),options=E('div','payOptions655'),choice=E('p','hint40'),own=E('div','payCustom655');
  let c=Payroll.cardConfig655(a.w,a.u);if(!c.pay&&!c.auto&&!c.metrics.length)c.pay=true;
  const commit=()=>{a.w.card655={...c,metrics:[...c.metrics]};draw();update()};
