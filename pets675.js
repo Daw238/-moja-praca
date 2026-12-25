@@ -341,8 +341,8 @@ window.Pets675=(()=>{
    profile.dataset.stage680=String(stage);
    const current=threshold680(l),next=threshold680(l+1);
    bar.max=l===maxLevel?1:next-current;bar.value=l===maxLevel?1:v.xp-current;bar.setAttribute('aria-label',T('Postęp poziomu pupila|Pet level progress|Прогрес рівня улюбленця'));
-   who.append(E('strong','',v.pet.name),E('small','',levelLabel(l)),bar,E('small','',l===maxLevel?T('Maksymalny poziom|Maximum level|Максимальний рівень'):(v.xp-current)+' / '+(next-current)+' XP'));
-   headerCoins.textContent='FC '+v.coins.toLocaleString(appLang312);headerCoins.hidden=settingsButton.hidden=false;
+   who.append(E('strong','',v.pet.name),E('small','petsLevelBadge688','LVL '+l),bar,E('small','',l===maxLevel?T('Maksymalny poziom|Maximum level|Максимальний рівень'):(v.xp-current)+' / '+(next-current)+' XP'));
+   headerCoins.textContent=v.coins.toLocaleString(appLang312);headerCoins.hidden=settingsButton.hidden=false;
    headerCoins.setAttribute('aria-label','Fajro Coins '+v.coins.toLocaleString(appLang312));
    const avatar=art675(s.id,'petsAvatar686'),miniBond=E('div','petsMiniBond686'),miniBar=E('progress');
    miniBar.max=100;miniBar.value=v.bond;miniBar.setAttribute('aria-label',T('Więź z pupilem|Pet bond|Зв’язок з улюбленцем'));
@@ -352,7 +352,7 @@ window.Pets675=(()=>{
    bond.dataset.stage677=String(bondStage675(v.bond));bondTop.append(E('strong','','♥ '+T(bondStage)),E('b','',v.bond+' / 100'));bondBar.max=100;bondBar.value=v.bond;bondBar.setAttribute('aria-label',T('Więź z pupilem|Pet bond|Зв’язок з улюбленцем'));
    const bondHint=E('small','',v.bond===100?T('Maksymalna więź|Maximum bond|Максимальний зв’язок'):T('Więź w cyklu 24 h|Bond in 24 h cycle|Зв’язок за цикл 24 год')+': '+v.relation.earned+' / '+bondLimit);bond.append(bondTop,bondBar,bondHint,E('small','',T('Opieka +2 · Powitanie +1 co 6 h (łącznie maks. 5 na cykl).|Care +2 · Greeting +1 every 6 h (max 5 per cycle).|Догляд +2 · Привітання +1 кожні 6 год (до 5 за цикл).')));
    const meters=E('div','petsMeters675');
-   const labels=[['food','◉','Najedzenie|Fullness|Ситість'],['energy','ϟ','Energia|Energy|Енергія'],['joy','♥','Szczęście|Happiness|Щастя'],['hygiene','◈','Higiena|Hygiene|Гігієна']];
+   const labels=[['food','🍴','Najedzenie|Fullness|Ситість'],['energy','⚡','Energia|Energy|Енергія'],['joy','🎮','Zabawa|Play|Гра'],['hygiene','💧','Higiena|Hygiene|Гігієна']];
    for(const [k,symbol,label] of labels){
     const tile=E('div','petsMeter675'),bar=E('progress');tile.dataset.need675=k;tile.dataset.low675=String(v.needs[k]<=25);bar.max=100;bar.value=v.needs[k];bar.setAttribute('aria-label',T(label));
     tile.append(E('span','petsMeterIcon675',symbol),E('b','',v.needs[k]+'%'),E('small','',T(label)),bar);meters.append(tile)
@@ -381,8 +381,8 @@ window.Pets675=(()=>{
    const actions=E('div','petsCare675');
    const careLabels=[
     ['food','🍎','Nakarm|Feed|Нагодувати','Pyszności!|Delicious!|Смакота!'],
-    ['energy','🌙','Odpoczynek|Rest|Відпочинок','Czas na odpoczynek.|Time to rest.|Час відпочити.'],
-    ['joy','🧸','Zabawa|Play|Грати','Ale zabawa!|So much fun!|Як весело!'],
+    ['energy','🌙','Odpocznij|Rest|Відпочинь','Czas na odpoczynek.|Time to rest.|Час відпочити.'],
+    ['joy','🧸','Baw się|Play|Грати','Ale zabawa!|So much fun!|Як весело!'],
     ['hygiene','🫧','Umyj|Wash|Помити','Czyściutko!|All clean!|Чистенько!']
    ];
    for(const [k,icon,label,success] of careLabels){
