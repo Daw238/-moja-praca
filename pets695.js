@@ -5,20 +5,17 @@
  const instructions={
   food:'Przesuń jedzenie do pyszczka.|Drag food to the mouth.|Перетягни їжу до ротика.',
   treat:'Przesuń przysmak do pyszczka.|Drag the treat to the mouth.|Перетягни ласощі до ротика.',
-  joy:'Machaj zabawką przed Luną.|Wave the toy in front of Luna.|Помахай іграшкою перед Луною.',
-  hygiene:'Pocieraj gąbką futerko.|Rub the fur with the sponge.|Потри шерсть губкою.',
+  joy:'Przesuwaj zabawkę po Lunie.|Move the toy over Luna.|Води іграшкою по Луні.',
+  hygiene:'Przyłóż gąbkę do Luny i pocieraj futerko.|Place the sponge on Luna and rub her fur.|Приклади губку до Луни й потри шерсть.',
   energy:'Dotknij Luny, aby ją obudzić.|Tap Luna to wake her.|Торкнися Луни, щоб розбудити.',
   cancel:'Spróbuj ponownie.|Try again.|Спробуй ще раз.'
  };
  function region(k,p){
   if(k==='food'||k==='treat')return p.x>=.49&&p.x<=.76&&p.y>=.42&&p.y<=.63;
-  if(k==='hygiene')return p.x>=.40&&p.x<=.82&&p.y>=.43&&p.y<=.86;
-  if(k==='joy')return p.x>=.15&&p.x<=.94&&p.y>=.37&&p.y<=.92;
-  return p.x>=.40&&p.x<=.81&&p.y>=.35&&p.y<=.81;
+  return spriteHit(p);
  }
  function accumulate(k,a,b,total){
-  if(!a||!region(k,a)||!region(k,b))return total;
-  return total+Math.min(.16,Math.hypot(a.x-b.x,a.y-b.y));
+  return total+contactDistance(a,b,p=>region(k,p));
  }
  const threshold={joy:.65,hygiene:.48,greet:.20};
  const WALK_MS=1000;
@@ -33,6 +30,42 @@
   // Keep the walk target outside the bed footprint, and off the sofa.
   if(x<.56&&b>.16)b=.14;
   return {x,b}
+ }
+ // Hit masks sampled from alpha of the existing sitting and sleeping sprites.
+ // No canvas reads during interaction. Transparent pixels do not count.
+ const masks={sit:{w:24,h:36,ratio:338/500,aw:0.43,ah:0.62,rows:[0x0,0x30000,0x78000,0x7c000,0x7e038,0xffdf8,0xffff8,0xffff8,0x1ffff8,0x3ffff8,0x7ffff0,0x7ffff0,0x7fffe0,0x7fffe0,0x3fffe0,0x3fffc0,0x1fff80,0x1fff00,0x1fff00,0x3fffc0,0x3fffe0,0x3fffe0,0x3ffff0,0x1ffff0,0x1ffff8,0x1ffff8,0x1ffff8,0x3ffff8,0x3ffffc,0x3ffffe,0x3ffffe,0x3fffff,0x3ffffe,0x3ffffe,0x7fffc,0x1fe0]},sleep:{w:30,h:20,ratio:500/339,aw:0.39,ah:0.32,rows:[0x1000,0x3800,0x3c00,0x7e00,0xfe7f00,0x1ffffc0,0x7fffffe,0x7ffffff,0xfffffff,0x1ffffffe,0x1ffffffe,0x1ffffffe,0x3ffffffc,0x3ffffffc,0x3ffffff8,0x1ffffff8,0x1ffffff8,0xffffff0,0x7ffff00,0xffe000]}};
+ const occlusion={bed:[[0.13,0.73],[0.132,0.7],[0.15,0.68],[0.19,0.665],[0.26,0.653],[0.34,0.649],[0.43,0.655],[0.5,0.67],[0.54,0.69],[0.555,0.72],[0.56,0.77],[0.546,0.79],[0.49,0.804],[0.4,0.81],[0.29,0.81],[0.19,0.8],[0.135,0.775]],rim:[[0.13,0.71],[0.16,0.73],[0.21,0.74],[0.29,0.7440000000000001],[0.36,0.746],[0.44,0.74],[0.5,0.728],[0.55,0.705],[0.56,0.76],[0.545,0.79],[0.49,0.804],[0.4,0.81],[0.29,0.81],[0.19,0.8],[0.135,0.775]],bowl:[[0.76,0.755],[0.79,0.74],[0.84,0.733],[0.89,0.74],[0.93,0.754],[0.956,0.8109999999999999],[0.946,0.8240000000000001],[0.89,0.833],[0.8,0.835],[0.7440000000000001,0.8240000000000001],[0.73,0.813]],toy:[[0.05,0.7959999999999999],[0.09,0.764],[0.14,0.752],[0.2,0.7609999999999999],[0.24,0.79],[0.25,0.82],[0.245,0.85],[0.27,0.8759999999999999],[0.31,0.884],[0.35,0.885],[0.384,0.897],[0.39299999999999996,0.915],[0.374,0.924],[0.344,0.919],[0.292,0.905],[0.24,0.89],[0.2,0.91],[0.14,0.92],[0.08,0.9079999999999999],[0.045,0.878],[0.035,0.8340000000000001]],sofa:[[1.0,0.395],[0.87,0.4],[0.83,0.42],[0.79,0.428],[0.8,0.48],[0.75,0.494],[0.72,0.523],[0.72,0.605],[0.74,0.66],[0.76,0.68],[0.76,0.71],[0.78,0.72],[0.79,0.69],[0.87,0.7],[0.9,0.72],[1.0,0.725]]};
+ function insidePolygon(p,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+   const [x,y]=poly[i],[a,b]=poly[j];
+   if((y>p.y)!=(b>p.y)&&p.x<(a-x)*(p.y-y)/(b-y)+x)inside=!inside;
+  }
+  return inside
+ }
+ function spriteHit(p,position=spots.home,aspect=852/1034,pose='sit',front=null,scale=1){
+  const mask=masks[pose]||masks.sit;
+  if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(aspect)||aspect<=0)return false;
+  const w=Math.min(mask.aw,mask.ah*mask.ratio/aspect)*scale;
+  const h=w*aspect/mask.ratio;
+  const x=(p.x-position.x)/w+.5,y=(p.y-(1-position.b-h))/h;
+  if(x<0||x>=1||y<0||y>=1)return false;
+  if(!(mask.rows[Math.floor(y*mask.h)]&(1<<Math.floor(x*mask.w))))return false;
+  if(front)for(const name of Object.keys(occlusion)){
+   const on=name==='rim'?pose==='sleep':name==='bed'?pose!=='sleep'&&front.frontbed699==='true':front['front'+name+'699']==='true';
+   if(on&&insidePolygon(p,occlusion[name]))return false
+  }
+  return true
+ }
+ function contactDistance(a,b,hit,scale=1){
+  if(!a||!hit(a)||!hit(b))return 0;
+  const length=Math.hypot(a.x-b.x,a.y-b.y)/scale;
+  if(!Number.isFinite(length)||length===0)return 0;
+  // Reject a jump across negative space; do not reward the gap between samples.
+  if(length>.20)return 0;
+  const n=Math.max(1,Math.ceil(length/.012));
+  for(let i=1;i<n;i++)if(!hit({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n}))return 0;
+  return Math.min(.16,length)
  }
  function chooseLife(needs={},last='',random=Math.random){
   const options=[['toy',1+(100-(needs.joy??100))/25],['bowl',1+(100-(needs.food??100))/25],['window',2],['home',2],['nap',1+(100-(needs.energy??100))/20],['look',3]].filter(([k])=>k!==last);
@@ -126,11 +159,18 @@
    delete stage.dataset.running698;delete stage.dataset.react695;
    if(autoNap){sleeping=autoNap=false;delete stage.dataset.pose695}
    if(sleeping&&stage.dataset.pose695!=='sleep'){place(spots.bed);stage.dataset.pose695='sleep'}
-   selected='';gesture=null;delete stage.dataset.tool695;delete stage.dataset.drag695;fill.style.width='0%'
+   selected='';gesture=null;delete stage.dataset.tool695;delete stage.dataset.drag695;feedback(false);fill.style.width='0%'
   }
   function resume(){if(!life||!life.active()||running)return;running=true;stage.dataset.running698='true';schedule(2500)}
   function local(p){const scale=depthScale(pos.b);return life?{x:spots.home.x+(p.x-pos.x)/scale,y:1-spots.home.b+(p.y-(1-pos.b))/scale}:p}
 
+  function contact(p){
+   if(!rect?.width||!rect.height)return false;
+   const pose=stage.dataset.pose695==='sleep'?'sleep':'sit';
+   const position=life?pos:pose==='sleep'?spots.bed:spots.home;
+   return spriteHit(p,position,rect.width/rect.height,pose,life?stage.dataset:null,life?depthScale(pos.b):1)
+  }
+  function feedback(on){if(on)stage.dataset.contact700='true';else delete stage.dataset.contact700}
   function point(e){return {x:(e.clientX-rect.left)/rect.width,y:(e.clientY-rect.top)/rect.height}}
   function hint(k){status.textContent=T(instructions[k])}
   function reduced(){return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.documentElement.hasAttribute('data-safe60')||['0','eco'].includes(document.body.dataset.power41)}
@@ -141,33 +181,39 @@
    if(life){if(wasInBed)go(spots.home,()=>schedule());else schedule();return}
    if(wasInBed&&!reduced()){stage.dataset.pose695='return';timer=setTimeout(()=>{if(stage.dataset.pose695==='return')wake()},WALK_MS)}
   }
-  function reset(){clearTimeout(fxTimer);delete stage.dataset.react695;wake();selected='';gesture=null;delete stage.dataset.tool695;delete stage.dataset.drag695;fill.style.width='0%';schedule()}
+  function reset(){clearTimeout(fxTimer);delete stage.dataset.react695;wake();selected='';gesture=null;delete stage.dataset.tool695;delete stage.dataset.drag695;feedback(false);fill.style.width='0%';schedule()}
   function select(k){if(!allowed())return;wake();selected=k;stage.dataset.tool695=k;prop.textContent=k==='joy'?(toy||icons[k]):icons[k];prop.style.left='50%';prop.style.top='90%';hint(k)}
   function setProp(p){prop.style.left=Math.max(0,Math.min(1,p.x))*100+'%';prop.style.top=Math.max(0,Math.min(1,p.y))*100+'%'}
   function begin(e,k,source){
    if(!allowed()||e.button>0||gesture)return;
-   if(sleeping&&!k){wakeFromTap();suppress=Date.now()+500;return}
+   if(sleeping&&!k){
+    rect=stage.getBoundingClientRect();
+    if(contact(point(e)))wakeFromTap();
+    suppress=Date.now()+550;return
+   }
    if(stage.dataset.pose695==='return'&&!k){suppress=Date.now()+500;return}
    if(life){stopAuto();stopTravel()}
    if(k)select(k);
    rect=stage.getBoundingClientRect();if(!rect.width||!rect.height)return;
    const p=point(e);gesture={id:e.pointerId,k:selected||'greet',last:p,start:p,total:0,source};
-   stage.dataset.drag695='true';if(selected)setProp(p);
+   stage.dataset.drag695='true';feedback(contact(p));if(selected)setProp(p);
    try{source.setPointerCapture(e.pointerId)}catch{}
   }
   function move(e){if(!gesture||gesture.id!==e.pointerId)return;const p=point(e),g=gesture;
-   g.total=accumulate(g.k,local(g.last),local(p),g.total);g.last=p;
-   if(selected){setProp(p);fill.style.width=Math.min(100,g.total/(threshold[g.k]||1)*100)+'%'}
+   g.total+=contactDistance(g.last,p,contact,life?depthScale(pos.b):1);g.last=p;
+   feedback(contact(p));
+   if(selected)setProp(p);
+   fill.style.width=Math.min(100,g.total/(threshold[g.k]||1)*100)+'%'
   }
   function end(e){
    if(!gesture||gesture.id!==e.pointerId)return;
-   move(e);const g=gesture,p=g.last;gesture=null;delete stage.dataset.drag695;suppress=Date.now()+550;
+   move(e);const g=gesture,p=g.last;gesture=null;delete stage.dataset.drag695;feedback(false);fill.style.width='0%';suppress=Date.now()+550;
    const isFood=g.k==='food'||g.k==='treat';
    const ok=isFood?region(g.k,local(p)):g.total>=(threshold[g.k]||1);
    if(ok){const k=g.k;reset();if(k==='greet')greet();else complete(k)}
    else if(g.k==='greet'){
     if(Math.hypot(p.x-g.start.x,p.y-g.start.y)<.04){
-     if(region('greet',local(p))){greet();schedule()}
+     if(contact(p)&&contact(g.start)){greet();schedule()}
      else if(life&&p.y>=.68&&p.y<=.96&&p.x>=.12&&p.x<=.88){
       go(floorTarget(p),()=>schedule());return
      }
@@ -176,7 +222,7 @@
    }
    else {hint(g.k);fill.style.width='0%';prop.style.left='50%';prop.style.top='90%'}
   }
-  function cancel(e){if(gesture?.id===e.pointerId){gesture=null;delete stage.dataset.drag695;fill.style.width='0%';suppress=Date.now()+550;schedule()}}
+  function cancel(e){if(gesture?.id===e.pointerId){gesture=null;delete stage.dataset.drag695;feedback(false);fill.style.width='0%';suppress=Date.now()+550;schedule()}}
   function bind(node,k){
    node.addEventListener('pointerdown',e=>begin(e,k,node));
    node.addEventListener('pointermove',move);node.addEventListener('pointerup',end);
@@ -185,7 +231,7 @@
   bind(room,'');
   function button(node,k){bind(node,k);node.onclick=e=>{if(e?.detail===0||Date.now()>suppress)select(k)}}
   function click(e){if(!allowed())return;
-   if(e?.detail!==0&&Date.now()<suppress)return;
+   if(e?.detail!==0)return; // pointer actions are exclusively handled by pointerup
    if(sleeping){wakeFromTap();return}
    if(stage.dataset.pose695==='return')return;
    if(selected){if(e?.detail===0){const k=selected;reset();complete(k)}return}
@@ -200,5 +246,5 @@
   function react(k){clearTimeout(fxTimer);delete stage.dataset.react695;stage.dataset.react695=k;fxTimer=setTimeout(()=>delete stage.dataset.react695,850)}
   return {button,click,sleep,reset,select,react,suspend:life?suspend:reset,resume,position:()=>({...pos})}
  }
- const api={mount,region,accumulate,threshold,WALK_MS,chooseLife,depthScale,floorTarget};if(typeof module!=='undefined')module.exports=api;else root.Pets695=api;
+ const api={mount,region,accumulate,threshold,WALK_MS,chooseLife,depthScale,floorTarget,spriteHit,contactDistance};if(typeof module!=='undefined')module.exports=api;else root.Pets695=api;
 })(typeof window!=='undefined'?window:globalThis);
