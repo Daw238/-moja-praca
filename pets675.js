@@ -331,6 +331,11 @@ window.Pets675=(()=>{
    renderShop()
   }
   function levelLabel(l){return T('Poziom|Level|Рівень')+' '+l}
+  function showLab692(){
+   if(!allowed()||document.getElementById('petsLab692')?.open||!window.Pets692)return;
+   const d=sheet(T('Laboratorium 3D · Luna|3D Lab · Luna|3D-лабораторія · Луна'),'petsLab692'),wrap=E('section','petsLabBody692');
+   d.append(wrap);portrait687(d);window.Pets692.open(d,wrap,T,E)
+  }
   function showProgress(){
    if(!allowed()||document.getElementById('petsProgress680')?.open)return;
    const d=sheet(T('Rozwój pupila|Pet progression|Розвиток улюбленця'),'petsProgress680'),wrap=E('section','petsProgressBody680'),v=record.value,l=level680(v.xp);
@@ -436,7 +441,7 @@ window.Pets675=(()=>{
    const home=E('section','petsHome686'),panel=E('section','petsPanel686'),nav=E('nav','petsNav686'),tabs={};
    nav.setAttribute('aria-label',T('Menu pupila|Pet navigation|Меню улюбленця'));
    home.append(profile,room,meters,status,actions);
-   panel.append(E('h2','petsTitle675',T('Profil pupila|Pet profile|Профіль улюбленця')),kit,wallet,progression,bond,refresh,...(!first&&reminders?[reminders]:[]),rename,note,localNote());
+   panel.append(E('h2','petsTitle675',T('Profil pupila|Pet profile|Профіль улюбленця')),kit,wallet,progression,bond,refresh,...(window.Pets692?[button675(T('🧪 Laboratorium 3D · Luna|🧪 3D Lab · Luna|🧪 3D-лабораторія · Луна'),showLab692)]:[]),...(!first&&reminders?[reminders]:[]),rename,note,localNote());
    function setView(view,scroll){
     if(!allowed())return;
     view686=view;dlg.dataset.view686=view;home.hidden=view!=='room';panel.hidden=view!=='profile';
@@ -460,7 +465,7 @@ window.Pets675=(()=>{
   route()
   cloud=window.Pets681?.connect(scope,dlg,r=>{
    record=r;
-   for(const id of ['petsShop679','petsProgress680','petsLevel680']){const d=document.getElementById(id);if(d?.open)d.close()}
+   for(const id of ['petsShop679','petsProgress680','petsLevel680','petsLab692']){const d=document.getElementById(id);if(d?.open)d.close()}
    showRoom()
   })
  }
