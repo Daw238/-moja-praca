@@ -8,9 +8,11 @@ async function register31(sub,prefs){
  if(error||data!==true)throw Error()
 }
 async function stopExit31(){
+ window.Pets684?.logout();
  try{
  const sub=await (await navigator.serviceWorker.getRegistration())?.pushManager?.getSubscription();
  if(!sub)return;
+ try{await window.Pets684?.remove(sub)}catch{}
  try{await register31(sub,null)}catch{}
  await sub.unsubscribe();
  }catch{}
@@ -67,7 +69,7 @@ async function loadPush31(){
  daily.onchange=dependent;dependent();
  const driverPrefs=R19.schedule(p,!!state.look.driver15?.on||!!(pending22&&Object.keys(p.driver||{}).length));
  const on=$('on31'),off=$('off31'),result=$('result31');
- on.textContent=data.prefs?loc312("Zapisz ustawienia","Save settings","Зберегти налаштування"):loc312("Włącz powiadomienia","Enable notifications","Увімкнути сповіщення");off.hidden=!sub;
+ on.textContent=data.prefs?loc312("Zapisz ustawienia","Save settings","Зберегти налаштування"):loc312("Włącz powiadomienia","Enable notifications","Увімкнути сповіщення");off.hidden=!sub||!data.prefs;
  on.onclick=async()=>{
  const prefs={time:$('time31').value,zone,days:[...$('week31').querySelectorAll('[aria-pressed=true]')].map(b=>+b.dataset.day)};
  for(const k of Object.keys(fields31))prefs[k]=$('opt31'+k).checked;
@@ -86,7 +88,7 @@ async function loadPush31(){
  };
  off.onclick=async()=>{
  on.disabled=off.disabled=true;
- try{await register31(sub,null);await sub.unsubscribe();clearPush22(pending22);R19.dismiss(true);await loadPush31()}
+ try{await register31(sub,null);if(!window.Pets684?.active())await sub.unsubscribe();clearPush22(pending22);R19.dismiss(true);await loadPush31()}
  catch{result.textContent=loc312("Nie potwierdzono wyłączenia. Ponów próbę lub zablokuj powiadomienia w systemie.","Could not confirm deactivation. Retry or block notifications in system settings.","Вимкнення не підтверджено. Повторіть спробу або заблокуйте сповіщення в системі.")}
  finally{on.disabled=off.disabled=false;window.bellState615?.()}
  }
