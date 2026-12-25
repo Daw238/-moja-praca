@@ -25,57 +25,58 @@ const labels=T(
 'Перший крок|Розминка|Сотня|Пів тисячі|Тисяча|Діамантовий стаж|Легенда Fajranto|Нескінченність|Перші 50|П’ятсот|Перші 5 тисяч|Гарний напрямок|Золота скарбничка|Великий крок|Імперія|Пів мільйона|Приємний жест|Дрібниці накопичуються|Улюбленець клієнтів|Золоті руки|Щедрий клієнт|Майстер чайових|Вітаємо у Fajranto|Новий місяць|Перший квартал|Пів року разом|Перший день народження|Ветеран|Стара гвардія|Стиліст|Хамелеон|Колекціонер|По-своєму|Мандрівник|Планувальник|Мету досягнуто|Час відпочинку|Безпечна гавань|Підсумок|Нічна сова|Щаслива сімка|Ідеальна година|Назад у минуле|Дослідник|Новорічна зміна|Таємничий гість').split('|');
 // Stable IDs 46–90. Existing IDs and 100 XP legacy grants never change.
 const catalog620=[
- ['Dobry początek|Good start|Гарний початок','visits',3,0],
- ['Tydzień z Fajranto|A week with Fajranto|Тиждень з Fajranto','visits',7,0],
- ['Dwa tygodnie|Two weeks|Два тижні','visits',14,1],
- ['Miesiąc aktywności|Month of activity|Місяць активності','visits',30,1],
- ['Na dobrej drodze|On the right track|На правильному шляху','visits',60,1],
- ['Setka aktywnych dni|100 active days|100 активних днів','visits',100,2],
- ['Pół roku aktywności|180 active days|180 активних днів','visits',180,2],
- ['365 dni z Fajranto|365 days with Fajranto|365 днів з Fajranto','visits',365,3],
- ['Trzy dni pod rząd|Three days running|Три дні поспіль','streak',3,0],
- ['Siła nawyku|Habit builder|Сила звички','streak',7,1],
- ['Dwa tygodnie serii|Two-week streak|Двотижнева серія','streak',14,1],
- ['Moc systematyczności|Consistency|Систематичність','streak',30,2],
- ['Dwa miesiące serii|Two-month streak|Двомісячна серія','streak',60,3],
- ['Setka z rzędu|100 in a row|100 поспіль','streak',100,4],
- ['Małe porządki|Getting organized|Перший порядок','entries',3,0],
- ['Dobra organizacja|Well organized|Гарна організація','entries',10,1],
- ['Archiwista|Archivist|Архіваріус','entries',25,1],
- ['Porządek opanowany|Organized habits|Майстер порядку','entries',50,2],
- ['Mistrz ewidencji|Tracking master|Майстер обліку','entries',100,3],
- ['Pięć dni w ewidencji|Five recorded days|П’ять днів в обліку','workdays',5,0],
- ['Dwudziestka|Twenty recorded days|Двадцять днів в обліку','workdays',20,1],
- ['Pięćdziesiątka|Fifty recorded days|П’ятдесят днів в обліку','workdays',50,1],
- ['Sto zapisanych dni|100 recorded days|100 днів в обліку','workdays',100,2],
- ['Pół roku historii|Six months of history|Пів року історії','workmonths',6,1],
- ['Rok historii|A year of history|Рік історії','workmonths',12,2],
- ['Poszukiwacz stylu|Style explorer|Шукач стилю','styles',3,0],
- ['Własny charakter|Personal style|Власний стиль','styles',5,1],
- ['Mała kolekcja|Small collection|Мала колекція','favorites',3,0],
- ['Aktywny kwartał|Active quarter|Активний квартал','visitmonths',3,1],
- ['Cztery pory roku|Four seasons|Чотири пори року','visitmonths',12,3],
- ['Miło Cię widzieć|Welcome back|Раді бачити','return672',1,0],
- ['Własny rytm|Your own rhythm|Власний ритм','weeks672',4,0],
- ['Rytm kwartału|Quarterly rhythm|Ритм кварталу','weeks672',12,1],
- ['Pół roku w rytmie|Half-year rhythm|Пів року в ритмі','weeks672',26,2],
- ['Rok w rytmie|A year in rhythm|Рік у ритмі','weeks672',52,3],
- ['Dwa aktywne miesiące|Two active months|Два активні місяці','months672',2,1],
- ['Spokojna regularność|Steady habits|Спокійна регулярність','months672',6,2],
- ['Rok dobrych nawyków|Year of good habits|Рік добрих звичок','months672',12,3],
- ['Kolekcja wyzwań|Challenge collection|Колекція викликів','challenges672',6,1],
- ['Mistrz wyzwań|Challenge master|Майстер викликів','challenges672',24,2],
- ['Arcymistrz wyzwań|Challenge grandmaster|Гросмейстер викликів','challenges672',60,3],
- ['Sezonowy podróżnik|Seasonal traveler|Сезонний мандрівник','seasons672',2,2],
- ['Kolekcjoner pór roku|Season collector|Колекціонер сезонів','seasons672',4,4],
- ['Kronikarz ewidencji|Tracking chronicler|Літописець обліку','workdays',250,2],
- ['Archiwum dwóch lat|Two-year archive|Архів двох років','workmonths',24,3]
+ ['Dobry początek|Good start|Гарний початок','visits',3,0,25],
+ ['Tydzień z Fajranto|A week with Fajranto|Тиждень з Fajranto','visits',7,0,25],
+ ['Dwa tygodnie|Two weeks|Два тижні','visits',14,1,75],
+ ['Miesiąc aktywności|Month of activity|Місяць активності','visits',30,1,75],
+ ['Na dobrej drodze|On the right track|На правильному шляху','visits',60,1,75],
+ ['Setka aktywnych dni|100 active days|100 активних днів','visits',100,2,150],
+ ['Pół roku aktywności|180 active days|180 активних днів','visits',180,2,150],
+ ['365 dni z Fajranto|365 days with Fajranto|365 днів з Fajranto','visits',365,3,500],
+ ['Trzy dni pod rząd|Three days running|Три дні поспіль','streak',3,0,25],
+ ['Siła nawyku|Habit builder|Сила звички','streak',7,1,75],
+ ['Dwa tygodnie serii|Two-week streak|Двотижнева серія','streak',14,1,75],
+ ['Moc systematyczności|Consistency|Систематичність','streak',30,2,150],
+ ['Dwa miesiące serii|Two-month streak|Двомісячна серія','streak',60,3,500],
+ ['Setka z rzędu|100 in a row|100 поспіль','streak',100,4,750],
+ ['Małe porządki|Getting organized|Перший порядок','entries',3,0,25],
+ ['Dobra organizacja|Well organized|Гарна організація','entries',10,1,75],
+ ['Archiwista|Archivist|Архіваріус','entries',25,1,75],
+ ['Porządek opanowany|Organized habits|Майстер порядку','entries',50,2,150],
+ ['Mistrz ewidencji|Tracking master|Майстер обліку','entries',100,3,500],
+ ['Pięć dni w ewidencji|Five recorded days|П’ять днів в обліку','workdays',5,0,25],
+ ['Dwudziestka|Twenty recorded days|Двадцять днів в обліку','workdays',20,1,75],
+ ['Pięćdziesiątka|Fifty recorded days|П’ятдесят днів в обліку','workdays',50,1,75],
+ ['Sto zapisanych dni|100 recorded days|100 днів в обліку','workdays',100,2,150],
+ ['Pół roku historii|Six months of history|Пів року історії','workmonths',6,1,75],
+ ['Rok historii|A year of history|Рік історії','workmonths',12,2,150],
+ ['Poszukiwacz stylu|Style explorer|Шукач стилю','styles',3,0,25],
+ ['Własny charakter|Personal style|Власний стиль','styles',5,1,75],
+ ['Mała kolekcja|Small collection|Мала колекція','favorites',3,0,25],
+ ['Aktywny kwartał|Active quarter|Активний квартал','visitmonths',3,1,75],
+ ['Cztery pory roku|Four seasons|Чотири пори року','visitmonths',12,3,500],
+ ['Miło Cię widzieć|Welcome back|Раді бачити','return672',1,0,25],
+ ['Własny rytm|Your own rhythm|Власний ритм','weeks672',4,0,25],
+ ['Rytm kwartału|Quarterly rhythm|Ритм кварталу','weeks672',12,1,75],
+ ['Pół roku w rytmie|Half-year rhythm|Пів року в ритмі','weeks672',26,2,150],
+ ['Rok w rytmie|A year in rhythm|Рік у ритмі','weeks672',52,3,500],
+ ['Dwa aktywne miesiące|Two active months|Два активні місяці','months672',2,1,75],
+ ['Spokojna regularność|Steady habits|Спокійна регулярність','months672',6,2,150],
+ ['Rok dobrych nawyków|Year of good habits|Рік добрих звичок','months672',12,3,500],
+ ['Kolekcja wyzwań|Challenge collection|Колекція викликів','challenges672',6,1,75],
+ ['Mistrz wyzwań|Challenge master|Майстер викликів','challenges672',24,2,150],
+ ['Arcymistrz wyzwań|Challenge grandmaster|Гросмейстер викликів','challenges672',60,3,500],
+ ['Sezonowy podróżnik|Seasonal traveler|Сезонний мандрівник','seasons672',2,2,150],
+ ['Kolekcjoner pór roku|Season collector|Колекціонер сезонів','seasons672',4,4,750],
+ ['Kronikarz ewidencji|Tracking chronicler|Літописець обліку','workdays',250,2,150],
+ ['Archiwum dwóch lat|Two-year archive|Архів двох років','workmonths',24,3,500]
 ];
 const badgeTotal620=45+catalog620.length,legacyRare620=[0,0,1,1,2,2,3,4,0,0,1,1,2,2,3,4,0,0,1,1,2,3,0,0,1,1,2,3,4,0,1,1,0,1,0,1,0,0,0,1,1,1,2,2,2,3];
 const rarity620=i=>i<46?(legacyRare620[i]??0):(catalog620[i-46]?.[3]??0);
 const hidden620=i=>i>=39&&i<=45;
 const private620=i=>i>=8&&i<=21||i===40;
-const badgeXP620=i=>i<46?100:[25,75,150,500,750][rarity620(i)];
+// Badge ID and XP are immutable after release; rarity is presentation metadata.
+const badgeXP620=i=>i<46?100:catalog620[i-46]?.[4]??0;
 const badgeName620=(i,mask=masked)=>mask&&private620(i)?T('Osiągnięcie prywatne','Private achievement','Приватне досягнення'):labels[i]||prefs;
 const rarityNames620=T('Zwykłe|Rzadkie|Epickie|Legendarne|Mityczne','Common|Rare|Epic|Legendary|Mythic','Звичайне|Рідкісне|Епічне|Легендарне|Міфічне').split('|');
 catalog620.forEach(([name])=>labels.push(T(...name.split('|'))));
@@ -209,6 +210,8 @@ function tally(s,z){
 const idOf=l=>l.fx32?.theme>=0?l.fx32.theme+26:l.art||0;
 // Progression 618: deterministic date keys, not a mutable points counter.
 const xpKinds618={visits:10,entries:15,tips:5};
+const xpBalanceDay6111='2026-12-27';
+const activityXP618=(kind,day)=>kind==='visits'&&day>=xpBalanceDay6111?25:xpKinds618[kind];
 const xpKeys618=Object.keys(xpKinds618);
 function validXP618(x){
  return x===undefined||!!(x&&typeof x==='object'&&!Array.isArray(x)&&xpKeys618.every(k=>Array.isArray(x[k])&&x[k].length<=73200&&x[k].every(validDate)&&new Set(x[k]).size===x[k].length)&&Object.keys(x).length===3)
@@ -326,14 +329,22 @@ function activityMetrics672(z,now=today()){
  const metrics={return672:Number(returned),weeks672:weeks.size,months672:[...months.values()].filter(n=>n>=7).length,challenges672:challenge623(z,now).done.length,seasons672:season625(z,now).unlocked.length};
  if(x)cacheActivity672.set(x,{now,metrics});return metrics
 }
-const levelThreshold618=l=>l<=50?Math.ceil((l-1)*4500/49):4500+(l-50)*250;
+// One shared curve for every existing and new account. No XP migration or
+// grandfathered level is stored; the old date-keyed earnings stay intact.
+const levelMax6111=200,levelCosts6111=[[10,300],[25,400],[50,550],[75,750],[100,1000],[150,1250],[200,1500]];
+const levelThresholds6111=[0,0];
+for(let lv=2;lv<=levelMax6111;lv++)levelThresholds6111[lv]=levelThresholds6111[lv-1]+levelCosts6111.find(([end])=>lv<=end)[1];
+const levelThreshold618=l=>levelThresholds6111[Math.max(1,Math.min(levelMax6111,Math.trunc(l)||1))];
+function levelForXP6111(xp){
+ let lo=1,hi=levelMax6111;
+ while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(levelThreshold618(mid)<=xp)lo=mid;else hi=mid-1}
+ return lo
+}
 function progress618(z){
  const x=z.xp618, badges=Object.keys(z.won||{}).reduce((sum,i)=>sum+badgeXP620(+i),0);
- const challenges=challenge623(z),seasons=season625(z),xp=badges+challenges.xp+seasons.xp+xpKeys618.reduce((sum,k)=>sum+(x?.[k]?.length||0)*xpKinds618[k],0)+streak619(x?.visits||[]).milestones.length*100;
- // Preserve every legacy level exactly at the legacy XP balance.
- const level=Math.min(100,xp<4500?1+Math.floor(xp*49/4500):50+Math.floor((xp-4500)/250));
- const floor=levelThreshold618(level),next=levelThreshold618(Math.min(100,level+1));
- return {xp,level,floor,next,into:xp-floor,span:next-floor,badges,challenges,seasons,visits:x?.visits?.length||0}
+ const challenges=challenge623(z),seasons=season625(z),xp=badges+challenges.xp+seasons.xp+xpKeys618.reduce((sum,k)=>sum+(x?.[k]||[]).reduce((n,d)=>n+activityXP618(k,d),0),0)+streak619(x?.visits||[]).milestones.length*100;
+ const level=levelForXP6111(xp),floor=levelThreshold618(level),next=levelThreshold618(Math.min(levelMax6111,level+1));
+ return {xp,level,maxLevel:levelMax6111,floor,next,into:xp-floor,span:next-floor,badges,challenges,seasons,visits:x?.visits?.length||0}
 }
 function validPending663(x){
  return x===undefined||!!(x&&typeof x==='object'&&!Array.isArray(x)&&Object.entries(x).every(([i,v])=>/^(?:[89]|1[0-9]|2[01]|35|40)$/.test(i)&&v&&Number.isSafeInteger(v.at)&&v.at>0&&v.at<=8640000000000000&&typeof v.sig==='string'&&/^[0-9a-f]{8}$/.test(v.sig)))
@@ -406,15 +417,16 @@ function dailyEnabled619(){return get('daily619')!=='no'}
 function blocked619(){return !started01||window.Setup20?.starting||busy||stopped||exiting||conflictRow||document.hidden||document.querySelector('dialog[open]')||document.body.classList.contains('guarded')||!$('thanks').hidden}
 function showDaily619(manual=false,fromPassport=false){
  if(manual?document.hidden||document.querySelector(fromPassport?'dialog[open]:not(#passport60)':'dialog[open]')||document.body.classList.contains('guarded'):blocked619())return false;
- const now=today(),s=daily619(read(),now),key=accountSuffix()+'|'+now;
+ const now=today(),s=daily619(read(),now),key=accountSuffix()+'|'+now,dayXP=activityXP618('visits',now);
  if(!manual&&(!dailyEnabled619()||!s.claimed||noticed619===key||get('dailySeen619')===now))return false;
  dailyDialog619.replaceChildren(dailyDialog619.firstChild);
  const hero=node('div','dailyHero619'),icon=node('div','dailyMedal619',s.weeklyToday?'🏆':'✦');
  icon.setAttribute('aria-hidden','true');
  const status=s.claimed?T('Dzisiejsza nagroda zapisana','Today’s reward saved','Сьогоднішню нагороду збережено'):T('Nagroda czeka na zapis aktywności','Reward awaits activity save','Нагорода очікує запису активності');
- hero.append(icon,node('h2','',s.claimed?T('Dobrze Cię widzieć!','Good to see you!','Раді бачити тебе!'):T('Twoja seria','Your streak','Твоя серія')),node('strong','dailyXP619',s.claimed?'+'+(s.weeklyToday?110:10)+' XP':'10 XP'),node('p','',status),node('p','',T('Dni z rzędu: ','Consecutive days: ','Днів поспіль: ')+s.current+' · '+T('Rekord: ','Best: ','Рекорд: ')+s.best));
+ hero.append(icon,node('h2','',s.claimed?T('Dobrze Cię widzieć!','Good to see you!','Раді бачити тебе!'):T('Twoja seria','Your streak','Твоя серія')),node('strong','dailyXP619',(s.claimed?'+':'')+(dayXP+(s.claimed&&s.weeklyToday?100:0))+' XP'),node('p','',status),node('p','',T('Dni z rzędu: ','Consecutive days: ','Днів поспіль: ')+s.current+' · '+T('Rekord: ','Best: ','Рекорд: ')+s.best));
  const grid=node('div','dailyGrid619');
- for(let i=1;i<=7;i++){const tile=node('div','dailyTile619'+(i<=s.cycle?' done619':''));tile.append(node('small','',String(i)),node('b','',i<=s.cycle?'✓':i===7?'🎁':'·'),node('small','',i===7?'+110':'+10'));grid.append(tile)}
+ const cycleStart=Date.parse((s.cycle?s.last:now)+'T00:00Z')-Math.max(0,s.cycle-1)*86400000;
+ for(let i=1;i<=7;i++){const tile=node('div','dailyTile619'+(i<=s.cycle?' done619':'')),day=new Date(cycleStart+(i-1)*86400000).toISOString().slice(0,10),xp=activityXP618('visits',day)+(i===7?100:0);tile.append(node('small','',String(i)),node('b','',i<=s.cycle?'✓':i===7?'🎁':'·'),node('small','','+'+xp));grid.append(tile)}
  const note=node('div','dailyGift619');
  note.append(node('b','','Golden Night'),node('p','',s.unlocked?T('Motyw odblokowany na stałe.','Theme permanently unlocked.','Тему відкрито назавжди.'):T('Pierwsze 7 dni z rzędu odblokuje ten motyw.','First 7 consecutive days unlock this theme.','Перші 7 днів поспіль відкриють цю тему.')));
  const art=node('div','dailyArt619');art.innerHTML=scene(dailyTheme619-26,'thumb');note.prepend(art);
@@ -423,7 +435,7 @@ function showDaily619(manual=false,fromPassport=false){
   filter33=2;category.value='-1';search.value='';drawGallery33();select33(dailyTheme619);preview33()
  }));
 
- dailyDialog619.append(hero,grid,note,node('p','dailyNote619',T('Każdy dzień: 10 XP. Co 7 dni nieprzerwanej serii: dodatkowe 100 XP. Dni bez pracy też się liczą.','Every day: 10 XP. Every 7 consecutive days: an extra 100 XP. Days off count too.','Щодня: 10 XP. Кожні 7 днів поспіль: ще 100 XP. Вихідні теж враховуються.')));
+ dailyDialog619.append(hero,grid,note,node('p','dailyNote619',T('Od 27.12.2026 pierwsze otwarcie dnia: 25 XP (wcześniej 10 XP). Co 7 dni serii: dodatkowe 100 XP. Dni bez pracy też się liczą.','From 27 Dec 2026 first daily visit: 25 XP (previously 10 XP). Every 7 consecutive days: an extra 100 XP. Days off count too.','З 27.12.2026 перший вхід дня: 25 XP (раніше 10 XP). Кожні 7 днів поспіль: ще 100 XP. Вихідні теж враховуються.')));
  const close=btn(fromPassport?T('Wróć do Passport','Back to Passport','Назад до Passport'):T('Kontynuuj','Continue','Продовжити'),()=>dailyDialog619.close());close.className='primary';dailyDialog619.append(close);
  const power=document.body.dataset.power41;
  if(!manual&&s.claimed&&!reduced.matches&&power!=='0'&&power!=='eco'&&$('motion').value!=='0'){
@@ -468,7 +480,7 @@ function showChallenges623(){
 }
 // Per-account, per-device notice high-water mark. XP remains derived and is never modified.
 function validLevelNotice635(x){
- return !!(x&&Number.isInteger(x.seen)&&x.seen>=1&&x.seen<=100&&(x.pending===null||x.pending&&Number.isInteger(x.pending.from)&&Number.isInteger(x.pending.to)&&x.pending.from>=1&&x.pending.from<x.pending.to&&x.pending.to<=x.seen))
+ return !!(x&&Number.isInteger(x.seen)&&x.seen>=1&&x.seen<=200&&(x.pending===null||x.pending&&Number.isInteger(x.pending.from)&&Number.isInteger(x.pending.to)&&x.pending.from>=1&&x.pending.from<x.pending.to&&x.pending.to<=x.seen))
 }
 function advanceLevelNotice635(saved,before,after,{silent=false,enabled=true}={}){
  const old=validLevelNotice635(saved)?saved:{seen:before,pending:null};
@@ -480,11 +492,11 @@ function advanceLevelNotice635(saved,before,after,{silent=false,enabled=true}={}
 const levelFallback635=new Map();
 function readLevelNotice635(){
  const account=accountSuffix();if(levelFallback635.has(account))return levelFallback635.get(account);
- try{const x=JSON.parse(get('levelNotice635'));return validLevelNotice635(x)?x:null}catch{return null}
+ try{const x=JSON.parse(get('levelNotice6111'));return validLevelNotice635(x)?x:null}catch{return null}
 }
 function writeLevelNotice635(x){
- const account=accountSuffix(),str=JSON.stringify(x);put('levelNotice635',str);
- if(get('levelNotice635')===str)levelFallback635.delete(account);else levelFallback635.set(account,x)
+ const account=accountSuffix(),str=JSON.stringify(x);put('levelNotice6111',str);
+ if(get('levelNotice6111')===str)levelFallback635.delete(account);else levelFallback635.set(account,x)
 }
 function recordLevel635(previous,mode){
  const saved=readLevelNotice635(),before=progress618(previous||{}).level,after=progress618(read()).level;
@@ -624,7 +636,7 @@ function draw(){
  body.replaceChildren();
  const summary=node('div','summary01'),bar=node('progress');bar.max=badgeTotal620;bar.value=n;
  summary.append(node('h2','',n+' / '+badgeTotal620+' · '+Math.floor(n/badgeTotal620*100)+'%'),bar,node('div','','🎁 '+bonus.filter((_,j)=>condition(j)).length+' / '+bonus.length+' · '+T('Nagrody','Rewards','Нагороди')+''));
- if(get('level')==='1')summary.append(node('p','',rank+' · '+level+'/100 · '+progress618(z).xp+' XP'));
+ if(get('level')==='1')summary.append(node('p','',rank+' · '+level+'/'+levelMax6111+' · '+progress618(z).xp+' XP'));
  const counts=node('div','rarityCounts632');
  rarityNames620.forEach((name,tier)=>{const box=node('div','rarityCount632 tier620-'+tier);const got=Object.keys(won).filter(i=>+i!==38&&rarity620(+i)===tier).length;box.append(node('b','',String(got)),node('small','',name));counts.append(box)});
  summary.append(counts);body.append(summary);
@@ -820,7 +832,7 @@ function history664(z=read(),now=today()){
  const days=new Map();
  function add(d,label,xp,kind){const a=days.get(d)||[];a.push({label,xp,kind});days.set(d,a)}
  const names={visits:T('Aktywność dzienna','Daily activity','Щоденна активність'),entries:T('Dodanie zmiany','Shift logged','Додано зміну'),tips:T('Zapis napiwków','Tip logged','Записано чайові')};
- for(const k of xpKeys618)for(const d of z.xp618?.[k]||[])add(d,names[k],xpKinds618[k],k);
+ for(const k of xpKeys618)for(const d of z.xp618?.[k]||[])add(d,names[k],activityXP618(k,d),k);
  for(const d of streak619(z.xp618?.visits||[]).milestones)add(d,T('Seria 7 dni','7-day streak','Серія 7 днів'),100,'streak');
  for(const [i,d] of Object.entries(z.won||{}))add(d,badgeName620(+i),badgeXP620(+i),'badges');
  for(const c of challenge623(z).done)add(c.day,T('Wyzwanie: ','Challenge: ','Виклик: ')+c.name,c.xp,'challenges');

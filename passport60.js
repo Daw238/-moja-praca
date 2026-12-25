@@ -495,8 +495,8 @@ function rewardPreview634(row,p,d,v){
 }
 // The presentation tier follows crossed milestones, including skipped levels in a single save.
 function levelExperience635(from,to,p,d){
- const milestone=[10,25,50,75,100].filter(n=>n>from&&n<=to).at(-1)||0;
- const tier=milestone===100?5:milestone===75?4:milestone===50?3:milestone===25?2:milestone===10?1:0;
+ const milestone=[10,25,50,75,100,150,200].filter(n=>n>from&&n<=to).at(-1)||0;
+ const tier=milestone>=100?5:milestone===75?4:milestone===50?3:milestone===25?2:milestone===10?1:0;
  const rewards=rewardCatalog634(p,d).milestones.filter(m=>m.level>from&&m.level<=to).flatMap(m=>m.items.filter(x=>x.unlocked).map(row=>({...row,level:m.level})));
  return {from,to,milestone,tier,rewards}
 }
@@ -659,9 +659,9 @@ function xpHistory664(){
  const p=B01.passport(),history=B01.history664();
  const dlg=sheet(T('Historia XP|XP history|Історія XP'),'xpHistory664'),fmt=n=>n.toLocaleString(appLang312);
  const hero=E('div','xpHero664'),progress=E('progress');
- hero.append(E('small','',T('Łącznie zdobyte XP|Total XP earned|Усього здобуто XP')),E('strong','',fmt(p.xp)+' XP'),E('b','','LVL '+p.level+' / 100'));
- progress.max=Math.max(1,p.span);progress.value=p.level===100?progress.max:p.into;progress.setAttribute('aria-label',T('Postęp poziomu|Level progress|Прогрес рівня'));
- hero.append(progress,E('small','',p.level===100?T('Maksymalny poziom|Maximum level|Максимальний рівень'):fmt(Math.max(0,p.next-p.xp))+' XP · '+T('do kolejnego poziomu|to next level|до наступного рівня')));
+ hero.append(E('small','',T('Łącznie zdobyte XP|Total XP earned|Усього здобуто XP')),E('strong','',fmt(p.xp)+' XP'),E('b','','LVL '+p.level+' / '+(p.maxLevel??200)));
+ progress.max=Math.max(1,p.span);progress.value=p.span?Math.min(p.span,p.into):progress.max;progress.setAttribute('aria-label',T('Postęp poziomu|Level progress|Прогрес рівня'));
+ hero.append(progress,E('small','',!p.span?T('Maksymalny poziom|Maximum level|Максимальний рівень'):fmt(Math.max(0,p.next-p.xp))+' XP · '+T('do kolejnego poziomu|to next level|до наступного рівня')));
  dlg.append(hero);
  const period=E('div','xpPeriod664'),summary=E('div','xpSummary664'),total=E('strong'),dayCount=E('small'),sources=E('div','xpSources664'),timeline=E('div','xpTimeline664');
  let range=30,source='all',data,filtered=[],cursor=0;
@@ -678,7 +678,7 @@ function xpHistory664(){
  }
  const sub=E('h3'),more=B(T('Pokaż starsze dni|Show older days|Показати старіші дні'),()=>appendPage());more.classList.add('xpMore664');
  dlg.append(period,summary,E('h3','',T('Źródła punktów|XP sources|Джерела XP')),sources,sub,timeline,more);
- const rules=E('details','xp618');rules.append(E('summary','',T('Jak zdobywam XP?|How do I earn XP?|Як отримати XP?')),E('p','',T('Pierwsze otwarcie dnia: 10 XP · pierwszy nowy wpis pracy dnia: 15 XP · pierwszy nowy wpis z napiwkiem: 5 XP · każde 7 dni serii: 100 XP. Odznaki: 25–750 XP, klasyczne 100 XP. Wyzwania: 50–300 XP. Sezony: 250 XP. XP za aktywność liczymy od 0.6.18 Beta.|First daily visit: 10 XP · first new work entry of the day: 15 XP · first new entry with a tip: 5 XP · every 7 consecutive days: 100 XP. Badges: 25–750 XP, classic 100 XP. Challenges: 50–300 XP. Seasons: 250 XP. Activity XP starts with 0.6.18 Beta.|Перший вхід дня: 10 XP · перший новий запис роботи дня: 15 XP · перший новий запис з чайовими: 5 XP · кожні 7 днів поспіль: 100 XP. Відзнаки: 25–750 XP, класичні 100 XP. Виклики: 50–300 XP. Сезони: 250 XP. XP за активність з 0.6.18 Beta.')));dlg.append(rules,B(T('Wróć do Passport|Back to Passport|Назад до Passport'),()=>dlg.close()));
+ const rules=E('details','xp618');rules.append(E('summary','',T('Jak zdobywam XP?|How do I earn XP?|Як отримати XP?')),E('p','',T('Pierwsze otwarcie dnia: 25 XP od 27.12.2026 (wcześniej 10 XP) · pierwszy nowy wpis pracy dnia: 15 XP · pierwszy nowy wpis z napiwkiem: 5 XP · każde 7 dni serii: 100 XP. Odznaki: 25–750 XP, klasyczne 100 XP. Wyzwania: 50–300 XP. Sezony: 250 XP. XP za aktywność liczymy od 0.6.18 Beta.|First daily visit: 25 XP from 27 Dec 2026 (previously 10 XP) · first new work entry of the day: 15 XP · first new entry with a tip: 5 XP · every 7 consecutive days: 100 XP. Badges: 25–750 XP, classic 100 XP. Challenges: 50–300 XP. Seasons: 250 XP. Activity XP starts with 0.6.18 Beta.|Перший вхід дня: 25 XP з 27.12.2026 (раніше 10 XP) · перший новий запис роботи дня: 15 XP · перший новий запис з чайовими: 5 XP · кожні 7 днів поспіль: 100 XP. Відзнаки: 25–750 XP, класичні 100 XP. Виклики: 50–300 XP. Сезони: 250 XP. XP за активність з 0.6.18 Beta.')));dlg.append(rules,B(T('Wróć do Passport|Back to Passport|Назад до Passport'),()=>dlg.close()));
  function appendPage(){
   for(const d of filtered.slice(cursor,cursor+15)){
    const tile=E('article','xpDay664'),head=E('div','xpDayHead664'),items=source==='all'?d.items:d.items.filter(x=>x.kind===source),sum=items.reduce((a,x)=>a+x.xp,0);
