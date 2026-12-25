@@ -199,9 +199,12 @@ window.Pets675=(()=>{
   try{store=store675(localStorage,scope)}catch{store={read:()=>({status:'unavailable'}),write:()=>({status:'unavailable'})}}
   const dlg=sheet('Fajranto Pets','pets675'),body=E('section','petsBody675'),header=dlg.firstElementChild,back=header?.lastElementChild;
   if(back?.tagName==='BUTTON'){back.textContent='‹';back.setAttribute('aria-label',T('Wróć do Arcade|Back to Arcade|Назад до Arcade'))}
+  const headerCoins=E('span','petsHeaderCoins686');
+  headerCoins.hidden=true;
+  if(header&&back?.tagName==='BUTTON'){header.prepend(back);header.append(headerCoins)}
   dlg.append(body);
   const read=()=>store.read(),allowed=()=>dlg.open&&!exiting&&!busy&&!document.body.classList.contains('guarded')&&scope675()===scope;
-  let cloud,record=read(),choice='luna',chosenName='Luna';
+  let cloud,record=read(),choice='luna',chosenName='Luna',view686='room';
   function message(el,status){
    el.textContent=status==='conflict'?T('Zapis zmienił się w innej karcie. Wczytaj ponownie.|Another tab changed the save. Reload it.|Інша вкладка змінила збереження. Завантаж знову.'):T('Nie udało się zapisać pupila. Sprawdź pamięć urządzenia i spróbuj ponownie.|Could not save your pet. Check device storage and try again.|Не вдалося зберегти улюбленця. Перевір пам’ять пристрою й повтори.')
   }
@@ -222,8 +225,7 @@ window.Pets675=(()=>{
     }
     showRoom()
    }
-   else if(record.status==='empty')welcome();
-   else blocked()
+   else {delete dlg.dataset.view686;headerCoins.hidden=true;if(record.status==='empty')welcome();else blocked()}
   }
   function blocked(){
    const msg=record.status==='invalid'?T('Zapis pupila jest nieczytelny. Nie zostanie nadpisany.|Your pet save is unreadable. It will not be overwritten.|Збереження улюбленця нечитабельне. Його не буде перезаписано.'):T('Pamięć urządzenia jest niedostępna. Nie utworzymy pupila bez możliwości zapisu.|Device storage is unavailable. We will not create a pet without saving it.|Пам’ять пристрою недоступна. Ми не створимо улюбленця без можливості збереження.');
@@ -256,9 +258,9 @@ window.Pets675=(()=>{
    },'petsPrimary675');
    body.replaceChildren(E('h2','petsTitle675',T('Wybierz pupila|Choose your pet|Обери улюбленця')),grid,label,status,adopt,button675(T('Wstecz|Back|Назад'),welcome),localNote());update()
   }
-  function showShop(){
+  function showShop(collection=false){
    if(!allowed()||document.getElementById('petsShop679')?.open)return;
-   const shopDlg=sheet(T('Sklep Pets|Pets Shop|Магазин Pets'),'petsShop679'),panel=E('section','petsShopBody679');
+   const shopDlg=sheet(T(collection?'Kolekcja Pets|Pets Collection|Колекція Pets':'Sklep Pets|Pets Shop|Магазин Pets'),'petsShop679'),panel=E('section','petsShopBody679');
    shopDlg.append(panel);
    const usable=()=>allowed()&&shopDlg.open;
    function renderShop(msg){
@@ -276,6 +278,7 @@ window.Pets675=(()=>{
     }
     const parts=[hero,status];
     for(const [type,title] of [['supplies','Jedzenie|Food|Їжа'],['toy','Zabawki|Toys|Іграшки'],['decor','Oprawy salonu|Room frames|Рамки вітальні']]){
+     if(collection&&type==='supplies')continue;
      const grid=E('div','petsShopGrid679');parts.push(E('h3','petsShopTitle679',T(title)),grid);
      const items=catalog.filter(x=>type==='supplies'?['food','treat'].includes(x.type):x.type===type);
      if(type!=='supplies'){
@@ -284,6 +287,7 @@ window.Pets675=(()=>{
       const b=button675(T(selected?'Używasz|Equipped|Активно':'Wybierz|Equip|Обрати'),()=>transact(x=>equip679(x,type,id),T('Wybrano.|Equipped.|Обрано.')));b.disabled=selected;card.append(b);grid.append(card)
      }
      for(const item of items){
+      if(collection&&!v.shop.owned.includes(item.id))continue;
       const card=E('article','petsProduct679'),isDurable=type!=='supplies',owned=isDurable&&v.shop.owned.includes(item.id),selected=owned&&v.shop[type]===item.id;
       card.dataset.item679=item.id;card.append(E('span','petsProductIcon679',item.icon),E('b','',T(item.name)),E('small','',T(item.desc)));
       if(!isDurable)card.append(E('small','',T('W zapasie|In stock|У запасі')+': '+(item.type==='food'?v.inventory.food:v.shop.treats)));
@@ -322,8 +326,13 @@ window.Pets675=(()=>{
    profile.dataset.stage680=String(stage);
    const current=threshold680(l),next=threshold680(l+1);
    bar.max=l===maxLevel?1:next-current;bar.value=l===maxLevel?1:v.xp-current;bar.setAttribute('aria-label',T('Postęp poziomu pupila|Pet level progress|Прогрес рівня улюбленця'));
-   who.append(E('strong','',v.pet.name),E('small','',levelLabel(l)+' · '+T(stageNames680[stage])),bar,E('small','',l===maxLevel?T('Maksymalny poziom|Maximum level|Максимальний рівень'):(v.xp-current)+' / '+(next-current)+' XP'));
-   balance.append(E('small','','Fajro Coins'),E('b','',v.coins.toLocaleString(appLang312)));profile.append(who,balance);
+   who.append(E('strong','',v.pet.name),E('small','',levelLabel(l)),bar,E('small','',l===maxLevel?T('Maksymalny poziom|Maximum level|Максимальний рівень'):(v.xp-current)+' / '+(next-current)+' XP'));
+   headerCoins.textContent='FC '+v.coins.toLocaleString(appLang312);headerCoins.hidden=false;
+   headerCoins.setAttribute('aria-label','Fajro Coins '+v.coins.toLocaleString(appLang312));
+   const avatar=art675(s.id,'petsAvatar686'),miniBond=E('div','petsMiniBond686'),miniBar=E('progress');
+   miniBar.max=100;miniBar.value=v.bond;miniBar.setAttribute('aria-label',T('Więź z pupilem|Pet bond|Зв’язок з улюбленцем'));
+   miniBond.append(E('span','','♥ '+v.bond+'/100'),miniBar);profile.append(avatar,who,miniBond);
+   if(!header){balance.append(E('small','','Fajro Coins'),E('b','',v.coins.toLocaleString(appLang312)));profile.append(balance)}
    const bond=E('div','petsBond677'),bondTop=E('div','petsBondTop677'),bondBar=E('progress'),bondStage=['Nowi znajomi|New friends|Нові друзі','Przyjaciele|Friends|Друзі','Bliska więź|Close bond|Близький зв’язок','Nierozłączni|Inseparable|Нерозлучні','Więź na zawsze|Forever bond|Зв’язок назавжди'][bondStage675(v.bond)];
    bond.dataset.stage677=String(bondStage675(v.bond));bondTop.append(E('strong','','♥ '+T(bondStage)),E('b','',v.bond+' / 100'));bondBar.max=100;bondBar.value=v.bond;bondBar.setAttribute('aria-label',T('Więź z pupilem|Pet bond|Зв’язок з улюбленцем'));
    const bondHint=E('small','',v.bond===100?T('Maksymalna więź|Maximum bond|Максимальний зв’язок'):T('Więź w cyklu 24 h|Bond in 24 h cycle|Зв’язок за цикл 24 год')+': '+v.relation.earned+' / '+bondLimit);bond.append(bondTop,bondBar,bondHint,E('small','',T('Opieka +2 · Powitanie +1 co 6 h (łącznie maks. 5 na cykl).|Care +2 · Greeting +1 every 6 h (max 5 per cycle).|Догляд +2 · Привітання +1 кожні 6 год (до 5 за цикл).')));
@@ -336,7 +345,7 @@ window.Pets675=(()=>{
    const reaction=E('span','petsReaction675'),status=E('p','petsStatus675',notice||T('Dotknij pupila, żeby się przywitać.|Tap your pet to say hello.|Торкнися улюбленця, щоб привітатися.'));
    reaction.setAttribute('aria-hidden','true');status.setAttribute('role','status');
    const moods={food:'🍎 Głodny|🍎 Hungry|🍎 Голодний',energy:'🌙 Śpiący|🌙 Sleepy|🌙 Сонний',joy:'🧸 Chce się bawić|🧸 Wants to play|🧸 Хоче грати',hygiene:'🫧 Potrzebuje kąpieli|🫧 Needs a bath|🫧 Потребує купання',care:'💛 Potrzebuje uwagi|💛 Needs attention|💛 Потребує уваги',happy:'✨ Szczęśliwy|✨ Happy|✨ Щасливий',calm:'☺ Zadowolony|☺ Content|☺ Задоволений'};
-   const mood=mood675(v),moodBadge=E('span','petsMood677',T(moods[mood]));moodBadge.dataset.mood677=mood;
+   const mood=mood675(v);
    const reactions={greet:['♥','♥','✧'],food:['🍎','✧','♥'],energy:['🌙','Z','Z'],joy:['✨','♥','✦'],hygiene:['🫧','✧','🫧']};
    function animate(kind){
     if(!reactions[kind])return;
@@ -349,7 +358,8 @@ window.Pets675=(()=>{
     const result=greet675(record.value),msg=rewardText(record.value.pet.name+' · '+T('Miło Cię widzieć!|Happy to see you!|Раді бачити тебе!'),result.gained);
     if(result.value!==record.value)commit(result.value,status,msg,'greet');
     else{animate('greet');status.textContent=msg}
-   },'petsRoom675');room.setAttribute('aria-label',T('Przywitaj pupila: |Greet pet: |Привітай улюбленця: ')+v.pet.name);room.dataset.decor679=v.shop.decor;room.append(art675(s.id,'petsScene675'),moodBadge,reaction);
+   },'petsRoom675');room.setAttribute('aria-label',T('Przywitaj pupila: |Greet pet: |Привітай улюбленця: ')+v.pet.name);room.dataset.decor679=v.shop.decor;room.append(art675(s.id,'petsScene675'),reaction);
+   if(!notice&&['food','energy','joy','hygiene'].includes(mood))status.textContent=T(moods[mood]);status.dataset.mood677=mood;
    if(v.shop.decor!=='none')room.append(E('span','petsDecor679',byId(v.shop.decor).icon));
 
    if(effect)animate(effect);
@@ -368,7 +378,7 @@ window.Pets675=(()=>{
      if(result.value!==record.value){commit(result.value,status,rewardText(msg,result.gained,result.coinsGained,result.xpGained),result.status==='ok'?k:undefined,result)}
      else{status.textContent=msg}
     },'petsCareButton675');
-    b.dataset.care675=k;b.append(E('span','petsCareIcon675',icon),E('b','',T(label)),E('small','',v.needs[k]>80?T('Dobrze|Good|Добре'):k==='food'&&!v.inventory.food?T('Brak karmy|No food|Немає корму'):'+'+Math.min(gains[k]+(k==='joy'?(byId(v.shop.toy)?.bonus||0):0),100-v.needs[k])+'%'));actions.append(b)
+    b.dataset.care675=k;b.dataset.urgent686=String(v.needs[k]<=30);const iconArt=E('span','petsCareIcon675 petsActionArt686');iconArt.setAttribute('aria-hidden','true');b.append(iconArt,E('b','',T(label)),E('small','',v.needs[k]>80?T('Dobrze|Good|Добре'):k==='food'&&!v.inventory.food?T('Brak karmy|No food|Немає корму'):'+'+Math.min(gains[k]+(k==='joy'?(byId(v.shop.toy)?.bonus||0):0),100-v.needs[k])+'%'));actions.append(b)
    }
    const refresh=button675(T('Odśwież potrzeby|Refresh needs|Оновити потреби'),()=>{if(!allowed())return;record=read();route()},'petsRefresh675');
    const kit=E('div','petsKit675');kit.append(E('span','','◉ '+v.inventory.food+' '+T('porcji karmy|food portions|порцій корму')),E('span','',(byId(v.shop.toy)?.icon||'✦')+' '+T(byId(v.shop.toy)?.name||'Podstawowa zabawka|Basic toy|Базова іграшка')));
@@ -380,7 +390,7 @@ window.Pets675=(()=>{
     else status.textContent=T('Nie można teraz użyć przysmaku.|Cannot use a treat right now.|Зараз не можна використати ласощі.')
    });premium.disabled=!v.shop.treats||v.needs.food>80;kit.append(premium);
    const wallet=E('div','petsWallet679'),walletCopy=E('div');walletCopy.append(E('strong','','Fajro Coins'),E('small','',v.shop.earned+' / '+coinLimit+' FC · '+T('cykl 24 h|24 h cycle|цикл 24 год')),E('small','',T('Za rzeczywistą opiekę: do 20 FC|For real care: up to 20 FC|За справжній догляд: до 20 FC')));
-   wallet.append(walletCopy,button675('🛍 '+T('Sklep|Shop|Магазин'),showShop,'petsPrimary675'));
+   wallet.append(walletCopy);
    const progression=button675('✦ '+T('Rozwój i nagrody|Growth & rewards|Розвиток і нагороди'),showProgress);
 
    const rename=E('details','petsRename675'),summary=E('summary','',T('Zmień imię|Rename pet|Змінити ім’я')),name=E('input','petsName675'),label=E('label','petsLabel675'),renameStatus=E('p','petsStatus675');name.type='text';name.maxLength=32;name.value=v.pet.name;renameStatus.setAttribute('role','status');label.append(E('span','',T('Imię pupila|Pet name|Ім’я улюбленця')),name);
@@ -392,7 +402,28 @@ window.Pets675=(()=>{
    }),renameStatus);
    const note=E('p','petsNotice675',T('Potrzeby ubywają również poza aplikacją. Pupil nie umiera i zawsze można się nim zaopiekować po przerwie. Co 24 godziny odnawia się do 3 porcji karmy (do 10 w zapasie). Odpoczynek, zabawa i mycie są darmowe.','Needs decrease even outside the app. Your pet never dies and you can always care for it after a break. Up to 3 food portions refill every 24 hours (up to 10 in stock). Rest, play and washing are free.','Потреби знижуються навіть поза застосунком. Улюбленець не помирає, і після перерви про нього завжди можна подбати. Кожні 24 години додається до 3 порцій корму (до 10 у запасі). Відпочинок, гра та миття безкоштовні.'));
    const first=window.Pets684?.intro(scope),reminders=window.Pets678?.panel(false,first);
-   body.replaceChildren(...(first&&reminders?[reminders]:[]),profile,meters,room,status,actions,kit,wallet,progression,bond,refresh,...(!first&&reminders?[reminders]:[]),rename,note,localNote())
+   const home=E('section','petsHome686'),panel=E('section','petsPanel686'),nav=E('nav','petsNav686'),tabs={};
+   nav.setAttribute('aria-label',T('Menu pupila|Pet navigation|Меню улюбленця'));
+   home.append(profile,meters,room,status,actions);
+   panel.append(E('h2','petsTitle675',T('Profil pupila|Pet profile|Профіль улюбленця')),kit,wallet,progression,bond,refresh,...(!first&&reminders?[reminders]:[]),rename,note,localNote());
+   function setView(view,scroll){
+    if(!allowed())return;
+    view686=view;dlg.dataset.view686=view;home.hidden=view!=='room';panel.hidden=view!=='profile';
+    for(const key of ['room','profile'])tabs[key]?.setAttribute('aria-pressed',String(key===view));
+    if(scroll)dlg.scrollTop=0
+   }
+   for(const [key,glyph,label,action] of [
+    ['room','⌂','Pokój|Room|Кімната',()=>setView('room',true)],
+    ['shop','🛍','Sklep|Shop|Магазин',()=>showShop(false)],
+    ['collection','✦','Kolekcja|Collection|Колекція',()=>showShop(true)],
+    ['profile','♙','Profil|Profile|Профіль',()=>setView('profile',true)]
+   ]){
+    const b=button675('',action,'petsNavButton686');
+    const icon=E('span','petsNavIcon686',glyph);icon.setAttribute('aria-hidden','true');
+    b.append(icon,E('span','',T(label)));b.dataset.nav686=key;tabs[key]=b;nav.append(b)
+   }
+   body.replaceChildren(...(first&&reminders?[reminders]:[]),home,panel,nav);
+   setView(view686,false)
   }
   route()
   cloud=window.Pets681?.connect(scope,dlg,r=>{
