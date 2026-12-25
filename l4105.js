@@ -11,6 +11,7 @@ const L4105Core=(()=>{
  function valid(data,marks={}){
   if(data===undefined)return true;
   if(!data||typeof data!=='object'||!Array.isArray(data.entries)||data.entries.length>20000||!validChoice(data.defaults))return false;
+  if(data.analytics!==undefined&&!(typeof L4107!=='undefined'&&L4107.valid(data.analytics)))return false;
   const ids=new Set(),used=new Set();
   for(const x of data.entries){
    if(!validChoice(x)||typeof x.id!=='string'||!/^[a-zA-Z0-9-]{1,64}$/.test(x.id)||ids.has(x.id)||count(x.start,x.end)<1||count(x.start,x.end)>366)return false;
@@ -42,7 +43,7 @@ const L4105Core=(()=>{
    for(const d of dates(entry.start,entry.end)){if(copy[d]!==undefined)throw Error('overlap');copy[d]=3}
    entries.push({...entry});
   }
-  const next={entries,defaults:entry?{mode:entry.mode,pct:entry.pct}:{...record.defaults}};
+  const next={...record,entries,defaults:entry?{mode:entry.mode,pct:entry.pct}:{...record.defaults}};
   if(!valid(next,copy))throw Error('invalid');
   return {marks32:copy,l4105:next};
  }
@@ -73,13 +74,63 @@ if(typeof window!=='undefined')window.L4105=(()=>{
   const scope=all.filter(x=>x.start.slice(0,4)<=y&&x.end.slice(0,4)>=y);
   const metrics=E('div','','l4105Metrics');
   for(const [label,value] of [[T('Dni L4 w roku','Sick days this year','Дні лікарняних за рік'),C.year(state.look.marks32,y)],[T('Okresy zwolnień','Leave periods','Періоди лікарняних'),scope.length]]){const box=E('div');box.append(E('small',label),E('b',String(value)));metrics.append(box)}
-  body.append(year.l,metrics,button(T('+ Dodaj L4','+ Add sick leave','+ Додати лікарняний'),()=>edit(null,selected,selected),'primary'));
+  body.append(year.l,metrics);if(window.L4107&&window.L4106)analytics(y,now);body.append(button(T('+ Dodaj L4','+ Add sick leave','+ Додати лікарняний'),()=>edit(null,selected,selected),'primary'));
   body.append(E('p',T('Wybierz zapisane L4, aby rozliczyć świadczenie i ewentualne pomniejszenie pensji.','Choose saved sick leave to settle benefits and any salary reduction.','Оберіть лікарняний для розрахунку виплати та зменшення зарплати.'),'l4105Hint'));
   if(!scope.length)body.append(E('p',T('Brak zwolnień w tym roku.','No sick leave this year.','Немає лікарняних за цей рік.')));
   for(const x of scope){
    const b=button('',()=>edit(x,x.start,x.end),'l4105Entry');
    b.append(E('b',dateLabel(x.start)+' – '+dateLabel(x.end)),E('small',C.count(x.start,x.end)+' '+T('dni','days','дн.')+' · '+(x.legacy?T('Dawne oznaczenie · ustal rozliczenie','Legacy mark · configure settlement','Стара позначка · налаштуйте розрахунок'):modeName(x.mode)+' · '+(x.finance?T('Dane rozliczenia','Settlement details','Дані розрахунку'):T('Nierozliczone','Not calculated','Не розраховано')))));body.append(b)
   }
+ }
+ function analytics(y,today){
+  const A=window.L4107,F=window.L4106,data=state.look.l4105,settings=data?.analytics||A.initial(),marks=state.look.marks32||{},worked=new Set(state.rows.flatMap(parts).map(p=>p.d)),model=A.report(marks,data,y,Work30.work().plans,worked,F),ann=A.annual(marks,y,today,settings),cycle=A.cycle(marks,today,settings);
+  const panel=E('section','','l4107Panel');panel.append(E('b',T('Statystyki L4','Leave analytics','Статистика лікарняних')));
+  const grid=E('div','','l4105Metrics');
+  for(const [label,value] of [[T('Zapisane świadczenia netto','Recorded net benefits','Збережені виплати нетто'),money(model.total.net)],[T('Godziny z grafiku bez pracy','Unworked scheduled hours','Години графіка без роботи'),duration(model.total.minutes)],[T('Najdłuższy ciąg L4 (w roku)','Longest leave in year','Найдовший лікарняний за рік'),model.longest+' '+T('dni','days','дн.')],[T('Saldo osobnych wypłat','Separate benefit balance','Залишок окремих виплат'),money(model.balance)]]){
+   const item=E('div');item.append(E('small',label),E('b',String(value)));grid.append(item)
+  }panel.append(grid,E('p',T('Godziny obejmują zapisany grafik, także przyszły; dni z jakąkolwiek zapisaną pracą pomijamy.','Hours use recorded schedules, including future plans; days with any logged work are excluded.','Години враховують графік, також майбутній; дні із записаною роботою пропускаємо.'),'l4105Hint'));
+  if(model.total.pending)panel.append(E('p',T('Część wpisów nie ma rozliczenia. Suma obejmuje tylko zapisane kwoty.','Some records are unsettled. Totals include recorded amounts only.','Частина записів не розрахована. Сума охоплює лише збережені суми.'),'l4105Hint'));
+  if(ann.future)panel.append(E('p',T('Dni przyszłe w kalendarzu: ','Future marked days: ','Майбутні позначені дні: ')+ann.future,'l4105Hint'));
+  const progress=(label,n,limit,sub)=>{const box=E('div','','l4107Counter');box.append(E('b',label),E('span',n+' / '+limit+' '+T('dni','days','дн.')));const bar=E('progress');bar.max=limit;bar.value=Math.min(n,limit);bar.setAttribute('aria-label',label);box.append(bar,E('small',sub));return box};
+  if(ann.limit)panel.append(progress(T('Próg wynagrodzenia chorobowego','Sick pay threshold','Поріг лікарняних роботодавця'),ann.used,ann.limit,T('Orientacyjnie pozostało: ','Estimated remaining: ','Орієнтовний залишок: ')+ann.remaining+(ann.invalidExclusion?' · '+T('Sprawdź korektę dni','Review day correction','Перевірте корекцію днів'):'')));
+  else panel.append(E('p',T('Próg 33/14 dni: skonfiguruj, jeśli dotyczy umowy o pracę.','33/14-day threshold: configure if employed on a contract of employment.','Поріг 33/14 днів: налаштуйте за трудовим договором.'),'l4105Hint'));
+  if(cycle.last)panel.append(progress(T('Okres zasiłkowy · orientacyjnie','Benefit period · indicative','Період виплати · орієнтовно'),cycle.used,cycle.limit,(cycle.closed?T('Ostatni cykl zakończony','Last cycle ended','Останній цикл завершено'):T('Pozostało: ','Remaining: ','Залишок: ')+cycle.remaining)+' · '+T('do ','through ','до ')+cycle.last));
+  panel.append(E('p',T('Liczniki są pomocnicze. Nie potwierdzają uprawnienia, płatnika ani kwoty świadczenia. Uzupełnij dane z kadr lub ZUS.','Counters are indicative, not an eligibility or payment decision. Confirm with payroll or ZUS.','Лічильники орієнтовні. Перевірте дані в бухгалтерії або ZUS.'),'l4105Hint'));
+  panel.append(button(T('Ustaw liczniki i przypomnienia','Counter and reminder settings','Налаштування лічильників і нагадувань'),()=>analyticsSettings(y),'soft30'));
+  const table=E('div','','l4107MonthRows');
+  for(const m of model.months.filter(m=>m.days>0)){const row=E('div','','l4107MonthRow');row.append(E('b',monthLabel(m.month)),E('span',m.days+' '+T('dni','days','дн.')+' · '+money(m.net)),E('small',T('Osobno otrzymano: ','Received separately: ','Отримано окремо: ')+money(m.received)+(m.pending?' · '+T('niepełne','incomplete','неповні'):'')));table.append(row)}
+  panel.append(table);
+  const exportBtn=button(T('Eksport roczny CSV','Annual CSV export','Річний експорт CSV'),()=>{
+   try{guard();if(masked)throw Error(T('Odkryj kwoty przed eksportem.','Show amounts before exporting.','Відкрийте суми перед експортом.'));
+   const labels=T('Miesiąc|Dni L4|Minuty grafiku|Netto zapisane PLN|Osobne świadczenie PLN|Otrzymano osobno PLN|Saldo osobne PLN|Nierozliczone grupy','Month|Sick days|Scheduled minutes|Recorded net PLN|Separate benefit PLN|Received separately PLN|Separate balance PLN|Unsettled groups','Місяць|Дні лікарняних|Хвилини графіка|Нетто PLN|Окрема виплата PLN|Отримано окремо PLN|Залишок PLN|Нерозраховані групи').split('|');
+   const url=URL.createObjectURL(new Blob([A.csv(model,labels)],{type:'text/csv;charset=utf-8'})),a=E('a');a.href=url;a.download='Fajranto-L4-'+y+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+   }catch(e){issue(e)}
+  });exportBtn.disabled=!!masked;panel.append(exportBtn);body.append(panel)
+ }
+ function analyticsSettings(y){
+  show(T('Liczniki i przypomnienia L4','Leave counters and reminders','Лічильники й нагадування'));const A=window.L4107,data=state.look.l4105||C.initial(),s=data.analytics||A.initial(),cfg=s.annual[y]||{limit:0,before:0,exclude:0},form=E('form');
+  const lim=field(T('Próg wynagrodzenia chorobowego · '+y,'Sick pay threshold · '+y,'Поріг лікарняних · '+y),'select',[['0',T('Nie dotyczy / wyłączony','Not applicable / off','Не застосовується / вимкнено')],['33','33 '+T('dni','days','дн.')],['14','14 '+T('dni','days','дн.')]]);lim.i.value=String(cfg.limit);
+  const numeric=(label,value,max)=>{const o=field(label,'input',String(value),'number');o.i.min='0';o.i.max=String(max);o.i.step='1';o.i.required=true;return o};
+  const before=numeric(T('Dni z historii poza tym profilem','Days from history outside this profile','Дні поза цим профілем'),cfg.before,366),exclude=numeric(T('Dni z kalendarza niewliczane do progu','Marked days excluded from threshold','Дні, які не входять до порогу'),cfg.exclude,366);
+  form.append(lim.l,E('p',T('14 dni od roku po ukończeniu 50 lat. Próg nie jest limitem wszystkich zwolnień.','14 days from the year after turning 50. This is not a limit on all sick leave.','14 днів з року після досягнення 50 років. Це не ліміт усіх лікарняних.'),'l4105Hint'),before.l,exclude.l);
+  const cl=field(T('Długość okresu zasiłkowego','Benefit period length','Тривалість періоду виплати'),'select',[['182','182'],['270','270'],['91','91']]);cl.i.value=String(s.cycleLimit);
+  const baseDay=field(T('Ostatni dzień potwierdzonego okresu (opcjonalnie)','Last day of confirmed period (optional)','Останній день підтвердженого періоду (необов’язково)'),'input',s.baseline?.day||'','date');baseDay.i.required=false;baseDay.i.max=iso(new Date());
+  const used=numeric(T('Dni okresu wykorzystane do tej daty (łącznie)','Benefit days used through that date (total)','Використані дні до цієї дати (загалом)'),s.baseline?.used||0,366);
+  form.append(cl.l,E('p',T('Łączymy zwolnienia z przerwą do 60 dni. Przy wyjątkach wpisz potwierdzony stan na dzień z dokumentacji ZUS.','Leaves with gaps up to 60 days are grouped. For exceptions, enter the confirmed position from ZUS records.','Об’єднуємо лікарняні з перервою до 60 днів. Для винятків введіть підтверджені дані ZUS.'),'l4105Hint'),baseDay.l,used.l);
+  const reminder=field(T('Przypomnienie o końcu L4','Leave end reminder','Нагадування про кінець лікарняного'),'select',[['off',T('Wyłączone','Off','Вимкнено')],['0',T('W ostatnim dniu','On last day','В останній день')],['1',T('1 dzień wcześniej','1 day before','За 1 день')],['2',T('2 dni wcześniej','2 days before','За 2 дні')],['3',T('3 dni wcześniej','3 days before','За 3 дні')]]);reminder.i.value=s.remind?String(s.lead):'off';
+  form.append(reminder.l,E('p',T('Przypomnienie pojawia się w otwartej aplikacji. Nie jest powiadomieniem systemowym push.','The reminder appears while the app is open. It is not a push notification.','Нагадування з’являється у відкритому застосунку. Це не push.'),'l4105Hint'));
+  const submit=E('button',T('Zapisz ustawienia','Save settings','Зберегти налаштування'),'primary');submit.type='submit';form.append(submit);
+  form.onsubmit=e=>{e.preventDefault();try{guard();const v={remind:reminder.i.value!=='off',lead:reminder.i.value==='off'?1:Number(reminder.i.value),annual:{...s.annual,[y]:{limit:Number(lim.i.value),before:Number(before.i.value),exclude:Number(exclude.i.value)}},cycleLimit:Number(cl.i.value)};
+   if(baseDay.i.value){if(baseDay.i.value>iso(new Date()))throw Error(T('Wybierz przeszłą lub dzisiejszą datę.','Choose a past or current date.','Оберіть минулу або сьогоднішню дату.'));v.baseline={day:baseDay.i.value,used:Number(used.i.value)}}
+   if(!A.valid(v))throw Error(T('Sprawdź ustawienia.','Check settings.','Перевірте налаштування.'));save({look:{...state.look,l4105:{...data,analytics:v}}},dialog,selected)
+  }catch(e){issue(e)}};
+  body.append(form,button(T('Wróć do historii','Back to history','Назад до історії'),()=>history(y)));
+ }
+ function refreshReminder(){
+  const A=window.L4107,anchor=document.getElementById('mark');if(!A||!anchor)return;
+  let b=document.getElementById('l4107Reminder');const r=A.reminder(state.look.marks32,iso(new Date()),state.look.l4105?.analytics);
+  if(!b&&!r)return;if(!b){b=button('',()=>history(),'l4107Reminder');b.id='l4107Reminder';b.setAttribute('aria-live','polite');anchor.after(b)}
+  b.hidden=!r;if(r)b.textContent=(r.remaining===0?T('L4 kończy się dzisiaj','Sick leave ends today','Лікарняний закінчується сьогодні'):T('L4 kończy się za ','Sick leave ends in ','Лікарняний закінчується через ')+r.remaining+' '+T('dni','days','дн.'))+' · '+dateLabel(r.end);
  }
  function edit(old,start,end){
   show(old?T('Edytuj L4','Edit sick leave','Редагувати лікарняний'):T('Dodaj L4','Add sick leave','Додати лікарняний'));
@@ -157,5 +208,6 @@ if(typeof window!=='undefined')window.L4105=(()=>{
   body.append(form,button(T('Wróć do okresu','Back to leave','Назад до періоду'),()=>edit(x,x.start,x.end)));
  }
  function open(start=selected,end=start){const x=C.history(state.look.marks32,state.look.l4105).find(x=>start>=x.start&&start<=x.end);edit(x||null,x?.start||start,x?.end||end)}
- return {...C,open,showHistory:history};
+ document.addEventListener?.('visibilitychange',()=>{if(!document.hidden)refreshReminder()});
+ return {...C,open,showHistory:history,refreshReminder};
 })();
