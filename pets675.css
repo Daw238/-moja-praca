@@ -760,3 +760,38 @@ dialog#petsLab692.sheet60[open]{
 }
 @keyframes petsWindow694{0%,20%,48%,100%{opacity:0;transform:scale(.6)}34%{opacity:.7;transform:scale(1.14)}}
 body.hidden41 #pets675 .petsReaction675,body:has(#petsShop679[open],#petsProgress680[open],#petsLevel680[open]) #pets675 .petsReaction675{display:none}
+
+/* 0.6.95 — independent Luna sprite stage; existing HUD, saves and other pets stay intact. */
+.petsRoom675[data-interactive695=true]{touch-action:none}
+.petsCareButton675[data-care675]{touch-action:manipulation}
+.petsRoom675[data-interactive695=true] .petsLiving691{display:none!important}
+.petsStage695{position:absolute;inset:0;display:block;pointer-events:none;overflow:hidden;background:url('pets695-room.webp') center/100% 100% no-repeat}
+@supports(width:1cqh){
+ .petsStage695{inset:auto;width:max(100%,82.39845cqh);height:max(100%,121.3615cqw);left:50%;top:56%;transform:translate(-50%,-56%)}
+ @container (min-aspect-ratio:1/1){.petsStage695{width:calc((100cqh - 62px)*.8239845);height:100%;top:auto;bottom:0;transform:translateX(-50%)}}
+}
+.petsActor695{position:absolute;left:62%;bottom:14%;width:43%;height:62%;transform:translateX(-50%);display:block;pointer-events:none}
+.petsPose695{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;display:none}
+.petsPose-sit695{display:block}
+.petsStage695[data-pose695=walk] .petsActor695{width:53%;height:49%;animation:petsMove695 1.25s linear forwards}
+.petsStage695[data-pose695=walk] .petsPose-sit695,.petsStage695[data-pose695=sleep] .petsPose-sit695{display:none}
+.petsStage695[data-pose695=walk] .petsPose-walk1695{display:block;animation:petsStepA695 .46s steps(1,end) infinite}
+.petsStage695[data-pose695=walk] .petsPose-walk2695{display:block;animation:petsStepB695 .46s steps(1,end) infinite}
+.petsStage695[data-pose695=sleep] .petsActor695{left:34%;bottom:23%;width:39%;height:32%}
+.petsStage695[data-pose695=sleep] .petsPose-sleep695{display:block}
+@keyframes petsMove695{from{left:62%;bottom:14%}to{left:34%;bottom:23%}}
+@keyframes petsStepA695{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes petsStepB695{0%,100%{opacity:0}50%{opacity:1}}
+.petsProp695{display:none;position:absolute;z-index:2;transform:translate(-50%,-50%);font-size:clamp(28px,8cqw,52px);filter:drop-shadow(0 3px 4px #0009);line-height:1}
+.petsStage695[data-tool695] .petsProp695{display:block}
+.petsGestureMeter695{display:none;position:absolute;left:35%;right:35%;bottom:4%;height:7px;border-radius:20px;background:#1a1027aa;overflow:hidden}
+.petsStage695[data-drag695][data-tool695=joy] .petsGestureMeter695,.petsStage695[data-drag695][data-tool695=hygiene] .petsGestureMeter695{display:block}
+.petsGestureMeter695>span{display:block;width:0;height:100%;background:#c59afa;border-radius:20px}
+@media(prefers-reduced-motion:reduce){.petsStage695 *{animation:none!important}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695:not([data-pose695]) .petsPose-sit695{animation:petsIdle695 4.5s ease-in-out infinite;transform-origin:center bottom}
+ html:not([data-safe60]) body:not([data-power41="0"]):not([data-power41=eco]):not(.hidden41) .petsStage695[data-react695] .petsPose-sit695{animation:petsReact695 .8s ease-in-out}
+}
+@keyframes petsIdle695{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.015)}}
+@keyframes petsReact695{0%,100%{transform:scale(1)}40%{transform:translateY(-2%) scale(1.025)}}
+#pets675.sheet60[open] .petsHome686 .petsRoom675[data-interactive695=true] .petsScene675[data-species675=luna]{background-image:none}
