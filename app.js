@@ -85,7 +85,7 @@ function render(){
  b.onclick=()=>{selected=s;render();Work30.dayMenu()};g.append(b);
  }
  }
- dashboard(mins,pay,tips);decorate();B01.home();Driver15.home();R19.layout();const entries=(days[selected]||[]).sort((a,b)=>a.a-b.a);
+ dashboard(mins,pay,tips);decorate();window.L4105?.refreshReminder();B01.home();Driver15.home();R19.layout();const entries=(days[selected]||[]).sort((a,b)=>a.a-b.a);
  $('day').textContent=date(selected).toLocaleDateString(loc312("pl-PL","en-GB","uk-UA"),{day:'numeric',month:'long'});
  $('daily').textContent=entries.length?duration(entries.reduce((n,p)=>n+p.n,0)):'';
  $('dailyPay').hidden=entries.length<2||!!Driver15.fixedDay(selected);

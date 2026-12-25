@@ -172,3 +172,10 @@ body[data-power41="eco"] .logoSweep105657,body[data-power41="0"] .logoSweep10565
 :is(#grid,.monthGrid660) button[data-l4105-conflict="true"]{outline:2px solid #ff809c;outline-offset:-3px}
 .plannerDay649[data-l4105="true"]{box-shadow:inset 0 0 0 2px #ff809c}
 .l4106Month{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.l4107Panel,.l4107Counter,.l4107MonthRows{display:grid;gap:10px}
+.l4107Panel{padding:10px 0}
+.l4107Counter{border:1px solid var(--line);border-radius:12px;padding:12px}
+.l4107Counter progress{width:100%;height:8px;accent-color:var(--a)}
+.l4107MonthRow{display:grid;grid-template-columns:1fr auto;gap:4px;padding-block:9px;border-bottom:1px solid var(--line)}
+.l4107MonthRow small{grid-column:1/-1}
+.l4107Reminder{width:100%;margin-top:7px;border:1px solid #ff809c;color:inherit;background:color-mix(in srgb,#ff809c 12%,transparent)}
