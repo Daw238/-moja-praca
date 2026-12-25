@@ -4,25 +4,40 @@ const L4106=(()=>{
  const dayMs=86400000,amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=999999999;
  function days(x){const a=Date.parse(x.start+'T00:00Z'),b=Date.parse(x.end+'T00:00Z'),n=(b-a)/dayMs+1;if(!Number.isInteger(n)||n<1||n>366)return [];return Array.from({length:n},(_,i)=>new Date(a+i*dayMs).toISOString().slice(0,10))}
  function months(x){const result={};for(const d of days(x)){const k=d.slice(0,7);(result[k]??=[]).push(d)}return result}
- // Indicative, isolated calculation, not a payroll reconciliation. Costs/reduction
- // are omitted deliberately; the actual monthly PIT depends on all taxable income.
- function estimate(wage,benefit,rate){
-  if(!amount(wage)||!amount(benefit)||!amount(wage+benefit)||![12,32].includes(rate))return;
-  const health=Math.round(wage*9/100),pit=Math.round(Math.round((wage+benefit)/100)*rate/100)*100;
+ // Isolated estimate only. Inputs for unused relief/costs must be confirmed
+ // by the user; no automatic assumption of eligibility or tax allowance.
+ function estimate(wage,benefit,rate,opts={}){
+  if(!amount(wage)||!amount(benefit)||!amount(wage+benefit)||![12,32].includes(rate)||!opts||typeof opts!=='object')return;
+  const {exempt=0,costs=0,relief=0}=opts;
+  if(!amount(exempt)||exempt>wage||!amount(costs)||costs>wage-exempt||costs>30000||!amount(relief)||relief>30000)return;
+  const health=Math.round(wage*9/100),pit=Math.max(0,Math.round((Math.round((wage-exempt+benefit-costs)/100)*rate/100-relief/100))*100);
   return {net:Math.max(0,wage+benefit-health-pit),health,pit};
  }
- function validEstimate(r,x){
+ function validEstimate(r,x,k){
   if(r.estimate===undefined)return true;
   const e=r.estimate;if(!e||x.mode!=='auto')return false;
-  const result=estimate(e.wage,e.benefit,e.rate);
-  return !!result&&r.net===result.net;
+  const result=estimate(e.wage,e.benefit,e.rate,e);
+  if(!result||r.net!==result.net)return false;
+  if(e.wageDays!==undefined||e.benefitDays!==undefined||e.splitBasis!==undefined){const sp=splitGross(e.splitBasis,x.pct,months(x)[k].length,e.wageDays,e.benefitDays);if(!sp||sp.wage!==e.wage||sp.benefit!==e.benefit)return false}
+  return true;
+ }
+ function average(values){
+  if(!Array.isArray(values)||values.length<1||values.length>12||!values.every(amount)||!values.some(v=>v>0))return;
+  return Math.round(values.reduce((a,b)=>a+b,0)/values.length);
+ }
+ function splitGross(basis,pct,n,wageDays,benefitDays){
+  if(!Number.isInteger(n)||n<1||n>31||!Number.isInteger(wageDays)||!Number.isInteger(benefitDays)||wageDays<0||benefitDays<0||wageDays+benefitDays>n)return;
+  const wage=statutory(basis,pct,wageDays),benefit=statutory(basis,pct,benefitDays);
+  if(!amount(wage)||!amount(benefit)||!amount(wage+benefit))return;
+  return {wage,benefit,unpaid:n-wageDays-benefitDays};
  }
  function valid(x){
   const f=x.finance;if(f===undefined)return true;
   if(!f||typeof f!=='object'||Array.isArray(f)||f.basis!==undefined&&!amount(f.basis)||!f.months||typeof f.months!=='object'||Array.isArray(f.months))return false;
+  if(f.basisInputs!==undefined&&(x.mode!=='auto'||!amount(f.basis)||average(f.basisInputs)!==f.basis))return false;
   const allowed=months(x);
   return Object.entries(f.months).every(([k,r])=>!!allowed[k]&&r&&typeof r==='object'&&
-   (r.net===undefined||amount(r.net))&&validEstimate(r,x)&&amount(r.external)&&r.external<=(r.net??0)&&amount(r.received)&&
+   (r.net===undefined||amount(r.net))&&validEstimate(r,x,k)&&(r.split===undefined||x.mode==='auto'&&r.split&&!!splitGross(r.split.basis,x.pct,allowed[k].length,r.split.wageDays,r.split.benefitDays))&&amount(r.external)&&r.external<=(r.net??0)&&amount(r.received)&&
    (r.external>0||r.received===0)&&['none','net','gross','auto'].includes(r.deductionMode)&&amount(r.deduction)&&
    (r.deductionMode==='net'||r.deductionMode==='gross'||r.deduction===0)&&
    (x.mode!=='none'||r.net===0||r.net===undefined)&& (r.deductionMode!=='auto'||x.mode==='auto'));
@@ -46,6 +61,10 @@ const L4106=(()=>{
    if(k<x.start.slice(0,7)||k>x.end.slice(0,7))continue;
    const ds=months(x)[k];if(!ds)continue;z.days+=ds.length;
    const r=x.finance?.months?.[k];
+   const sp=x.mode==='none'?{wageDays:0,benefitDays:0}:r?.split||r?.estimate;
+   if(sp&&Number.isInteger(sp.wageDays)&&Number.isInteger(sp.benefitDays)){
+    const c=z.split??={wage:0,benefit:0,unpaid:0,confirmed:0};c.wage+=sp.wageDays;c.benefit+=sp.benefitDays;c.unpaid+=ds.length-sp.wageDays-sp.benefitDays;c.confirmed+=ds.length
+   }
    if(!r){if(x.mode!=='none')z.pending++;continue}
    if(r.net===undefined&&x.mode!=='none')z.pending++;
    if(r.estimate)z.estimated=true;
@@ -53,7 +72,7 @@ const L4106=(()=>{
    if(r.deductionMode==='net')z.netDeduction+=r.deduction;
    if(r.deductionMode==='gross')z.grossDeduction+=r.deduction;
    if(r.deductionMode==='auto'){
-    if(ds.some(d=>worked.has(d)))z.blocked++;
+    if(ds.some(d=>worked.has(d))||r.split&&r.split.wageDays+r.split.benefitDays<ds.length||r.estimate?.wageDays!==undefined&&r.estimate.wageDays+r.estimate.benefitDays<ds.length)z.blocked++;
     else z.autoDays+=ds.length;
    }
   }return z;
@@ -68,19 +87,19 @@ const L4106=(()=>{
   if(z.autoDays>=30){z.blocked++;return 0}
   return Math.min(first.rate,Math.round(first.rate*z.autoDays/30));
  }
- function basisCandidate(start,w,rows,driver,marks,Payroll,move){
+ function basisCandidate(start,w,rows,driver,marks,Payroll,move,n=12){
   // Suggest only when all 12 months have a complete regular gross salary, no recorded absences
   // or variable components. User still confirms the payroll history matches actual paid wages.
-  if(driver?.on)return;
+  if(driver?.on||!Number.isInteger(n)||n<1||n>12)return;
   const book=Payroll.book(w,rows,driver);let k=start.slice(0,7),sum=0;
-  for(let i=0;i<12;i++){
+  for(let i=0;i<n;i++){
    k=move(k+'-01',-1).slice(0,7);
-   const t=Payroll.term(w,k+'-01');if(!t||!t.gross||t.contract!=='job'||t.mode!=='fixed'||!t.rate||w.terms.some(x=>x.day.startsWith(k)&&!x.day.endsWith('-01'))||Object.entries(marks||{}).some(([d,v])=>d.startsWith(k)&&(v===2||v===3)))return;
-   const z=book.get(k);if(z.gross40!==t.rate||z.items.length||z.extra||z.tax.zus<=0)return;sum+=z.gross40-z.tax.zus;
+   const t=Payroll.term(w,k+'-01');if(!t||!t.gross||t.contract!=='job'||!['fixed','hour','day'].includes(t.mode)||!t.rate||w.terms.some(x=>x.day.startsWith(k)&&!x.day.endsWith('-01'))||Object.entries(marks||{}).some(([d,v])=>d.startsWith(k)&&(v===2||v===3)))return;
+   const z=book.get(k);if(!z.gross40||z.items.length||z.extra||z.tax.zus<=0||t.mode==='fixed'&&z.gross40!==t.rate||t.mode!=='fixed'&&(!z.pieces.length||z.pieces.some(p=>!p.gross)))return;sum+=z.gross40-z.tax.zus;
   }
-  return Math.round(sum/12);
+  return Math.round(sum/n);
  }
- return {valid,months,statutory,simple,planned,month,automatic,basisCandidate,amount,estimate};
+ return {valid,months,statutory,simple,planned,month,automatic,basisCandidate,amount,estimate,average,splitGross};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=L4106;
 if(typeof window!=='undefined')window.L4106=L4106;
