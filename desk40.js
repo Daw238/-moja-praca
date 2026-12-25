@@ -302,8 +302,11 @@ function payEditor655(a,box,update,standalone=false){
  const title=E('h3','',T('Karta wynagrodzenia|Pay card|Картка зарплати'));title.hidden=standalone;
  const preview=E('div','payPreview655'),label=E('small'),amount=E('strong'),met=E('div','payMetricsPreview655');
  label.dataset.pay655='title';amount.dataset.pay655='total';met.dataset.pay655='metrics';const artSource=typeof document!=='undefined'?$('hero')?.querySelector('.payScene109'):null,scene=artSource?.cloneNode(true);
- if(scene){scene.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));const banner=scene.querySelector('.scene')?.parentElement;if(banner)banner.classList.add('previewBanner109');scene.querySelectorAll('.air31,.fx01').forEach(n=>n.remove());preview.append(scene)}
- preview.append(label,amount,met);
+ if(scene){
+  scene.querySelectorAll(':scope > small,:scope > strong').forEach(n=>n.remove());
+  scene.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));const banner=scene.querySelector('.scene')?.parentElement;if(banner)banner.classList.add('previewBanner109');
+  scene.querySelectorAll('.air31,.fx01').forEach(n=>n.remove());scene.append(label,amount);preview.append(scene,met)
+ }else preview.append(label,amount,met);
  const styleBox=E('div','payStyles655'),modeBox=E('div','payModes655'),options=E('div','payOptions655'),choice=E('p','hint40'),own=E('div','payCustom655');
  let c=Payroll.cardConfig655(a.w,a.u);if(!c.pay&&!c.auto&&!c.metrics.length)c.pay=true;
  const commit=()=>{a.w.card655={...c,metrics:[...c.metrics]};draw();update()};
