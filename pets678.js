@@ -85,7 +85,7 @@ window.Pets678=(()=>{
    p.on=true
   }
   function toggle(label,checked){const line=E('label','petsNoticeRow678'),box=E('input');box.type='checkbox';box.checked=checked;line.append(E('span','',T(label)),box);return [line,box]}
-  const [main,on]=toggle('Przypomnienia w aplikacji|In-app reminders|Нагадування в застосунку',p.on),[sys,system]=toggle('Także powiadomienie systemowe|Also show system notification|Також системне сповіщення',p.system);
+  const [main,on]=toggle('Przypomnienia o pupilu|Pet reminders|Нагадування про улюбленця',p.on),[sys,system]=toggle('Powiadomienia na urządzeniu|Device notifications|Сповіщення на пристрої',p.system);
   const [bg,background]=toggle('Także po zamknięciu Fajranto|Also when Fajranto is closed|Також після закриття Fajranto',!!p.background);
   const info=E('small','petsHint684');
   let prepared,started=false,touched=false;
@@ -95,7 +95,7 @@ window.Pets678=(()=>{
    info.textContent=T('Sprawdzam dostępność przypomnień w tle…|Checking background reminders…|Перевіряю доступність фонових нагадувань…');
    prepared=await service.prepare(s);
    if(scope()!==s||!wrap.isConnected)return;
-   if(first&&prepared&&!touched)system.checked=background.checked=true;
+   if(rec.status==='empty'&&prepared&&!touched)system.checked=background.checked=true;
    info.textContent=prepared?T('W tle korzystamy z ostatniego zapisu Pets w chmurze i strefy czasowej z chwili zapisu ustawień.|Background reminders use the latest Pets cloud save and the time zone saved here.|Фонові нагадування використовують останнє збереження Pets у хмарі та збережений часовий пояс.'):service.hint(s);
    refresh()
   }
@@ -104,7 +104,13 @@ window.Pets678=(()=>{
   const [silent,quietBox]=toggle('Godziny ciszy|Quiet hours|Години тиші',p.quiet),times=E('div','petsNoticeTimes678');
   function time(label,value){const row=E('label','petsLabel675'),input=E('input','petsTime678');input.type='time';input.value=value;row.append(E('span','',T(label)),input);times.append(row);return input}
   const from=time('Od|From|Від',p.from),to=time('Do|To|До',p.to);
-  const refresh=()=>{fields.hidden=!on.checked;sys.hidden=!on.checked;bg.hidden=!on.checked||!(prepared||p.background);info.hidden=!on.checked||!service;silent.hidden=!on.checked;times.hidden=!on.checked||!quietBox.checked};on.onchange=quietBox.onchange=system.onchange=background.onchange=e=>{touched=true;if(e?.target===background&&background.checked)system.checked=true;if(!system.checked)background.checked=false;refresh()};refresh();
+  const refresh=()=>{fields.hidden=!on.checked;sys.hidden=!on.checked;bg.hidden=!on.checked||!(prepared||p.background);info.hidden=!on.checked||!service;silent.hidden=!on.checked;times.hidden=!on.checked||!quietBox.checked};on.onchange=quietBox.onchange=system.onchange=background.onchange=e=>{
+   // Only an explicit channel choice overrides defaults while readiness is pending.
+   if(e?.target===system||e?.target===background)touched=true;
+   if(e?.target===background&&background.checked)system.checked=true;
+   if(!system.checked)background.checked=false;
+   refresh()
+  };refresh();
   if(arcade||first)prepare();else wrap.ontoggle=()=>{if(wrap.open)prepare()};
   const save=button(T(first?'Włącz wybrane przypomnienia|Enable selected reminders|Увімкнути вибрані нагадування':'Zapisz przypomnienia|Save reminders|Зберегти нагадування'),async()=>{
    if(!contextOK()||scope()!==s||!wrap.isConnected)return;
