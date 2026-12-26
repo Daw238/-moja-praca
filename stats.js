@@ -43,24 +43,25 @@ function createProfiles665(s,w,activeSummary,makeBook){
   for(const r of p.rows){months.add(r.day.slice(0,7));if(r.b<r.a&&r.b>0)months.add(move(r.day,1).slice(0,7))}
   for(const x of p.work.items||[])months.add(x.month);
   for(const d of Object.keys(p.work.delivery50?.logs||{}))months.add(d.slice(0,7));
+  for(const d of Object.keys(p.work.leave120?.entries||{}))if(p.marks[d]===2)months.add(d.slice(0,7));
   for(const x of p.leave?.entries||[])for(const k of Object.keys(x.finance?.months||{}))months.add(k);
   p.recordedMonths=new Set(months);
   for(const [d,v] of Object.entries(p.marks))if(v===3)months.add(d.slice(0,7));
   for(const t of p.work.terms||[])months.add(t.day.slice(0,7));
   for(const d of Object.keys(p.driver?.salaries||{}))months.add(d);
-  p.months=months;p.get=k=>{if(p.summary)return p.summary(k);if(!p.book)p.book=makeBook(p.work,p.rows,p.driver,p.leave);return p.book.get(k)};return p
+  p.months=months;p.get=k=>{if(p.summary)return p.summary(k);if(!p.book)p.book=makeBook(p.work,p.rows,p.driver,p.leave,p.marks);return p.book.get(k)};return p
  })
 }
 function scopeProfiles665(profiles,scope){return scope==='all'?profiles:[profiles[scope==='active'?0:Number(scope)]||profiles[0]]}
 function monthData665(profiles,k,now){
- const result={pay:0,n:0,tips:0,days:new Set(),paid:0,balance:0,ot:0,estimated:false,exists:false,daily:new Map(),dailyPay:true,dailyTips:true,l4days:new Set(),l4net:0,leaveDays119:0};
+ const result={pay:0,workPay120:0,n:0,tips:0,days:new Set(),paid:0,balance:0,ot:0,estimated:false,exists:false,daily:new Map(),dailyPay:true,dailyTips:true,l4days:new Set(),l4net:0,leaveDays119:0};
  const at=d=>{if(!result.daily.has(d))result.daily.set(d,{pay:0,tips:0,n:0});return result.daily.get(d)};
  for(const p of profiles){
   result.leaveDays119+=Object.entries(p.marks||{}).filter(([d,v])=>v===2&&d.startsWith(k)).length;
   const sick=Object.entries(p.marks||{}).filter(([d,v])=>v===3&&d.startsWith(k));for(const [d] of sick)result.l4days.add(d);if(sick.length)result.exists=true;
   if(k>now&&!p.recordedMonths.has(k))continue; // do not project configured salaries into unrecorded future months
   const z=p.get(k);if(!(z.net||z.tips||z.minutes||z.items.length||z.pieces.length||z.paid||z.l4?.days))continue;
-  result.exists=true;result.pay+=z.net;result.n+=z.minutes;result.tips+=z.tips;result.paid+=z.paid+(z.l4?.received||0);result.balance+=z.balance+(z.l4?.outstanding||0);result.ot+=z.ot;result.estimated||=z.estimated;result.l4net+=z.l4?.net||0;if(z.l4?.estimated)result.l4estimated=true;
+  result.exists=true;result.pay+=z.net;result.workPay120+=z.net-(z.l4?.net||0)-(z.vacation?.net||0);result.n+=z.minutes;result.tips+=z.tips;result.paid+=z.paid+(z.l4?.received||0);result.balance+=z.balance+(z.l4?.outstanding||0);result.ot+=z.ot;result.estimated||=z.estimated;result.l4net+=z.l4?.net||0;if(z.l4?.estimated)result.l4estimated=true;
   for(const d of z.days)result.days.add(d);
   let pay=0,tips=0;
   for(const x of z.pieces){const a=at(x.d);a.n+=x.n;a.tips+=x.tip;a.pay+=x.value;pay+=x.value;tips+=x.tip}
@@ -123,7 +124,7 @@ function draw26(){
  scope.value=scope665;scope.onchange=()=>{scope665=scope.value;renderStats665()};root.replaceChildren(seg,scope,view);renderStats665()
 }
 function tileValue665(m,k){
- const value={hours:()=>fmt26(m.n,1),days:()=>fmt26(m.days.size,2),tips:()=>fmt26(m.tips,3),hourly:()=>m.n?fmt26(Math.round(m.pay*60/m.n),0):'—',daily:()=>m.days.size?fmt26(Math.round(m.pay/m.days.size),0):'—',paid:()=>fmt26(m.paid,0),balance:()=>fmt26(m.balance,0),overtime:()=>fmt26(m.ot,1),l4days:()=>fmt26(m.l4days.size,2),l4net:()=>(m.l4estimated&&!masked?'≈ ':'')+fmt26(m.l4net,0)};
+ const value={hours:()=>fmt26(m.n,1),days:()=>fmt26(m.days.size,2),tips:()=>fmt26(m.tips,3),hourly:()=>m.n?fmt26(Math.round((m.workPay120??m.pay)*60/m.n),0):'—',daily:()=>m.days.size?fmt26(Math.round((m.workPay120??m.pay)/m.days.size),0):'—',paid:()=>fmt26(m.paid,0),balance:()=>fmt26(m.balance,0),overtime:()=>fmt26(m.ot,1),l4days:()=>fmt26(m.l4days.size,2),l4net:()=>(m.l4estimated&&!masked?'≈ ':'')+fmt26(m.l4net,0)};
  return value[k]()
 }
 // Insights 2.0: read-only, scoped, calculated only while the card is open.
@@ -153,7 +154,7 @@ function planForecast671(p,z,k,today,minute,P){
  if(!candidates.length)return null;
  const rows=P.planProjection(candidates.map(x=>({...x,rate:P.term(w,x.day)?.rate??p.rate})),p.rows).rows;
  if(!rows.length)return null;
- const projected=P.book(w,p.rows.concat(rows),p.driver,p.leave).get(k);
+ const projected=P.book(w,p.rows.concat(rows),p.driver,p.leave,p.marks).get(k);
  return projected.minutes>z.minutes?{kind:'plan',net:projected.net,estimated:projected.estimated,extraMinutes:projected.minutes-z.minutes,projected}:null
 }
 function profileForecast671(p,z,k,today,minute,P){

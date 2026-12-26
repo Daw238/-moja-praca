@@ -472,3 +472,14 @@ body.guarded>.smart654,body[data-wait13]>.smart654,html[data-safe60] body>.smart
 #leaveHistory119 button{white-space:normal;overflow-wrap:anywhere;width:100%}
 #leavePro119 details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 #leavePreview119{overflow-wrap:anywhere}
+
+/* A+C: all new information stays below the existing integrated theme scene. */
+.payMore120{border-top:1px solid var(--line);margin-top:8px;padding-top:5px}
+.payMore120 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--ink);font-weight:650}
+.payMore120 summary:after{content:'⌄';margin-left:auto}
+.payMore120[open] summary:after{content:'⌃'}
+.payMore120 .payMetricsPreview655{padding:10px 0}
+.payTotal120{border-top:1px solid var(--line);padding-top:12px;font-weight:700}
+.payOrder120{display:grid;gap:4px;margin-top:8px}
+.payOrderRow120{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;gap:4px}
+.payOrderRow120 button{min-height:44px;min-width:44px}

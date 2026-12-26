@@ -313,15 +313,16 @@ function payEditor655(a,box,update,standalone=false){
  const payCheck=check(root,T('Pokaż główną kwotę netto|Show net amount|Показати суму нетто'),c.pay,v=>{if(!v&&!c.auto&&!c.metrics.length){payCheck.checked=true;return}c.pay=v;commit()},'payAmount655');
  check(root,T('Pokaż skrót L4 na karcie wypłaty|Show sick leave on pay card|Показати лікарняні на картці зарплати'),c.l4!==false,v=>{c.l4=v;commit()},'payL4108');
  root.prepend(title,E('p','hint40',T('Ustawienia dotyczą: |Workplace: |Місце роботи: ')+a.w.name),preview,styleBox,modeBox);
- root.append(own);own.append(choice,options);
+ root.append(own);own.append(choice,options);const order120=E('div','payOrder120');own.append(order120);
  box.append(root);
  function draw(){
   const draft={...a.w,card655:c},model=W.payCard655(preview,a.u,draft);
   // Keep the preview in the normal scroll flow. Buttons retain focus on refresh.
   for(const b of styleBox.children)b.setAttribute('aria-pressed',String(b.dataset.style===c.style));
   for(const b of modeBox.children)b.setAttribute('aria-pressed',String((b.dataset.mode==='auto')===c.auto));
-  own.hidden=c.auto;choice.textContent=T('Wybierz do 3 statystyk|Choose up to 3 metrics|Оберіть до 3 показників')+' · '+c.metrics.length+'/3';
-  for(const b of options.children){const has=c.metrics.includes(b.dataset.metric);b.setAttribute('aria-pressed',String(has));b.lastChild.textContent=has?'✓':'＋';b.disabled=!has&&c.metrics.length>=3}
+  own.hidden=c.auto;choice.textContent=T('Wybierz do 12 statystyk · pierwsze 3 widoczne od razu|Choose up to 12 metrics · first 3 immediately visible|Оберіть до 12 показників · перші 3 відразу')+' · '+c.metrics.length+'/12';
+  for(const b of options.children){const has=c.metrics.includes(b.dataset.metric);b.setAttribute('aria-pressed',String(has));b.lastChild.textContent=has?'✓':'＋';b.disabled=!has&&c.metrics.length>=12}
+  order120.replaceChildren();for(const [i,k] of c.metrics.entries()){const row=E('div','payOrderRow120');row.append(E('span','',W.cardNames655[k]));for(const delta of [-1,1]){const b=B(delta<0?'↑':'↓',()=>{const j=i+delta;if(j<0||j>=c.metrics.length)return;[c.metrics[i],c.metrics[j]]=[c.metrics[j],c.metrics[i]];commit()});b.disabled=i+delta<0||i+delta>=c.metrics.length;b.setAttribute('aria-label',W.cardNames655[k]+' '+(delta<0?T('Wyżej|Up|Вище'):T('Niżej|Down|Нижче')));row.append(b)}order120.append(row)}
   payCheck.checked=c.pay;payCheck.disabled=!c.auto&&!c.metrics.length;
   return model
  }
@@ -332,7 +333,7 @@ function payEditor655(a,box,update,standalone=false){
   const b=B(T(v),()=>{if(c.auto===auto)return;if(!auto)c.metrics=W.payModel655(a.u,{...a.w,card655:c}).keys;c.auto=auto;commit()});b.dataset.mode=auto?'auto':'custom';modeBox.append(b)
  }
  for(const k of Payroll.cardMetrics655){
-  const b=B('',()=>{const has=c.metrics.includes(k);if(!has&&c.metrics.length>=3)return;if(has&&c.metrics.length===1&&!c.pay)c.pay=true;set(c.metrics,k,!has);commit()});
+  const b=B('',()=>{const has=c.metrics.includes(k);if(!has&&c.metrics.length>=12)return;if(has&&c.metrics.length===1&&!c.pay)c.pay=true;set(c.metrics,k,!has);commit()});
   b.dataset.metric=k;b.append(E('span','',W.cardNames655[k]),E('b'));options.append(b)
  }
  draw()
