@@ -29,6 +29,7 @@ function monthPlan(){
  return planCache648
 }
 function screen(key,parent=null){
+ dlg.classList.remove('smartCentre116');
  if(!dlg.open){rev=state.rev;dlg.showModal()}
  h.textContent=name(key);parentView=parent;prev.hidden=!parent;body.replaceChildren();body.scrollTop=0
 }
@@ -778,8 +779,8 @@ function refreshPlanner658(){
  if(model){const next=new Date(now);if(model.nextMinute===1440)next.setHours(24,0,0,0);else next.setHours(Math.floor(model.nextMinute/60),model.nextMinute%60,0,0);plannerTimer658=setTimeout(refreshPlanner658,Math.max(1000,next-now+100))}
 }
 document.addEventListener('visibilitychange',refreshPlanner658);window.addEventListener('pageshow',refreshPlanner658);
-const smart654=el('section','smart654');smart654.hidden=true;smart654.setAttribute('aria-label','Fajranto Smart');strip.after(smart654);
-let smartTimer654,smartKey654='',dismissed654='';
+const smart654=el('section','smart654');smart654.hidden=true;smart654.setAttribute('aria-label','Fajranto Smart');document.body.append(smart654);smart654.setAttribute('role','status');smart654.setAttribute('aria-live','polite');
+let smartTimer654,smartKey654='',smartHide116,smartExit116,dismissed654='',smartView116='',smartViewSig116='',smartPending116;
 const smartStorage654=()=>localName+accountSuffix()+':smart654';
 function smartDismissed654(today){
  const key=smartStorage654();try{return localStorage.getItem(key)===today||dismissed654===key+':'+today}catch{return dismissed654===key+':'+today}
@@ -798,7 +799,7 @@ const smartLabels661={
 function smartSettings661(parent=null){
  screen('config',parent);h.textContent='Fajranto Smart';
  const origin=state.rev,u=ui3(),draft=structuredClone(u.smart661||{off:[],lead:3});let enabled=u.smart654!==false;
- note('Podpowiedzi pojawiają się pod wyborem miesiąca na ekranie Kalendarz, gdy wybrany jest bieżący miesiąc. Maksymalnie jedna naraz. Nie są powiadomieniami systemowymi.|Suggestions appear below the month selector on the Calendar screen when the current month is selected. One at a time; these are not system notifications.|Підказки з’являються під вибором місяця на екрані Календар, коли обрано поточний місяць. Одна за раз; це не системні сповіщення.');
+ note('Podpowiedzi wysuwają się z góry podczas korzystania z aplikacji. Jedna naraz; sprawy pozostają w centrum Smart. To nie są powiadomienia systemowe.|Suggestions slide in from the top while using the app. One at a time; items remain in Smart. These are not system notifications.|Підказки з’являються зверху під час користування застосунком. Одна за раз; справи залишаються у Smart. Це не системні сповіщення.');
  toggle(T('Włącz Fajranto Smart|Enable Fajranto Smart|Увімкнути Fajranto Smart'),enabled,v=>{enabled=v;options.hidden=!v},'smartMaster661');
  const options=el('div','smartOptions661');body.append(options);options.hidden=!enabled;
  for(const k of P.smartKinds661){
@@ -808,48 +809,40 @@ function smartSettings661(parent=null){
  const leadRow=el('label','field30',T('Przypomnij przed wypłatą|Remind before payday|Нагадати до виплати')),lead=el('select');lead.id='smartLead661';
  for(const n of [1,3,7])lead.add(new Option(String(n)+' '+T(n===1?'dzień|day|день':'dni|days|днів'),String(n)));
  lead.value=String(draft.lead);lead.onchange=()=>draft.lead=+lead.value;leadRow.append(lead);leadRow.hidden=draft.off.includes('payday');options.append(leadRow);
- options.append(el('p','',T('Częstotliwość kopii ustawisz w Kopie i odzyskiwanie danych. Krzyżyk na podpowiedzi ukrywa Smart do jutra.|Set backup frequency in Backups & recovery. The close button hides Smart until tomorrow.|Періодичність копій задається в налаштуваннях резервних копій. Хрестик приховує Smart до завтра.')));
+ options.append(el('p','',T('Częstotliwość kopii ustawisz w Kopie i odzyskiwanie danych. Zamknięcie banera ukrywa tylko to powiadomienie; sprawa nadal jest w centrum.|Set backup frequency in Backups & recovery. Dismissing a banner hides only that notification; the item remains in Smart.|Періодичність копій задається в налаштуваннях резервних копій. Закриття банера приховує тільки це сповіщення; справа залишається в Smart.')));
  action('Zapisz|Save|Зберегти',()=>{
   if(origin!==state.rev||!P.validSmart661(draft))throw Error(T('Dane się zmieniły. Otwórz ponownie.|Data changed. Reopen this panel.|Дані змінилися. Відкрийте знову.'));
   saveUI({...ui3(),smart654:enabled,smart661:draft},dlg)
  },'saveSmart661')
 }
-function smartModel654(now){
- const today=iso(now),minute=now.getHours()*60+now.getMinutes(),u=ui3();
- if(page3!=='calendar'||document.hidden||masked||u.smart654===false||u.showCalendar19===false||M()!==today.slice(0,7))return null;
- if(smartDismissed654(today))return {today,nextMinute:1440};
+function smartModel654(now,options={}){
+ const today=iso(now),minute=now.getHours()*60+now.getMinutes(),u=ui3(),k=today.slice(0,7),all=!!options.all;
+ if(document.hidden||masked||u.smart654===false||(!all&&(page3!=='calendar'||u.showCalendar19===false||M()!==k)))return null;
+ if(!all&&smartDismissed654(today))return {today,nextMinute:1440};
  const cfg=u.smart661||{off:[],lead:3},enabled=k=>!cfg.off.includes(k);
  if(cfg.off.length===P.smartKinds661.length)return null;
- const w=work(),plannerVisible=typeof Desk40!=='undefined'&&Desk40.plannerVisible658?.()&&plannerShown660();
- const shift=on('plan')&&!plannerVisible?P.smartShift654(w,state.rows,state.look.marks32,today,minute,{review:enabled('review'),shift:enabled('shift'),tomorrow:enabled('tomorrow')}):{nextMinute:1440};
- let suggestion=shift.suggestion;
- if(!suggestion||suggestion.kind==='tomorrow'){
-  const pay=enabled('payday')&&(state.rows.length||w.plans.length||w.items.length||w.terms.length||state.look.driver15?.on)&&(on('report')||on('history'))?P.smartPayday661(today,u.day,cfg.lead):null;
-  if(pay&&(!suggestion||pay.days===0))suggestion=pay
- }
- if(!suggestion){
-  const z=summary(),g=active3('goals')?state.look.goals?.[M()]:null;
-  if(enabled('l4')&&typeof window!=='undefined'&&window.L4105?.smartNotice115?.(M()))suggestion={kind:'l4'};
-  else if(enabled('report')&&on('report')&&z.minutes>0&&move(today,3).slice(0,7)!==M())suggestion={kind:'report'};
-  else if(enabled('goal')&&g?.n>0&&z.minutes>=g.n)suggestion={kind:'hours'};
-  else if(enabled('goal')&&g?.pay>0&&z.net>=g.pay)suggestion={kind:'pay',estimated:z.estimated};
-  else if(enabled('forecast')&&g?.pay>0&&z.net<g.pay&&on('plan')&&w.plans.length&&monthPlan().plans.some(p=>range(p)[0]>=offset(today)+minute)){
-   const pred=forecast();if(pred.net>=g.pay)suggestion={kind:'forecast'}
+ const w=work(),plannerVisible=typeof Desk40!=='undefined'&&Desk40.plannerVisible658?.()&&plannerShown660()&&page3==='calendar'&&M()===k;
+ const shift=on('plan')&&(all||!plannerVisible)?P.smartShift654(w,state.rows,state.look.marks32,today,minute,{review:enabled('review'),shift:enabled('shift'),tomorrow:enabled('tomorrow'),all}):{nextMinute:1440};
+ let suggestions=all?(shift.suggestions||[]):shift.suggestion?[shift.suggestion]:[];
+ const pay=enabled('payday')&&(state.rows.length||w.plans.length||w.items.length||w.terms.length||state.look.driver15?.on)&&(on('report')||on('history'))?P.smartPayday661(today,u.day,cfg.lead):null;
+ if(pay){if(!suggestions.length)suggestions.push(pay);else if(suggestions[0].kind==='tomorrow'&&pay.days===0)suggestions.unshift(pay);else if(all)suggestions.push(pay)}
+ if(all||!suggestions.length){
+  const z=summary(k),g=active3('goals')?state.look.goals?.[k]:null;
+  const add=x=>{if(all||!suggestions.length)suggestions.push(x)};
+  if(enabled('l4')&&typeof window!=='undefined'&&window.L4105?.smartNotice115?.(k))add({kind:'l4'});
+  if(enabled('report')&&on('report')&&z.minutes>0&&move(today,3).slice(0,7)!==k)add({kind:'report'});
+  if(enabled('goal')&&g?.n>0&&z.minutes>=g.n)add({kind:'hours'});
+  if(enabled('goal')&&g?.pay>0&&z.net>=g.pay)add({kind:'pay',estimated:z.estimated});
+  if((all||!suggestions.length)&&enabled('forecast')&&g?.pay>0&&z.net<g.pay&&on('plan')&&w.plans.length&&(M()===k?monthPlan():P.planMonth(w,k)).plans.some(p=>range(p)[0]>=offset(today)+minute)){
+   const pred=M()===k?forecast():P.forecast(w,state.rows,state.look.driver15,k,state.look.marks32,state.look.l4105);if(pred.net>=g.pay)add({kind:'forecast'})
   }
-  if(!suggestion&&enabled('backup')&&typeof toolsReady!=='undefined'&&toolsReady&&state.rows.length&&settings.interval>0&&(+now-(settings.confirmed||0)>=settings.interval*86400000))suggestion={kind:'backup'}
+  if(enabled('backup')&&typeof toolsReady!=='undefined'&&toolsReady&&state.rows.length&&settings.interval>0&&(+now-(settings.confirmed||0)>=settings.interval*86400000))add({kind:'backup'});
  }
- return {today,minute,nextMinute:shift.nextMinute,suggestion}
+ const popup=all?(plannerVisible?suggestions.filter(x=>!x.plan):suggestions):suggestions;
+ return {today,minute,nextMinute:shift.nextMinute,suggestion:suggestions[0],suggestions,popup};
 }
-const smartSignature654=(m)=>m?.suggestion?JSON.stringify([smartStorage654(),m.today,m.suggestion]):'';
-function refreshSmart654(){
- clearTimeout(smartTimer654);const now=new Date(),m=smartModel654(now),key=smartSignature654(m);
- if(m){
-  const start=new Date(now);if(m.nextMinute===1440)start.setHours(24,0,0,0);else start.setHours(Math.floor(m.nextMinute/60),m.nextMinute%60,0,0);
-  // One wake-up at the next relevant boundary, never a polling loop.
-  const delay=start-now;smartTimer654=setTimeout(refreshSmart654,delay>0?delay+100:Math.max(1000,(m.nextMinute-m.minute)*60000))
- }
- smart654.hidden=!key;if(key===smartKey654)return;smartKey654=key;smart654.replaceChildren();if(!key)return;
- const x=m.suggestion,p=x.plan,copy={
+const smartSignature654=m=>m?.suggestion?JSON.stringify([smartStorage654(),m.today,m.suggestion]):'';
+const smartCopy116=x=>({
   review:['Plan czeka na zatwierdzenie|Planned shift awaiting review|Запланована зміна очікує підтвердження','Sprawdź godziny|Review hours|Перевірити години'],
   active:['Zaplanowana zmiana trwa|Scheduled shift in progress|Запланована зміна триває','Otwórz grafik|Open schedule|Відкрити графік'],
   upcoming:['Dziś masz zmianę w grafiku|Shift scheduled today|Сьогодні зміна за графіком','Otwórz grafik|Open schedule|Відкрити графік'],
@@ -861,24 +854,122 @@ function refreshSmart654(){
   report:['Koniec miesiąca coraz bliżej|Month end is approaching|Наближається кінець місяця','Sprawdź rozliczenie|Review pay statement|Перевірити розрахунок'],
   hours:['Cel godzinowy osiągnięty|Hours goal reached|Ціль у годинах досягнуто','Zobacz cele|View goals|Переглянути цілі'],
   pay:[x.estimated?'Szacunkowo cel finansowy osiągnięty|Estimated pay goal reached|Орієнтовно фінансової цілі досягнуто':'Cel finansowy osiągnięty|Pay goal reached|Фінансової цілі досягнуто','Zobacz cele|View goals|Переглянути цілі']
- }[x.kind];
- const content=el('div','smartBody654');content.append(el('small','','Fajranto Smart'),el('b','',T(copy[0])));
+ })[x.kind];
+// Local, bounded notification metadata; no financial amounts, notes or entries are stored.
+const smartScope116=()=>localName+accountSuffix()+':smart116:'+encodeURIComponent(work().name);
+const smartEvent116=(x,today)=>JSON.stringify([today,x.kind,x.due||'',x.plan?.day||'',x.plan?.a??'',x.plan?.b??'',!!x.estimated]);
+let smartLocal116='',smartMemory116=[];
+function smartLog116(){
+ const scope=smartScope116();if(smartLocal116!==scope){smartLocal116=scope;smartMemory116=[];try{const a=JSON.parse(localStorage.getItem(scope)||'[]');if(Array.isArray(a))smartMemory116=a.filter(r=>r&&typeof r.id==='string'&&r.id.length<160&&typeof r.kind==='string'&&['shown','dismissed','opened'].includes(r.status)&&Number.isFinite(r.at)&&r.at>0&&r.at<=8640000000000000).slice(0,30)}catch{}}
+ return smartMemory116;
+}
+function smartRemember116(x,today,status){
+ const id=smartEvent116(x,today),rows=smartLog116();smartMemory116=[{id,kind:x.kind,status,at:Date.now()},...rows.filter(r=>r.id!==id)].slice(0,30);
+ try{localStorage.setItem(smartScope116(),JSON.stringify(smartMemory116))}catch{}
+}
+function eraseSmart116(scope){
+ try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k?.startsWith(scope+':smart116:'))localStorage.removeItem(k)}if(smartLocal116.startsWith(scope+':smart116:')){smartLocal116='';smartMemory116=[]}return true}catch{return false}
+}
+const dock116=el('span','smartDock116'),smartButton116=btn('',()=>openSmartCentre116(),'smartButton116','smartButton116'),smartCount116=el('span','smartCount116','');
+smartButton116.append(el('span','smartIcon116','✦'),el('span','','Smart'),smartCount116);smartCount116.hidden=true;
+smartButton116.setAttribute('aria-label','Fajranto Smart');smartButton116.setAttribute('aria-haspopup','dialog');dock116.append(smartButton116);document.querySelector('.tabs26').append(dock116);
+function smartBlocked116(){return document.hidden||document.body.classList.contains('guarded')||document.body.hasAttribute('data-wait13')||document.documentElement.hasAttribute('data-safe60')||!started||busy||stopped||exiting}
+function smartHideBanner116(immediate=false){
+ clearTimeout(smartHide116);clearTimeout(smartExit116);
+ if(smart654.hidden)return;
+ if(immediate){smart654.hidden=true;smart654.classList.remove('smartOut116');return}
+ smart654.classList.add('smartOut116');smartExit116=setTimeout(()=>{smart654.hidden=true;smart654.classList.remove('smartOut116')},220)
+}
+function smartAction116(x,today,scope=smartScope116()){
+ if(smartBlocked116()||masked||scope!==smartScope116())return;
+ const m=smartModel654(new Date(),{all:true}),id=smartEvent116(x,today),choice=m?.suggestions.find(y=>smartEvent116(y,m.today)===id);
+ if(!choice){refreshSmart654();return}
+ smartRemember116(choice,m.today,'opened');smartHideBanner116(true);
+ if(dlg.open)dlg.close();
+ // Actions always target the month of the current suggestion, not a browsing month.
+ if(choice.plan)selected=choice.plan.day;else if(M()!==m.today.slice(0,7))selected=m.today;
+ if(page3!=='calendar'&&!['hours','pay','forecast'].includes(choice.kind))switch3('calendar');
+ render();
+ if(choice.kind==='review')openEdit(undefined,{rev:state.rev,index:choice.index,plan:choice.plan});
+ else if(choice.plan)guard(()=>plan());
+ else if(choice.kind==='l4')window.L4105?.openReview115?.(M());else if(choice.kind==='report')guard(()=>report());else if(choice.kind==='payday')guard(()=>on('history')?history():report());else if(choice.kind==='backup'){if(toolsReady)panel('safe')}else switch3('goals')
+}
+function smartContent116(x,today,center=false){
+ const copy=smartCopy116(x),p=x.plan,scope=smartScope116(),content=el('div','smartBody654');
+ if(!center)content.append(el('small','smartApp116','Fajranto Smart'));
+ content.append(el('b','',T(copy[0])));
  if(x.due)content.append(el('small','',dateLabel(x.due)));
  if(p)content.append(el('small','',dateLabel(p.day)+' · '+clock(p.a)+' – '+clock(p.b)+(p.b<p.a?' (+1)':'')));
- const go=btn(T(copy[1]),()=>{
-  const current=smartModel654(new Date());if(smartSignature654(current)!==key){refreshSmart654();return}
-  const choice=current.suggestion;
-  if(choice.kind==='review')openEdit(undefined,{rev:state.rev,index:choice.index,plan:choice.plan});
-  else if(choice.plan){selected=choice.plan.day;render();guard(()=>plan())}
-  else if(choice.kind==='l4')window.L4105?.openReview115?.(M());else if(choice.kind==='report')guard(()=>report());else if(choice.kind==='payday')guard(()=>on('history')?history():report());else if(choice.kind==='backup'){if(toolsReady)panel('safe')}else switch3('goals')
- },'smartAction654');
- const dismiss=btn('×',()=>{
-  const current=smartModel654(new Date());if(smartSignature654(current)!==key){refreshSmart654();return}
-  const storage=smartStorage654();dismissed654=storage+':'+current.today;try{localStorage.setItem(storage,current.today)}catch{}refreshSmart654()
- },'smartDismiss654');
- dismiss.setAttribute('aria-label',T('Ukryj podpowiedzi na dziś|Hide suggestions for today|Приховати підказки на сьогодні'));dismiss.title=dismiss.getAttribute('aria-label');
- content.append(go);smart654.append(content,dismiss)
+ content.append(btn(T(copy[1]),()=>smartAction116(x,today,scope),center?undefined:'smartAction654'));
+ return content
 }
+function smartShow116(x,today){
+ smartHideBanner116(true);smart654.replaceChildren();
+ const icon=el('img','smartLogo116');icon.src='fajranto-180.png';icon.alt='';
+ const dismiss=btn('×',()=>{smartRemember116(x,today,'dismissed');smartHideBanner116()},'smartDismiss654');
+ dismiss.setAttribute('aria-label',T('Ukryj to powiadomienie|Dismiss this notification|Приховати це сповіщення'));
+ smart654.append(icon,smartContent116(x,today),dismiss);smartRemember116(x,today,'shown');
+ smart654.hidden=false;smartHide116=setTimeout(()=>smartHideBanner116(),8500);
+ smart654.onfocusin=()=>clearTimeout(smartHide116);smart654.onfocusout=e=>{if(!smart654.contains(e.relatedTarget)){clearTimeout(smartHide116);smartHide116=setTimeout(()=>smartHideBanner116(),8500)}};
+ // A vertical swipe on the banner closes it; controls still receive normal taps.
+ let y=null;smart654.ontouchstart=e=>{y=e.touches.length===1?e.touches[0].clientY:null};
+ smart654.ontouchend=e=>{if(y!==null&&e.changedTouches[0]&&e.changedTouches[0].clientY-y<-35){smartRemember116(x,today,'dismissed');smartHideBanner116()}y=null};
+}
+function openSmartCentre116(view='inbox'){
+ if(smartBlocked116())return;if(masked)return guard(()=>{});
+ smartHideBanner116(true);screen('config');dlg.classList.add('smartCentre116');h.textContent='Fajranto Smart';smartView116=view;smartViewSig116='';drawSmartCentre116();
+}
+function drawSmartCentre116(model=undefined){
+ if(!dlg.open||!dlg.classList.contains('smartCentre116'))return;
+ const m=model===undefined?smartModel654(new Date(),{all:true}):model,items=m?.suggestions||[],sig=JSON.stringify([smartScope116(),smartView116,ui3().smart654,items.map(x=>smartEvent116(x,m.today)),smartLog116()]);
+ if(sig===smartViewSig116)return;smartViewSig116=sig;
+ body.replaceChildren();
+ const tabs=el('div','smartTabs116');
+ for(const [k,label] of [['inbox','Powiadomienia|Notifications|Сповіщення'],['settings','Automatyzacje|Automation|Автоматизація'],['history','Historia|History|Історія']]){
+  const b=btn(T(label),()=>{smartView116=k;drawSmartCentre116()});b.setAttribute('aria-pressed',String(k===smartView116));tabs.append(b)
+ }body.append(tabs);
+ if(smartView116==='settings'){
+  note(ui3().smart654===false?'Asystent wyłączony.|Assistant is off.|Асистент вимкнено.':'Asystent aktywny. Włączone kategorie działają automatycznie jako sugestie.|Assistant active. Enabled categories run automatically as suggestions.|Асистент активний. Увімкнені категорії працюють автоматично як підказки.');
+  action('Ustawienia Smart|Smart settings|Налаштування Smart',()=>smartSettings661(()=>openSmartCentre116('settings')));
+  const cfg=ui3().smart661||{off:[],lead:3};for(const k of P.smartKinds661)pair(T(smartLabels661[k]),T(cfg.off.includes(k)||ui3().smart654===false?'Wyłączone|Off|Вимкнено':'Aktywne|Active|Активні'));
+  note('Powiadomienia systemowe mają osobne ustawienia i zgody. Smart nie potwierdza samodzielnie wypłat ani godzin.|System notifications have separate settings and permissions. Smart never confirms pay or hours on its own.|Системні сповіщення мають окремі налаштування та дозволи. Smart не підтверджує виплати чи години самостійно.');
+ }else if(smartView116==='history'){
+  note('Historia powiadomień na tym urządzeniu, dla tego miejsca pracy.|Notification history on this device for this workplace.|Історія сповіщень на цьому пристрої для цього місця роботи.');
+  const labels={shown:'Wyświetlono|Shown|Показано',dismissed:'Ukryto baner|Banner dismissed|Банер приховано',opened:'Otwarto sprawę|Opened|Відкрито'};
+  const rows=smartLog116();if(!rows.length)note('Brak historii.|No history yet.|Історія порожня.');
+  for(const r of rows){const k=r.kind==='hours'||r.kind==='pay'?'goal':r.kind==='active'||r.kind==='upcoming'?'shift':r.kind;if(!smartLabels661[k])continue;const line=el('div','smartHistory116');line.append(el('b','',T(smartLabels661[k])),el('small','',T(labels[r.status])+' · '+new Date(r.at).toLocaleString()));body.append(line)}
+ }else{
+  note(ui3().smart654===false?'Asystent jest wyłączony. Włącz go w Automatyzacjach.|Assistant is off. Enable it in Automation.|Асистент вимкнено. Увімкніть його в Автоматизації.':items.length?'Aktualne sprawy. Rozliczenia wymagają Twojego potwierdzenia.|Current items. Settlements require your confirmation.|Поточні справи. Розрахунки потребують вашого підтвердження.':'Brak spraw do uwagi.|Nothing needs attention.|Немає справ, що потребують уваги.');
+  for(const x of items){const row=el('article','smartNotice116');row.append(el('span','smartIcon116','✦'),smartContent116(x,m.today,true));body.append(row)}
+ }
+}
+function refreshSmart654(){
+ clearTimeout(smartTimer654);clearTimeout(smartPending116);
+ if(smartBlocked116()||masked){smartHideBanner116(true);smartKey654='';smartCount116.hidden=true;if(dlg.open&&dlg.classList.contains('smartCentre116'))dlg.close();return}
+ const now=new Date(),m=smartModel654(now,{all:true}),items=m?.suggestions||[];
+ smartCount116.hidden=!items.length;smartCount116.textContent=String(items.length);smartButton116.setAttribute('aria-label','Fajranto Smart'+(items.length?' · '+items.length:''));smartButton116.classList.toggle('smartOff116',ui3().smart654===false);
+ drawSmartCentre116(m);
+ if(m){
+  const start=new Date(now);if(m.nextMinute===1440)start.setHours(24,0,0,0);else start.setHours(Math.floor(m.nextMinute/60),m.nextMinute%60,0,0);
+  const delay=start-now;smartTimer654=setTimeout(refreshSmart654,delay>0?delay+100:Math.max(1000,(m.nextMinute-m.minute)*60000))
+ }
+ if(document.querySelector('dialog[open]')||smartDismissed654(iso(now))||!items.length){smartHideBanner116(true);smartKey654='';return}
+ // One banner at a time; additional pending items stay in the centre.
+ const x=m.popup[0],key=x?smartScope116()+smartEvent116(x,m.today):'';
+ if(!key){smartHideBanner116(true);smartKey654='';return}
+ if(key===smartKey654)return;
+ smartHideBanner116(true);
+ if(smartLog116().some(r=>r.id===smartEvent116(x,m.today))){smartHideBanner116(true);smartKey654=key;return}
+ smartPending116=setTimeout(()=>{
+  if(smartBlocked116()||masked||document.querySelector('dialog[open]'))return;
+  const fresh=smartModel654(new Date(),{all:true}),next=fresh?.popup[0];
+  if(!next||key!==smartScope116()+smartEvent116(next,fresh.today))return;
+  smartKey654=key;smartShow116(next,fresh.today)
+ },320);
+}
+// Dialog close can reveal a pending banner, without polling or appearing above a modal.
+dlg.addEventListener('close',()=>{smartViewSig116='';smartView116='';dlg.classList.remove('smartCentre116');refreshSmart654()});
+document.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))refreshSmart654()},true);
 document.addEventListener('visibilitychange',refreshSmart654);
 window.addEventListener('pageshow',refreshSmart654);
 const cardNames655=Object.fromEntries(Object.entries({
@@ -1024,5 +1115,5 @@ function card40(k){
  report()
  })
 }
-return {openSmart661:()=>smartSettings661(),calendarDays660,paintPlanner660,plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+return {openSmart661:()=>{if(document.querySelector('dialog[open]')){smartSettings661();return}openSmartCentre116()},eraseSmart116,calendarDays660,paintPlanner660,plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();

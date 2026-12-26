@@ -94,6 +94,7 @@ async function exit26(remove=false){
  const result=await api.auth.signOut({scope:'local'});
  if(result.error&&!deleted)throw result.error;
  if(erase){
+ if(window.Work30?.eraseSmart116?.(petScope)===false)alert(loc312('Nie potwierdzono usunięcia lokalnej historii Smart.','Local Smart history cleanup was not confirmed.','Не підтверджено очищення локальної історії Smart.'));
  if(window.Pets675?.erase(petScope)===false)alert(loc312('Nie potwierdzono usunięcia lokalnego zapisu pupila.','Local pet save deletion was not confirmed.','Не підтверджено видалення локального збереження улюбленця.'));
  document.body.classList.add('guarded');
  db.close();
