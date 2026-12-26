@@ -29,7 +29,7 @@ function monthPlan(){
  return planCache648
 }
 function screen(key,parent=null){
- dlg.classList.remove('smartCentre116');
+ smartStopTyping118();dlg.classList.remove('smartCentre116');
  if(!dlg.open){rev=state.rev;dlg.showModal()}
  h.textContent=name(key);parentView=parent;prev.hidden=!parent;body.replaceChildren();body.scrollTop=0
 }
@@ -918,18 +918,75 @@ function smartShow116(x,today){
 }
 // Personal assistant layer. Preference counters only are persisted; dialogue stays in memory.
 let smartPersonalScope117='',smartPrefs117=null,smartChat117=[],smartInput117='',smartQuery117='',smartScenario117=0,smartScenarioMonth117='',smartUndo117=null,smartKnowledgeGroup117='all',smartChatSerial117=0;
+// 0.6.118: local answer reveal, one bounded timer, no network or persisted partial text.
+let smartTyping118=null,smartTypingTimer118=null;
+function smartStopTyping118(){if(smartTypingTimer118!==null)clearTimeout(smartTypingTimer118);smartTypingTimer118=null;smartTyping118=null}
+function smartMotion118(){
+ const d=document.body.dataset;
+ return !document.hidden&&!document.documentElement.hasAttribute('data-safe60')&&d.motion!=='0'&&!['0','eco'].includes(d.power41)&&d.performance69!=='economy'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+}
+function smartTypingFrame118(parts,elapsed,duration){
+ if(elapsed<260)return {waiting:true,count:0,done:false};
+ const count=Math.min(parts.length,Math.max(1,Math.floor((elapsed-260)/duration*parts.length)));
+ return {waiting:false,count,done:count===parts.length}
+}
+function smartStartTyping118(message){
+ smartStopTyping118();if(!smartMotion118())return;
+ // Include trailing whitespace so the completed text is identical, including line breaks.
+ const parts=String(message.answer).match(/\S+\s*|^\s+/gu)||[];
+ if(!parts.length)return;
+ smartTyping118={message,scope:smartScope117(),parts,start:Date.now(),duration:Math.min(2800,Math.max(450,parts.length*54))}
+}
+function smartFollow118(node,force=false){
+ const delta=node.getBoundingClientRect().bottom-body.getBoundingClientRect().bottom+12;
+ if(force||delta>0)body.scrollTop+=delta
+}
+function smartAnswerEnd118(a,m){
+ if(m.rev!==state.rev)a.append(el('small','',T('Odpowiedź z wcześniejszego stanu danych.|Answer from an earlier data state.|Відповідь з попереднього стану даних.')));
+ if(m.action)a.append(smartRouteButton117(T('Otwórz powiązaną funkcję ›|Open related feature ›|Відкрити пов’язану функцію ›'),m.action,m.period))
+}
+function smartAnimate118(a,m,chat){
+ const typing=smartTyping118;if(!typing||typing.message!==m)return;
+ if(smartTypingTimer118!==null)clearTimeout(smartTypingTimer118);
+ const status=el('div','smartTypingStatus118'),orb=el('span','smartOrb118','✦'),dots=el('span','smartDots118'),label=el('span','',T('Smart odpowiada|Smart is answering|Smart відповідає'));
+ orb.setAttribute('aria-hidden','true');dots.setAttribute('aria-hidden','true');for(let i=0;i<3;i++)dots.append(el('i'));
+ status.append(orb,label,dots);status.setAttribute('role','status');
+ const txt=el('div','smartTypingText118'),skip=btn(T('Pokaż całą odpowiedź|Show full answer|Показати всю відповідь'),()=>finish(),undefined,'smartSkip118');
+ a.append(status,txt,skip);a.classList.add('smartWriting118');txt.setAttribute('aria-hidden','true');chat.setAttribute('aria-live','off');
+ let count=-1,waiting=true;
+ function valid(){return smartTyping118===typing&&a.isConnected&&dlg.open&&dlg.classList.contains('smartCentre116')&&smartView116==='chat'&&typing.scope===smartScope117()&&!masked&&!smartBlocked116()}
+ function finish(){
+  if(!valid()){if(smartTyping118===typing)smartStopTyping118();return}
+  const follow=a.getBoundingClientRect().bottom<=body.getBoundingClientRect().bottom+72;
+  smartStopTyping118();a.classList.remove('smartWriting118');chat.setAttribute('aria-live','polite');a.replaceChildren(el('div','',m.answer));smartAnswerEnd118(a,m);
+  if(follow)smartFollow118(a)
+ }
+ function tick(){
+  smartTypingTimer118=null;if(!valid()){if(smartTyping118===typing)smartStopTyping118();return}
+  if(!smartMotion118())return finish();
+  const frame=smartTypingFrame118(typing.parts,Date.now()-typing.start,typing.duration);
+  if(frame.done)return finish();
+  if(frame.count!==count||frame.waiting!==waiting){
+   const follow=a.getBoundingClientRect().bottom<=body.getBoundingClientRect().bottom+72;
+   if(!frame.waiting){txt.textContent=typing.parts.slice(0,frame.count).join('');dots.hidden=true;label.textContent=T('Smart pisze…|Smart is writing…|Smart пише…')}
+   count=frame.count;waiting=frame.waiting;if(follow)smartFollow118(a)
+  }
+  smartTypingTimer118=setTimeout(tick,55)
+ }
+ tick()
+}
 const smartEngine117=()=>window.Smart117;
 function smartScope117(){return localName+accountSuffix()+':smart117:'+encodeURIComponent(work().name)}
 function smartPersonal117(){
  const e=smartEngine117();if(!e)return null;
  const scope=smartScope117();if(scope!==smartPersonalScope117){
-  smartPersonalScope117=scope;smartChat117=[];smartInput117='';smartQuery117='';smartScenario117=0;smartScenarioMonth117='';smartUndo117=null;smartKnowledgeGroup117='all';
+  smartStopTyping118();smartPersonalScope117=scope;smartChat117=[];smartInput117='';smartQuery117='';smartScenario117=0;smartScenarioMonth117='';smartUndo117=null;smartKnowledgeGroup117='all';
   try{smartPrefs117=e.clean(JSON.parse(localStorage.getItem(scope)||'null'))}catch{smartPrefs117=e.defaults()}
  }return smartPrefs117
 }
 function smartSavePrefs117(p){const e=smartEngine117();if(!e)return;smartPrefs117=e.clean(p);try{localStorage.setItem(smartScope117(),JSON.stringify(smartPrefs117))}catch{}}
 function smartLearn117(topic){const e=smartEngine117(),p=smartPersonal117();if(e&&p)smartSavePrefs117(e.learn(p,topic))}
-function smartClearChat117(){smartChat117=[];smartInput117='';smartQuery117='';smartScenario117=0;smartScenarioMonth117='';smartUndo117=null;smartChatSerial117++}
+function smartClearChat117(){smartStopTyping118();smartChat117=[];smartInput117='';smartQuery117='';smartScenario117=0;smartScenarioMonth117='';smartUndo117=null;smartChatSerial117++}
 const smartLang117=()=>typeof appLang312==='string'?appLang312:'pl';
 const smartTitle117=(id)=>{const e=smartEngine117();return e?.L(e.topic(id)?.title||'Fajranto Smart',smartLang117())||'Fajranto Smart'};
 const smartNickname117=()=>typeof state.look.passport621?.nickname==='string'?state.look.passport621.nickname.trim().slice(0,32):'';
@@ -1029,7 +1086,7 @@ function smartAsk117(question,intent=null){
  let answer;try{answer=e.reply(res,smartContext117(res,q,period),smartLang117(),pref.tone)}catch{answer={text:T('Nie udało się odczytać danych. Otwórz odpowiedni moduł.|Could not read the data. Open the relevant module.|Не вдалося прочитати дані. Відкрийте відповідний модуль.'),action:'knowledge',topic:'app'}}
  if(res.type!=='unknown')smartLearn117(answer.topic);
  smartChat117.push({question:q||smartTitle117(res.topic),answer:answer.text,action:answer.action,period,intent:res,rev:state.rev});
- smartChat117=smartChat117.slice(-16);smartInput117='';smartChatSerial117++;smartView116='chat';smartViewSig116='';drawSmartCentre116();
+ smartChat117=smartChat117.slice(-16);smartStartTyping118(smartChat117.at(-1));smartInput117='';smartChatSerial117++;smartView116='chat';smartViewSig116='';drawSmartCentre116();
 }
 function smartRouteButton117(label,key,period){const scope=smartScope117();return btn(label,()=>smartRoute117(key,period,scope),undefined,'smartLink117')}
 function smartQuick117(target){
@@ -1063,15 +1120,16 @@ function smartHero117(items){
 function smartChatView117(){
  const e=smartEngine117(),p=smartPersonal117(),chat=el('div','smartChat117');chat.setAttribute('aria-live','polite');
  const intro=el('div','smartBubble117 bot',smartGreeting117(p)+' '+T('Zapytaj o swoją pracę lub funkcje Fajranto. Rozpoznaję określone tematy lokalnie; nie jestem modelem AI.|Ask about your work or Fajranto features. I recognize supported topics locally; I am not an AI model.|Запитайте про роботу чи функції Fajranto. Розпізнаю підтримувані теми локально; я не модель ШІ.'));chat.append(intro);
+ let active=null,last=null;
  for(const m of smartChat117){
-  const u=el('div','smartBubble117 user',m.question),a=el('div','smartBubble117 bot',m.answer);
-  if(m.rev!==state.rev)a.append(el('small','',T('Odpowiedź z wcześniejszego stanu danych.|Answer from an earlier data state.|Відповідь з попереднього стану даних.')));
-  if(m.action)a.append(smartRouteButton117(T('Otwórz powiązaną funkcję ›|Open related feature ›|Відкрити пов’язану функцію ›'),m.action,m.period));chat.append(u,a)
+  const u=el('div','smartBubble117 user',m.question),a=el('div','smartBubble117 bot');last=a;
+  if(smartTyping118?.message===m){active={a,m}}else{a.textContent=m.answer;smartAnswerEnd118(a,m)}
+  chat.append(u,a)
  }
  body.append(chat,smartQuick117('chat'));
  const form=el('form','smartComposer117'),input=el('input');input.type='text';input.maxLength=300;input.value=smartInput117;input.placeholder=T('Zapytaj o pracę lub aplikację…|Ask about work or the app…|Запитайте про роботу чи застосунок…');input.setAttribute('aria-label',input.placeholder);input.oninput=()=>smartInput117=input.value;
  const send=el('button','smartSend117','↑');send.type='submit';send.setAttribute('aria-label',T('Wyślij|Send|Надіслати'));form.append(input,send);form.onsubmit=ev=>{ev.preventDefault();smartAsk117(input.value)};body.append(form);
- if(smartChat117.length){const clear=btn(T('Wyczyść rozmowę|Clear chat|Очистити розмову'),()=>{smartChat117=[];smartInput117='';smartChatSerial117++;smartViewSig116='';drawSmartCentre116()},undefined,'smartLink117');body.append(clear);body.scrollTop=body.scrollHeight}
+ if(smartChat117.length){const clear=btn(T('Wyczyść rozmowę|Clear chat|Очистити розмову'),()=>{smartClearChat117();smartViewSig116='';drawSmartCentre116()},undefined,'smartLink117');body.append(clear);if(active){smartAnimate118(active.a,active.m,chat);smartFollow118(active.a,true)}else if(last)smartFollow118(last,true)}
 }
 function smartKnowledge117(){
  const e=smartEngine117(),lang=smartLang117(),input=el('input','smartSearch117');input.type='search';input.maxLength=100;input.placeholder=T('Szukaj funkcji Fajranto…|Search Fajranto features…|Шукати функції Fajranto…');input.value=smartQuery117;input.setAttribute('aria-label',input.placeholder);
@@ -1119,6 +1177,7 @@ function drawSmartCentre116(model=undefined){
  const engine=smartEngine117(),prefs=engine?smartPersonal117():null;
  const m=model===undefined?smartModel654(new Date(),{all:true}):model,items=m?.suggestions||[],sig=JSON.stringify([smartScope116(),smartView116,ui3().smart654,items.map(x=>smartEvent116(x,m.today)),smartLog116(),...(engine?[state.rev,prefs,smartChatSerial117,smartScenarioMonth117]:[])]);
  if(sig===smartViewSig116)return;smartViewSig116=sig;
+ if(smartView116!=='chat')smartStopTyping118();
  body.replaceChildren();
  const tabs=el('div','smartTabs116');
  for(const [k,label] of (engine?[['inbox','Asystent|Assistant|Асистент'],['chat','Rozmowa|Chat|Розмова'],['knowledge','Wiedza|Knowledge|Знання'],['memory','Pamięć|Memory|Пам’ять'],['settings','Auto|Auto|Авто']]:[['inbox','Powiadomienia|Notifications|Сповіщення'],['settings','Automatyzacje|Automation|Автоматизація'],['history','Historia|History|Історія']])){
@@ -1146,7 +1205,7 @@ function drawSmartCentre116(model=undefined){
 }
 function refreshSmart654(){
  clearTimeout(smartTimer654);clearTimeout(smartPending116);
- if(smartBlocked116()||masked){if(masked||document.body.classList.contains('guarded')){if(smartEngine117())smartClearChat117()}smartHideBanner116(true);smartKey654='';smartCount116.hidden=true;if(dlg.open&&dlg.classList.contains('smartCentre116'))dlg.close();return}
+ if(smartBlocked116()||masked){smartStopTyping118();if(masked||document.body.classList.contains('guarded')){if(smartEngine117())smartClearChat117()}smartHideBanner116(true);smartKey654='';smartCount116.hidden=true;if(dlg.open&&dlg.classList.contains('smartCentre116'))dlg.close();return}
  const now=new Date(),m=smartModel654(now,{all:true}),items=m?.suggestions||[];
  smartCount116.hidden=!items.length;smartCount116.textContent=String(items.length);smartButton116.setAttribute('aria-label','Fajranto Smart'+(items.length?' · '+items.length:''));smartButton116.classList.toggle('smartOff116',ui3().smart654===false);
  drawSmartCentre116(m);
@@ -1169,7 +1228,7 @@ function refreshSmart654(){
  },320);
 }
 // Dialog close can reveal a pending banner, without polling or appearing above a modal.
-dlg.addEventListener('close',()=>{smartViewSig116='';smartView116='';dlg.classList.remove('smartCentre116');refreshSmart654()});
+dlg.addEventListener('close',()=>{smartStopTyping118();smartViewSig116='';smartView116='';dlg.classList.remove('smartCentre116');refreshSmart654()});
 document.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))refreshSmart654()},true);
 document.addEventListener('visibilitychange',refreshSmart654);
 window.addEventListener('pageshow',refreshSmart654);
