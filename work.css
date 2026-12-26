@@ -412,3 +412,38 @@ body.guarded>.smart654,body[data-wait13]>.smart654,html[data-safe60] body>.smart
 @keyframes smartUp116{to{transform:translate(-50%,calc(-100% - env(safe-area-inset-top) - 12px));opacity:0}}
 @keyframes smartSheet116{from{transform:translateY(100%);opacity:.85}to{transform:translateY(0);opacity:1}}
 .smartOut116{pointer-events:none}
+
+/* 0.6.117 — Personal Smart. Lightweight, theme-aware companion; only transform animation. */
+.smartTabs116.smartTabs117{grid-template-columns:repeat(5,minmax(0,1fr))}
+#work30 .smartTabs117 button{min-height:44px;font-size:clamp(9px,2.4vw,12px)}
+.smartHero117{display:grid;justify-items:center;text-align:center;gap:8px;padding:20px 14px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at 50% 5%,color-mix(in srgb,var(--a) 18%,var(--panel)),var(--panel) 70%);margin:10px 0}
+.smartOrb117{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;font:36px/1 system-ui;color:var(--ink);background:radial-gradient(circle at 30% 25%,var(--a),color-mix(in srgb,var(--a) 22%,var(--bg)) 65%);box-shadow:0 0 24px color-mix(in srgb,var(--a) 32%,transparent);border:1px solid var(--line)}
+.smartOrb117:before,.smartOrb117:after{content:'';position:absolute;inset:-6px;border:1px solid color-mix(in srgb,var(--a) 65%,transparent);border-radius:50%;pointer-events:none}
+.smartOrb117:after{inset:-10px;border-color:transparent;border-top-color:var(--a);border-bottom-color:var(--a)}
+.smartGreeting117{font-size:1.35rem}
+.smartHero117 p,.smartHero117 small{margin:0;overflow-wrap:anywhere}
+.smartChips117{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+#work30 .smartChip117{width:auto;max-width:100%;min-height:44px;font-size:.81rem;padding:8px 11px;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--ink)}
+#work30 .smartChip117[aria-pressed=true]{border-color:var(--a);color:var(--ink);background:color-mix(in srgb,var(--a) 18%,var(--panel))}
+.smartChat117{display:flex;flex-direction:column;gap:10px;padding:10px 0}
+.smartBubble117{max-width:96%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;border:1px solid var(--line);padding:12px;border-radius:18px;background:var(--panel);align-self:flex-start}
+.smartBubble117.user{align-self:flex-end;background:color-mix(in srgb,var(--a) 18%,var(--panel));border-color:color-mix(in srgb,var(--a) 40%,var(--line));border-bottom-right-radius:4px}
+.smartBubble117.bot{border-bottom-left-radius:4px}
+.smartBubble117 small{display:block;color:var(--sub);margin-top:8px}
+#work30 .smartLink117{min-height:44px;color:var(--ink);font-size:.82rem;margin-top:8px;border:1px solid var(--line);background:var(--bg);border-radius:12px}
+.smartComposer117{display:flex;gap:7px;align-items:center;margin:10px 0}
+#work30 .smartComposer117 input,#work30 .smartSearch117{min-width:0;min-height:44px;font-size:16px;box-sizing:border-box;border-radius:14px;color:var(--ink);border:1px solid var(--line);background:var(--bg);padding:9px 12px;width:100%}
+#work30 .smartSend117{flex:none;width:44px;min-height:44px;border-radius:15px;background:var(--a);color:var(--on);font-size:24px;padding:0}
+.smartKnowledge117{display:grid;gap:6px}
+#work30 .smartKnowledgeItem117{display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:2px 6px;min-height:56px;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+.smartKnowledgeItem117 b,.smartKnowledgeItem117 small{grid-column:1;overflow-wrap:anywhere}
+.smartKnowledgeItem117 span{grid-row:1/3;grid-column:2;align-self:center;text-align:right}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-safe60]) body:not([data-motion="0"]):not([data-power41="0"]):not([data-power41="eco"]):not([data-performance69="economy"]) #work30.smartCentre116[open] .smartOrb117:after{animation:smartOrbit117 7s linear infinite}
+}
+@keyframes smartOrbit117{to{transform:rotate(360deg)}}
+.smartBrief117{display:grid;gap:3px;justify-items:center;width:100%;padding:10px 6px;border:1px solid var(--line);border-radius:15px;box-sizing:border-box;background:color-mix(in srgb,var(--panel) 85%,transparent)}
+.smartBrief117 b{font-size:1.26rem;font-variant-numeric:tabular-nums}
+.smartStep117{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0}
+#work30 .smartStep117 button{width:44px;min-height:44px;flex:none;border:1px solid var(--line);border-radius:14px}
+.smartAmount117{display:block;text-align:center;font-size:1.75rem;margin:10px 0;font-variant-numeric:tabular-nums}
