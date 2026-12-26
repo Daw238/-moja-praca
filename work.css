@@ -483,3 +483,40 @@ body.guarded>.smart654,body[data-wait13]>.smart654,html[data-safe60] body>.smart
 .payOrder120{display:grid;gap:4px;margin-top:8px}
 .payOrderRow120{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;gap:4px}
 .payOrderRow120 button{min-height:44px;min-width:44px}
+
+/* 0.6.125 Lumi — one compact themed companion, native modal with orb-origin transition. */
+body main .tabs26 .smartDock116 .smartButton116{position:relative;width:49px;min-width:49px;height:49px;min-height:49px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none}
+.smartButton116 .smartCount116{position:absolute;top:-2px;right:-2px;z-index:2;min-width:18px;height:18px;border:1px solid var(--panel)}
+.lumiOrb125{position:relative;display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--a);background:radial-gradient(ellipse at 38% 18%,#ffdc8c 0%,#ff9b48 20%,#b74469 42%,#39204d 65%,#131323 91%);box-shadow:0 0 11px color-mix(in srgb,var(--a) 36%,transparent);isolation:isolate;overflow:hidden}
+.smartButton116 .lumiOrb125{width:47px;height:47px}
+.lumiOrb125::before{content:'';position:absolute;inset:2px;border:1px solid color-mix(in srgb,var(--a) 74%,white);border-radius:42% 58% 50% 50%;opacity:.8;pointer-events:none}
+.lumiCore125{position:relative;width:70%;height:70%;border-radius:50%;background:linear-gradient(180deg,#ffc674 0%,#ef934f 44%,#ae3971 45%,#3b1b5b 100%);box-shadow:inset 0 0 0 1px #ffddad70;overflow:hidden}
+.lumiSun125{position:absolute;width:60%;height:41%;top:7%;left:20%;border-radius:50% 50% 0 0;background:linear-gradient(#fff0a0,#ffb750)}
+.lumiMark125{position:absolute;top:15%;left:17%;width:66%;height:49%;background:#291b43;clip-path:polygon(0 0,50% 55%,100% 0,100% 20%,50% 78%,0 20%)}
+.lumiEyes125{position:absolute;bottom:15%;left:32%;width:11%;height:17%;border-radius:6px;background:#ffe8bc;box-shadow:8px 0 #ffe8bc}
+.smartOrb117.lumiOrb125{width:58px;height:58px}.smartOrb117.lumiOrb125::after{display:none}
+.smartLogo116.lumiOrb125{width:36px;height:36px;border-radius:50%}
+#work30 .lumiExpand125{display:none}
+#work30.smartCentre116 .lumiExpand125{display:block;font-size:21px}
+#work30.smartCentre116[open]{inset:auto var(--lumi-right,12px) var(--lumi-bottom,88px) auto;margin:0;width:min(calc(100vw - 24px),510px);max-width:calc(100vw - 16px);height:min(64dvh,520px,max(240px,calc(100dvh - var(--lumi-bottom,88px) - 12px)));max-height:calc(100dvh - var(--lumi-bottom,88px) - 8px);border-radius:25px;padding:0;transform-origin:calc(100% - 24px) calc(100% - 24px)}
+#work30.smartCentre116.lumiFull125[open]{inset:auto 0 0;margin:0 auto;width:min(100%,560px);max-width:100%;height:min(94dvh,860px);max-height:94dvh;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:none}
+#work30.smartCentre116::backdrop{background:#0003}
+#work30.smartCentre116 .wh30{gap:7px;padding:8px 12px}
+#work30.smartCentre116 .wh30 b{display:flex;align-items:center;gap:7px;font-size:17px}
+#work30.smartCentre116 .wh30 b::before{content:'';width:30px;height:30px;flex:none;border-radius:50%;background:url(fajranto-180.png) center/cover;border:1px solid var(--a)}
+#work30.smartCentre116 .wb30{padding:7px 12px 12px}
+#work30 .lumiChoices125{margin-top:9px;display:grid;grid-template-columns:1fr}
+#work30 .lumiChoices125 button{text-align:left;white-space:normal;min-height:44px}
+.lumiChatItems125 .smartNotice116{margin:5px 0;padding:8px}
+#work30.smartCentre116.lumiClosing125{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-safe60]) body:not([data-motion="0"]):not([data-power41="0"]):not([data-power41="eco"]):not([data-performance69="economy"]) #work30.smartCentre116[open]:not(.lumiFull125){animation:lumiGrow125 .38s cubic-bezier(.15,.80,.24,1) both}
+ html:not([data-safe60]) body:not([data-motion="0"]):not([data-power41="0"]):not([data-power41="eco"]):not([data-performance69="economy"]):not(:has(dialog[open])) .smartButton116:has(.smartCount116:not([hidden])) .lumiOrb125::before{animation:lumiRing125 3s ease-in-out 2}
+ html:not([data-safe60]) body:not([data-motion="0"]):not([data-power41="0"]):not([data-power41="eco"]):not([data-performance69="economy"]) #work30.smartCentre116[open] .lumiOrb125::before{animation:smartOrbit117 9s linear infinite}
+}
+@keyframes lumiGrow125{from{transform:scale(.10);opacity:.2}to{transform:scale(1);opacity:1}}
+@keyframes lumiRing125{50%{transform:rotate(150deg) scale(1.05);opacity:.4}100%{transform:rotate(360deg)}}
+@media(max-height:500px) and (orientation:landscape){#work30.smartCentre116[open]{height:min(65dvh,calc(100dvh - var(--lumi-bottom,70px) - 6px));max-height:calc(100dvh - var(--lumi-bottom,70px) - 6px)}#work30.smartCentre116.lumiFull125[open]{height:96dvh;max-height:96dvh}}
+/* Avoid competing CSS and Web Animations transforms on a close. */
+#work30.smartCentre116.lumiClosing125[open]{animation:none!important}
+#work30.smartCentre116 .smartComposer117{position:sticky;bottom:0;z-index:3;background:var(--panel);padding:5px 0;margin:6px 0}
