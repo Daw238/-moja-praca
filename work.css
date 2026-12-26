@@ -529,3 +529,32 @@ body main .tabs26 .smartDock116 .smartButton116{position:relative;width:49px;min
 #work30 .scanFields126 input{min-width:0;width:100%;box-sizing:border-box}
 #work30 .scanStatus126[data-state="conflict"],#work30 .scanStatus126[data-state="invalid"],#work30 .scanStatus126[data-state="future"],#work30 .scanStatus126[data-state="limit"]{color:#ff9d98}
 #work30 .scanProgress126{font-size:.88rem}
+
+/* 0.6.127: the motif is a self-contained header. Details never overlap it. */
+#hero,.payPreview655{--sceneMin110:clamp(112px,34vw,154px)}
+#hero[data-paystyle655=extended],.payPreview655[data-paystyle655=extended]{--sceneMin110:clamp(124px,37vw,168px)}
+#hero .payExtra655[hidden],.payPreview655 .payExtra655[hidden],.payToggle127[hidden]{display:none!important}
+#hero .payActions656{margin-top:5px}
+#hero .payActions656 .payToggle127,.payPreview655 .payToggle127{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0 12px;background:transparent;color:inherit;border:0;border-radius:12px;font-size:24px;font-weight:600;touch-action:none}
+.payPreview655 .payToggle127{margin:2px auto}
+#hero .payActions656 .payToggle127{flex:1}
+#hero .payActions656 #payReport656{flex:0 1 auto}
+#hero .payExtra655,.payPreview655 .payExtra655{margin-top:7px;padding-top:8px}
+#calendarCard .row>.calendarScan127{display:grid;place-items:center;margin-left:auto;min-width:44px;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:13px;color:var(--ink);background:var(--panel)}
+#calendarCard .calendarScan127 svg{width:24px;height:24px}
+#calendarCard .row>.calendarScan127+#today{margin-left:0}
+[data-safe60] #calendarScan127{display:none!important}
+#work30.quickGrid127{width:min(96vw,480px)}
+#work30.quickGrid127 .wb30{padding:10px 16px 18px}
+#work30.quickGrid127 .quickContext127{text-align:center;margin:0 0 12px;color:var(--sub)}
+#work30 .quickTiles127{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#work30 .quickTile127{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:7px;min-height:83px;padding:12px 8px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,var(--panel));color:var(--ink);font-weight:650;overflow-wrap:anywhere;width:100%;margin:0}
+#work30 .quickTile127 svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--a)}
+#work30 .quickTile127[data-kind=shift]{background:color-mix(in srgb,var(--a) 18%,var(--panel));border-color:var(--a)}
+#work30 .quickTile127:focus-visible,#calendarScan127:focus-visible,.payToggle127:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+#work30 .noticeDate127{font-weight:700;color:var(--ink)}
+#work30 .noticeActions127{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+#work30 .noticeActions127 button{font-size:.82em;min-height:44px;flex:1 1 100px;padding:6px 8px}
+#work30 .noticeHistory127{display:grid;gap:5px}
+#work30 .noticeHistory127 button{justify-self:start;min-height:44px}
+@media(max-width:480px){#work30 .scanFields126:has(.timeRollLabel667){grid-template-columns:1fr}}
