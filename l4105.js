@@ -205,9 +205,12 @@ if(typeof window!=='undefined')window.L4105=(()=>{
   const quickSubmit=E('button',T('Zapisz i rozlicz L4','Save and settle sick leave','Зберегти й розрахувати лікарняний'),'primary');quickSubmit.type='submit';if(window.L4106&&!old?.finance)form.append(quickSubmit);form.append(submit);
   form.onsubmit=e=>{e.preventDefault();try{guard();const entry={id:old&&!old.legacy?old.id:crypto.randomUUID(),start:from.i.value,end:to.i.value,mode:mode.i.value,pct:mode.i.value==='auto'?Number(autoPct.i.value):mode.i.value==='simple'?Number(pct.i.value):0};
    if(old?.finance){if(old.start===entry.start&&old.end===entry.end&&old.mode===entry.mode&&old.pct===entry.pct)entry.finance=old.finance;else if(!confirm(T('Zmiana okresu lub metody usunie zapisane kwoty L4. Kontynuować?','Changing dates or method clears the recorded L4 amounts. Continue?','Зміна періоду або способу видалить суми лікарняного. Продовжити?')))return;}
-   const patch=C.apply(state.look.marks32,state.look.l4105,old,entry);
-   if(C.dates(entry.start,entry.end).some(d=>worked.has(d))&&!confirm(T('Zwolnienie obejmuje zapisaną pracę. Zachować zarówno godziny, jak i oznaczenie L4?','Leave overlaps logged work. Keep both work and sick leave?','Лікарняний перетинається з роботою. Зберегти обидва записи?')))return;
-   if(e.submitter===quickSubmit){quick([{old,entry}],entry.start.slice(0,4),entry);return}
+   const ds=C.dates(entry.start,entry.end),transfer=typeof WorkEngine123!=='undefined'?WorkEngine123.interrupt(Work30.work(),state.look.marks32,ds):{marks:state.look.marks32,count:0};
+   if(transfer.count&&!confirm(T('L4 przerywa urlop wypoczynkowy w '+transfer.count+' dniach. Zwrócić godziny do salda i wycofać rozliczenia tych dni? Zachowam ich poprzednie dane w historii.','Sick leave interrupts annual leave on '+transfer.count+' days. Return hours and withdraw those settlements? Prior data will remain in history.','Лікарняний перериває щорічну відпустку на '+transfer.count+' днів. Повернути години та скасувати розрахунки цих днів? Попередні дані залишаться в історії.')))return;
+   const patch=C.apply(transfer.marks,state.look.l4105,old,entry);
+   if(transfer.count)patch.work30=transfer.work;
+   if(ds.some(d=>worked.has(d))&&!confirm(T('Zwolnienie obejmuje zapisaną pracę. Zachować zarówno godziny, jak i oznaczenie L4?','Leave overlaps logged work. Keep both work and sick leave?','Лікарняний перетинається з роботою. Зберегти обидва записи?')))return;
+   if(e.submitter===quickSubmit){if(transfer.count){save({look:{...state.look,...patch}},dialog,entry.start,'',null,null,()=>quick([{old:{...entry,legacy:false},entry}],entry.start.slice(0,4)));return}quick([{old,entry}],entry.start.slice(0,4),entry);return}
    save({look:{...state.look,...patch}},dialog,entry.start);
   }catch(e){issue(e)}};
   body.append(form);
