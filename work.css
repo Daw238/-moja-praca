@@ -379,3 +379,36 @@ body[data-fx="1"] #hero #metrics,body[data-scene=yes] #hero #metrics{background:
 #l4105 .l4105Body details button{display:block;width:100%;margin:7px 0;min-height:44px;white-space:normal;overflow-wrap:anywhere}
 #l4105 .l4105Body textarea{display:block;box-sizing:border-box;width:100%;min-height:100px;margin:6px 0;padding:10px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;font:inherit;resize:vertical}
 @media(prefers-reduced-motion:reduce){#l4105 .l4105Body details summary:before{transition:none}}
+
+/* 0.6.116 Smart: one transient, safe-area-aware banner and an independent compact dock. */
+.smartDock116{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:100%;margin-bottom:5px;z-index:2;display:block}
+body main .tabs26 .smartDock116 .smartButton116{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;width:auto;min-width:66px;min-height:44px;padding:4px 8px;border:1px solid var(--line);border-radius:24px;background:var(--panel);color:var(--ink);box-shadow:0 3px 12px #0002;font:700 11px/1.2 system-ui;touch-action:manipulation;white-space:nowrap}
+.smartIcon116{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--a) 18%,var(--panel));color:var(--ink);font:700 17px/1 system-ui}
+.smartCount116{display:grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border-radius:12px;background:var(--a);color:var(--on);font:700 10px/1 system-ui}
+.smartCount116[hidden]{display:none!important}.smartOff116 .smartIcon116{opacity:.5}
+body main .tabs26:has(.tray60.open60,.tray60.drag626) .smartDock116,body.guarded .smartDock116,body[data-wait13] .smartDock116,html[data-safe60] .smartDock116{display:none}
+body main:has(.smartDock116){padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+@media(max-height:500px) and (orientation:landscape){body main:has(.smartDock116){padding-bottom:calc(142px + env(safe-area-inset-bottom))}}
+body>.smart654{position:fixed;z-index:65;left:50%;top:calc(env(safe-area-inset-top) + 7px);width:min(calc(100vw - 20px),480px);max-width:calc(100vw - 20px);margin:0;transform:translateX(-50%);box-sizing:border-box;align-items:flex-start;gap:9px;padding:10px;border:1px solid var(--line);border-radius:23px;background:var(--panel);color:var(--ink);box-shadow:0 8px 26px #0004;touch-action:pan-x;isolation:isolate}
+.smartLogo116{flex:none;width:35px;height:35px;border-radius:10px;object-fit:contain}
+body>.smart654 .smartBody654{gap:3px}body>.smart654 .smartBody654 b{font-size:.92rem;font-weight:750;overflow-wrap:anywhere}body>.smart654 .smartApp116{font-size:.72rem;color:var(--sub)}
+body>.smart654 #smartAction654{min-height:44px;padding:6px 11px;font-size:.8rem;border-radius:12px}
+body>.smart654 #smartDismiss654{margin:-4px -4px 0 0;width:44px;height:44px;min-height:44px;border-radius:50%;background:transparent}
+body.guarded>.smart654,body[data-wait13]>.smart654,html[data-safe60] body>.smart654,body:has(dialog[open])>.smart654{display:none!important}
+#work30.smartCentre116[open]{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,510px);max-width:100%;height:min(78dvh,740px);max-height:88dvh;border-radius:27px 27px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+#work30.smartCentre116::backdrop{backdrop-filter:none;background:#0006}
+#work30.smartCentre116 .wh30{padding-top:12px}
+.smartTabs116{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);background:var(--bg);border-radius:14px;position:sticky;top:0;z-index:2}
+#work30 .smartTabs116 button{font:650 clamp(10px,2.7vw,12px)/1.2 system-ui;padding:5px 2px;background:transparent;color:var(--ink);border-radius:10px;min-width:0}
+#work30 .smartTabs116 button[aria-pressed=true]{background:var(--panel);box-shadow:0 1px 5px #0002;color:var(--ink);border:1px solid var(--line)}
+.smartNotice116{display:flex;gap:10px;padding:12px;margin:9px 0;border-radius:16px;border:1px solid var(--line);background:var(--bg)}
+.smartNotice116 .smartIcon116{width:34px;height:34px}.smartHistory116{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-safe60]) body:not([data-motion="0"]):not([data-power41="0"]):not([data-power41="eco"]):not([data-performance69="economy"])>.smart654:not([hidden]){animation:smartDrop116 .34s cubic-bezier(.16,.85,.25,1) both}
+ html:not([data-safe60]) body:not([data-motion="0"]):not([data-power41="0"]):not([data-power41="eco"]):not([data-performance69="economy"])>.smart654.smartOut116{animation:smartUp116 .22s ease-in both;pointer-events:none}
+ html:not([data-safe60]) body:not([data-motion="0"]):not([data-power41="0"]):not([data-power41="eco"]):not([data-performance69="economy"]) #work30.smartCentre116[open]{animation:smartSheet116 .3s cubic-bezier(.2,.8,.2,1) both}
+}
+@keyframes smartDrop116{from{transform:translate(-50%,calc(-100% - env(safe-area-inset-top) - 12px));opacity:.3}to{transform:translate(-50%,0);opacity:1}}
+@keyframes smartUp116{to{transform:translate(-50%,calc(-100% - env(safe-area-inset-top) - 12px));opacity:0}}
+@keyframes smartSheet116{from{transform:translateY(100%);opacity:.85}to{transform:translateY(0);opacity:1}}
+.smartOut116{pointer-events:none}

@@ -213,7 +213,7 @@ function smartShift654(w,rows,marks,today,minute,options={}){
  review.sort((a,b)=>a.b-b.b||a.a-b.a);
  const choices=[[reviewOn&&review[0],'review'],[shiftOn&&active[0],'active'],[shiftOn&&upcoming[0],'upcoming'],[tomorrowOn&&nextDay[0],'tomorrow']];
  const [x,kind]=choices.find(([p])=>p)||[];
- return {suggestion:x?{kind,plan:x.plan,index:x.index}:null,nextMinute}
+ return {suggestion:x?{kind,plan:x.plan,index:x.index}:null,nextMinute,...(options.all?{suggestions:choices.filter(([p])=>p).map(([p,kind])=>({kind,plan:p.plan,index:p.index}))}:{})}
 }
 const smartKinds661=['review','shift','tomorrow','payday','report','goal','forecast','backup','l4'];
 function validSmart661(v){
