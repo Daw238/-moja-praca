@@ -182,13 +182,19 @@ window.DateRoll667=(()=>{
    })
   }
   if(allowClear){const clear=el('button','dateRollClear667','×');clear.type='button';clear.setAttribute('aria-label',time?T('Wyczyść godzinę','Clear time','Очистити час'):T('Wyczyść datę','Clear date','Очистити дату'));clear.onclick=e=>{e.preventDefault();commit('')};root.append(clear)}
-  root.append(nativeIcon);input.after(root);
+  root.append(nativeIcon);input.after(root);if(time){const hint=el('small','dateRollHint127',T('Dotknij liczby, aby wpisać','Tap a number to type','Торкніться числа, щоб ввести'));root.after(hint)}
   controller={root,sync,cancel:sync,flush:()=>{if(!input.isConnected){stopTransient();return}if(manual)applyManual();else if(mousePart||glide)finish();else resetMouse()}};items.set(input,controller);
   input.addEventListener('input',()=>queueMicrotask(()=>{if(input.isConnected)sync()}));
   input.addEventListener('change',()=>queueMicrotask(()=>{if(input.isConnected)sync()}));
   input.addEventListener('click',()=>{if(mousePart||glide||manual)controller.flush();if(input.type!==type)parent.classList.add('dateRollFallback667')});
   input.addEventListener('blur',()=>parent.classList.remove('dateRollFallback667'));
   sync()
+ }
+ // Other features can create time inputs after opening a dialog; reuse the same picker.
+ if(typeof MutationObserver!=='undefined'&&typeof document.querySelectorAll==='function'){
+  const mount=n=>{if(n?.nodeType!==1)return;if(n.matches?.('input[type="time"]')&&!items.has(n)&&n.parentElement?.tagName==='LABEL')attach(n);for(const i of n.querySelectorAll?.('input[type="time"]')||[])if(!items.has(i)&&i.parentElement?.tagName==='LABEL')attach(i)};
+  const begin=()=>{for(const i of document.querySelectorAll('input[type="time"]'))mount(i);if(document.body)new MutationObserver(records=>{for(const record of records)for(const n of record.addedNodes)mount(n)}).observe(document.body,{childList:true,subtree:true})};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',begin,{once:true});else begin()
  }
  return {attach,refresh:input=>attach(input),parse,bounds,constrain,range,shift,toValue}
 })();

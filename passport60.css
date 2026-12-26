@@ -1122,3 +1122,16 @@ html[data-safe60] .premiumMount6112::before,html[data-safe60] .premiumMount6112:
 .passportCard621:not(.premiumLive6112) [data-rank6112]::before,
 .passportCard621:not(.premiumLive6112) [data-rank6112]::after{animation-play-state:paused!important}
 @keyframes fp-ruby-drop{0%,100%{opacity:0;transform:translateY(-12px) rotate(0) scale(.5)}20%{opacity:.9}75%{opacity:.75;transform:translateY(31px) rotate(145deg) scale(1)}95%{opacity:0;transform:translateY(40px) rotate(180deg) scale(.5)}}
+
+/* 0.6.127: drawer shortcuts and independent game entry points, existing art only. */
+body>main .tabs26 .menu60 .drawerTitle127{margin:6px 0 12px;text-align:center;font-size:1.15rem;font-weight:750;color:var(--ink)}
+body>main .tabs26 .menu60 .drawerGrid127{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+body>main .tabs26 .menu60 .drawerGrid127 button{min-height:67px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:15px;background:color-mix(in srgb,var(--ink) 6%,var(--panel));font-family:var(--font);font-size:clamp(11px,3vw,14px)}
+body>main .tabs26 .menu60 .drawerGrid127 svg{color:var(--a)}
+body>main .tabs26 .menu60 .drawerArcadeTitle127{font-size:1rem;margin:14px 0 8px}
+body>main .tabs26 .menu60 .drawerGames127{display:grid;gap:8px}
+body>main .tabs26 .menu60 .drawerGame127{position:relative;display:flex;align-items:center;justify-content:space-between;isolation:isolate;overflow:hidden;width:100%;min-height:74px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;color:#fff;text-align:start;font-family:var(--font);font-size:1.05rem;text-shadow:0 1px 5px #000}
+body>main .tabs26 .menu60 .drawerPet127{background:linear-gradient(90deg,#271a19,#684935)}
+body>main .tabs26 .menu60 .drawerPet127 .petsArt675{position:absolute;right:36px;bottom:-6px;width:95px;height:86px;z-index:-1;pointer-events:none}
+body>main .tabs26 .menu60 .drawerRace127{background:linear-gradient(90deg,#101827ee,#10182760),url('arcade638-cover.webp') 80% 56%/cover no-repeat,#101827}
+body>main .tabs26 .menu60 .drawerGame127:focus-visible{outline:2px solid var(--a);outline-offset:1px}
