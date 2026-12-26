@@ -24,6 +24,15 @@ window.Energy41=(()=>{
  const blocked=dialog&&el.closest('dialog[open]')!==dialog&&(!wide||premium);
  const duplicate=el.id==='wall'&&$('paper').value==='auto'&&shown.has($('hero'));
  el.classList.toggle('pause41',!!(off||blocked||duplicate||(!premium&&idle)||document.hidden||!shown.has(el)||premium&&el.closest('.tray60:not(.open60)')));
+ // Animated image frames cannot be paused by CSS. Load live art only on the visible active Passport card.
+ if(premium&&el.matches('.passportCard621')){
+ const live=(mode==='1'||mode==='2')&&!off&&!document.documentElement?.hasAttribute?.('data-safe60')&&!body.classList.contains('guarded')&&!el.classList.contains('pause41')&&el.dataset.motion622==='on';
+ for(const img of el.querySelectorAll('img[data-premium-live6112]')){
+ const wanted=live?img.dataset.premiumLive6112:img.dataset.premiumStill6112;
+ if(img.getAttribute('src')!==wanted)img.setAttribute('src',wanted)
+ }
+ el.classList.toggle('premiumLive6112',!!live);
+ }
  const budget=mode==='eco'?12:mode==='1'?36:Infinity;
  const sparks=el.querySelectorAll('.spark,.fall,.ember01,.rain,.ripple,.water,.neon,.air31 i,.flake01,.fire01,.eq01');
  let n=0;for(const s of sparks)s.classList.toggle('quiet41',n++>=budget);
