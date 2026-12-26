@@ -558,3 +558,5 @@ body main .tabs26 .smartDock116 .smartButton116{position:relative;width:49px;min
 #work30 .noticeHistory127{display:grid;gap:5px}
 #work30 .noticeHistory127 button{justify-self:start;min-height:44px}
 @media(max-width:480px){#work30 .scanFields126:has(.timeRollLabel667){grid-template-columns:1fr}}
+
+#work30 .scanRaw128{overflow-wrap:anywhere;white-space:pre-wrap;opacity:.8}

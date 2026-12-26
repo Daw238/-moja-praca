@@ -1,0 +1,10 @@
+Fajranto Smart Scan 0.6.129 — local digit classifier
+The model weights were trained locally on:
+- Alpaydin, E. & Kaynak, C. (1998). Optical Recognition of Handwritten Digits [Dataset]. UCI Machine Learning Repository. DOI: https://doi.org/10.24432/C50P49
+  Source: scikit-learn load_digits (1797 examples; 360 held out before augmentation).
+  Dataset license: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+  Transformations: train/test split, augmentation, resampling, neural-network training and weight quantization. No dataset images or labels distributed in app.
+- Synthetic raster glyphs rendered from Caveat Regular (Copyright 2014 The Caveat Project Authors, https://github.com/googlefonts/caveat), licensed SIL Open Font License 1.1, https://openfontlicense.org/open-font-license-official-text/
+  Font itself is not distributed in this update.
+- Original procedural vector shapes and transformations.
+No personal images or glyph samples supplied by users were used in training or packaged with the model.
