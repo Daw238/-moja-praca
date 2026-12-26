@@ -6,9 +6,9 @@ const blank=name=>({name,terms:[],items:[],plans:[],hidden:[],others:[]});
 const term=(w,d)=>w.terms.filter(t=>t.day<=d).sort((a,b)=>b.day.localeCompare(a.day))[0];
 const color649=c=>['accent','violet','blue','green'].includes(c);
 const validTemplate649=t=>!!t&&typeof t.name==='string'&&t.name.trim().length>0&&t.name.length<=40&&integer(t.a,1439)&&integer(t.b,1439)&&t.a!==t.b&&color649(t.color);
-const cardMetrics655=['minutes','count','tips','hourly','daily','dailyTips','premium','total','base','ot','paid','forecast','goal','l4days','l4net'];
+const cardMetrics655=['minutes','count','tips','hourly','daily','dailyTips','premium','total','base','ot','paid','forecast','goal','l4days','l4net','leaveDays','leaveNet','balance','due','workNet'];
 function validCard655(c){
- return c===undefined||!!(c&&['minimal','standard','extended'].includes(c.style)&&typeof c.auto==='boolean'&&typeof c.pay==='boolean'&&(c.l4===undefined||typeof c.l4==='boolean')&&Array.isArray(c.metrics)&&c.metrics.length<=3&&new Set(c.metrics).size===c.metrics.length&&c.metrics.every(k=>cardMetrics655.includes(k))&&(c.pay||c.auto||c.metrics.length>0))
+ return c===undefined||!!(c&&['minimal','standard','extended'].includes(c.style)&&typeof c.auto==='boolean'&&typeof c.pay==='boolean'&&(c.l4===undefined||typeof c.l4==='boolean')&&Array.isArray(c.metrics)&&c.metrics.length<=12&&new Set(c.metrics).size===c.metrics.length&&c.metrics.every(k=>cardMetrics655.includes(k))&&(c.pay||c.auto||c.metrics.length>0))
 }
 function cardConfig655(w,u){
  if(w.card655)return {...w.card655,metrics:[...w.card655.metrics]};
@@ -41,7 +41,7 @@ function plannerDashboard658(w,rows,marks,k,today,minute,month=planMonth(w,k)){
 }
 function valid(w,child=false){
  const num=n=>integer(n,999999999),str=s=>typeof s==='string'&&s.length<=200;
- return w&&validPlanCard658(w.planCard658)&&validCard655(w.card655)&&(!w.delivery50||Delivery50.valid(w.delivery50))&&str(w.name)&&['terms','items','plans','hidden','others'].every(k=>Array.isArray(w[k])&&w[k].length<=50000)
+ return w&&validPlanCard658(w.planCard658)&&validCard655(w.card655)&&(w.leave120===undefined||typeof Leave120!=='undefined'&&Leave120.valid(w.leave120))&&(!w.delivery50||Delivery50.valid(w.delivery50))&&str(w.name)&&['terms','items','plans','hidden','others'].every(k=>Array.isArray(w[k])&&w[k].length<=50000)
  &&w.hidden.every(str)&&new Set(w.terms.map(x=>x.day)).size===w.terms.length&&w.terms.every(t=>validDate(t.day)&&['hour','fixed','day','piece','sales'].includes(t.mode)&&['job','civil','task'].includes(t.contract)&&num(t.rate)&&(t.mode!=='hour'||t.rate<=9999999)&&['student','young','ppk','sick','gross'].every(k=>typeof t[k]==='boolean')&&integer(t.ot,1440)&&integer(t.mult,1000)&&t.mult>=100&&num(t.night)&&integer(t.start,1439)&&integer(t.end,1439)&&integer(t.norm,744)&&t.norm>0&&integer(t.pct,10000)&&[0,100,150,300].includes(t.pit))
  &&w.items.every(x=>['bonus','minus','advance','paid','piece','sales','correct'].includes(x.kind)&&num(x.amount)&&validDate(x.day)&&monthOK(x.month)&&(!x.until||monthOK(x.until))&&str(x.note)&&integer(x.type,20)&&['gross','negative','repeat'].every(k=>typeof x[k]==='boolean')&&Array.isArray(x.settled)&&x.settled.every(monthOK))
  &&(w.templates649===undefined||Array.isArray(w.templates649)&&w.templates649.length<=24&&w.templates649.every(validTemplate649))
@@ -82,7 +82,7 @@ function prep(rows,w){
  for(const v of months.values())v.sort((a,b)=>a.d.localeCompare(b.d)||a.a-b.a);
  return months
 }
-function calc(k,w,list,driver,prior={},leave){
+function calc(k,w,list,driver,prior={},leave,marks){
  const fixed=driver?.on?Driver15.salary(driver,k):0;
  const z={k,prior:{...prior},minutes:0,tips:0,ot:0,night:0,days:new Set(),base:0,overtimePay:0,nightPay:0,extra:0,premium:0,commission:0,minus:0,advance:0,paid:0,correct:0,separate:0,items:entries(w,k),pieces:[],fixed,byDay:{}};
  const t=term(w,k+'-31')||defaults,first=term(w,k+'-01')||defaults;
@@ -121,6 +121,8 @@ function calc(k,w,list,driver,prior={},leave){
  if(x.settled.includes(k)){if(x.gross)paidGross+=x.amount;else z.separate+=x.amount}
  }else z[x.kind]+=x.amount*(x.negative?-1:1)
  }
+ const vacation=typeof Leave120!=='undefined'&&marks?Leave120.month(w,marks,k,z.days):null;
+ if(vacation?.days){sums.vacationPay=[vacation.net,vacation.gross];z.vacation=vacation}
  const gross=Object.values(sums).reduce((n,v)=>n+v[1],0),netBase=sums.base[0];
  const anchor=gross&&netBase?inverse(netBase,t,prior).gross:0;
  let g=anchor,prev=tax(g,t,prior);
@@ -129,7 +131,8 @@ function calc(k,w,list,driver,prior={},leave){
  z[key]=n+next.net-prev.net;prev=next
  }
  z.extra=z.overtimePay+z.nightPay;z.tax=prev;z.separate+=prev.net-tax(g-paidGross,t,prior).net;
- z.net=z.base+z.extra+z.premium+z.commission+z.correct-z.minus;
+ z.net=z.base+z.extra+z.premium+z.commission+z.correct-z.minus+(z.vacationPay||0);
+ if(z.vacation)z.vacation.net=z.vacationPay||0;
  if(z.l4){
   z.l4.appliedNet=Math.min(Math.max(0,z.base),z.l4.netDeduction);
   if(z.l4.appliedNet!==z.l4.netDeduction)z.l4.blocked++;
@@ -138,17 +141,18 @@ function calc(k,w,list,driver,prior={},leave){
  }
  z.due=z.net-z.advance-z.separate-(z.l4?.external||0);z.balance=z.due-z.paid;
  z.gross40=Object.values(sums).every(([n])=>!n)?gross:undefined;
- z.estimated=!!gross||!!z.l4?.estimated;
+ z.workEstimated120=!!(gross-(z.vacation?.gross||0))||!!(z.l4?.estimated&&(z.l4.appliedNet||z.l4.appliedGross));
+ z.estimated=!!gross||!!z.l4?.estimated||!!z.vacation?.estimated;
  return z
 }
-function book(w,rows,driver,leave){
+function book(w,rows,driver,leave,marks){
  const partsByMonth=prep(rows,w),cache=new Map();
  function get(k){
  if(!cache.has(k)){
  const prior={year:+k.slice(0,4),base:0,z:0,free:0};
  for(let i=1;i<=Number(k.slice(5));i++){
  const m=k.slice(0,5)+pad(i);
- if(!cache.has(m))cache.set(m,calc(m,w,partsByMonth.get(m)||[],driver,prior,leave));
+ if(!cache.has(m))cache.set(m,calc(m,w,partsByMonth.get(m)||[],driver,prior,leave,marks));
  const y=cache.get(m).tax;prior.base+=y.base;prior.z+=y.z;prior.free+=y.free
  }
  }
@@ -255,7 +259,7 @@ function planMonth(w,k){
 function forecast(w,rows,driver,k,marks,leave){
  const plans=w.plans.filter(p=>![2,3].includes(marks?.[p.day])&&!(p.b<p.a&&p.b>0&&[2,3].includes(marks?.[move(p.day,1)]))).map(p=>({...p,rate:term(w,p.day)?.rate??state.rate}));
  const future=planProjection(plans,rows).rows;
- return book(w,rows.concat(future),driver,leave).get(k)
+ return book(w,rows.concat(future),driver,leave,marks).get(k)
 }
 // The goal uses the same net and projected minutes as the planner (not tips or transfers).
 function goalGuide652(w,k,goal,actual,projected,baseRate,today){

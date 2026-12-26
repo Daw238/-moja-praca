@@ -207,8 +207,9 @@ function drawChoices(){
  $('leaveMode119').options[0].textContent=T('Wszystkie daty','All dates','Усі дати');$('leaveMode119').options[1].textContent=T('Tylko dni z grafiku','Only scheduled dates','Лише дні за графіком');
  $('leaveModeLabel119').hidden=kind!==2;
  $('leaveSaveQuota119').textContent=T('Zapisz pulę bez oznaczania dni','Save quota without marking dates','Зберегти ліміт без позначення днів');
+ $('leaveSettle120').textContent=T('Rozliczenie wynagrodzenia urlopowego','Leave pay settlement','Розрахунок оплати відпустки');
  $('leaveHistoryLabel119').textContent=T('Historia urlopu · ','Leave history · ','Історія відпустки · ')+yr;
- $('leaveNote119').textContent=T('Pula jest ustawieniem użytkownika, nie wyliczeniem prawa do urlopu. Każde oznaczenie liczy się jako dzień. Grafik zostaje zachowany, prognoza nie dodaje godzin pracy w okresie urlopu. Wynagrodzenie urlopowe nie jest jeszcze rozliczane automatycznie.','Quota is user-configured, not a statutory entitlement calculation. Each mark counts as a day. The schedule stays intact; forecast excludes work during leave. Leave pay is not yet automatically calculated.','Ліміт задає користувач, це не розрахунок права на відпустку. Кожна позначка — день. Графік зберігається; прогноз виключає роботу у відпустці. Оплата відпустки ще не розраховується автоматично.');
+ $('leaveNote119').textContent=T('Pula jest ustawieniem użytkownika, nie wyliczeniem prawa do urlopu. Każde oznaczenie liczy się jako dzień. Grafik zostaje zachowany, prognoza nie dodaje godzin pracy w okresie urlopu. Wynagrodzenie urlopowe: podgląd i zatwierdzenie w rozliczeniu.','Quota is user-configured, not a statutory entitlement calculation. Each mark counts as a day. The schedule stays intact; forecast excludes work during leave. Leave pay: preview and confirm in settlement.','Ліміт задає користувач, це не розрахунок права на відпустку. Кожна позначка — день. Графік зберігається; прогноз виключає роботу у відпустці. Оплата відпустки: попередній перегляд і підтвердження.');
  const look=leaveLook119(),now=iso(new Date()),z=Leave119.balance(look||state.look,yr,now);
  $('balance').textContent=T('Pula: ','Quota: ','Ліміт: ')+z.total+' · '+T('Wykorzystane: ','Used: ','Використано: ')+z.used+' · '+T('Planowane: ','Planned: ','Заплановано: ')+z.planned+' · '+T('Pozostało: ','Remaining: ','Залишок: ')+z.left;
  const p=leavePlan119(),out=$('leavePreview119');out.textContent=p.error?T('Wybierz zakres 1–366 dni.','Choose a 1–366 day range.','Оберіть період 1–366 днів.'):T('Daty do oznaczenia: ','Dates to mark: ','Дати для позначення: ')+p.targets.length+' · '+T('Zmiany: ','Changes: ','Зміни: ')+p.changed.length+(p.skipped.length?' · '+T('Pominięta praca: ','Logged work skipped: ','Пропущено роботу: ')+p.skipped.length:'')+(p.conflicts.length?' · '+T('Kolizja L4 — zapis zablokowany','Sick leave conflict — save blocked','Конфлікт лікарняного — збереження заблоковано'):'');
@@ -222,6 +223,7 @@ function drawChoices(){
 $('dFrom').onchange=()=>{if($('dFrom').value>$('dTo').value){$('dTo').value=$('dFrom').value;window.DateRoll667?.refresh($('dTo'))}drawChoices()};
 $('dTo').onchange=$('quota').oninput=$('carry119').oninput=$('leaveMode119').onchange=drawChoices;
 $('mark').onclick=openMark;
+ $('leaveSettle120').onclick=()=>{const d=$('dFrom').value;if(validDate(d))selected=d;$('absence').close();render();window.Work30?.vacationReview120()};
 $('leaveSaveQuota119').onclick=()=>{
  if(absenceRev119!==state.rev)return alert(leaveText119('Dane się zmieniły. Otwórz ponownie.','Data changed. Reopen this panel.','Дані змінилися. Відкрийте знову.'));
  const look=leaveLook119();if(!look)return alert(leaveText119('Sprawdź pulę.','Check quota.','Перевірте ліміт.'));

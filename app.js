@@ -219,6 +219,7 @@ function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=nu
  const m={...next.look.marks32};for(const p of parts(next.rows.at(-1)))if(m[p.d]!==3)delete m[p.d];
  next.look={...next.look,marks32:m}
  }
+ if(mode!=='remote'&&next.look.work30?.leave120&&typeof Leave120!=='undefined'){const w=Leave120.prune(next.look.work30,next.look.marks32);if(w!==next.look.work30)next.look={...next.look,work30:w}}
  validate(next);
  const earned01=mode==="remote"?[]:B01.award(next,dialog,mode);
  if(ownerId){
