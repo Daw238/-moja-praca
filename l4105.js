@@ -11,6 +11,7 @@ const L4105Core=(()=>{
  function valid(data,marks={}){
   if(data===undefined)return true;
   if(!data||typeof data!=='object'||!Array.isArray(data.entries)||data.entries.length>20000||!validChoice(data.defaults))return false;
+  if(data.auto115!==undefined&&!['auto','ask','off'].includes(data.auto115))return false;
   if(data.smart113!==undefined&&!(typeof L4106!=='undefined'&&L4106.validSmart113(data.smart113)))return false;
   if(data.analytics!==undefined&&!(typeof L4107!=='undefined'&&L4107.valid(data.analytics)))return false;
   const ids=new Set(),used=new Set();
@@ -34,7 +35,7 @@ const L4105Core=(()=>{
  function apply(marks={},data,old,entry){
   const copy={...(marks||{})},record=data||initial(),entries=record.entries.map(x=>({...x}));
   if(old){
-   const current=history(marks,data).find(x=>x.id===old.id&&x.start===old.start&&x.end===old.end&&x.legacy===old.legacy);
+   const current=history(marks,data).find(x=>x.id===old.id&&x.start===old.start&&x.end===old.end&&!!x.legacy===!!old.legacy);
    if(!current)throw Error('stale');
    for(const d of dates(old.start,old.end))delete copy[d];
    if(!old.legacy)entries.splice(entries.findIndex(x=>x.id===old.id),1);
@@ -69,7 +70,51 @@ if(typeof window!=='undefined')window.L4105=(()=>{
  function show(h){mount();heading.textContent=h;body.replaceChildren();if(!dialog.open)dialog.showModal();snapshot=state}
  function field(label,tag,value,type){const l=E('label',label),i=E(tag);if(type)i.type=type;if(tag==='input'&&type==='date'){i.min='1900-01-01';i.max='2099-12-31';i.required=true}if(tag==='select')for(const [v,t] of value)i.add(new Option(t,v));else i.value=value;l.append(i);return {l,i}}
  function guard(){if(snapshot!==state||busy)throw Error(T('Dane się zmieniły. Otwórz ponownie.','Data changed. Reopen this panel.','Дані змінилися. Відкрийте знову.'))}
- function issue(e){alert(e.message==='overlap'?T('Zakres obejmuje inne oznaczenie lub zwolnienie. Zmień zakres albo najpierw edytuj istniejący wpis.','The range overlaps another calendar mark or leave. Edit the existing entry or change dates.','Період перетинається з іншою позначкою або лікарняним. Змініть дати чи наявний запис.'):['range','choice','invalid','stale'].includes(e.message)?T('Sprawdź zakres dat (1–366 dni) i ustawienia.','Check dates (1–366 days) and settings.','Перевірте дати (1–366 днів) і налаштування.'):e.message)}
+ function issue(e){alert(e.message==='overlap'?T('Zakres obejmuje inne oznaczenie lub zwolnienie. Zmień zakres albo najpierw edytuj istniejący wpis.','The range overlaps another calendar mark or leave. Edit the existing entry or change dates.','Період перетинається з іншою позначкою або лікарняним. Змініть дати чи наявний запис.'):e.message==='stale'?T('Ten okres L4 zmienił się od otwarcia. Otwórz go ponownie z historii.','This sick-leave record has changed. Reopen it from history.','Цей період змінився. Відкрийте його з історії.'):e.message==='invalid'?T('Nie można zapisać rozliczenia: sprawdź zapisane kwoty i ustawienia L4.','Cannot save settlement: check saved amounts and sick leave settings.','Не вдалося зберегти розрахунок: перевірте суми та налаштування.') :['range','choice'].includes(e.message)?T('Sprawdź zakres dat (1–366 dni) i ustawienia.','Check dates (1–366 days) and settings.','Перевірте дати (1–366 днів) і налаштування.'):e.message)}
+ // One derived cache per state revision; no background writes, no recurring timer.
+ let autoState115,autoPeriods115,autoCache115=new Map();
+ function policy115(){return state.look.l4105?.auto115||'auto'}
+ function proposals115(scope,force=false){
+  if(!window.L4106||typeof Payroll==='undefined'||policy115()==='off'||!force&&policy115()==='ask')return {items:[],net:0,missing:0};
+  if(autoState115!==state){autoState115=state;autoPeriods115=C.history(state.look.marks32,state.look.l4105);autoCache115=new Map()}
+  const ranges=autoPeriods115.filter(x=>x.start.slice(0,scope.length)<=scope&&x.end.slice(0,scope.length)>=scope&&(x.legacy||!x.finance&&!['manual','none'].includes(x.mode)));
+  let ctx;
+  const items=ranges.map(old=>{const key=[!!old.legacy,old.id,old.start,old.end].join(':');if(!autoCache115.has(key)){ctx??={w:Work30.work(),rows:state.rows,driver:state.look.driver15,marks:state.look.marks32,worked:new Set(state.rows.flatMap(parts).map(p=>p.d)),P:Payroll,move,rate:state.rate,previous:state.look.l4105?.entries||[],settings:state.look.l4105?.smart113};autoCache115.set(key,window.L4106.propose115(old,ctx))}return {old,...autoCache115.get(key)}});
+  let net=0;for(const it of items)if(it.entry)for(const [k,r] of Object.entries(it.entry.finance.months))if(k.startsWith(scope))net+=r.net;
+  return {items,net,missing:items.filter(i=>!i.entry).length};
+ }
+ const source115=s=>({statutory:T('Szacunek ustawowy · zapisane ustawienia','Statutory estimate · saved settings','Оцінка за законом · збережені налаштування'),basis:T('Zapisana podstawa netto','Saved net basis','Збережена база нетто'),history:T('Historia netto','Net pay history','Історія нетто'),schedule:T('Grafik × stawka netto','Schedule × net rate','Графік × ставка нетто'),prior:T('Poprzednie ręczne L4','Previous manual sick leave','Попередній ручний лікарняний')})[s]||'';
+ function autoSettings115(y){
+  show(T('Automatyzacja L4','Sick leave automation','Автоматизація лікарняних'));
+  const f=field(T('Tryb','Mode','Режим'),'select',[['auto',T('Automatyczny podgląd','Automatic preview','Автоматичний перегляд')],['ask',T('Zapytaj mnie','Ask me','Запитай мене')],['off',T('Wyłączony','Off','Вимкнено')]]);f.i.value=policy115();
+  const data=state.look.l4105||C.initial();
+  body.append(f.l,E('p',T('Automatyczny podgląd nie jest zapisem wypłaty. Potwierdzone kwoty nie zmieniają się. Tryb Zapytaj pokazuje propozycje dopiero po otwarciu rozliczenia.','Automatic previews do not book payments. Confirmed amounts remain unchanged. Ask mode shows suggestions only after opening review.','Автоперегляд не записує виплату. Підтверджені суми не змінюються.'),'l4105Hint'),button(T('Zapisz ustawienia','Save settings','Зберегти налаштування'),()=>{try{guard();if(!['auto','ask','off'].includes(f.i.value))throw Error('choice');save({look:{...state.look,l4105:{...data,auto115:f.i.value}}},dialog,selected,'',null,null,()=>history(y))}catch(e){issue(e)}},'primary'),button(T('Wróć','Back','Назад'),()=>history(y)));
+ }
+ function review115(y){
+  if(masked){alert(T('Odkryj kwoty przed rozliczeniem.','Show amounts before settlement.','Відкрийте суми перед розрахунком.'));return}
+  show(T('L4 Auto · propozycje','Sick leave Auto · suggestions','Лікарняні Auto · пропозиції'));
+  const model=proposals115(y,true),ready=model.items.filter(i=>i.entry);
+  body.append(E('p',T('Kwoty są szacunkowe, a nie potwierdzonymi przelewami. Sprawdź okres, źródło oraz przyjęte warunki. Zapis dotyczy całego wybranego okresu, również na przełomie lat.','Amounts are estimates, not received payments. Check each range, source and assumptions. Saving covers the whole range, including year boundaries.','Суми є оцінками, не отриманими переказами. Перевірте період, джерело та умови.'),'l4105Hint'));
+  const chosen=[];
+  for(const item of model.items){
+   const label=dateLabel(item.old.start)+' – '+dateLabel(item.old.end)+' · ';
+   if(item.entry){const l=E('label','','row'),cb=E('input');cb.type='checkbox';cb.checked=true;const rows=Object.values(item.entry.finance.months),total=rows.reduce((a,r)=>a+r.net,0);l.append(cb,E('span',label+'≈ '+money(total)+' · '+source115(item.source)));body.append(l);
+    const r=rows[0];let detail='';if(item.source==='schedule')detail=Object.entries(item.entry.finance.months).map(([k,b])=>k+' · '+duration(b.autoEstimate115.minutes)+' · '+money(b.autoEstimate115.rate)+' / h · '+item.entry.pct+'%').join(' ; ');
+    else if(item.source==='prior')detail=money(r.autoEstimate115.rate)+' / '+T('dzień','day','день');
+    else if(r.smartEstimate113)detail=money(r.smartEstimate113.basis)+' / '+T('miesiąc','month','місяць')+' · '+item.entry.pct+'%';
+    else if(r.estimate)detail=T('Podstawa','Basis','База')+' '+money(item.entry.finance.basis)+' · '+item.entry.pct+'% · PIT '+r.estimate.rate+'% · '+(r.estimate.benefitDays?T('zasiłek','benefit','допомога'):T('wynagrodzenie chorobowe','sick pay','лікарняна зарплата'));
+    if(detail)body.append(E('p',detail,'l4105Hint'));chosen.push({item,cb})}
+   else{const msg=({collision:T('Zapisana praca pokrywa się z L4.','Logged work overlaps leave.','Робота перетинається з лікарняним.'),fixed:T('Stała pensja wymaga indywidualnej korekty.','Fixed salary requires an individual adjustment.','Оклад потребує коригування.'),contract:T('Umowa wymaga indywidualnego rozliczenia.','Contract requires individual settlement.','Договір потребує окремого розрахунку.'),manual:T('Wybrana metoda wymaga ręcznego rozliczenia.','Selected method requires manual settlement.','Потрібен ручний розрахунок.')})[item.reason]||T('Brak historii lub godzin z grafiku. Podaj kwotę podstawy lub godziny.','Missing history or scheduled hours. Enter a basis or hours.','Немає історії або годин графіка. Введіть базу чи години.');
+    body.append(E('p',label+msg,'l4105Hint'),button(T('Uzupełnij L4','Complete sick leave','Доповнити лікарняний')+' · '+dateLabel(item.old.start),()=>edit(item.old,item.old.start,item.old.end))) }
+  }
+  if(ready.length)body.append(button(T('Zapisz wybrane szacunki','Save selected estimates','Зберегти вибрані оцінки'),()=>{try{guard();const selectedItems=chosen.filter(x=>x.cb.checked).map(x=>x.item);if(!selectedItems.length)return;
+   if(!confirm(T('Zatwierdzasz wybrane źródła i kwoty jako szacunki? Nie oznaczymy ich jako otrzymanych.','Confirm selected sources and amounts as estimates? They will not be marked received.','Підтверджуєте вибрані джерела та суми як оцінки?')) )return;
+   let patch={marks32:state.look.marks32,l4105:state.look.l4105};const defaults=patch.l4105?.defaults||C.initial().defaults;
+   for(const it of selectedItems){const x={...it.entry,id:it.old.legacy?crypto.randomUUID():it.old.id};patch=C.apply(patch.marks32,patch.l4105,it.old,x)}
+   patch.l4105.defaults={...defaults};save({look:{...state.look,...patch}},dialog,selected);
+  }catch(e){issue(e)}},'primary'));
+  body.append(button(T('Wróć do historii L4','Back to leave history','Назад до історії'),()=>history(y.slice(0,4))));
+ }
  function history(y=selected.slice(0,4)){
   show(title);const now=iso(new Date()),all=C.history(state.look.marks32,state.look.l4105),year=field(T('Rok','Year','Рік'),'select',[...new Set([y,now.slice(0,4),...all.flatMap(x=>[x.start.slice(0,4),x.end.slice(0,4)])])].sort().reverse().map(v=>[v,v]));year.i.value=y;year.i.onchange=()=>history(year.i.value);
   const scope=all.filter(x=>x.start.slice(0,4)<=y&&x.end.slice(0,4)>=y);
@@ -77,6 +122,7 @@ if(typeof window!=='undefined')window.L4105=(()=>{
   const metrics=E('div','','l4105Metrics');
   for(const [label,value] of [[T('Dni L4 w roku','Sick days this year','Дні лікарняних за рік'),C.year(state.look.marks32,y)],[T('Okresy zwolnień','Leave periods','Періоди лікарняних'),scope.length]]){const box=E('div');box.append(E('small',label),E('b',String(value)));metrics.append(box)}
   body.append(year.l,metrics);if(window.L4107&&window.L4106)analytics(y,now);body.append(button(T('+ Dodaj L4','+ Add sick leave','+ Додати лікарняний'),()=>edit(null,selected,selected),'primary'));
+  if(window.L4106){body.append(button(T('Automatyzacja L4','Sick leave automation','Автоматизація лікарняних'),()=>autoSettings115(y)));if(policy115()!=='off'&&pending.length)body.append(button(T('L4 Auto · sprawdź propozycje','Sick leave Auto · review suggestions','Лікарняні Auto · переглянути пропозиції'),()=>review115(y),'primary'))}
   if(window.L4106&&pending.length)body.append(button(T('Rozlicz nierozliczone L4','Settle pending sick leave','Розрахувати нерозраховані лікарняні')+' · '+pending.length,()=>quick(pending.map(old=>({old,entry:{id:old.legacy?crypto.randomUUID():old.id,start:old.start,end:old.end,mode:old.mode,pct:old.pct}})),y),'primary'));
   body.append(E('p',T('Wybierz zapisane L4, aby rozliczyć świadczenie i ewentualne pomniejszenie pensji.','Choose saved sick leave to settle benefits and any salary reduction.','Оберіть лікарняний для розрахунку виплати та зменшення зарплати.'),'l4105Hint'));
   if(!scope.length)body.append(E('p',T('Brak zwolnień w tym roku.','No sick leave this year.','Немає лікарняних за цей рік.')));
@@ -139,8 +185,8 @@ if(typeof window!=='undefined')window.L4105=(()=>{
   show(old?T('Edytuj L4','Edit sick leave','Редагувати лікарняний'):T('Dodaj L4','Add sick leave','Додати лікарняний'));
   const form=E('form'),datesBox=E('div','','pair'),from=field(T('Od','From','Від'),'input',start,'date'),to=field(T('Do','To','До'),'input',end,'date');datesBox.append(from.l,to.l);form.append(datesBox);
   const term=typeof Payroll!=='undefined'?Payroll.term(Work30.work(),start):null;
-  const suggested=term&&!term.gross&&term.contract==='job'&&['hour','day'].includes(term.mode)?{mode:'simple',pct:80}:C.initial().defaults;
-  const draft=old&&!old.legacy?old:state.look.l4105?.smart113||state.look.l4105?.defaults||suggested;
+  const suggested=!term||!term.gross&&term.contract==='job'&&['hour','day'].includes(term.mode)?{mode:'simple',pct:80}:C.initial().defaults;
+  const draft=old&&!old.legacy?old:state.look.l4105?.smart113||(old?.legacy?suggested:state.look.l4105?.defaults||suggested);
   const mode=field(T('Sposób rozliczenia','Settlement method','Спосіб розрахунку'),'select',['auto','simple','manual','none'].map(m=>[m,modeName(m)]));mode.i.value=draft.mode;
   const pct=field(T('Procent świadczenia','Benefit percentage','Відсоток виплати'),'input',String(draft.mode==='simple'?draft.pct:80),'number');pct.i.min='0';pct.i.max='100';pct.i.step='1';pct.i.required=true;
   const autoPct=field(T('Procent świadczenia','Benefit percentage','Відсоток виплати'),'select',[['80','80%'],['100','100%']]);autoPct.i.value=draft.pct===100?'100':'80';
@@ -198,14 +244,14 @@ if(typeof window!=='undefined')window.L4105=(()=>{
    for(const it of items){
     const x={...it.entry,mode:c.mode,pct:c.pct},r=F.quick113(x,c,ctx),label=dateLabel(x.start)+' – '+dateLabel(x.end)+' · ';
     if(r.finance){const total=Object.values(r.finance.months).reduce((a,r)=>a+r.net,0);preview.append(E('p',label+(paid?'≈ ':'')+money(total)));ready.push({...it,entry:{...x,finance:r.finance}})}
-    else preview.append(E('p',label+(r.reason==='complex'?T('Wymaga indywidualnego rozliczenia','Needs individual settlement','Потрібен індивідуальний розрахунок'):T('Brak prawidłowej podstawy lub ustawień','Missing valid basis or settings','Немає правильної бази або налаштувань')),'l4105Hint'));
+    else preview.append(E('p',label+(({collision:T('Zapisana praca pokrywa się z L4. Użyj pełnego rozliczenia.','Logged work overlaps leave. Use full settlement.','Робота перетинається з лікарняним. Використайте повний розрахунок.'),fixed:T('Stała pensja lub prowizja: wymagana korekta w pełnym rozliczeniu.','Fixed salary or commission: adjustment required in full settlement.','Оклад або комісія: потрібне коригування.'),contract:T('Warunki umowy wymagają pełnego rozliczenia.','Contract terms require full settlement.','Умови договору потребують повного розрахунку.'),basis:a?T('Brak podstawy brutto z kadr. Wpisz potwierdzoną podstawę lub wybierz tryb uproszczony.','No confirmed gross basis. Enter the payroll basis or choose simplified mode.','Немає підтвердженої бази брутто. Введіть її або оберіть спрощений режим.'):T('Brak danych z historii. Wpisz reprezentatywne miesięczne netto lub użyj pełnego rozliczenia godzinowego.','Missing history. Enter representative monthly net or use full hourly settlement.','Немає історії. Введіть місячне нетто або використайте погодинний розрахунок.')})[r.reason]||T('Sprawdź metodę i ustawienia','Check method and settings','Перевірте метод та налаштування')),'l4105Hint'));
    }
-   submit.disabled=ready.length===0;return {c,ready};
+   submit.disabled=ready.length===0;if(submit.disabled)submit.textContent=T('Brak kwoty do zatwierdzenia','No amount to confirm','Немає суми для підтвердження');return {c,ready};
   }
   mode.i.addEventListener('change',()=>{n.i.value=String(saved?.mode===mode.i.value?saved.n:mode.i.value==='auto'?12:3);if(mode.i.value==='auto'&&![80,100].includes(Number(pct.i.value)))pct.i.value='80';evaluate()});
   for(const f of [pct,source,n,basis,kind,tax,outside])f.i.addEventListener('change',evaluate);
   form.append(mode.l,pct.l,source.l,n.l,basis.l,kind.l,tax.l,outside.l,remember.l,hint,preview,submit);
-  function fullEditor(c){guard();if(!F.validSmart113(c))throw Error(T('Sprawdź dane.','Check inputs.','Перевірте дані.'));const it=items[0],entry={...it.entry,mode:c.mode,pct:c.pct},patch=C.apply(state.look.marks32,state.look.l4105,it.old,entry);if(remember.i.value==='yes')patch.l4105.smart113=c;save({look:{...state.look,...patch}},dialog,entry.start,'',null,null,()=>settle(entry))}
+  function fullEditor(c){guard();if(!F.validSmart113(c))throw Error(T('Sprawdź dane.','Check inputs.','Перевірте дані.'));const it=items[0],entry={...it.entry,mode:c.mode,pct:c.pct},patch=C.apply(state.look.marks32,state.look.l4105,it.old,entry);if(remember.i.value==='yes')patch.l4105.smart113=c;save({look:{...state.look,...patch}},dialog,entry.start,'',null,null,()=>settle({...entry,legacy:false}))}
   form.onsubmit=e=>{e.preventDefault();try{guard();const {c,ready}=evaluate();if(!F.validSmart113(c))throw Error(T('Sprawdź dane.','Check inputs.','Перевірте дані.'));
    if(c.mode==='manual'&&items.length===1){fullEditor(c);return}
    if(!ready.length)return;
@@ -240,9 +286,9 @@ if(typeof window!=='undefined')window.L4105=(()=>{
   for(const [k,ds] of Object.entries(groups)){
    const r=finance.months[k]||{external:0,received:0,deductionMode:'none',deduction:0},section=E('section','','l4106Month');section.append(E('b',k+' · '+ds.length+' '+T('dni','days','дн.')));
    const net=moneyField(T('Świadczenie netto za miesiąc','Net benefit for month','Виплата нетто за місяць'),x.mode==='none'?0:r.net);
-   let estimate=r.estimate,breakdown=r.split,smartEstimate=r.smartEstimate113;
-   const smartNotice=E('p',smartEstimate?T('Zapisany szacunek uproszczony. Wpisz faktyczną kwotę, aby go zastąpić.','Saved simplified estimate. Enter actual net to replace it.','Збережена спрощена оцінка. Введіть фактичну суму, щоб замінити її.'):'','l4105Hint');if(smartEstimate)section.append(smartNotice);
-   net.i.oninput=()=>{estimate=undefined;smartEstimate=undefined;smartNotice.textContent='';if(labelEstimate)labelEstimate.textContent=''};
+   let estimate=r.estimate,breakdown=r.split,smartEstimate=r.smartEstimate113,autoEstimate=r.autoEstimate115;
+   const smartNotice=E('p',smartEstimate||autoEstimate?T('Zapisany szacunek uproszczony. Wpisz faktyczną kwotę, aby go zastąpić.','Saved simplified estimate. Enter actual net to replace it.','Збережена спрощена оцінка. Введіть фактичну суму, щоб замінити її.'):'','l4105Hint');if(smartEstimate||autoEstimate)section.append(smartNotice);
+   net.i.oninput=()=>{estimate=undefined;smartEstimate=undefined;autoEstimate=undefined;smartNotice.textContent='';if(labelEstimate)labelEstimate.textContent=''};
    let labelEstimate;
    if(x.mode==='none'){net.i.disabled=true}
    if(x.mode==='auto'){
@@ -272,22 +318,24 @@ if(typeof window!=='undefined')window.L4105=(()=>{
    }
    if(x.mode==='simple'){
     const method=field(T('Metoda indywidualna','Custom method','Індивідуальний спосіб'),'select',[['day',T('Dzienna (dni kalendarzowe)','Daily (calendar days)','Денна (календарні дні)')],['hour',T('Godzinowa (ręcznie)','Hourly (manual)','Погодинна (вручну)')],['plan',T('Godzinowa z grafiku','Hourly from schedule','Погодинна з графіка')],['month',T('Miesięczna / 30','Monthly / 30','Місячна / 30')]]);
-    const rate=moneyField(T('Stawka netto','Net rate','Ставка нетто'),undefined),hours=field(T('Godziny (np. 8,5)','Hours (e.g. 8.5)','Години (напр. 8,5)'),'input','','text');hours.i.inputMode='decimal';
+    const t=Payroll.term(w,ds[0]);const autoRate=t?.mode==='hour'&&!t.gross?t.rate:!t?state.rate:undefined;
+    if(autoRate&&F.amount(autoRate)){method.i.value='hour'}
+    const rate=moneyField(T('Stawka netto','Net rate','Ставка нетто'),autoRate||undefined),hours=field(T('Godziny L4 łącznie w tym miesiącu (nie dziennie)','Total sick-leave hours in this month (not per day)','Години лікарняного за місяць (не на день)'),'input','','text');hours.i.inputMode='decimal';
     const minutes=F.planned(w.plans,ds,workset);
-    section.append(method.l,rate.l,hours.l,E('p',T('Godziny z grafiku bez zapisanej pracy: ','Scheduled hours excluding logged work: ','Години графіка без записаної роботи: ')+duration(minutes),'l4105Hint'),button(T('Oblicz netto','Calculate net','Розрахувати нетто'),()=>{try{const h=Number(hours.i.value.replace(',','.')),min=method.i.value==='hour'?Math.round(h*60):method.i.value==='plan'?minutes:0;if(method.i.value==='hour'&&(!hours.i.value.trim()||!Number.isFinite(h)||h<0))throw Error(T('Wpisz godziny.','Enter hours.','Введіть години.'));if(method.i.value==='plan'&&!minutes&&!confirm(T('Grafik nie zawiera godzin L4. Ustawić 0 zł?','No scheduled sick-leave hours. Set PLN 0?','У графіку немає годин. Встановити 0?')))return;const a=F.simple(method.i.value,cents(rate.i),x.pct,ds.length,min);if(a===undefined)throw Error(T('Sprawdź dane.','Check inputs.','Перевірте дані.'));smartEstimate=undefined;smartNotice.textContent='';net.i.value=(a/100).toFixed(2)}catch(e){issue(e)}}));
+    section.append(method.l,rate.l,hours.l,E('p',T('Godziny z grafiku bez zapisanej pracy: ','Scheduled hours excluding logged work: ','Години графіка без записаної роботи: ')+duration(minutes),'l4105Hint'),button(T('Oblicz netto','Calculate net','Розрахувати нетто'),()=>{try{const h=Number(hours.i.value.replace(',','.')),min=method.i.value==='hour'?Math.round(h*60):method.i.value==='plan'?minutes:0;if(method.i.value==='hour'&&(!hours.i.value.trim()||!Number.isFinite(h)||h<0))throw Error(T('Wpisz godziny.','Enter hours.','Введіть години.'));if(method.i.value==='plan'&&!minutes&&!confirm(T('Grafik nie zawiera godzin L4. Ustawić 0 zł?','No scheduled sick-leave hours. Set PLN 0?','У графіку немає годин. Встановити 0?')))return;const a=F.simple(method.i.value,cents(rate.i),x.pct,ds.length,min);if(a===undefined)throw Error(T('Sprawdź dane.','Check inputs.','Перевірте дані.'));smartEstimate=undefined;autoEstimate=undefined;smartNotice.textContent='';net.i.value=(a/100).toFixed(2)}catch(e){issue(e)}}));
    }
    const outside=moneyField(T('Z tej kwoty: świadczenie wypłacane osobno','Of net: benefit paid separately','З нетто: окрема виплата'),r.external),received=moneyField(T('Otrzymano osobnym przelewem','Received by separate transfer','Отримано окремим переказом'),r.received);
    const deductionMode=field(T('Pomniejszenie stałej pensji','Fixed salary reduction','Зменшення окладу'),'select',[['none',T('Brak (np. rozliczenie godzinowe)','None (e.g. hourly pay)','Немає (напр. погодинна)')],['net',T('Korekta netto, ręcznie','Manual net reduction','Ручне зменшення нетто')],['gross',T('Korekta brutto, ręcznie','Manual gross reduction','Ручне зменшення брутто')],...(x.mode==='auto'?[['auto',T('UoP brutto / 30 (potwierdzam uprawnienie)','Employment gross / 30 (eligibility confirmed)','Трудовий договір брутто / 30 (право підтверджено)')]]:[])]);
    deductionMode.i.value=r.deductionMode;const deduction=moneyField(T('Kwota pomniejszenia','Reduction amount','Сума зменшення'),r.deduction);
    const updateDeduction=()=>{deduction.l.hidden=!['net','gross'].includes(deductionMode.i.value);deduction.i.disabled=deduction.l.hidden};deductionMode.i.onchange=updateDeduction;updateDeduction();
-   section.append(net.l,outside.l,received.l,deductionMode.l,deduction.l);form.append(section);inputs.push({k,net,outside,received,deductionMode,deduction,estimate:()=>estimate,breakdown:()=>breakdown,smartEstimate:()=>smartEstimate});
+   section.append(net.l,outside.l,received.l,deductionMode.l,deduction.l);form.append(section);inputs.push({k,net,outside,received,deductionMode,deduction,estimate:()=>estimate,breakdown:()=>breakdown,smartEstimate:()=>smartEstimate,autoEstimate:()=>autoEstimate});
   }
   basis.i.onchange=()=>{try{if(basisInputs&&F.average(basisInputs)!==cents(basis.i,true))basisInputs=undefined}catch{basisInputs=undefined}previews.forEach(fn=>fn())};basis.i.onchange();
   const submit=E('button',T('Zapisz rozliczenie','Save settlement','Зберегти розрахунок'),'primary');submit.type='submit';form.append(submit);
   form.onsubmit=e=>{e.preventDefault();try{guard();const f={months:{}};if(x.mode==='auto'){const b=cents(basis.i,true);if(b!==undefined)f.basis=b;if(basisInputs&&F.average(basisInputs)===b)f.basisInputs=basisInputs}
-   for(const v of inputs){const n=x.mode==='none'?0:cents(v.net.i,true),dm=v.deductionMode.i.value,r={external:cents(v.outside.i),received:cents(v.received.i),deductionMode:dm,deduction:['net','gross'].includes(dm)?cents(v.deduction.i):0};if(n!==undefined)r.net=n;const est=v.estimate();if(est&&F.estimate(est.wage,est.benefit,est.rate,est)?.net===n)r.estimate=est;const smart=v.smartEstimate();if(smart&&F.simple('month',smart.basis,x.pct,groups[v.k].length,0)===n)r.smartEstimate113=smart;const split=v.breakdown();if(split&&F.splitGross(split.basis,x.pct,groups[v.k].length,split.wageDays,split.benefitDays))r.split=split;f.months[v.k]=r}
+   for(const v of inputs){const n=x.mode==='none'?0:cents(v.net.i,true),dm=v.deductionMode.i.value,r={external:cents(v.outside.i),received:cents(v.received.i),deductionMode:dm,deduction:['net','gross'].includes(dm)?cents(v.deduction.i):0};if(n!==undefined)r.net=n;const est=v.estimate();if(est&&F.estimate(est.wage,est.benefit,est.rate,est)?.net===n)r.estimate=est;const smart=v.smartEstimate();if(smart&&F.simple('month',smart.basis,x.pct,groups[v.k].length,0)===n)r.smartEstimate113=smart;const aut=v.autoEstimate();if(aut&&n=== (aut.source==='schedule'?F.simple('plan',aut.rate,x.pct,groups[v.k].length,aut.minutes):F.simple('day',aut.rate,100,groups[v.k].length,0)))r.autoEstimate115=aut;const split=v.breakdown();if(split&&F.splitGross(split.basis,x.pct,groups[v.k].length,split.wageDays,split.benefitDays))r.split=split;f.months[v.k]=r}
    const entry={id:x.id,start:x.start,end:x.end,mode:x.mode,pct:x.pct,finance:f};
-   if(Object.entries(f.months).some(([k,r])=>{const t=Payroll.term(w,k+'-01');return r.net>0&&r.deductionMode==='none'&&(state.look.driver15?.on||['fixed','sales'].includes(t?.mode))})&&!confirm(T('Stała pensja nie zostanie pomniejszona. Potwierdzasz, że świadczenie ma być doliczone bez potrącenia?','The fixed salary will not be reduced. Confirm adding the benefit without a reduction?','Оклад не буде зменшено. Підтверджуєте додавання виплати без зменшення?')))return;
+   if(Object.entries(f.months).some(([k,r])=>{const t=Payroll.term(w,k+'-01');return r.net>0&&r.deductionMode==='none'&&(F.driverSalary114(state.look.driver15,k)>0||['fixed','sales'].includes(t?.mode))})&&!confirm(T('Stała pensja nie zostanie pomniejszona. Potwierdzasz, że świadczenie ma być doliczone bez potrącenia?','The fixed salary will not be reduced. Confirm adding the benefit without a reduction?','Оклад не буде зменшено. Підтверджуєте додавання виплати без зменшення?')))return;
    if(Object.entries(f.months).some(([k,r])=>r.deductionMode==='auto'&&r.split&&r.split.wageDays+r.split.benefitDays<groups[k].length))throw Error(T('Dni bez świadczenia wymagają ręcznego ustalenia pomniejszenia pensji.','Unpaid leave days require manual salary reduction.','Дні без виплати потребують ручного визначення зменшення зарплати.'));
    if(!F.valid(entry))throw Error(T('Sprawdź kwoty; świadczenie osobne nie może przekraczać netto.','Check amounts; separate benefit cannot exceed net.','Перевірте суми; окрема виплата не може перевищувати нетто.'));
    const patch=C.apply(state.look.marks32,state.look.l4105,x,entry);save({look:{...state.look,...patch}},dialog,x.start);
@@ -296,5 +344,6 @@ if(typeof window!=='undefined')window.L4105=(()=>{
  }
  function open(start=selected,end=start){const x=C.history(state.look.marks32,state.look.l4105).find(x=>start>=x.start&&start<=x.end);edit(x||null,x?.start||start,x?.end||end)}
  document.addEventListener?.('visibilitychange',()=>{if(!document.hidden)refreshReminder()});
- return {...C,open,showHistory:history,refreshReminder};
+ function smartNotice115(k){if(policy115()==='off')return false;if(policy115()==='ask')return C.history(state.look.marks32,state.look.l4105).some(x=>x.start.slice(0,7)<=k&&x.end.slice(0,7)>=k&&(x.legacy||!x.finance&&!['manual','none'].includes(x.mode)));return proposals115(k).items.length>0}
+ return {...C,open,showHistory:history,refreshReminder,proposals115,smartNotice115,openReview115:k=>smartNotice115(k)?review115(k):history(k.slice(0,4))};
 })();

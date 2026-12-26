@@ -792,7 +792,8 @@ const smartLabels661={
  report:'Rozliczenie miesiąca|Monthly statement|Місячний розрахунок',
  goal:'Osiągnięte cele|Reached goals|Досягнуті цілі',
  forecast:'Przewidywane osiągnięcie celu|Projected goal achievement|Прогноз досягнення цілі',
- backup:'Kopia zapasowa|Backup|Резервна копія'
+ backup:'Kopia zapasowa|Backup|Резервна копія',
+ l4:'Nierozliczone L4|Pending sick leave|Нерозрахований лікарняний'
 };
 function smartSettings661(parent=null){
  screen('config',parent);h.textContent='Fajranto Smart';
@@ -828,7 +829,8 @@ function smartModel654(now){
  }
  if(!suggestion){
   const z=summary(),g=active3('goals')?state.look.goals?.[M()]:null;
-  if(enabled('report')&&on('report')&&z.minutes>0&&move(today,3).slice(0,7)!==M())suggestion={kind:'report'};
+  if(enabled('l4')&&typeof window!=='undefined'&&window.L4105?.smartNotice115?.(M()))suggestion={kind:'l4'};
+  else if(enabled('report')&&on('report')&&z.minutes>0&&move(today,3).slice(0,7)!==M())suggestion={kind:'report'};
   else if(enabled('goal')&&g?.n>0&&z.minutes>=g.n)suggestion={kind:'hours'};
   else if(enabled('goal')&&g?.pay>0&&z.net>=g.pay)suggestion={kind:'pay',estimated:z.estimated};
   else if(enabled('forecast')&&g?.pay>0&&z.net<g.pay&&on('plan')&&w.plans.length&&monthPlan().plans.some(p=>range(p)[0]>=offset(today)+minute)){
@@ -855,6 +857,7 @@ function refreshSmart654(){
   payday:[x.days===0?'Dzisiaj ustawiony dzień wypłaty|Today is your set payday|Сьогодні встановлений день виплати':'Zbliża się ustawiony termin wypłaty|Your set payday is approaching|Наближається встановлений день виплати','Zobacz wypłaty|View pay|Переглянути виплати'],
   forecast:['Według grafiku możesz osiągnąć cel finansowy|Your schedule projects reaching the pay goal|За графіком можна досягти фінансової цілі','Zobacz cele|View goals|Переглянути цілі'],
   backup:['Sprawdź kopię zapasową danych|Check your data backup|Перевірте резервну копію даних','Kopie i odzyskiwanie|Backups & recovery|Копії та відновлення'],
+  l4:['L4 czeka na rozliczenie|Sick leave is awaiting review|Лікарняний очікує розрахунку','Sprawdź L4|Review sick leave|Перевірити лікарняний'],
   report:['Koniec miesiąca coraz bliżej|Month end is approaching|Наближається кінець місяця','Sprawdź rozliczenie|Review pay statement|Перевірити розрахунок'],
   hours:['Cel godzinowy osiągnięty|Hours goal reached|Ціль у годинах досягнуто','Zobacz cele|View goals|Переглянути цілі'],
   pay:[x.estimated?'Szacunkowo cel finansowy osiągnięty|Estimated pay goal reached|Орієнтовно фінансової цілі досягнуто':'Cel finansowy osiągnięty|Pay goal reached|Фінансової цілі досягнуто','Zobacz cele|View goals|Переглянути цілі']
@@ -867,7 +870,7 @@ function refreshSmart654(){
   const choice=current.suggestion;
   if(choice.kind==='review')openEdit(undefined,{rev:state.rev,index:choice.index,plan:choice.plan});
   else if(choice.plan){selected=choice.plan.day;render();guard(()=>plan())}
-  else if(choice.kind==='report')guard(()=>report());else if(choice.kind==='payday')guard(()=>on('history')?history():report());else if(choice.kind==='backup'){if(toolsReady)panel('safe')}else switch3('goals')
+  else if(choice.kind==='l4')window.L4105?.openReview115?.(M());else if(choice.kind==='report')guard(()=>report());else if(choice.kind==='payday')guard(()=>on('history')?history():report());else if(choice.kind==='backup'){if(toolsReady)panel('safe')}else switch3('goals')
  },'smartAction654');
  const dismiss=btn('×',()=>{
   const current=smartModel654(new Date());if(smartSignature654(current)!==key){refreshSmart654();return}
@@ -892,7 +895,9 @@ function payModel655(u=ui3(),w=work()){
  const ratio=(n,d)=>d?amt(Math.round(n/d)):'—';
  const sickDays=Math.max(z.l4?.days||0,Object.entries(state.look.marks32||{}).filter(([d,v])=>d.startsWith(k)&&v===3).length);
  const sickPending=sickDays>(z.l4?.days||0)||!!(z.l4?.pending||z.l4?.blocked);
- const sickNet=()=>!sickDays?'—':sickPending&&!z.l4?.net?T('Do rozliczenia|Pending settlement|До розрахунку'):(z.l4?.estimated&&!masked?'≈ ':'')+money(z.l4?.net||0)+(sickPending?' · '+T('częściowo|partial|частково'):'');
+ const autoL4=sickDays&&sickPending&&!masked&&typeof window!=='undefined'?window.L4105?.proposals115?.(k):null;
+ const projectedL4=autoL4?.items?.some(i=>i.entry)?autoL4.net:null;
+ const sickNet=()=>!sickDays?'—':sickPending&&!z.l4?.net?(projectedL4!==null?'≈ '+money(projectedL4)+' · '+T('do zatwierdzenia|to confirm|до підтвердження'):T('Do rozliczenia|Pending settlement|До розрахунку')):(z.l4?.estimated&&!masked?'≈ ':'')+money(z.l4?.net||0)+(projectedL4!==null?' + ≈ '+money(projectedL4)+' · '+T('do zatwierdzenia|to confirm|до підтвердження'):sickPending?' · '+T('częściowo|partial|частково'):'');
 
  const values={
   minutes:()=>duration(z.minutes),count:()=>String(days),tips:()=>money(z.tips),hourly:()=>ratio(z.net,z.minutes/60),
@@ -937,7 +942,7 @@ function payCard655(root,u=ui3(),w=work(),animate=false){
  if(!extra){extra=el('div','payExtra655');metrics.after(extra)}
  root.dataset.paystyle655=m.c.style;title.textContent=m.title;title.hidden=total.hidden=!m.c.pay;total.textContent=m.amount;metrics.replaceChildren();extra.replaceChildren();
  for(const x of m.metric){const cell=el('div','payMetric655',x.label);cell.append(el('b','',x.value));if(x.progress!==undefined){const bar=el('progress');bar.max=100;bar.value=x.progress;bar.setAttribute('aria-label',x.label);cell.append(bar)}metrics.append(cell)}
- for(const x of m.details){const row=el(x.key==='l4'&&animate?'button':'div','payDetail655');if(x.key==='l4'){row.classList?.add('payL4108');if(animate){row.type='button';row.onclick=e=>{e.stopPropagation();guard(()=>window.L4105?.showHistory(M().slice(0,4)));};}}row.append(el('span','',x.label),el('b','',x.value));extra.append(row);if(x.progress!==undefined){const bar=el('progress');bar.max=100;bar.value=x.progress;bar.setAttribute('aria-label',x.label);extra.append(bar)}}
+ for(const x of m.details){const row=el(x.key==='l4'&&animate?'button':'div','payDetail655');if(x.key==='l4'){row.classList?.add('payL4108');if(animate){row.type='button';row.onclick=e=>{e.stopPropagation();guard(()=>window.L4105?.openReview115?window.L4105.openReview115(M()):window.L4105?.showHistory(M().slice(0,4)));};}}row.append(el('span','',x.label),el('b','',x.value));extra.append(row);if(x.progress!==undefined){const bar=el('progress');bar.max=100;bar.value=x.progress;bar.setAttribute('aria-label',x.label);extra.append(bar)}}
  metrics.hidden=!m.metric.length;extra.hidden=!m.details.length;root.hidden=!m.c.pay&&!m.metric.length;
  if(animate)animatePay655(total,m);return m
 }
