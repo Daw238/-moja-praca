@@ -46,7 +46,7 @@ function createProfiles665(s,w,activeSummary,makeBook){
   for(const d of Object.keys(p.work.leave120?.entries||{}))if(p.marks[d]===2)months.add(d.slice(0,7));
   for(const x of p.leave?.entries||[])for(const k of Object.keys(x.finance?.months||{}))months.add(k);
   p.recordedMonths=new Set(months);
-  for(const [d,v] of Object.entries(p.marks))if(v===3)months.add(d.slice(0,7));
+  for(const [d,v] of Object.entries(p.marks))if(v===3||v===2)months.add(d.slice(0,7));
   for(const t of p.work.terms||[])months.add(t.day.slice(0,7));
   for(const d of Object.keys(p.driver?.salaries||{}))months.add(d);
   p.months=months;p.get=k=>{if(p.summary)return p.summary(k);if(!p.book)p.book=makeBook(p.work,p.rows,p.driver,p.leave,p.marks);return p.book.get(k)};return p
@@ -60,7 +60,7 @@ function monthData665(profiles,k,now){
   result.leaveDays119+=Object.entries(p.marks||{}).filter(([d,v])=>v===2&&d.startsWith(k)).length;
   const sick=Object.entries(p.marks||{}).filter(([d,v])=>v===3&&d.startsWith(k));for(const [d] of sick)result.l4days.add(d);if(sick.length)result.exists=true;
   if(k>now&&!p.recordedMonths.has(k))continue; // do not project configured salaries into unrecorded future months
-  const z=p.get(k);if(!(z.net||z.tips||z.minutes||z.items.length||z.pieces.length||z.paid||z.l4?.days))continue;
+  const z=p.get(k);if(!(z.net||z.tips||z.minutes||z.items.length||z.pieces.length||z.paid||z.l4?.days||z.vacation?.days))continue;
   result.exists=true;result.pay+=z.net;result.workPay120+=z.net-(z.l4?.net||0)-(z.vacation?.net||0);result.n+=z.minutes;result.tips+=z.tips;result.paid+=z.paid+(z.l4?.received||0);result.balance+=z.balance+(z.l4?.outstanding||0);result.ot+=z.ot;result.estimated||=z.estimated;result.l4net+=z.l4?.net||0;if(z.l4?.estimated)result.l4estimated=true;
   for(const d of z.days)result.days.add(d);
   let pay=0,tips=0;
