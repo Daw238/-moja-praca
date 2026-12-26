@@ -53,9 +53,10 @@ function createProfiles665(s,w,activeSummary,makeBook){
 }
 function scopeProfiles665(profiles,scope){return scope==='all'?profiles:[profiles[scope==='active'?0:Number(scope)]||profiles[0]]}
 function monthData665(profiles,k,now){
- const result={pay:0,n:0,tips:0,days:new Set(),paid:0,balance:0,ot:0,estimated:false,exists:false,daily:new Map(),dailyPay:true,dailyTips:true,l4days:new Set(),l4net:0};
+ const result={pay:0,n:0,tips:0,days:new Set(),paid:0,balance:0,ot:0,estimated:false,exists:false,daily:new Map(),dailyPay:true,dailyTips:true,l4days:new Set(),l4net:0,leaveDays119:0};
  const at=d=>{if(!result.daily.has(d))result.daily.set(d,{pay:0,tips:0,n:0});return result.daily.get(d)};
  for(const p of profiles){
+  result.leaveDays119+=Object.entries(p.marks||{}).filter(([d,v])=>v===2&&d.startsWith(k)).length;
   const sick=Object.entries(p.marks||{}).filter(([d,v])=>v===3&&d.startsWith(k));for(const [d] of sick)result.l4days.add(d);if(sick.length)result.exists=true;
   if(k>now&&!p.recordedMonths.has(k))continue; // do not project configured salaries into unrecorded future months
   const z=p.get(k);if(!(z.net||z.tips||z.minutes||z.items.length||z.pieces.length||z.paid||z.l4?.days))continue;
@@ -245,7 +246,7 @@ function drawMonth665(){
  function go(n){const [y,i]=month665.split('-').map(Number),x=(y*12+i-1)+n;month665=key26(Math.floor(x/12),x%12);day665='';renderStats665()}
  const hero=el665('section','','sum26 statHero665'),tools=el665('div','','row'),config=b665('⚙',()=>{editTiles665=!editTiles665;drawMonth665()});config.setAttribute('aria-label',S665('Personalizuj statystyki|Customize statistics|Налаштувати статистику'));config.setAttribute('aria-expanded',String(editTiles665));tools.append(el665('small',S665('NA RĘKĘ · BEZ NAPIWKÓW|NET PAY · EXCL. TIPS|НА РУКИ · БЕЗ ЧАЙОВИХ')),config);hero.append(tools,el665('strong',m.exists?fmt26(m.pay,0):'—'));
  hero.append(el665('small',m.exists?m.estimated?S665('Szacunkowe rozliczenie netto|Estimated net pay|Орієнтовний розрахунок нетто'):S665('Rozliczenie wg zapisanych danych|Pay based on recorded data|Розрахунок за записаними даними'):S665('Brak danych w tym miesiącu|No data this month|Немає даних за цей місяць')));
- const grid=el665('div','','statTiles665');for(const k of tiles665){const [,icon,label]=statFields665.find(v=>v[0]===k),tile=el665('article','','statTile665');tile.append(el665('span',icon,'statIcon665'),el665('small',S665(label)),el665('b',m.exists?tileValue665(m,k):'—'));grid.append(tile)}hero.append(grid);view.append(hero);
+ const grid=el665('div','','statTiles665');for(const k of tiles665){const [,icon,label]=statFields665.find(v=>v[0]===k),tile=el665('article','','statTile665');tile.append(el665('span',icon,'statIcon665'),el665('small',S665(label)),el665('b',m.exists?tileValue665(m,k):'—'));grid.append(tile)}hero.append(grid);if(m.leaveDays119)hero.append(el665('small',S665('Oznaczenia urlopu · |Leave marks · |Позначки відпустки · ')+m.leaveDays119));view.append(hero);
  if(editTiles665){
   const editor=el665('section','','statEditor665');editor.append(el665('b',S665('Wybierz 1–6 kafelków|Choose 1–6 tiles|Виберіть 1–6 карток')),el665('small',S665('Układ zapisuje się na tym urządzeniu.|Layout is saved on this device.|Розклад зберігається на цьому пристрої.')));
   const options=el665('div','','statTiles665');for(const [k,icon,label] of statFields665){const on=tiles665.includes(k),b=b665((on?'✓ ':'＋ ')+S665(label),()=>{const x=on?tiles665.filter(v=>v!==k):[...tiles665,k];if(!validTiles665(x))return;if(!setTiles665(x))alert(S665('Nie udało się zapisać układu.|Could not save layout.|Не вдалося зберегти розклад.'));tiles665=x;drawMonth665()});b.setAttribute('aria-pressed',String(on));b.disabled=on?tiles665.length===1:tiles665.length===6;options.append(b)}editor.append(options,b665(S665('Gotowe|Done|Готово'),()=>{editTiles665=false;drawMonth665()}));view.append(editor)

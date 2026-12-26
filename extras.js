@@ -98,7 +98,7 @@ let backed41='';
 function daily41(previous){
  try{
  const now=new Date(),date=iso(now);
- if(backed41===date||!previous.rows.length&&!previous.look.driver15&&!previous.look.work30&&!previous.look.marks32)return;
+ if(backed41===date||!previous.rows.length&&!previous.look.driver15&&!previous.look.work30&&!previous.look.marks32&&!previous.look.leave119)return;
  const key='daily41-'+now.getDay(),tx=db.transaction('data','readwrite'),store=tx.objectStore('data'),req=store.get(key);
  req.onsuccess=()=>{if(req.result?.daily!==date)store.put({daily:date,at:+now,data:previous},key)};
  tx.oncomplete=()=>{backed41=date}

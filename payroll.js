@@ -215,7 +215,7 @@ function smartShift654(w,rows,marks,today,minute,options={}){
  const [x,kind]=choices.find(([p])=>p)||[];
  return {suggestion:x?{kind,plan:x.plan,index:x.index}:null,nextMinute,...(options.all?{suggestions:choices.filter(([p])=>p).map(([p,kind])=>({kind,plan:p.plan,index:p.index}))}:{})}
 }
-const smartKinds661=['review','shift','tomorrow','payday','report','goal','forecast','backup','l4'];
+const smartKinds661=['review','shift','tomorrow','payday','report','goal','forecast','backup','l4','leave'];
 function validSmart661(v){
  return v===undefined||!!(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>['off','lead'].includes(k))&&Array.isArray(v.off)&&v.off.length<=smartKinds661.length&&new Set(v.off).size===v.off.length&&v.off.every(k=>smartKinds661.includes(k))&&[1,3,7].includes(v.lead))
 }
@@ -253,7 +253,7 @@ function planMonth(w,k){
  return {plans,minutes:pieces.reduce((n,p)=>n+p.n,0),days:new Set(pieces.map(p=>p.d))}
 }
 function forecast(w,rows,driver,k,marks,leave){
- const plans=w.plans.filter(p=>marks?.[p.day]!==3&&!(p.b<p.a&&p.b>0&&marks?.[move(p.day,1)]===3)).map(p=>({...p,rate:term(w,p.day)?.rate??state.rate}));
+ const plans=w.plans.filter(p=>![2,3].includes(marks?.[p.day])&&!(p.b<p.a&&p.b>0&&[2,3].includes(marks?.[move(p.day,1)]))).map(p=>({...p,rate:term(w,p.day)?.rate??state.rate}));
  const future=planProjection(plans,rows).rows;
  return book(w,rows.concat(future),driver,leave).get(k)
 }

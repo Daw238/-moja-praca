@@ -570,18 +570,19 @@ const trophy=btn('',openAlbum,'trophy01');
 trophy.title=prefs;
 trophy.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2v1q0 5 5 5M18 5h4v1q0 5-5 5M12 14v4m-5 3h10m-8 0v-3h6v3"/></svg>';
 $('eye').after(trophy);
-const off=btn('',openMark,'days01');$('calendarCard').append(off);
+const off=btn('',()=>openMark(true),'days01');$('calendarCard').append(off);
 function badge(){
  const unread=get('unread')==='1';
  trophy.classList.toggle('earned21',unread);trophy.setAttribute('aria-label',prefs+(unread?T(' · nowe',' · new',' · нові'):''))
 }
 function leave(yr,q){
  let a=0,b=0;const now=today();
+ if(typeof Leave119!=='undefined'){const z=Leave119.balance(state.look,yr,now);return used+' '+z.used+' · '+planned+' '+z.planned+' · '+left+' '+z.left}
  for(const [d,k] of Object.entries(state.look.marks32||{}))if(k===2&&d.startsWith(yr)){if(d<=now)a++;else b++}
  return used+' '+a+' · '+planned+' '+b+' · '+left+' '+(q-a-b)
 }
 function home(){
- badge();const yr=selected.slice(0,4),q=state.look.quota32??26;
+ badge();const yr=selected.slice(0,4),q=typeof Leave119!=='undefined'?Leave119.balance(state.look,yr,today()).total:state.look.quota32??26;
  off.textContent=kinds[2]+' '+yr+' · '+q+' '+dayWord+'  ›\n'+leave(yr,q);
  if(document.body.classList.contains('guarded'))return
 }

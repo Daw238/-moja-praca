@@ -463,3 +463,12 @@ body.guarded>.smart654,body[data-wait13]>.smart654,html[data-safe60] body>.smart
 }
 @keyframes smartReact118{50%{transform:scale(1.09) rotate(12deg)}}
 @keyframes smartDot118{0%,100%{opacity:.42;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+
+/* Urlopy Pro: native existing absence form, no theme overlay. */
+#leavePro119{min-width:0}
+#leavePro119 label{min-width:0}
+#leavePro119 button,#leavePro119 select,#leavePro119 input{min-height:44px}
+#leaveHistory119{display:grid;gap:6px;margin-top:8px}
+#leaveHistory119 button{white-space:normal;overflow-wrap:anywhere;width:100%}
+#leavePro119 details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+#leavePreview119{overflow-wrap:anywhere}
