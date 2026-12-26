@@ -6,7 +6,7 @@ const accountSuffix=()=>ownerId?'|'+cfg.url+'|'+ownerId:'';
 const exportState=({version,look,rows,rate})=>({version,look,rows,rate});
 function pack(x){
  const {theme,color,pattern,radius,art,font,ui,goals,marks32,quota32,fx32,fav33,beta01,passport621}=x.look;
- return {version:21,rate:x.rate,look:{...(x.look.frames032?{frames032:x.look.frames032}:{}),...(x.look.work30?{work30:x.look.work30}:{}),...(x.look.driver15?{driver15:x.look.driver15}:{}),theme,color,pattern,radius,...(marks32?{marks32}:{}),...(x.look.l4105?{l4105:x.look.l4105}:{}),...(quota32!==undefined?{quota32}:{}),...(fx32?{fx32}:{}),...(fav33?{fav33}:{}),...(beta01?{beta01}:{}),...(passport621?{passport621}:{}),...(ui?{ui}:{}),...(goals?{goals}:{}),art:art===9?0:art||0,font:font||0},
+ return {version:21,rate:x.rate,look:{...(x.look.frames032?{frames032:x.look.frames032}:{}),...(x.look.work30?{work30:x.look.work30}:{}),...(x.look.driver15?{driver15:x.look.driver15}:{}),theme,color,pattern,radius,...(marks32?{marks32}:{}),...(x.look.l4105?{l4105:x.look.l4105}:{}),...(quota32!==undefined?{quota32}:{}),...(x.look.leave119?{leave119:x.look.leave119}:{}),...(fx32?{fx32}:{}),...(fav33?{fav33}:{}),...(beta01?{beta01}:{}),...(passport621?{passport621}:{}),...(ui?{ui}:{}),...(goals?{goals}:{}),art:art===9?0:art||0,font:font||0},
  rows:x.rows.map(({id,day,a,b,rate,tip,only50})=>({id,day,a,b,rate,tip,...(only50?{only50:true}:{})}))};
 }
 function statusCloud(label,msg,ok=false){
@@ -83,7 +83,7 @@ function startSync(){
  $('logout').onclick=()=>exit26();
  $('synchronize').textContent=tr21('Centrum synchronizacji|Sync Center|Центр синхронізації');$('synchronize').onclick=()=>{$('account').close();System612.sync()};
  $('fromGuest').onclick=()=>{
- if(!known||!guestData||busy||syncing||conflictRow||state.rows.length||state.look.driver15||state.look.work30||Object.keys(state.look.marks32||{}).length)return;
+ if(!known||!guestData||busy||syncing||conflictRow||state.rows.length||state.look.driver15||state.look.work30||Object.keys(state.look.marks32||{}).length||Object.keys(state.look.leave119||{}).length)return;
  if(confirm(loc312("Skopiować ","Copy ","Скопіювати ")+guestData.rows.length+loc312(" lokalnych wpisów do chmury konta "," local entries to the cloud account "," локальних записів у хмарний обліковий запис ")+(email||ownerId)+loc312("? Kopia lokalna zostanie na urządzeniu.","? The local copy will stay on this device.","? Локальна копія залишиться на пристрої.")))
  save({...pack(guestData),look:{...pack(guestData).look,truckPics15:guestData.look.truckPics15}},$('account'),guestData.rows.map(x=>x.day).sort().pop()||selected,'restore');
  };
@@ -118,7 +118,7 @@ function readGuest(){
  req.onupgradeneeded=()=>req.result.createObjectStore('data');
  req.onsuccess=()=>{
  const g=req.result,read=g.transaction('data').objectStore('data').get('all');
- read.onsuccess=()=>{g.close();if(read.result?.rows.length||read.result?.look?.driver15||read.result?.look?.work30||Object.keys(read.result?.look?.marks32||{}).length){guestData=read.result;showImport()}};
+ read.onsuccess=()=>{g.close();if(read.result?.rows.length||read.result?.look?.driver15||read.result?.look?.work30||Object.keys(read.result?.look?.marks32||{}).length||Object.keys(read.result?.look?.leave119||{}).length){guestData=read.result;showImport()}};
  };
 }
 function showImport(){

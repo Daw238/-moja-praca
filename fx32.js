@@ -136,7 +136,7 @@ function valid32(l){
  const f=l.fx32,m=l.marks32;
  return Fit032.valid(l.frames032)&&(l.fav33===undefined||(Array.isArray(l.fav33)&&l.fav33.length<=118&&l.fav33.every(i=>integer(i,117))))&& (l.wall32===undefined||(typeof l.wall32==='string'&&l.wall32.length<2000000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(l.wall32)))&&
  (m===undefined||(m&&typeof m==='object'&&!Array.isArray(m)&&Object.entries(m).every(([d,v])=>validDate(d)&&[1,2,3,4].includes(v))))&&
- (l.quota32===undefined||integer(l.quota32,366))&&
+ (l.quota32===undefined||integer(l.quota32,366))&&(l.leave119===undefined||typeof Leave119!=='undefined'&&Leave119.valid(l.leave119))&&
  (f===undefined||(f&&Object.keys(f).every(k=>Object.hasOwn(default32,k))&&(f.theme===-1||integer(f.theme,91))&&integer(f.size32,130)&&f.size32>=85&&integer(f.dim,90)&&integer(f.glass,100)&&f.glass>=58&&integer(f.blur,16)&&['0','1','2'].includes(f.motion)&&['auto','off','own',...Array.from({length:26},(_,j)=>'a'+j),...themes.map((_,i)=>String(i))].includes(f.paper)&&['full','simple','off'].includes(f.ending)&&['0','3','5','10'].includes(f.seconds)))
 }
 function apply32(l){
@@ -175,33 +175,68 @@ function decorate(){
  $('mark').textContent=Number(selected.slice(-2))+' '+date(selected).toLocaleString(appLang312,{month:'short'})+'  ·  '+(marks[selected]===3?'L4'+(days[selected]?loc312(' · praca',' · work',' · робота'):''):days[selected]?loc312('Praca','Work','Робота'):kinds[marks[selected]]||loc312('Oznacz dzień','Mark day','Позначити день'))+'   ›';
  $('legend').innerHTML=[loc312('Praca','Work','Робота'),...kinds.slice(1)].map((t,k)=>'<span data-k="'+(k||5)+'">'+t+'</span>').join('');
 }
-function openMark(){
- if(marks[selected]===3&&window.L4105){window.L4105.open(selected);return}
- kind=marks[selected]||1;
- $('quota').value=cap;
+let absenceRev119=-1,absenceYear119='',absenceSource119,absenceWorked119;
+function leaveWorked119(){if(absenceSource119!==state){absenceSource119=state;absenceWorked119=new Set(state.rows.flatMap(parts).map(p=>p.d))}return absenceWorked119}
+function leaveText119(pl,en,ua){return loc312(pl,en,ua)}
+function openMark(forceLeave=false){
+ if(forceLeave!==true&&marks[selected]===3&&window.L4105){window.L4105.open(selected);return}
+ kind=forceLeave===true?2:marks[selected]||1;
+ absenceRev119=state.rev;absenceYear119='';$('leaveMode119').value='all';
  $('dFrom').value=$('dTo').value=selected;window.DateRoll667?.refresh($('dFrom'));window.DateRoll667?.refresh($('dTo'));drawChoices();$('absence').showModal()
+}
+function leaveDraft119(){
+ return {base:Number($('quota').value),carry:Number($('carry119').value)}
+}
+function leaveLook119(){
+ const q=leaveDraft119();if(!Leave119.quotaOK(q.base)||!Leave119.quotaOK(q.carry)||!Leave119.yearOK(absenceYear119)||$('quota').value===''||$('carry119').value==='')return null;
+ const old=Leave119.config(state.look,absenceYear119);
+ return old.base===q.base&&old.carry===q.carry?state.look:{...state.look,leave119:{...state.look.leave119,[absenceYear119]:q}}
+}
+function leavePlan119(){
+ return Leave119.preview({marks:state.look.marks32||{},start:$('dFrom').value,end:$('dTo').value,kind,mode:$('leaveMode119').value,plans:window.Work30?.work().plans||[],worked:leaveWorked119()})
 }
 function drawChoices(){
  $('choices').innerHTML=[1,2,3,4,0].map(k=>'<button type="button" aria-pressed="'+(kind===k)+'" data-k="'+k+'">'+kinds[k]+'</button>').join('');
  for(const b of $('choices').children)b.onclick=()=>{kind=+b.dataset.k;if(kind===3&&window.L4105){const a=$('dFrom').value,z=$('dTo').value;$('absence').close();window.L4105.open(a,z);return}drawChoices()};
- const yr=$('dFrom').value.slice(0,4);const n=Object.keys(marks).filter(d=>d.startsWith(yr)&&marks[d]===2).length;
- $('balance').textContent=B01.leave(yr,+$('quota').value);
+ const yr=$('dFrom').value.slice(0,4);if(!Leave119.yearOK(yr))return;
+ if(yr!==absenceYear119){absenceYear119=yr;const q=Leave119.config(state.look,yr);$('quota').value=q.base;$('carry119').value=q.carry}
+ const T=leaveText119;
+ $('quotaLabel119').textContent=T('Pula na rok '+yr+' (dni)','Quota for '+yr+' (days)','Ліміт на '+yr+' рік (дні)');
+ $('carryLabel119').textContent=T('Zaległa pula wprowadzona ręcznie (dni)','Carryover entered manually (days)','Залишок введений вручну (дні)');
+ $('leaveModeText119').textContent=T('Zakres urlopu','Leave selection','Вибір відпустки');
+ $('leaveMode119').options[0].textContent=T('Wszystkie daty','All dates','Усі дати');$('leaveMode119').options[1].textContent=T('Tylko dni z grafiku','Only scheduled dates','Лише дні за графіком');
+ $('leaveModeLabel119').hidden=kind!==2;
+ $('leaveSaveQuota119').textContent=T('Zapisz pulę bez oznaczania dni','Save quota without marking dates','Зберегти ліміт без позначення днів');
+ $('leaveHistoryLabel119').textContent=T('Historia urlopu · ','Leave history · ','Історія відпустки · ')+yr;
+ $('leaveNote119').textContent=T('Pula jest ustawieniem użytkownika, nie wyliczeniem prawa do urlopu. Każde oznaczenie liczy się jako dzień. Grafik zostaje zachowany, prognoza nie dodaje godzin pracy w okresie urlopu. Wynagrodzenie urlopowe nie jest jeszcze rozliczane automatycznie.','Quota is user-configured, not a statutory entitlement calculation. Each mark counts as a day. The schedule stays intact; forecast excludes work during leave. Leave pay is not yet automatically calculated.','Ліміт задає користувач, це не розрахунок права на відпустку. Кожна позначка — день. Графік зберігається; прогноз виключає роботу у відпустці. Оплата відпустки ще не розраховується автоматично.');
+ const look=leaveLook119(),now=iso(new Date()),z=Leave119.balance(look||state.look,yr,now);
+ $('balance').textContent=T('Pula: ','Quota: ','Ліміт: ')+z.total+' · '+T('Wykorzystane: ','Used: ','Використано: ')+z.used+' · '+T('Planowane: ','Planned: ','Заплановано: ')+z.planned+' · '+T('Pozostało: ','Remaining: ','Залишок: ')+z.left;
+ const p=leavePlan119(),out=$('leavePreview119');out.textContent=p.error?T('Wybierz zakres 1–366 dni.','Choose a 1–366 day range.','Оберіть період 1–366 днів.'):T('Daty do oznaczenia: ','Dates to mark: ','Дати для позначення: ')+p.targets.length+' · '+T('Zmiany: ','Changes: ','Зміни: ')+p.changed.length+(p.skipped.length?' · '+T('Pominięta praca: ','Logged work skipped: ','Пропущено роботу: ')+p.skipped.length:'')+(p.conflicts.length?' · '+T('Kolizja L4 — zapis zablokowany','Sick leave conflict — save blocked','Конфлікт лікарняного — збереження заблоковано'):'');
+ if(kind===2&&!p.error&&look&&!p.conflicts.length){
+  const years=[...new Set(p.targets.map(d=>d.slice(0,4)))];for(const y of years){const after=Leave119.balance({...look,marks32:p.next},y,now);out.textContent+=' · '+y+': '+T('pozostanie ','remaining ','залишиться ')+after.left}
+ }
+ const hist=$('leaveHistory119');hist.replaceChildren();
+ for(const x of Leave119.history(z.days)){const b=document.createElement('button');b.type='button';b.textContent=dateLabel(x.start)+(x.end!==x.start?' – '+dateLabel(x.end):'')+' · '+x.count; b.onclick=()=>{kind=2;$('dFrom').value=x.start;$('dTo').value=x.end;$('leaveMode119').value='all';window.DateRoll667?.refresh($('dFrom'));window.DateRoll667?.refresh($('dTo'));drawChoices()};hist.append(b)}
+ if(!z.days.length)hist.textContent=T('Brak oznaczeń.','No leave marks.','Немає позначок.');
 }
 $('dFrom').onchange=()=>{if($('dFrom').value>$('dTo').value){$('dTo').value=$('dFrom').value;window.DateRoll667?.refresh($('dTo'))}drawChoices()};
-$('quota').oninput=drawChoices;
+$('dTo').onchange=$('quota').oninput=$('carry119').oninput=$('leaveMode119').onchange=drawChoices;
 $('mark').onclick=openMark;
+$('leaveSaveQuota119').onclick=()=>{
+ if(absenceRev119!==state.rev)return alert(leaveText119('Dane się zmieniły. Otwórz ponownie.','Data changed. Reopen this panel.','Дані змінилися. Відкрийте знову.'));
+ const look=leaveLook119();if(!look)return alert(leaveText119('Sprawdź pulę.','Check quota.','Перевірте ліміт.'));
+ save({look},$('absence'),selected)
+};
 $('absenceForm').onsubmit=e=>{
- e.preventDefault();const start=$('dFrom').value,end=$('dTo').value;
- if(end<start||offset(end)-offset(start)>365*1440)return alert(loc312('Wybierz zakres od 1 do 366 dni.','Select 1–366 days.','Вибери від 1 до 366 днів.'));
- const worked=new Set(state.rows.flatMap(parts).map(p=>p.d));
- const draftMarks={...marks};let count=0;
- for(let d=start;d<=end;d=move(d,1)){
- if(marks[d]===3&&window.L4105)return alert(loc312('Edytuj istniejące L4 w jego historii. Nic nie zmieniono.','Edit existing sick leave in its history. Nothing was changed.','Редагуйте наявний лікарняний в історії. Нічого не змінено.'));
- if(worked.has(d))continue;
- if(kind)draftMarks[d]=kind;else delete draftMarks[d];count++;
- }
- if(!count)return alert(loc312('W tym okresie są już zapisane godziny. Wybierz inny dzień.','Hours already recorded. Choose another day.','Години вже записано. Вибери інший день.'));
- save({look:{...state.look,marks32:draftMarks,quota32:+$('quota').value}},$('absence'),start)
+ e.preventDefault();const T=leaveText119,start=$('dFrom').value;
+ if(absenceRev119!==state.rev)return alert(T('Dane się zmieniły. Otwórz ponownie.','Data changed. Reopen this panel.','Дані змінилися. Відкрийте знову.'));
+ const p=leavePlan119(),look=leaveLook119();
+ if(p.error||!look)return alert(T('Sprawdź zakres i pulę.','Check date range and quota.','Перевірте діапазон і ліміт.'));
+ if(p.conflicts.length)return alert(T('Edytuj istniejące L4 w jego historii. Nic nie zmieniono.','Edit existing sick leave in its history. Nothing was changed.','Редагуйте наявний лікарняний в історії. Нічого не змінено.'));
+ if(!p.targets.length)return alert(T('Brak dat do oznaczenia. Sprawdź grafik lub zapisane godziny.','No dates to mark. Check schedule or logged work.','Немає дат для позначення. Перевірте графік або записані години.'));
+ const over=kind===2&&[...new Set(p.targets.map(d=>d.slice(0,4)))].some(y=>Leave119.balance({...look,marks32:p.next},y,iso(new Date())).left<0);
+ if((over||p.replace.length||p.skipped.length)&&!confirm(T('Sprawdź podgląd: przekroczenie puli, zmiana wcześniejszych oznaczeń lub pominięta praca. Zapisać?','Review the preview: quota exceeded, existing marks changed or logged work skipped. Save?','Перевірте попередній перегляд: перевищення ліміту, зміна позначок або пропущена робота. Зберегти?')))return;
+ save({look:{...look,marks32:p.next}},$('absence'),start)
 };
 const sorted=themes.map((_,k)=>k).sort((a,b)=>themes[a][0].localeCompare(themes[b][0],appLang312));
 $('paper').add(new Option(loc312('Dopasuj do motywu','Match theme','Як у темі'),'auto'));
