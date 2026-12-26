@@ -447,3 +447,19 @@ body.guarded>.smart654,body[data-wait13]>.smart654,html[data-safe60] body>.smart
 .smartStep117{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0}
 #work30 .smartStep117 button{width:44px;min-height:44px;flex:none;border:1px solid var(--line);border-radius:14px}
 .smartAmount117{display:block;text-align:center;font-size:1.75rem;margin:10px 0;font-variant-numeric:tabular-nums}
+
+/* 0.6.118 — bounded local answer reveal, companion reacts while typing. */
+.smartTypingStatus118{display:flex;align-items:center;gap:8px;min-height:32px;color:var(--sub);font-size:.78rem}
+.smartOrb118{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:50%;font:17px/1 system-ui;color:var(--ink);background:radial-gradient(circle at 30% 25%,var(--a),color-mix(in srgb,var(--a) 25%,var(--panel)) 70%);border:1px solid var(--line)}
+.smartDots118{display:flex;align-items:center;gap:4px}
+.smartDots118[hidden]{display:none}
+.smartDots118 i{width:5px;height:5px;border-radius:50%;background:var(--a)}
+.smartTypingText118:not(:empty){margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+#work30 .smartSkip118{margin-top:7px;min-height:44px;width:100%;font-size:.76rem;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:11px}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-safe60]) body:not([data-motion="0"]):not([data-power41="0"]):not([data-power41="eco"]):not([data-performance69="economy"]) #work30.smartCentre116[open] .smartWriting118 .smartOrb118{animation:smartReact118 1.05s ease-in-out infinite}
+ html:not([data-safe60]) body:not([data-motion="0"]):not([data-power41="0"]):not([data-power41="eco"]):not([data-performance69="economy"]) #work30.smartCentre116[open] .smartWriting118 .smartDots118 i{animation:smartDot118 .8s ease-in-out infinite}
+ .smartDots118 i:nth-child(2){animation-delay:.11s!important}.smartDots118 i:nth-child(3){animation-delay:.22s!important}
+}
+@keyframes smartReact118{50%{transform:scale(1.09) rotate(12deg)}}
+@keyframes smartDot118{0%,100%{opacity:.42;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
