@@ -41,7 +41,7 @@ function plannerDashboard658(w,rows,marks,k,today,minute,month=planMonth(w,k)){
 }
 function valid(w,child=false){
  const num=n=>integer(n,999999999),str=s=>typeof s==='string'&&s.length<=200;
- return w&&(w.engine123===undefined||typeof WorkEngine123!=='undefined'&&WorkEngine123.valid(w.engine123))&&(w.leaveInterrupted123===undefined||typeof WorkEngine123!=='undefined'&&WorkEngine123.validHistory(w.leaveInterrupted123))&&validPlanCard658(w.planCard658)&&validCard655(w.card655)&&(w.leave122===undefined||typeof Leave122!=='undefined'&&Leave122.valid(w.leave122))&&(w.leave121===undefined||typeof Leave121!=='undefined'&&Leave121.valid(w.leave121))&&(w.leave120===undefined||typeof Leave120!=='undefined'&&Leave120.valid(w.leave120))&&(!w.delivery50||Delivery50.valid(w.delivery50))&&str(w.name)&&['terms','items','plans','hidden','others'].every(k=>Array.isArray(w[k])&&w[k].length<=50000)
+ return w&&(w.engine124===undefined||typeof WorkEngine124!=='undefined'&&WorkEngine124.valid(w.engine124))&&(w.engine123===undefined||typeof WorkEngine123!=='undefined'&&WorkEngine123.valid(w.engine123))&&(w.leaveInterrupted123===undefined||typeof WorkEngine123!=='undefined'&&WorkEngine123.validHistory(w.leaveInterrupted123))&&validPlanCard658(w.planCard658)&&validCard655(w.card655)&&(w.leave122===undefined||typeof Leave122!=='undefined'&&Leave122.valid(w.leave122))&&(w.leave121===undefined||typeof Leave121!=='undefined'&&Leave121.valid(w.leave121))&&(w.leave120===undefined||typeof Leave120!=='undefined'&&Leave120.valid(w.leave120))&&(!w.delivery50||Delivery50.valid(w.delivery50))&&str(w.name)&&['terms','items','plans','hidden','others'].every(k=>Array.isArray(w[k])&&w[k].length<=50000)
  &&w.hidden.every(str)&&new Set(w.terms.map(x=>x.day)).size===w.terms.length&&w.terms.every(t=>validDate(t.day)&&['hour','fixed','day','piece','sales'].includes(t.mode)&&['job','civil','task'].includes(t.contract)&&num(t.rate)&&(t.mode!=='hour'||t.rate<=9999999)&&['student','young','ppk','sick','gross'].every(k=>typeof t[k]==='boolean')&&integer(t.ot,1440)&&integer(t.mult,1000)&&t.mult>=100&&num(t.night)&&integer(t.start,1439)&&integer(t.end,1439)&&integer(t.norm,744)&&t.norm>0&&integer(t.pct,10000)&&[0,100,150,300].includes(t.pit))
  &&w.items.every(x=>['bonus','minus','advance','paid','piece','sales','correct'].includes(x.kind)&&num(x.amount)&&validDate(x.day)&&monthOK(x.month)&&(!x.until||monthOK(x.until))&&str(x.note)&&integer(x.type,20)&&['gross','negative','repeat'].every(k=>typeof x[k]==='boolean')&&Array.isArray(x.settled)&&x.settled.every(monthOK))
  &&(w.templates649===undefined||Array.isArray(w.templates649)&&w.templates649.length<=24&&w.templates649.every(validTemplate649))
@@ -121,7 +121,7 @@ function calc(k,w,list,driver,prior={},leave,marks){
  if(x.settled.includes(k)){if(x.gross)paidGross+=x.amount;else z.separate+=x.amount}
  }else z[x.kind]+=x.amount*(x.negative?-1:1)
  }
- const vacation=typeof Leave120!=='undefined'&&marks?Leave120.month(w,marks,k,z.days):null;
+ const vacation=typeof Leave120!=='undefined'&&marks?Leave120.month(w,marks,k,list):null;
  if(vacation?.days){
   const hasDeduction=!!(vacation.deductionGross||vacation.deductionNet),cfg122=typeof Leave122!=='undefined'?Leave122.month(w,k):{},conflict=hasDeduction&&(!['fixed','sales'].includes(first.mode)||fixed||!(typeof Leave122!=='undefined'&&Leave122.otherAllowed(w,k))&&z.items.some(x=>['minus','correct'].includes(x.kind)));
   vacation.appliedGross=conflict?0:Math.min(sums.base[1],vacation.deductionGross||0);vacation.appliedNet=conflict?0:Math.min(sums.base[0],vacation.deductionNet||0);
@@ -264,7 +264,7 @@ function planMonth(w,k){
  return {plans,minutes:pieces.reduce((n,p)=>n+p.n,0),days:new Set(pieces.map(p=>p.d))}
 }
 function forecast(w,rows,driver,k,marks,leave){
- const plans=w.plans.filter(p=>![2,3].includes(marks?.[p.day])&&!(p.b<p.a&&p.b>0&&[2,3].includes(marks?.[move(p.day,1)]))).map(p=>({...p,rate:term(w,p.day)?.rate??state.rate}));
+ const plans=w.plans.map(p=>typeof Leave121!=='undefined'&&Leave121.forecastPlan?Leave121.forecastPlan(w,p,marks):![2,3].includes(marks?.[p.day])&&!(p.b<p.a&&p.b>0&&[2,3].includes(marks?.[move(p.day,1)]))?p:null).filter(Boolean).map(p=>({...p,rate:term(w,p.day)?.rate??state.rate}));
  const future=planProjection(plans,rows).rows;
  return book(w,rows.concat(future),driver,leave,marks).get(k)
 }
