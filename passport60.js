@@ -156,7 +156,43 @@ for(const set of seasonSets625)for(const kind of ['avatar','frame','skin','title
 const statNames621={streak:'Seria dni|Streak|Серія днів',badges:'Odznaki|Badges|Відзнаки',skins:'Motywy|Themes|Теми',visits:'Aktywne dni|Active days|Активні дні',best:'Rekord serii|Best streak|Рекорд серії'};
 const defaults621={nickname:'',avatar:'logo',frame:'classic',avatarFrame:'classic',skin:'theme',title:'auto',effect:'none',stats:['streak','badges','skins'],pins:[]};
 const cosmeticName621=s=>s.includes('|')?T(s):s;
-const cosmeticsFor621=k=>cosmetics621[k==='avatarFrame'?'frame':k];
+// New premium items use independent slots; old avatar frames keep their exact catalogue/IDs.
+const premium6112=[
+ ['gold','Golden Clockwork','Mistrz Czasu|Master of Time|Майстер часу'],
+ ['sapphire','Sapphire Reactor','Inżynier Nieskończoności|Engineer of Infinity|Інженер нескінченності'],
+ ['emerald','Emerald Vault','Strażnik Szmaragdowej Kniei|Guardian of the Emerald Grove|Вартовий смарагдового гаю'],
+ ['amethyst','Royal Nebula','Mistrz Astralnych Reliktów|Master of Astral Relics|Майстер астральних реліквій'],
+ ['ruby','Ruby Sovereign','Władca Ognia|Lord of Fire|Володар вогню'],
+ ['citrine','Citrine Majesty','Władca Słońca|Lord of the Sun|Володар сонця'],
+ ['diamond','Diamond Royale','Diamentowa Elita|Diamond Elite|Діамантова еліта'],
+ ['obsidian','Obsidian Crown','Strażnik Otchłani|Guardian of the Abyss|Вартовий безодні'],
+ ['opal','Opal Spectrum','Architekt Gwiazd|Architect of Stars|Архітектор зірок'],
+ ['crown','Royal Crown','Suweren|Sovereign|Суверен']
+].map(([gem,name,title],i)=>({gem,name,title,id:'premium6112-'+gem,base:i*20}));
+const premiumById6112=new Map(premium6112.map(x=>[x.id,x]));
+const premiumSlots6112={title:2,avatarFrame:5,avatar:8,effect:12,frame:16,skin:20};
+cosmetics621.avatarFrame=[...cosmetics621.frame];
+for(const set of premium6112)for(const [kind,offset] of Object.entries(premiumSlots6112)){
+ const suffix={avatar:'Awatar|Avatar|Аватар',avatarFrame:'Ramka awatara|Avatar frame|Рамка аватара',frame:'Ramka karty|Card frame|Рамка картки',skin:'Skórka|Skin|Стиль',effect:'Efekt|Effect|Ефект'}[kind];
+ const name=kind==='title'?set.title:suffix.split('|').map(x=>set.name+' · '+x).join('|');
+ cosmetics621[kind].push([set.id,name,set.base+offset]);
+}
+const cosmeticsFor621=k=>cosmetics621[k];
+function fullPremium6112(v,p,d){
+ const set=premiumById6112.get(v.avatar);
+ return set&&Object.keys(premiumSlots6112).every(k=>v[k]===set.id&&unlocked621(cosmeticsFor621(k).find(i=>i[0]===set.id),p,d))?set:null
+}
+function premiumAvatar6112(set,live=false){
+ const img=E('img','passportAvatarJewel624 premiumAvatar6112');
+ img.src='premium6112-'+set.gem+'-still.webp';img.alt='';img.setAttribute('aria-hidden','true');img.decoding='async';
+ if(live){img.dataset.premiumLive6112='premium6112-'+set.gem+'.webp';img.dataset.premiumStill6112='premium6112-'+set.gem+'-still.webp'}
+ return img
+}
+function premiumPart6112(cls,set,n=0){
+ const el=E('span',cls);el.dataset.motif6112=set.gem;el.setAttribute('aria-hidden','true');
+ for(let i=0;i<n;i++){const part=E('i');part.style?.setProperty?.('--part6112',String(i));el.append(part)}
+ return el
+}
 function validPassport621(v){
  if(v===undefined)return true;
  return !!(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>Object.hasOwn(defaults621,k))&&
@@ -186,7 +222,7 @@ const jewelTypes624=['diamond','sapphire','emerald','amethyst','ruby','citrine',
 const jewelAlias624={...Object.fromEntries([...rewardPalettes634,...premium673].map(([id,,,gem])=>[id,gem])),winter625:'diamond',spring625:'ruby',summer625:'gold',autumn625:'citrine',gem:'diamond',jade:'emerald',cosmic:'opal',champion:'citrine',night:'gold',aurora:'opal',horizon:'sapphire',nebula:'amethyst',victory:'opal'};
 function jewel624(kind,id){
  if(!['avatar','avatarFrame','frame','skin'].includes(kind))return '';
- return jewelTypes624.includes(id)?id:jewelAlias624[id]||''
+ return premiumById6112.get(id)?.gem||(jewelTypes624.includes(id)?id:jewelAlias624[id]||'')
 }
 function jewelImage624(type,cls='jewelImage624'){
  const img=E('img',cls);img.src='gems624-'+type+'.webp';img.alt='';img.setAttribute('aria-hidden','true');img.decoding='async';return img
@@ -196,7 +232,8 @@ const sets624=[
  ['Emerald Vault','emerald','emerald','emerald'],['Ruby Sovereign','ruby','ruby','ruby'],
  ['Citrine Majesty','citrine','citrine','citrine'],['Diamond Royale','diamond','diamond','diamond'],
  ['Obsidian Crown','obsidian','obsidian','obsidian'],['Opal Spectrum','opal','opal','opal'],
- ...premium673.map(([id,name,level,gem,effect])=>[name,gem,id,id,null,null,null,effect])
+ ...premium673.map(([id,name,level,gem,effect])=>[name,gem,id,id,null,null,null,effect]),
+ ...premium6112.map(({id,name})=>[name+' · Premium',id,id,id,id,null,null,id])
 ];
 function setItems624(set){return {avatar:set[1],frame:set[2],avatarFrame:set[2],skin:set[3],...(set[4]?{title:set[4]}:{}),...(set[7]?{effect:set[7]}:{})}}
 function setUnlocked624(set,p,d){return Object.entries(setItems624(set)).every(([k,id])=>unlocked621(cosmeticsFor621(k).find(i=>i[0]===id),p,d))}
@@ -227,24 +264,30 @@ function card621(v,p,d,{button=false,animate=false,preview=false,values=null}={}
  const card=E('span','passportCard621');card.dataset.skin=v.skin;card.dataset.frame=v.frame;card.dataset.effect=animate?v.effect:'none';card.dataset.motion622=animate?'on':'off';card.dataset.variant622=button?'drawer':'profile';
  const top=E('span','passportTop621'),brand=E('span','','FAJRANTO PASSPORT'),logo=E('img','passportMini621');logo.src='fajranto-180.png';logo.alt='';
  const frameJewel=jewel624('frame',v.frame),skinJewel=jewel624('skin',v.skin),avatarJewel=jewel624('avatar',v.avatar);
+ const art=premiumById6112.get(v.avatar),skin=premiumById6112.get(v.skin),frame=premiumById6112.get(v.frame),halo=premiumById6112.get(v.avatarFrame),rank=premiumById6112.get(v.title),fx=premiumById6112.get(v.effect),full=fullPremium6112(v,p,d);
+ if([art,skin,frame,halo,rank,fx].some(Boolean))card.dataset.premium6112='on';
+ if(skin)card.dataset.skin6112=skin.gem;if(frame)card.dataset.frame6112=frame.gem;if(full)card.dataset.full6112=full.gem;
  top.append(brand,frameJewel||skinJewel?jewelImage624(frameJewel||skinJewel,'passportSeal624'):logo);
- const foil=E('span','passportFoil622');foil.setAttribute('aria-hidden','true');if(skinJewel)foil.append(jewelImage624(skinJewel,'passportSkinJewel624'));const level=E('span','passportLevel622');level.append(E('small','','LVL'),E('b','',String(p.level)));
+ const foil=E('span','passportFoil622');foil.setAttribute('aria-hidden','true');if(skin)foil.append(premiumPart6112('premiumSkin6112',skin));else if(skinJewel)foil.append(jewelImage624(skinJewel,'passportSkinJewel624'));const level=E('span','passportLevel622');level.append(E('small','','LVL'),E('b','',String(p.level)));
  const who=E('span','passportWho621'),avatar=E('span','passportAvatar621');avatar.dataset.frame=v.avatarFrame;
  const nickname=v.nickname.trim()||T('Mój profil|My profile|Мій профіль');
  if(v.avatar==='logo'){const img=E('img');img.src='fajranto-180.png';img.alt='';avatar.append(img)}
+ else if(art){avatar.dataset.art6112=art.gem;avatar.append(premiumAvatar6112(art,animate))}
  else if(avatarJewel)avatar.append(jewelImage624(avatarJewel,'passportAvatarJewel624'));
  else avatar.textContent=v.avatar==='initial'?Array.from(nickname).slice(0,2).join('').toLocaleUpperCase(appLang312):avatarGlyph672[v.avatar];
  const identity=E('span','passportIdentity621'),title=v.title==='auto'?rank621(p.level):cosmeticName621(cosmetics621.title.find(i=>i[0]===v.title)[1]);
- identity.append(E('strong','',nickname),E('span','passportRank621',T('Poziom |Level |Рівень ')+p.level+' · '+title));const mount=E('span','passportAvatarMount624');mount.append(avatar);const avatarFrameJewel=jewel624('avatarFrame',v.avatarFrame);if(avatarFrameJewel)mount.append(jewelImage624(avatarFrameJewel,'passportAvatarStud624'));who.append(mount,identity,level);
+ const rankLine=E('span','passportRank621',T('Poziom |Level |Рівень ')+p.level+' · '+title);if(rank)rankLine.dataset.rank6112=rank.gem;identity.append(E('strong','',nickname),rankLine);const mount=E('span','passportAvatarMount624');mount.append(avatar);const avatarFrameJewel=jewel624('avatarFrame',v.avatarFrame);if(avatarFrameJewel&&!halo)mount.append(jewelImage624(avatarFrameJewel,'passportAvatarStud624'));who.append(mount,identity);if(skin)top.append(level);else who.append(level);
  const xp=E('span','passportXP621'),bar=E('span','passportBar621'),fill=E('span');bar.setAttribute('role','progressbar');bar.setAttribute('aria-label',T('Postęp poziomu|Level progress|Прогрес рівня'));bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');
  const percent=p.span?Math.max(0,Math.min(100,Math.round(p.into/p.span*100))):100;bar.setAttribute('aria-valuenow',String(percent));fill.style.width=percent+'%';bar.append(fill);
  xp.append(E('b','',p.xp.toLocaleString(appLang312)+' XP'),E('span','',p.span?T('Do następnego: |To next: |До наступного: ')+(p.next-p.xp)+' XP':T('Maks. poziom|Max level|Макс. рівень')));
  const grid=E('span','passportStats621'),statsValues=values||statValues627(p,d);
  for(const k of preview?Array.from({length:3},(_,i)=>v.stats[i]):v.stats)grid.append(statTile627(k,statsValues))
  card.append(foil,top,who,xp,bar,grid);
- if(v.frame!=='classic'){const edge=E('span','passportEdge673');edge.setAttribute('aria-hidden','true');card.append(edge)}
- if(v.avatarFrame!=='classic'){const halo=E('span','avatarHalo673');halo.setAttribute('aria-hidden','true');halo.dataset.frame=v.avatarFrame;mount.append(halo)}
- if(frameJewel){const studs=E('span','passportStuds624');studs.setAttribute('aria-hidden','true');for(let i=0;i<4;i++)studs.append(jewelImage624(frameJewel,'passportStud624'));card.append(studs)}
+ if(frame)card.append(premiumPart6112('premiumEdge6112',frame,2));else if(v.frame!=='classic'){const edge=E('span','passportEdge673');edge.setAttribute('aria-hidden','true');card.append(edge)}
+ if(halo)mount.append(premiumPart6112('premiumMount6112',halo));else if(v.avatarFrame!=='classic'){const oldHalo=E('span','avatarHalo673');oldHalo.setAttribute('aria-hidden','true');oldHalo.dataset.frame=v.avatarFrame;mount.append(oldHalo)}
+ if(frameJewel&&!frame){const studs=E('span','passportStuds624');studs.setAttribute('aria-hidden','true');for(let i=0;i<4;i++)studs.append(jewelImage624(frameJewel,'passportStud624'));card.append(studs)}
+ if(fx&&animate)card.append(premiumPart6112('premiumFX6112',fx,5));
+ if(full&&animate)card.append(premiumPart6112('premiumFull6112',full,6));
  if(jewelEffects673.includes(v.effect)&&animate){const fx=E('span','passportJewelFx624');fx.setAttribute('aria-hidden','true');fx.dataset.effect=v.effect;card.append(fx)}
  if(v.pins.length){const pins=E('span','passportPins621');for(const i of v.pins){const a=B01.badgeInfo621(i);const pin=E('span','passportPin621 tier620-'+a.rarity);pin.append(B01.badgeArt632(i),E('span','passportPinName632',a.name));pins.append(pin)}card.append(pins)}
  if(button)card.append(E('span','passportOpen621',T('Otwórz profil ›|Open profile ›|Відкрити профіль ›')));
@@ -260,7 +303,8 @@ const studioFields627=[
 ];
 function studioSample627(k,id,draft){
  const sample=E('span','cosSample622');sample.dataset.kind=k;sample.dataset.value=id;sample.setAttribute('aria-hidden','true');
- const gem=jewel624(k,id);
+ const gem=jewel624(k,id),premium=premiumById6112.get(id);
+ if(premium){sample.dataset.premium6112=premium.gem;if(k!=='skin')sample.append(premiumAvatar6112(premium));return sample}
  if(gem)sample.append(jewelImage624(gem));
  else if(k==='avatar'&&id==='logo'){const img=E('img','studioLogo627');img.src='fajranto-180.png';img.alt='';sample.append(img)}
  else if(k==='avatar')sample.textContent=id==='initial'?Array.from(draft.nickname.trim()||T('Mój profil|My profile|Мій профіль')).slice(0,2).join('').toLocaleUpperCase(appLang312):avatarGlyph672[id]||'✦';
@@ -322,6 +366,7 @@ function collectionPreview674(entry,kind,p,d,draft){
  if(isSet){
   const progress=E('div','collectionSetProgress674');progress.append(E('strong','',entry.progress.percent+'% · '+entry.progress.earned+'/'+entry.progress.total),progressBar674(entry.progress.earned,entry.progress.total,T('Postęp kompletu|Set completion|Прогрес набору')));dlg.append(progress)
  }
+ if(isSet&&premiumById6112.has(entry.set[1]))dlg.append(E('p','collectionPreviewNote674',T('Załóż komplet 6/6, aby uruchomić specjalną animację zestawu.|Equip all 6 pieces to activate the special set animation.|Одягни всі 6 предметів, щоб активувати особливу анімацію набору.')));
  const list=E('div','collectionRequirements674');
  for(const row of slots){
   const detail=E('div','collectionRequirement674'),desc=E('span','collectionRequirementText674');
@@ -716,7 +761,8 @@ function passport(){
 }
 function drawPassport625(d){
  const {p,d:daily,v}=currentPassport621(),z=B01.progress40(),rows=state.rows;
- d.append(card621(v,p,daily,{animate:true}));
+ let profileCard=card621(v,p,daily,{animate:true});d.append(profileCard);
+ if(fullPremium6112(v,p,daily)){const replay=B(T('Animacja pełnego kompletu|Full set animation|Анімація повного набору'),()=>{const next=card621(v,p,daily,{animate:true});profileCard.replaceWith(next);profileCard=next;window.Energy41?.queue()});replay.classList.add('premiumReplay6112');d.append(replay)}
  const logoTap=B('',()=>B01.logoTap621(),'passportLogo621'),logo=E('img');logo.src='fajranto-180.png';logo.alt='';logoTap.append(logo);logoTap.setAttribute('aria-label','Fajranto');d.querySelector('.head60')?.prepend(logoTap);
  const tools=E('div','passportActions621');
  const actionTile=(icon,title,sub,fn)=>{const b=B('',fn);b.append(E('span','passportActionIcon622',icon),E('b','',T(title)),E('small','',sub));return b};
