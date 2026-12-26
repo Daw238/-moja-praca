@@ -520,3 +520,12 @@ body main .tabs26 .smartDock116 .smartButton116{position:relative;width:49px;min
 /* Avoid competing CSS and Web Animations transforms on a close. */
 #work30.smartCentre116.lumiClosing125[open]{animation:none!important}
 #work30.smartCentre116 .smartComposer117{position:sticky;bottom:0;z-index:3;background:var(--panel);padding:5px 0;margin:6px 0}
+/* Smart Scan: compact review, no animated OCR or persistent images. */
+#work30 .scanCanvas126{display:block;width:auto;max-width:100%;height:auto;max-height:58vh;align-self:center;touch-action:manipulation;border:1px solid var(--line,#ffffff25);border-radius:14px;background:#141414}
+#work30 .scanRow126{display:grid;gap:8px;padding:12px;border:1px solid var(--line,#ffffff20);border-radius:16px}
+#work30 .scanCrop126{display:block;width:100%;max-height:105px;object-fit:contain;border-radius:8px;background:#f8f5ee}
+#work30 .scanFields126{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#work30 .scanFields126 label[hidden]{display:none}
+#work30 .scanFields126 input{min-width:0;width:100%;box-sizing:border-box}
+#work30 .scanStatus126[data-state="conflict"],#work30 .scanStatus126[data-state="invalid"],#work30 .scanStatus126[data-state="future"],#work30 .scanStatus126[data-state="limit"]{color:#ff9d98}
+#work30 .scanProgress126{font-size:.88rem}
