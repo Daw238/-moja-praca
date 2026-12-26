@@ -3,8 +3,8 @@ window.Work30=(()=>{
 const P=Payroll,T=s=>loc312(...s.split('|')),M=()=>selected.slice(0,7),day=()=>iso(new Date()),empty=()=>P.blank(T('Moja praca|My job|Моя робота')),work=()=>state.look.work30||empty(),on=k=>!work().hidden.includes(k);
 const el=(tag,cls='',txt='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
 const btn=(text,action,id,cls='')=>{const b=button33(text,action,id);b.className=cls;return b};
-const titles={engine:'Czas pracy i urlopy|Working time & leave|Робочий час і відпустки',shift:'Dodaj godziny|Log hours|Записати години',bonus:'Premia lub dodatek|Bonus or allowance|Премія або доплата',minus:'Potrącenie|Deduction|Утримання',advance:'Zaliczka|Advance|Аванс',plan:'Grafik|Schedule|Графік',paid:'Otrzymana wypłata|Pay received|Отримана виплата',piece:'Zlecenia|Jobs|Замовлення',sales:'Prowizja|Commission|Комісія',correct:'Korekta netto|Net adjustment|Корекція нетто',absence:'Nieobecność|Absence|Відсутність',driver:'Wpis kierowcy|Driver entry|Запис водія',report:'Rozliczenie|Pay statement|Розрахунок',config:'Moja praca|My work|Моя робота',history:'Historia wypłat|Pay history|Історія виплат',tax:'Netto ↔ brutto|Net ↔ gross|Нетто ↔ брутто',pdf:'Raport PDF|PDF report|Звіт PDF',rules:'Stawki i umowa|Rates and contract|Ставки й договір',jobs:'Miejsca pracy|Workplaces|Місця роботи',list:'Wpisy finansowe|Pay entries|Фінансові записи',features:'Widoczne funkcje|Visible features|Видимі функції'};
-const icon={shift:'◷',bonus:'＋',minus:'−',advance:'↙',plan:'▦',paid:'✓',piece:'№',sales:'%',correct:'±',absence:'☀',driver:'↗',report:'≡',config:'⚙',history:'↺',tax:'⇄',pdf:'↓',rules:'zł',jobs:'⌂',list:'☷',features:'◉'};
+const titles={scan:'Smart Scan|Smart Scan|Smart Scan',engine:'Czas pracy i urlopy|Working time & leave|Робочий час і відпустки',shift:'Dodaj godziny|Log hours|Записати години',bonus:'Premia lub dodatek|Bonus or allowance|Премія або доплата',minus:'Potrącenie|Deduction|Утримання',advance:'Zaliczka|Advance|Аванс',plan:'Grafik|Schedule|Графік',paid:'Otrzymana wypłata|Pay received|Отримана виплата',piece:'Zlecenia|Jobs|Замовлення',sales:'Prowizja|Commission|Комісія',correct:'Korekta netto|Net adjustment|Корекція нетто',absence:'Nieobecność|Absence|Відсутність',driver:'Wpis kierowcy|Driver entry|Запис водія',report:'Rozliczenie|Pay statement|Розрахунок',config:'Moja praca|My work|Моя робота',history:'Historia wypłat|Pay history|Історія виплат',tax:'Netto ↔ brutto|Net ↔ gross|Нетто ↔ брутто',pdf:'Raport PDF|PDF report|Звіт PDF',rules:'Stawki i umowa|Rates and contract|Ставки й договір',jobs:'Miejsca pracy|Workplaces|Місця роботи',list:'Wpisy finansowe|Pay entries|Фінансові записи',features:'Widoczne funkcje|Visible features|Видимі функції'};
+const icon={scan:'▣',shift:'◷',bonus:'＋',minus:'−',advance:'↙',plan:'▦',paid:'✓',piece:'№',sales:'%',correct:'±',absence:'☀',driver:'↗',report:'≡',config:'⚙',history:'↺',tax:'⇄',pdf:'↓',rules:'zł',jobs:'⌂',list:'☷',features:'◉'};
 const leaveName121=t=>typeof leaveLabels121!=='undefined'&&leaveLabels121[t]?loc312(...leaveLabels121[t]):T('Urlop|Leave|Відпустка');
 const name=k=>T(titles[k]),modes={hour:T('Godzinowa|Hourly|Погодинна'),fixed:T('Pensja miesięczna|Monthly salary|Місячна зарплата'),day:T('Dniówka|Daily rate|Денна ставка'),piece:T('Za zlecenie|Per job|За замовлення'),sales:T('Podstawa + prowizja|Base + commission|Ставка + комісія')};
 const types={bonus:['Uznaniowa|Discretionary|Заохочення','Frekwencja|Attendance|Відвідуваність','Wyniki|Performance|Результати','Dodatek nocny|Night premium|Нічні','Święto|Holiday|Святкові','Nadgodziny|Overtime|Понаднормові','Prowizja|Commission|Комісія','Inny dodatek|Other allowance|Інша доплата'],minus:['Ubezpieczenie|Insurance|Страхування','Pakiet medyczny|Healthcare|Медичний пакет','Karta sportowa|Sport pass|Спорт','PPK','Inne|Other|Інше']};
@@ -20,7 +20,7 @@ let vacationSource119,vacationCounts119;
 const summary=(k=M())=>{const z=book().get(k);if(typeof Leave119!=='undefined'){if(vacationSource119!==state){vacationSource119=state;vacationCounts119=new Map();for(const [d,v] of Object.entries(state.look.marks32||{}))if(v===2){const m=d.slice(0,7);vacationCounts119.set(m,(vacationCounts119.get(m)||0)+1)}}z.vacation119=vacationCounts119.get(k)||0}return z};
 // Neighbouring month preview: use the already indexed actual days, without computing payroll.
 function calendarDays660(k){
- return {worked:new Set((book().partsByMonth.get(k)||[]).map(p=>p.d)),planned:on('plan')?P.planMonth(work(),k).days:new Set()}
+ const planned=on('plan')?new Set(P.planMonth(work(),k).days):new Set();if(on('plan')&&typeof SmartScan126!=='undefined')for(const p of SmartScan126.relevant(work(),state.rows,state.look.marks32))if(p.kind==='start'&&p.day.startsWith(k))planned.add(p.day);return {worked:new Set((book().partsByMonth.get(k)||[]).map(p=>p.d)),planned}
 }
 let forecastSource649,forecastMonth649,forecastCache649;
 function forecast(){const k=M();if(forecastSource649!==state||forecastMonth649!==k){const w=work();forecastCache649=w.plans.length?P.forecast(w,state.rows,state.look.driver15,k,state.look.marks32,state.look.l4105):summary(k);forecastSource649=state;forecastMonth649=k}return forecastCache649}
@@ -107,6 +107,7 @@ function home(){
  row('rules',rules,modes[t?.mode||'hour']);
  if(typeof WorkEngine123!=='undefined')box.append(choose('engine',engineHome123,T('Automatyczny podgląd|Automatic overview|Автоматичний огляд')));
  if(on('plan'))row('plan',()=>plan(home),T('Zaplanowane zmiany|Planned shifts|Заплановані зміни'));
+ if(typeof SmartScan126!=='undefined')box.append(choose('scan',()=>scanHome126(home),T('Grafik ze zdjęcia|Schedule from photo|Графік з фото')));
  section('Rozliczenia|Pay|Виплати');
  row('report',()=>report(home),monthLabel(M())+' · '+T('sprawdź wypłatę|check your pay|перевірте виплату'));
  row('list',()=>entries(home),T('Premie, zaliczki i potrącenia|Bonuses, advances and deductions|Премії, аванси й утримання'));
@@ -263,6 +264,7 @@ function quick(){
  const close=fn=>()=>{dlg.close();fn()};
  choose('shift',close(()=>openEdit()));
  if(on('plan'))choose('plan',()=>plan(quick));
+ if(typeof SmartScan126!=='undefined')choose('scan',()=>scanHome126(quick));
  if(on('absence'))choose('absence',close(()=>openMark()));
  if(on('driver')&&state.look.driver15?.on)choose('driver',close(()=>Driver15.edit()));
  const model=P.term(work(),selected)?.mode;
@@ -545,10 +547,10 @@ function plan(parent=null,view='month',focus=selected,ui={summaryOpen:false,pend
  const grid=el('div','plannerGrid649 plannerCalendar653'),first=date(k+'-01');for(const label of T('Pn Wt Śr Cz Pt So Nd|Mo Tu We Th Fr Sa Su|Пн Вт Ср Чт Пт Сб Нд').split(' '))grid.append(el('span','',label));
  for(let i=0;i<(first.getDay()+6)%7;i++)grid.append(el('span'));
  for(let i=1;i<=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();i++){
- const d=k+'-'+pad(i),worked=z.days.has(d),planned=onDate.has(d),b=btn(String(i),()=>showDay(d),'planner649-'+d,'plannerDay649');
+ const d=k+'-'+pad(i),worked=z.days.has(d),planned=onDate.has(d),startOnly=typeof SmartScan126!=='undefined'&&SmartScan126.data(w).pending.some(p=>p.kind==='start'&&p.day===d)&&!planned&&!worked&&!state.look.marks32?.[d],b=btn(String(i),()=>showDay(d),'planner649-'+d,'plannerDay649');
  const sick=state.look.marks32?.[d]===3;if(sick)b.dataset.l4105='true';
- const done=planned&&onDate.get(d).every(p=>confirmed.has(p));b.dataset.confirmed=String(done);b.dataset.worked=String(worked);b.dataset.planned=String(planned);b.dataset.today=String(d===today);if(d===today)b.setAttribute('aria-current','date');b.setAttribute('aria-pressed',String(d===chosen));b.setAttribute('aria-label',dateLabel(d)+(sick?' · L4':'')+(worked?' · '+T('Praca|Worked|Робота'):'')+(planned?' · '+(done?T('Potwierdzony plan|Confirmed plan|Підтверджений план'):T('Plan|Planned|План')):''));
- if(worked||planned){const marks=el('span','plannerMarks649');if(worked)marks.append(el('i','worked649'));if(planned)marks.append(done?el('span','confirmedMark651','✓'):el('i','planned649'));b.append(marks)}grid.append(b);cells.set(d,b)
+ const done=planned&&onDate.get(d).every(p=>confirmed.has(p));b.dataset.confirmed=String(done);b.dataset.worked=String(worked);b.dataset.planned=String(planned||startOnly);b.dataset.today=String(d===today);if(d===today)b.setAttribute('aria-current','date');b.setAttribute('aria-pressed',String(d===chosen));b.setAttribute('aria-label',dateLabel(d)+(sick?' · L4':'')+(worked?' · '+T('Praca|Worked|Робота'):'')+(planned?' · '+(done?T('Potwierdzony plan|Confirmed plan|Підтверджений план'):T('Plan|Planned|План')):''));
+ if(worked||planned||startOnly){const marks=el('span','plannerMarks649');if(startOnly)marks.append(el('i','planned649'));if(worked)marks.append(el('i','worked649'));if(planned)marks.append(done?el('span','confirmedMark651','✓'):el('i','planned649'));b.append(marks)}grid.append(b);cells.set(d,b)
  }body.append(grid);
  const legend=el('div','plannerLegend649');for(const [cls,label] of [['worked649','Przepracowane|Worked|Відпрацьовано'],['planned649','Zaplanowane|Planned|Заплановано'],['confirmedMark651','Zatwierdzone|Confirmed|Підтверджено']]){const e=el('span');e.append(cls==='confirmedMark651'?el('span',cls,'✓'):el('i',cls),el('span','',T(label)));legend.append(e)}body.append(legend);
  }
@@ -557,14 +559,14 @@ function plan(parent=null,view='month',focus=selected,ui={summaryOpen:false,pend
  const add=btn(T('+ Zaplanuj zmianę|+ Plan shift|+ Запланувати зміну'),()=>{const ret=resume();planEdit(-1,ret,chosen,ret)},'go30shift','primary');
  const manage=btn(T('Szablony zmian|Shift templates|Шаблони змін'),()=>templateList649(resume()),'templates649','soft30');
  const bulk=btn(T('Wiele dni|Multiple days|Кілька днів'),()=>{const ret=resume();batchPicker650(chosen,ret,ret)},'batch650','soft30');
- controls.append(add,bulk,manage);section.append(controls);
+ controls.append(add,bulk,manage);if(typeof SmartScan126!=='undefined')controls.append(btn('Smart Scan',()=>scanHome126(resume()),'plannerScan126','soft30'));section.append(controls);
  if(view==='list'){
   const filter=btn(T('Tylko niezatwierdzone|Only unconfirmed|Лише непідтверджені')+' ('+(plans.length-confirmed.size)+')',()=>{ui.pendingOnly=!ui.pendingOnly;filter.setAttribute('aria-pressed',String(ui.pendingOnly));drawRows()},'plannerPending653','soft30 plannerFilter653');filter.setAttribute('aria-pressed',String(ui.pendingOnly));section.append(filter)
  }
  const rowsBox=el('div','plannerRows653');section.append(rowsBox);
  function drawRows(){
   dateHead.textContent=view==='month'?dateLabel(chosen):T('Zmiany w miesiącu|Shifts this month|Зміни за місяць');
-  rowsBox.replaceChildren();
+  rowsBox.replaceChildren();if(typeof SmartScan126!=='undefined')for(const p of SmartScan126.relevant(w,state.rows,state.look.marks32).filter(p=>view==='month'?p.day===chosen:p.day.startsWith(k)))bullet('scan',dateLabel(p.day)+' · '+scanKinds126()[p.kind],()=>scanHome126(resume()),p.kind==='start'?clock(p.a)+' → ?':'','',rowsBox);
   if(view==='month'&&state.look.marks32?.[chosen]===2)rowsBox.append(el('p','',T('Urlop · grafik zachowany|Leave · schedule preserved|Відпустка · графік збережено')));
   if(view==='month'&&state.look.marks32?.[chosen]===3)rowsBox.append(el('p','','L4 · '+T('Zwolnienie lekarskie|Sick leave|Лікарняний')));
   const list=view==='month'?onDate.get(chosen)||[]:ui.pendingOnly?plans.filter(p=>!confirmed.has(p)):plans;
@@ -960,6 +962,7 @@ function smartModel654(now,options={}){
  const w=work(),plannerVisible=typeof Desk40!=='undefined'&&Desk40.plannerVisible658?.()&&plannerShown660()&&page3==='calendar'&&M()===k;
  const shift=on('plan')&&(all||!plannerVisible)?P.smartShift654(w,state.rows,state.look.marks32,today,minute,{review:enabled('review'),shift:enabled('shift'),tomorrow:enabled('tomorrow'),all}):{nextMinute:1440};
  let suggestions=all?(shift.suggestions||[]):shift.suggestion?[shift.suggestion]:[];
+ if(typeof SmartScan126!=='undefined'&&enabled('review')&&(all||!suggestions.length)){const pending=SmartScan126.relevant(w,state.rows,state.look.marks32,today).find(p=>p.kind!=='start'||p.day<today);if(pending)suggestions.push({kind:'review',issue:'scan126',focus:pending.day})}
  const pay=enabled('payday')&&(state.rows.length||w.plans.length||w.items.length||w.terms.length||state.look.driver15?.on)&&(on('report')||on('history'))?P.smartPayday661(today,u.day,cfg.lead):null;
  if(pay){if(!suggestions.length)suggestions.push(pay);else if(suggestions[0].kind==='tomorrow'&&pay.days===0)suggestions.unshift(pay);else if(all)suggestions.push(pay)}
  if(all||!suggestions.length){
@@ -983,7 +986,7 @@ function smartModel654(now,options={}){
 }
 const smartSignature654=m=>m?.suggestion?JSON.stringify([smartStorage654(),m.today,m.suggestion]):'';
 const smartCopy116=x=>({
-  review:['Plan czeka na zatwierdzenie|Planned shift awaiting review|Запланована зміна очікує підтвердження','Sprawdź godziny|Review hours|Перевірити години'],
+  review:[x.issue==='scan126'?'Smart Scan: wpis czeka na uzupełnienie|Smart Scan: entry needs completion|Smart Scan: запис потребує доповнення':'Plan czeka na zatwierdzenie|Planned shift awaiting review|Запланована зміна очікує підтвердження','Sprawdź godziny|Review hours|Перевірити години'],
   active:['Zaplanowana zmiana trwa|Scheduled shift in progress|Запланована зміна триває','Otwórz grafik|Open schedule|Відкрити графік'],
   upcoming:['Dziś masz zmianę w grafiku|Shift scheduled today|Сьогодні зміна за графіком','Otwórz grafik|Open schedule|Відкрити графік'],
   tomorrow:['Jutro masz zmianę w grafiku|Shift scheduled tomorrow|Завтра зміна за графіком','Otwórz grafik|Open schedule|Відкрити графік'],
@@ -1010,7 +1013,7 @@ function smartRemember116(x,today,status){
 }
 function eraseSmart116(scope){
  const e=window.Smart117;if(e&&!e.erase(localStorage,scope))return false;if(smartPersonalScope117.startsWith(scope+':smart117:')){smartPersonalScope117='';smartPrefs117=null;smartClearChat117()}
- try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k?.startsWith(scope+':smart116:'))localStorage.removeItem(k)}if(smartLocal116.startsWith(scope+':smart116:')){smartLocal116='';smartMemory116=[]}return true}catch{return false}
+ try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k?.startsWith(scope+':smart116:')||k?.startsWith(scope+':scan126:'))localStorage.removeItem(k)}if(smartLocal116.startsWith(scope+':smart116:')){smartLocal116='';smartMemory116=[]}return true}catch{return false}
 }
 const dock116=el('span','smartDock116'),smartButton116=btn('',()=>openSmartCentre116(),'smartButton116','smartButton116'),smartCount116=el('span','smartCount116','');
 smartButton116.append(lumiOrb125('smartIcon116'),smartCount116);smartCount116.hidden=true;
@@ -1033,7 +1036,7 @@ function smartAction116(x,today,scope=smartScope116()){
  if(choice.plan)selected=choice.plan.day;else if(M()!==m.today.slice(0,7))selected=m.today;
  if(page3!=='calendar'&&!['hours','pay','forecast'].includes(choice.kind))switch3('calendar');
  render();
- if(choice.kind==='review')openEdit(undefined,{rev:state.rev,index:choice.index,plan:choice.plan});
+ if(choice.issue==='scan126')guard(()=>scanHome126());else if(choice.kind==='review')openEdit(undefined,{rev:state.rev,index:choice.index,plan:choice.plan});
  else if(choice.plan)guard(()=>plan());
  else if(choice.kind==='leave'){if(choice.due)selected=choice.due;else if(choice.focus)selected=choice.focus;else if(choice.issue)selected=day();render();if(['engineLimit','engineQuota'].includes(choice.issue))guard(engineHome123);else if(choice.settle)vacationReview120();else openMark(true)}else if(choice.kind==='l4')window.L4105?.openReview115?.(M());else if(choice.kind==='report')guard(()=>choice.issue==='engine'?(typeof WorkEngine124!=='undefined'&&!engineTime123(M()).collision?enginePeriod124():engineHome123()):report());else if(choice.kind==='payday')guard(()=>on('history')?history():report());else if(choice.kind==='backup'){if(toolsReady)panel('safe')}else switch3('goals')
 }
@@ -1168,6 +1171,7 @@ function smartContext117(res,q,forcedMonth){
    }
   }
  }
+ if(id==='scanValue'&&typeof SmartScan126!=='undefined'){c.scanPending=SmartScan126.relevant(w,state.rows,state.look.marks32).length;c.scanImports=SmartScan126.data(w).history.length;}
  if(id==='engineValue'&&typeof WorkEngine123!=='undefined'){const t=engineTime123(k),term=P.term(w,k+'-01');c.engineActual=duration(t.actual);c.enginePlan=duration(t.planned);if(!term||term.contract==='job'){c.engineNorm=duration(t.nominal);c.engineDefault=!t.configured;c.engineUnknown=t.unknown;c.engineCollision=t.collision;if(!t.unknown&&!t.collision)c.engineAdjusted=duration(t.adjusted)}c.engineHoliday=t.holidayWork.length;if(typeof WorkEngine124!=='undefined'){const ms=WorkEngine124.period(w,k);c.enginePeriod=ms[0]+' – '+ms.at(-1);const q=WorkEngine124.entitlement(w,k.slice(0,4),today);if(q&&q.minutes!==null)c.engineQuota=duration(q.minutes);}}
  if(id==='nextShift'){
   if(on('plan')){const nowMin=offset(today)+now.getHours()*60+now.getMinutes(),marks=state.look.marks32||{},actualIds=new Set(state.rows.map(r=>r.id));let best=null,first=Infinity;
@@ -1206,7 +1210,7 @@ function smartRoute117(key,period,scope=smartScope117()){
  if(dlg.open)dlg.close();
  const target=()=>{
   switch(key){
-   case 'engine':engineHome123();break;case 'work':home();break;case 'jobs':jobs();break;case 'rules':rules();break;case 'calendar':switch3('calendar');render();break;
+   case 'scan':scanHome126();break;case 'engine':engineHome123();break;case 'work':home();break;case 'jobs':jobs();break;case 'rules':rules();break;case 'calendar':switch3('calendar');render();break;
    case 'entry':openEdit();break;case 'planner':if(on('plan'))plan();else Desk40.edit('planner','enable659');break;
    case 'report':report();break;case 'payments':if(on('history'))history();else report();break;
    case 'goals':switch3('goals');break;case 'stats':switch3('stats');break;case 'math':switch3('math');break;
@@ -1636,5 +1640,95 @@ function card40(k){
  report()
  })
 }
-return {vacationReview120,openSmart661:()=>{if(document.querySelector('dialog[open]')){smartSettings661();return}openSmartCentre116()},eraseSmart116,calendarDays660,paintPlanner660,plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+let scanSession126=0,scanScript126;
+dlg.addEventListener('close',()=>{if(!dlg.open&&h.textContent==='Smart Scan'){++scanSession126;body.replaceChildren();parentView=null}});
+const scanScope126=()=>localName+accountSuffix()+':scan126:'+encodeURIComponent(work().name);
+function scanMemory126(){try{const x=JSON.parse(localStorage.getItem(scanScope126())||'{}');return {patterns:Array.isArray(x.patterns)?x.patterns.slice(0,100):[],quad:Array.isArray(x.quad)&&x.quad.length===4&&x.quad.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&n>=0&&n<=1))?x.quad:null}}catch{return {patterns:[],quad:null}}}
+function scanRate126(d){const t=P.term(work(),d);return t&&t.mode!=='hour'?0:Driver15.fixedDay?.(d)?0:(t?.rate||state.rate||null)}
+function scanCommit126(result,d,after){
+ check(rev===state.rev&&!masked&&!busy&&!smartBlocked116());save({rows:result.rows,look:{...state.look,work30:result.work}},dlg,d,'',null,null,after)
+}
+const scanKinds126=()=>({unknown:T('Nie udało się odczytać|Unreadable|Не розпізнано'),start:T('Tylko początek|Start only|Лише початок'),plan:T('Planowana zmiana|Planned shift|Запланована зміна'),work:T('Faktyczna praca|Actual work|Фактична робота'),off:T('Wolne (do sprawdzenia)|Day off (review)|Вихідний (перевірити)'),l4:'L4',leave:T('Urlop (do sprawdzenia)|Leave (review)|Відпустка (перевірити)')});
+function scanHome126(parent=home){
+ ++scanSession126;screen('scan',parent);const w=work(),s=SmartScan126.data(w);
+ note('Zeskanuj własną kolumnę grafiku. Odczyt jest lokalny; sprawdź każdy dzień przed zapisem. Nie zgadujemy końca zmiany.|Scan your own schedule column. Recognition stays on-device; review each day before saving. We never guess shift end.|Скануйте свою колонку. Розпізнавання локальне; перевірте кожен день. Кінець зміни не вгадуємо.');
+ action('Zrób zdjęcie|Take photo|Зробити фото',()=>scanPick126(true,parent),'scanCamera126');
+ action('Wybierz zdjęcie|Choose photo|Вибрати фото',()=>scanPick126(false,parent),'scanPhoto126','soft30');
+ action('Wpisz tydzień ręcznie|Enter week manually|Ввести тиждень вручну',()=>scanSetup126(null,parent),'scanManual126','soft30');
+ const pending=SmartScan126.relevant(w,state.rows,state.look.marks32);
+ if(pending.length){group('Do uzupełnienia|To complete|До заповнення');for(const p of pending.slice(0,60)){bullet('plan',dateLabel(p.day)+' · '+scanKinds126()[p.kind],()=>{if(p.kind==='start')scanReview126([{...p,kind:'work',rate:scanRate126(p.day),selected:true}], 'update',()=>scanHome126(parent),null);else{dlg.close();selected=p.day;render();if(p.kind==='l4')window.L4105?.open?.(p.day,p.day);else openMark(p.kind==='leave')}},p.kind==='start'?clock(p.a)+' → ?':'');body.append(btn(T('Odrzuć propozycję|Dismiss suggestion|Відхилити пропозицію'),()=>{if(confirm(T('Odrzucić propozycję bez zmiany kalendarza?|Dismiss without changing the calendar?|Відхилити без зміни календаря?'))){const r=SmartScan126.dismiss(work(),state.rows,p.day);if(r)scanCommit126(r,p.day)}},undefined,'soft30'));}}
+ if(s.history.length){group('Historia importów|Import history|Історія імпорту');for(const x of s.history.slice(0,10))pair(new Date(x.at).toLocaleString(),String(x.changes.length)+' '+T('zmian|changes|змін'));action('Cofnij ostatni import|Undo last import|Скасувати останній імпорт',()=>{const r=SmartScan126.undo(work(),state.rows,state.look.marks32);if(!r){alert(T('Wpisy zostały zmienione. Cofnij ręcznie.|Entries have changed. Undo manually.|Записи змінено. Скасуйте вручну.'));return}if(confirm(T('Cofnąć ostatni import? |Undo last import? |Скасувати останній імпорт? ')))scanCommit126(r,selected)},'scanUndo126','soft30')}
+ action('Wyczyść wyuczone wzorce|Forget learned patterns|Очистити вивчені шаблони',()=>{if(confirm(T('Usunąć lokalne wzorce? Godziny pozostaną.|Forget local patterns? Hours stay saved.|Видалити локальні шаблони? Години залишаться.'))){try{localStorage.removeItem(scanScope126())}catch{}scanHome126(parent)}},'scanForget126','soft30');
+}
+function scanPick126(camera,parent){const i=el('input');i.type='file';i.accept='image/*';if(camera)i.setAttribute('capture','environment');i.onchange=async()=>{const f=i.files?.[0];if(!f)return;const ticket=++scanSession126;const url=URL.createObjectURL(f);try{const img=new Image();img.src=url;await img.decode();if(ticket!==scanSession126||!dlg.open||h.textContent!=='Smart Scan')return;const c=el('canvas'),s=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);check(c.width&&c.height);c.getContext('2d').drawImage(img,0,0,c.width,c.height);scanSetup126(c,parent)}catch{alert(T('Nie można otworzyć zdjęcia. Spróbuj JPEG lub PNG.|Cannot open photo. Try JPEG or PNG.|Не вдалося відкрити фото. Спробуйте JPEG або PNG.'))}finally{URL.revokeObjectURL(url)}};i.click()}
+function scanSetup126(image,parent){
+ screen('scan',()=>scanHome126(parent));let src=image,quad=[],view,ctx,bounds=[],redrawBounds=()=>{};const mem=scanMemory126();
+ const first=field('scanDate','Data pierwszego wiersza|First row date|Дата першого рядка',move(selected,-((date(selected).getDay()+6)%7)),'date');
+ const count=field('scanCount','Liczba kolejnych dni|Number of consecutive days|Кількість днів','7',{'7':'7','14':'14','21':'21','28':'28'});
+ const mode=field('scanMode','Tryb importu|Import mode|Режим імпорту','plan',{plan:T('Grafik na przyszłość|Planned schedule|Майбутній графік'),work:T('Przepracowane godziny|Worked hours|Відпрацьовані години'),update:T('Uzupełnij / aktualizuj import|Complete / update import|Доповнити / оновити імпорт')});
+ const resetBounds=()=>{bounds=Array.from({length:+count.value+1},(_,i)=>i/+count.value)};resetBounds();
+ const learn=toggle(T('Zapamiętuj moje korekty lokalnie|Remember my corrections locally|Запам’ятовувати мої виправлення локально'),true,()=>{});
+ if(src){
+  note('Dotknij czterech rogów własnej kolumny: lewy górny, prawy górny, prawy dolny, lewy dolny. Nie zaznaczaj nagłówka ani innych osób.|Tap four corners of your own column: top-left, top-right, bottom-right, bottom-left. Exclude headings and other people.|Позначте чотири кути своєї колонки: верхній лівий, верхній правий, нижній правий, нижній лівий. Без заголовків та інших людей.');
+  view=el('canvas','scanCanvas126');view.setAttribute('aria-label',T('Zaznacz kolumnę|Select column|Позначте колонку'));body.append(view);ctx=view.getContext('2d');
+  const draw=()=>{view.width=src.width;view.height=src.height;ctx.drawImage(src,0,0);ctx.strokeStyle='#ffb865';ctx.fillStyle='#ffb865';ctx.lineWidth=Math.max(2,src.width/250);const pos=p=>[p[0]*view.width,p[1]*view.height];if(quad.length){ctx.beginPath();ctx.moveTo(...pos(quad[0]));for(const p of quad.slice(1))ctx.lineTo(...pos(p));if(quad.length===4)ctx.closePath();ctx.stroke();for(const p of quad){ctx.beginPath();ctx.arc(...pos(p),Math.max(4,src.width/100),0,Math.PI*2);ctx.fill()}if(quad.length===4){for(let j=1;j<+count.value;j++){const v=bounds[j];ctx.beginPath();ctx.moveTo(...pos(quad[0].map((x,i)=>x+(quad[3][i]-x)*v)));ctx.lineTo(...pos(quad[1].map((x,i)=>x+(quad[2][i]-x)*v)));ctx.stroke()}}}};
+  view.onclick=e=>{const b=view.getBoundingClientRect();if(quad.length===4)quad=[];confirmGrid.checked=false;quad.push([Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),Math.max(0,Math.min(1,(e.clientY-b.top)/b.height))]);draw()};count.onchange=()=>{resetBounds();redrawBounds();draw();confirmGrid.checked=false};draw();
+  const lines=el('details','scanLines126');lines.append(el('summary','',T('Dopasuj granice wierszy|Adjust row boundaries|Налаштувати межі рядків')));const sliders=el('div');lines.append(sliders);body.append(lines);redrawBounds=()=>{sliders.replaceChildren();for(let j=1;j<bounds.length-1;j++){const l=el('label','field30',T('Granica po dniu|Boundary after day|Межа після дня')+' '+j),i=el('input');i.type='range';i.min=0;i.max=1000;i.step=1;i.value=Math.round(bounds[j]*1000);i.oninput=()=>{bounds[j]=Math.max(bounds[j-1]+.006,Math.min(bounds[j+1]-.006,+i.value/1000));i.value=Math.round(bounds[j]*1000);confirmGrid.checked=false;draw()};l.append(i);sliders.append(l)}};redrawBounds();
+  action('Obróć zdjęcie|Rotate photo|Повернути фото',()=>{const c=el('canvas');c.width=src.height;c.height=src.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(src,0,0);src=c;quad=[];confirmGrid.checked=false;draw()},'scanRotate126','soft30');
+  action('Całe zdjęcie (tylko moja kolumna)|Use full photo (my column only)|Усе фото (лише моя колонка)',()=>{quad=[[0,0],[1,0],[1,1],[0,1]];confirmGrid.checked=false;draw()},'scanFull126','soft30');
+  if(mem.quad)action('Użyj ostatniego zaznaczenia|Reuse last selection|Повторити останнє виділення',()=>{quad=mem.quad.map(p=>p.slice());confirmGrid.checked=false;draw()},'scanReuse126','soft30');
+ }
+ const confirmGrid=toggle(T('Data i granice dni są poprawne|Date and row boundaries are correct|Дата й межі рядків правильні'),false,()=>{});
+ first.onchange=()=>{confirmGrid.checked=false};if(!src)count.onchange=()=>{confirmGrid.checked=false};
+ const progress=el('p','scanProgress126');progress.setAttribute('aria-live','polite');body.append(progress);
+ let running=false;const submit=action('Odczytaj i sprawdź|Read and review|Розпізнати й перевірити',async()=>{
+  if(running)return;if(!validDate(first.value)||!validDate(move(first.value,+count.value-1))||!confirmGrid.checked||src&&quad.length!==4){alert(T('Sprawdź datę, zaznaczenie i potwierdź granice.|Check date, selection and confirm boundaries.|Перевірте дату, виділення й підтвердьте межі.'));return}
+  if(src){const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);if(quad.some((p,i)=>cross(p,quad[(i+1)%4],quad[(i+2)%4])<=0.0001)){alert(T('Zaznacz rogi w podanej kolejności.|Select corners in the stated order.|Позначте кути в зазначеному порядку.'));return}}
+  running=true;submit.disabled=true;const ticket=++scanSession126,scope=scanScope126(),active=()=>ticket===scanSession126&&dlg.open&&h.textContent==='Smart Scan'&&rev===state.rev&&scope===scanScope126()&&!masked;let worker=null;const entries=[],n=+count.value,md=mode.value,start=first.value,remember=learn.checked,selection=quad.map(p=>p.slice()),rowBounds=bounds.slice();
+  try{
+   if(src){progress.textContent=T('Ładuję lokalny silnik OCR…|Loading local OCR…|Завантажую локальне OCR…');try{worker=await scanWorker126()}catch{progress.textContent=T('OCR niedostępne — możesz uzupełnić ręcznie.|OCR unavailable — complete manually.|OCR недоступне — заповніть вручну.')}}
+   for(let j=0;j<n&&active();j++){
+    const d=move(start,j),crop=src?scanCrop126(src,selection,rowBounds[j],rowBounds[j+1]):null,signature=crop?scanSignature126(crop):null;let value={kind:'unknown'};
+    if(worker&&crop){try{const a=await worker.recognize(scanInk126(crop,false));value=SmartScan126.parse(a.data.text);if(value.kind==='unknown'){const b=await worker.recognize(scanInk126(crop,true));value=SmartScan126.parse(b.data.text)}}catch{}}
+    const learned=remember&&signature?SmartScan126.suggest(mem.patterns,signature):null;if(value.kind==='unknown'&&learned)value=learned;
+    if(value.kind==='work'&&md==='plan')value.kind='plan';
+    entries.push({...value,day:d,rate:scanRate126(d),selected:value.kind!=='unknown',crop,signature});progress.textContent=T('Odczyt dnia|Reading day|Розпізнавання дня')+' '+(j+1)+' / '+n;await new Promise(r=>setTimeout(r,0))
+   }
+   if(active())scanReview126(entries,md,()=>scanSetup126(src,parent),remember?{scope,quad:src?selection:mem.quad,patterns:mem.patterns}:null)
+  }finally{if(worker)try{await worker.terminate()}catch{}running=false;submit.disabled=false}
+ },'scanRead126');
+}
+async function scanWorker126(){
+ if(!window.Tesseract){if(!scanScript126)scanScript126=new Promise((resolve,reject)=>{const s=el('script');s.src=new URL('ocr126/tesseract.min.js',document.baseURI).href;s.onload=resolve;s.onerror=()=>{scanScript126=null;s.remove();reject(Error('OCR'))};document.head.append(s)});await scanScript126}
+ const path=s=>new URL('ocr126/'+s,document.baseURI).href;
+ const w=await window.Tesseract.createWorker('eng',1,{workerPath:path('worker.min.js'),corePath:path('tesseract-core-lstm.js'),langPath:path(''),workerBlobURL:false,cacheMethod:'none',gzip:true});try{await w.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:'0123456789:./-xXLlUu '});return w}catch(e){await w.terminate();throw e}
+}
+function scanCrop126(src,q,start,end){
+ const c=el('canvas');c.width=400;c.height=120;const x=c.getContext('2d'),input=src.getContext('2d').getImageData(0,0,src.width,src.height),out=x.createImageData(c.width,c.height);
+ for(let y=0;y<c.height;y++){const v=start+(end-start)*(y+.5)/c.height;const l=q[0].map((a,i)=>a+(q[3][i]-a)*v),r=q[1].map((a,i)=>a+(q[2][i]-a)*v);for(let z=0;z<c.width;z++){const u=(z+.5)/c.width,a=Math.min(src.width-1,Math.max(0,Math.floor((l[0]+(r[0]-l[0])*u)*src.width))),b=Math.min(src.height-1,Math.max(0,Math.floor((l[1]+(r[1]-l[1])*u)*src.height))),k=(b*src.width+a)*4,i=(y*c.width+z)*4;out.data[i]=input.data[k];out.data[i+1]=input.data[k+1];out.data[i+2]=input.data[k+2];out.data[i+3]=255}}
+ x.putImageData(out,0,0);return c
+}
+function scanInk126(c,blue){const o=el('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.drawImage(c,0,0);const d=x.getImageData(0,0,o.width,o.height);for(let i=0;i<d.data.length;i+=4){const r=d.data[i],g=d.data[i+1],b=d.data[i+2],v=blue?Math.max(0,255-Math.max(0,b-Math.min(r,g)-7)*12):Math.max(0,Math.min(255,(.3*r+.59*g+.11*b-95)*2.5));d.data[i]=d.data[i+1]=d.data[i+2]=v}x.putImageData(d,0,0);return o}
+function scanSignature126(c){const ink=scanInk126(c,true),x=ink.getContext('2d'),d=x.getImageData(0,0,ink.width,ink.height).data;let l=ink.width,r=0,t=ink.height,b=0;for(let y=0;y<ink.height;y++)for(let z=0;z<ink.width;z++)if(d[(y*ink.width+z)*4]<140){l=Math.min(l,z);r=Math.max(r,z);t=Math.min(t,y);b=Math.max(b,y)}if(r-l<6||b-t<5)return null;const small=el('canvas');small.width=16;small.height=12;const s=small.getContext('2d');s.drawImage(ink,l,t,r-l+1,b-t+1,0,0,16,12);const p=s.getImageData(0,0,16,12).data;let h='';for(let i=0;i<192;i+=4){let a=0;for(let j=0;j<4;j++)a=(a<<1)+(p[(i+j)*4]<215?1:0);h+=a.toString(16)}return h}
+function scanReview126(entries,mode,back,memory){
+ screen('scan',back);note('Sprawdź zdjęcie, rodzaj i godziny każdego dnia. Nieobecności wymagają osobnego zatwierdzenia w odpowiednim module. Nowe wpisy nie obejmują napiwków.|Review photo, type and times for every day. Absences need separate confirmation in their module. New entries exclude tips.|Перевірте фото, тип і час кожного дня. Відсутності підтверджуються окремо. Нові записи без чайових.');
+ const labels=scanKinds126(),statuses={skip:'—',duplicate:T('Już zapisano|Already saved|Вже записано'),added:T('Nowy wpis|New entry|Новий запис'),updated:T('Aktualizacja|Update|Оновлення'),pending:T('Do uzupełnienia|To complete|До заповнення'),invalid:T('Sprawdź godzinę lub stawkę|Check time or rate|Перевірте час або ставку'),future:T('Praca jeszcze się nie skończyła|Work has not ended|Робота ще не завершена'),conflict:T('Kolizja z istniejącymi danymi|Existing data conflict|Конфлікт з даними'),limit:T('Limit kolejki|Queue limit|Ліміт черги')};
+ const statusNodes=[];
+ for(const e of entries){
+  const card=el('section','scanRow126'),title=el('label','check30',dateLabel(e.day)),sel=el('input');sel.type='checkbox';sel.checked=e.selected;title.append(sel);card.append(title);if(e.crop){e.crop.className='scanCrop126';card.append(e.crop)}if(e.learned)card.append(el('small','',T('Podpowiedź z wcześniejszej korekty|Suggestion from earlier correction|Підказка з попереднього виправлення')));
+  const type=el('select');for(const [k,v] of Object.entries(labels))type.add(new Option(v,k));type.value=e.kind;type.setAttribute('aria-label',dateLabel(e.day)+' '+T('Rodzaj|Type|Тип'));card.append(type);
+  const fields=el('div','scanFields126');
+  const input=(label,value,type)=>{const l=el('label','field30',T(label)),i=el('input');i.type=type;if(type==='text')i.inputMode='decimal';i.value=value;l.append(i);fields.append(l);return [l,i]};
+  const [al,a]=input('Od|From|З',Number.isInteger(e.a)?clock(e.a):'','time'),[bl,b]=input('Do|To|До',Number.isInteger(e.b)?clock(e.b):'','time'),[rl,rate]=input('Stawka za godzinę|Hourly rate|Погодинна ставка',e.rate===null?'':(e.rate/100).toFixed(2),'text');card.append(fields);const status=el('small','scanStatus126');statusNodes.push(status);card.append(status);body.append(card);
+  function update(){e.selected=sel.checked;e.kind=type.value;e.a=a.value?SmartScan126.minute(a.value):null;e.b=b.value?SmartScan126.minute(b.value):null;const t=P.term(work(),e.day),fixed=t&&t.mode!=='hour'||Driver15.fixedDay?.(e.day);const raw=rate.value.trim().replace(',','.');e.rate=fixed?0:/^\d+(\.\d{1,2})?$/.test(raw)?Math.round(+raw*100):null;al.hidden=!['start','plan','work'].includes(e.kind);bl.hidden=!['plan','work'].includes(e.kind);rl.hidden=e.kind!=='work'||!!fixed;rate.setAttribute('aria-label',T(t?.gross?'Stawka brutto|Gross rate|Ставка брутто':'Stawka netto|Net rate|Ставка нетто'));if(e.kind==='start')delete e.b}
+  update();for(const i of [sel,type,a,b,rate])i.onchange=()=>{if(i===type&&type.value!=='unknown')sel.checked=true;update();confirmAll.checked=false;preview()}
+ }
+ const info=el('p','scanProgress126');body.append(info);const confirmAll=toggle(T('Potwierdzam wszystkie wybrane dni, godziny i stawki|I confirm all selected days, hours and rates|Підтверджую всі вибрані дні, години і ставки'),false,()=>preview());
+ function model(){const now=new Date();return SmartScan126.propose({work:work(),rows:state.rows,marks:state.look.marks32,today:day(),nowMinute:now.getHours()*60+now.getMinutes()},entries,mode)}
+ function preview(){const p=model();p.results.forEach((s,i)=>{const e=entries[i];statusNodes[i].textContent=statuses[s]+(['work','plan'].includes(e.kind)&&Number.isInteger(e.a)&&Number.isInteger(e.b)&&e.a!==e.b?' · '+duration((e.b-e.a+1440)%1440)+(e.b<e.a?' (+1)':''):'');statusNodes[i].dataset.state=s});const mins=kind=>entries.reduce((n,e,i)=>n+(e.selected&&e.kind===kind&&['added','updated'].includes(p.results[i])&&Number.isInteger(e.a)&&Number.isInteger(e.b)?(e.b-e.a+1440)%1440:0),0);info.textContent=entries.filter(e=>e.selected).length+' '+T('wybrane dni|selected days|вибрані дні')+' · '+p.changes.length+' '+T('zmian w danych|data changes|змін у даних')+' · '+T('Nowa praca|New work|Нова робота')+': '+duration(mins('work'))+' · '+T('Plan|Plan|План')+': '+duration(mins('plan'));saveButton.disabled=!confirmAll.checked||!p.ok||!p.changes.length}
+ const saveButton=action('Zapisz potwierdzone wpisy|Save confirmed entries|Зберегти підтверджені записи',()=>{const p=model();if(!confirmAll.checked||!p.ok||!p.changes.length)return;scanCommit126(p,entries.find(e=>e.selected)?.day||selected,()=>{if(memory&&memory.scope===scanScope126()){for(let i=0;i<entries.length;i++){const e=entries[i];if(e.selected&&['added','updated','pending','duplicate'].includes(p.results[i]))memory.patterns=SmartScan126.learn(memory.patterns,e.signature,e)}try{localStorage.setItem(memory.scope,JSON.stringify({patterns:memory.patterns,quad:memory.quad}))}catch{}}})},'scanSave126');
+ preview()
+}
+
+return {openScan:()=>guard(()=>scanHome126()),vacationReview120,openSmart661:()=>{if(document.querySelector('dialog[open]')){smartSettings661();return}openSmartCentre116()},eraseSmart116,calendarDays660,paintPlanner660,plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();
