@@ -167,12 +167,12 @@ const dateLabel=d=>date(d).toLocaleDateString(appLang312,{day:'numeric',month:'l
 function decorate(){
  for(const b of $('grid').querySelectorAll('button')){
  const d=selected.slice(0,8)+pad(b.textContent);
- const k=marks[d]===3?3:days[d]?5:marks[d]||0;
+ const partial=marks[d]===2&&typeof Leave121!=='undefined'&&Leave121.partial?.(window.Work30?.work(),d);const k=marks[d]===3?3:partial?2:days[d]?5:marks[d]||0;
  b.dataset.l4105Conflict=String(!!days[d]&&k===3);
  b.dataset.k=k;
- b.setAttribute('aria-label',d+(k===5?loc312(' — praca',' — work',' — робота'):k?' · '+kinds[k]+(days[d]&&k===3?loc312(' · praca',' · work',' · робота'):''):''))
+ b.setAttribute('aria-label',d+(k===5?loc312(' — praca',' — work',' — робота'):k?' · '+kinds[k]+(days[d]&&(k===3||partial)?loc312(' · praca',' · work',' · робота'):''):''))
  }
- $('mark').textContent=Number(selected.slice(-2))+' '+date(selected).toLocaleString(appLang312,{month:'short'})+'  ·  '+(marks[selected]===3?'L4'+(days[selected]?loc312(' · praca',' · work',' · робота'):''):days[selected]?loc312('Praca','Work','Робота'):(marks[selected]===2&&typeof Leave121!=='undefined'&&typeof leaveLabels121!=='undefined'&&window.Work30?.work()?loc312(...leaveLabels121[Leave121.meta(window.Work30.work(),selected).type]):kinds[marks[selected]])||loc312('Oznacz dzień','Mark day','Позначити день'))+'   ›';
+ $('mark').textContent=Number(selected.slice(-2))+' '+date(selected).toLocaleString(appLang312,{month:'short'})+'  ·  '+(marks[selected]===2&&typeof Leave121!=='undefined'&&Leave121.partial?.(window.Work30?.work(),selected)?loc312('Urlop częściowy','Partial leave','Часткова відпустка')+(days[selected]?loc312(' · praca',' · work',' · робота'):''):marks[selected]===3?'L4'+(days[selected]?loc312(' · praca',' · work',' · робота'):''):days[selected]?loc312('Praca','Work','Робота'):(marks[selected]===2&&typeof Leave121!=='undefined'&&typeof leaveLabels121!=='undefined'&&window.Work30?.work()?loc312(...leaveLabels121[Leave121.meta(window.Work30.work(),selected).type]):kinds[marks[selected]])||loc312('Oznacz dzień','Mark day','Позначити день'))+'   ›';
  $('legend').innerHTML=[loc312('Praca','Work','Робота'),...kinds.slice(1)].map((t,k)=>'<span data-k="'+(k||5)+'">'+t+'</span>').join('');
 }
 let absenceRev119=-1,absenceYear119='',absenceSource119,absenceWorked119;
@@ -202,13 +202,14 @@ function leaveReady121(){return typeof Leave121!=='undefined'&&typeof Leave120!=
 function leaveFormat121(n,h){return h?(n<0?'−':'')+duration(Math.abs(n)):String(n)}
 function leaveWorkDraft121(){
  const w=window.Work30.work(),c=Leave121.cfg(w),y=absenceYear119,years={...c.years};
- if($('leaveUnit121').checked){const a=$('leaveBase121').value,b=$('leaveCarry121').value;if(a===''||b==='')return null;years[y]={base:Math.round(Number(a)*60),carry:Math.round(Number(b)*60)}}else delete years[y];
+ if($('leaveUnit121').checked){const a=$('leaveBase121').value,b=$('leaveCarry121').value;if(a===''||b==='')return null;years[y]={base:Math.round(Number(a)*60),carry:Math.round(Number(b)*60)}}else{if(Object.entries(c.dates).some(([d,v])=>d.startsWith(y+'-')&&v.partial))return null;delete years[y]}
  const v={...c,years};return Leave121.valid(v)?{...w,leave121:v}:null
 }
 function leaveTypeDraft121(w,p){
  if(!p||p.error||kind!==2)return {work:w,changed:0,cleared:0};
  const t=$('leaveType121').value,h=$('leaveHours121').value,minutes=h===''?0:Math.round(Number(h)*60);
  if(!Leave121.types.includes(t)||!Number.isInteger(minutes)||minutes<0||minutes>1440||h!==''&&!minutes)return null;
+ if(p.targets.some(d=>Leave121.partial?.(w,d)))return p.targets.every(d=>{const x=Leave121.meta(w,d);return x.partial&&x.type===t&&x.minutes===minutes})?{work:w,changed:0,cleared:0}:null;
  const plan=Leave120.schedule(w);if(minutes&&p.targets.some(d=>{const slot=plan.get(d);return slot&&!slot.ambiguous&&slot.minutes!==minutes}))return null;
  return Leave121.edit(w,p.next,p.targets,t,minutes)
 }
@@ -225,7 +226,7 @@ function drawLeave121(p,look,now,yr){
  $('leaveBase121').disabled=$('leaveCarry121').disabled=!$('leaveUnit121').checked;
  $('leaveBalance121').textContent=T('Zaległe pozostałe po wykorzystanych: ','Carryover remaining after used: ','Залишок після використаних: ')+fmt(b.carryLeft)+' · '+T('Po planach: ','After plans: ','Після планів: ')+fmt(b.carryAfterPlans);
  $('leaveKinds121').textContent=Leave121.types.filter(t=>b.byType[t].days).map(t=>T(...leaveLabels121[t])+': '+b.byType[t].days+' · '+duration(b.byType[t].minutes)+(b.byType[t].unknown?' ('+T('brak godzin: ','missing hours: ','брак годин: ')+b.byType[t].unknown+')':'')).join(' / ');
- $('leaveInfo121').textContent=T('Pula godzinowa wymaga potwierdzenia z kadr (domyślny podgląd: dzień = 8 h). Nieznane godziny nie są zerowym urlopem. Zaległe wykorzystujemy najpierw w ewidencji; nie wygasają automatycznie. Na żądanie wchodzi do puli wypoczynkowej, inne rodzaje osobno. Tylko całe dni, bez wpisów części dnia.','Confirm the hourly quota with HR (initial preview: day = 8 h). Unknown hours are not zero leave. Carryover is used first in this tracker; it does not expire automatically. On-demand leave is part of annual leave; other types separate. Full days only.','Підтвердьте години з кадрами (попередньо день = 8 год). Невідомі години не дорівнюють нулю. Залишок використовується першим і не зникає автоматично. На вимогу входить до щорічної відпустки, інші види окремо. Лише повні дні.');
+ $('leaveInfo121').textContent=T('Pula godzinowa wymaga potwierdzenia z kadr (domyślny podgląd: dzień = 8 h). Nieznane godziny nie są zerowym urlopem. Zaległe wykorzystujemy najpierw w ewidencji; nie wygasają automatycznie. Na żądanie wchodzi do puli wypoczynkowej, inne rodzaje osobno. Urlop częściowy: Moja praca → Czas pracy i urlopy.','Confirm the hourly quota with HR (initial preview: day = 8 h). Unknown hours are not zero leave. Carryover is used first in this tracker; it does not expire automatically. On-demand leave is part of annual leave; other types separate. Partial leave: My work → Working time and leave.','Підтвердьте години з кадрами (попередньо день = 8 год). Невідомі години не дорівнюють нулю. Залишок використовується першим і не зникає автоматично. На вимогу входить до щорічної відпустки, інші види окремо. Часткова відпустка: Моя робота → Робочий час і відпустки.');
  const carry=Leave121.carryProposal(state.look,w,yr,schedule),suggest=$('leaveCarrySuggest121');suggest.hidden=carry===null;suggest.textContent=T('Propozycja zaległości: ','Suggested carryover: ','Пропозиція залишку: ')+duration(carry||0);suggest.onclick=()=>{$('leaveUnit121').checked=true;$('leaveCarry121').value=carry/60;drawChoices()};
  if(kind===2&&!p.error&&draft&&look){const edit=leaveTypeDraft121(draft,p);const out=$('leavePreview119');if(!edit){out.textContent+=' · '+T('Sprawdź godziny całego dnia (muszą być zgodne z jednoznacznym grafikiem).','Check full-day hours (must match an unambiguous schedule).','Перевірте години повного дня (мають збігатися з графіком).');return}
  for(const y of new Set(p.targets.map(d=>d.slice(0,4)))){const a=Leave121.balance({...look,marks32:p.next},edit.work,y,now,schedule);out.textContent+=' · '+y+': '+T('pozostanie ','remaining ','залишок ')+leaveFormat121(a.left,a.hourly)+(a.unknown?' (+ '+a.unknown+' '+T('bez godzin','without hours','без годин')+')':'')}

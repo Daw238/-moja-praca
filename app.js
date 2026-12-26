@@ -216,7 +216,7 @@ function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=nu
  const before41=state;if(ownerId)remember41(state);
  const next={...state,...change,rev:state.rev+1};const added=dialog===$('edit')&&!editing&&change.rows&&mode==='';
  if(dialog===$('edit')&&change.rows&&mode===''&&next.look.marks32){
- const m={...next.look.marks32};for(const p of parts(next.rows.at(-1)))if(m[p.d]!==3)delete m[p.d];
+ const m={...next.look.marks32};for(const p of parts(next.rows.at(-1)))if(m[p.d]!==3&&!(m[p.d]===2&&typeof Leave121!=='undefined'&&Leave121.partial?.(next.look.work30,p.d)&&!Leave121.overlaps(next.look.work30,p)))delete m[p.d];
  next.look={...next.look,marks32:m}
  }
  if(mode!=='remote'&&next.look.work30?.leave120&&typeof Leave120!=='undefined'){const w=Leave120.prune(next.look.work30,next.look.marks32);if(w!==next.look.work30)next.look={...next.look,work30:w}}
@@ -266,7 +266,7 @@ function preview(){
 let editContext651=null;
 function openEdit(r,context=null){
  if(masked&&!confirm(loc312("W formularzu będą widoczne stawka i napiwki. Otworzyć?","The form will show the rate and tips. Open it?","У формі буде видно ставку та чайові. Відкрити?")))return;
- editContext651=context;const plan=context?.plan;
+ editContext651=context;const plan=context?.preview||context?.plan;
  if(plan)$('edit').dataset.plan651='1';else delete $('edit').dataset.plan651;
  window.Hub60?.reset(r);if(plan&&$('many60'))$('many60').hidden=true;editing=r;$('title').textContent=r?loc312("Edytuj zmianę","Edit shift","Редагувати зміну"):loc312("Nowa zmiana","New shift","Нова зміна");$('remove').hidden=!r;
  if(plan)$('title').textContent=loc312('Zatwierdź zmianę z planu','Confirm planned shift','Підтвердити заплановану зміну');
@@ -283,7 +283,7 @@ function submitEdit651(e){
  e.preventDefault();try{
  const context=editContext651;editContextCheck651(context);const r=current(),p=context?.plan;
  if(!$('rate').disabled&&(!editing||editing.rate!==r.rate)&&typeof B01!=='undefined'&&B01.suspiciousRate663?.(r,state)&&!confirm(loc312('Ta stawka jest nietypowo wysoka. Sprawdź kwotę. Zapisać mimo to?','This rate is unusually high. Check the amount. Save anyway?','Ця ставка незвично висока. Перевірте суму. Все одно зберегти?')))return;
- if(parts(r).some(p=>state.look.marks32?.[p.d]===2)&&!confirm(loc312('Ta zmiana obejmuje oznaczony urlop. Jeżeli zapiszesz pracę, oznaczenie urlopu w tych dniach zostanie usunięte. Kontynuować?','This shift overlaps marked leave. Saving work will remove leave marks on these dates. Continue?','Зміна перетинається з відпусткою. Збереження роботи видалить позначки відпустки за ці дні. Продовжити?')))return;
+ if(parts(r).some(p=>state.look.marks32?.[p.d]===2&&!(typeof Leave121!=='undefined'&&Leave121.partial?.(Work30.work(),p.d)&&!Leave121.overlaps(Work30.work(),p)))&&!confirm(loc312('Ta zmiana obejmuje oznaczony urlop. Jeżeli zapiszesz pracę, oznaczenie urlopu w tych dniach zostanie usunięte. Kontynuować?','This shift overlaps marked leave. Saving work will remove leave marks on these dates. Continue?','Зміна перетинається з відпусткою. Збереження роботи видалить позначки відпустки за ці дні. Продовжити?')))return;
  if(parts(r).some(p=>state.look.marks32?.[p.d]===3)&&!confirm(loc312('Ta zmiana obejmuje L4. Zachować oba wpisy?','This shift overlaps sick leave. Keep both entries?','Зміна перетинається з лікарняним. Зберегти обидва записи?')))return;
  const change={rows:[...rest(),r],rate:editing||$('rate').disabled||Payroll.term(Work30.work(),r.day)?state.rate:r.rate};
  if(p){
