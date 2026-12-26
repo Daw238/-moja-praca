@@ -37,7 +37,7 @@ const L4106=(()=>{
   if(f.basisInputs!==undefined&&(x.mode!=='auto'||!amount(f.basis)||average(f.basisInputs)!==f.basis))return false;
   const allowed=months(x);
   return Object.entries(f.months).every(([k,r])=>!!allowed[k]&&r&&typeof r==='object'&&
-   (r.net===undefined||amount(r.net))&&validEstimate(r,x,k)&&(r.split===undefined||x.mode==='auto'&&r.split&&!!splitGross(r.split.basis,x.pct,allowed[k].length,r.split.wageDays,r.split.benefitDays))&&amount(r.external)&&r.external<=(r.net??0)&&amount(r.received)&&
+   (r.net===undefined||amount(r.net))&&validEstimate(r,x,k)&&validSmartEstimate113(r,x,k)&&(r.split===undefined||x.mode==='auto'&&r.split&&!!splitGross(r.split.basis,x.pct,allowed[k].length,r.split.wageDays,r.split.benefitDays))&&amount(r.external)&&r.external<=(r.net??0)&&amount(r.received)&&
    (r.external>0||r.received===0)&&['none','net','gross','auto'].includes(r.deductionMode)&&amount(r.deduction)&&
    (r.deductionMode==='net'||r.deductionMode==='gross'||r.deduction===0)&&
    (x.mode!=='none'||r.net===0||r.net===undefined)&& (r.deductionMode!=='auto'||x.mode==='auto'));
@@ -67,7 +67,7 @@ const L4106=(()=>{
    }
    if(!r){if(x.mode!=='none')z.pending++;continue}
    if(r.net===undefined&&x.mode!=='none')z.pending++;
-   if(r.estimate)z.estimated=true;
+   if(r.estimate||r.smartEstimate113)z.estimated=true;
    z.net+=r.net??0;z.external+=r.external;z.received+=r.received;
    if(r.deductionMode==='net')z.netDeduction+=r.deduction;
    if(r.deductionMode==='gross')z.grossDeduction+=r.deduction;
@@ -99,7 +99,56 @@ const L4106=(()=>{
   }
   return Math.round(sum/n);
  }
- return {valid,months,statutory,simple,planned,month,automatic,basisCandidate,amount,estimate,average,splitGross};
+ // The quick path never invents entitlement, uses net history only as a labelled custom estimate,
+ // and leaves complex salary reductions / overlaps for the full settlement editor.
+ function validSmart113(c){
+  return !!c&&['auto','simple','manual','none'].includes(c.mode)&&Number.isInteger(c.pct)&&(c.mode==='auto'?[80,100].includes(c.pct):c.mode==='simple'?c.pct>=0&&c.pct<=100:c.pct===0)&&
+   ['history','basis'].includes(c.source)&&Number.isInteger(c.n)&&c.n>=1&&c.n<=12&&amount(c.basis)&&['wage','benefit'].includes(c.kind)&&[12,32].includes(c.tax)&&typeof c.external==='boolean';
+ }
+ function validSmartEstimate113(r,x,k){
+  if(r.smartEstimate113===undefined)return true;
+  const e=r.smartEstimate113;
+  return !!e&&x.mode==='simple'&&!r.estimate&&amount(e.basis)&&e.basis>0&&Number.isInteger(e.n)&&e.n>=1&&e.n<=12&&r.net===simple('month',e.basis,x.pct,months(x)[k].length,0);
+ }
+ function historyNet113(start,w,rows,driver,marks,P,move,n){
+  if(driver?.on||!Number.isInteger(n)||n<1||n>12)return;
+  const book=P.book(w,rows,driver),values=[];let k=start.slice(0,7);
+  for(let i=0;i<n;i++){
+   k=move(k+'-01',-1).slice(0,7);const t=P.term(w,k+'-01');
+   if(!t||t.contract!=='job'||!['hour','day'].includes(t.mode)||w.terms.some(a=>a.day.startsWith(k)&&!a.day.endsWith('-01'))||Object.entries(marks||{}).some(([d,v])=>d.startsWith(k)&&(v===2||v===3)))return;
+   const z=book.get(k);if(!z.minutes||!z.pieces.length||!amount(z.net)||!z.net||z.items.length)return;
+   values.push(z.net);
+  }
+  return average(values);
+ }
+ function quick113(x,c,ctx){
+  if(!validSmart113(c)||!['auto','simple','none'].includes(c.mode))return {reason:'method'};
+  const {w,rows,driver,marks,worked,P,move}=ctx,groups=months(x);
+  if(!Object.keys(groups).length)return {reason:'dates'};
+  if(c.mode==='none')return {finance:{months:Object.fromEntries(Object.keys(groups).map(k=>[k,{net:0,external:0,received:0,deductionMode:'none',deduction:0}]))}};
+  if(driver?.on||days(x).some(d=>worked.has(d)))return {reason:'complex'};
+  for(const k of Object.keys(groups)){
+   const t=P.term(w,k+'-01');
+   if(!t||t.contract!=='job'||!['hour','day'].includes(t.mode)||w.terms.some(t=>t.day.startsWith(k)&&!t.day.endsWith('-01')))return {reason:'complex'};
+  }
+  const b=c.source==='basis'?c.basis:c.mode==='simple'?historyNet113(x.start,w,rows,driver,marks,P,move,c.n):basisCandidate(x.start,w,rows,driver,marks,P,move,c.n);
+  if(!amount(b)||!b)return {reason:'basis'};
+  const finance={months:{},...(c.mode==='auto'?{basis:b}:{})};
+  for(const [k,ds] of Object.entries(groups)){
+   let net,extra={};
+   if(c.mode==='simple'){net=simple('month',b,c.pct,ds.length,0);extra.smartEstimate113={basis:b,n:c.n}}
+   else{
+    const wageDays=c.kind==='wage'?ds.length:0,benefitDays=ds.length-wageDays;
+    const sp=splitGross(b,c.pct,ds.length,wageDays,benefitDays);if(!sp)return {reason:'basis'};
+    const e={wage:sp.wage,benefit:sp.benefit,rate:c.tax,wageDays,benefitDays,splitBasis:b},calculated=estimate(e.wage,e.benefit,e.rate);
+    if(!calculated)return {reason:'basis'};net=calculated.net;extra.estimate=e;extra.split={basis:b,wageDays,benefitDays};
+   }
+   if(!amount(net))return {reason:'basis'};
+   finance.months[k]={net,external:c.external?net:0,received:0,deductionMode:'none',deduction:0,...extra};
+  }
+  const entry={...x,mode:c.mode,pct:c.pct,finance};return valid(entry)?{finance}:{reason:'basis'};
+ }
+ return {valid,months,statutory,simple,planned,month,automatic,basisCandidate,amount,estimate,average,splitGross,validSmart113,historyNet113,quick113};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=L4106;
 if(typeof window!=='undefined')window.L4106=L4106;
