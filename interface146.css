@@ -36,3 +36,6 @@ html.zoomLock146 :is(input:not([type=checkbox],[type=radio],[type=range],[type=c
 body.guarded #undoTile147,body:has(dialog[open]) #undoTile147{display:none!important}
 #cards .lift60{will-change:translate;box-shadow:0 8px 24px #10071b55}
 body[data-power41="eco"] #cards .lift60{transition:none!important;scale:1;box-shadow:none}
+
+/* Search-only visibility does not override feature visibility or saved preferences. */
+#prefs .searchHidden165{display:none!important}

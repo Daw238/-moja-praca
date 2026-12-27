@@ -90,9 +90,21 @@ const workIcons63={
  tax:'M4 7h16l-4-4 M20 17H4l4 4',
  features:'M3 7h4m4 0h10 M3 17h10m4 0h4 M7 5h4v4H7z M13 15h4v4h-4z'
 };
-function home(){
- screen('config');
- if(typeof WorkCentre130!=='undefined')choose('centre',centre130,T('Godziny, grafik, rozliczenie i sprawy do sprawdzenia|Hours, schedule, pay and review items|Години, графік, зарплата і справи'));
+// Shared existing destinations used by Work settings and quick-menu search.
+function workRoutes165(back=home){
+ const out=[],add=(k,cb)=>out.push({k,cb});
+ if(typeof WorkCentre130!=='undefined')add('centre',()=>centre130(back));
+ add('jobs',()=>jobs(back));
+ if(typeof WorkEngine123!=='undefined')add('engine',()=>engineHome123(back));
+ if(on('plan')&&typeof SmartSchedule131!=='undefined')add('smartplan',()=>smartSchedule131(back));
+ if(typeof SmartScan126!=='undefined')add('scan',()=>scanHome126(back));
+ if(typeof DataAudit133!=='undefined')add('audit',()=>audit133(back));
+ if(typeof Finance132!=='undefined')add('finance',()=>finance132(back));
+ return out
+}
+function home(parent=null){
+ screen('config',typeof parent==='function'?parent:null);const routes=new Map(workRoutes165().map(x=>[x.k,x.cb]));
+ if(routes.has('centre'))choose('centre',routes.get('centre'),T('Godziny, grafik, rozliczenie i sprawy do sprawdzenia|Hours, schedule, pay and review items|Години, графік, зарплата і справи'));
  let box;
  function section(title){
   group(title);box=el('div','workGroup63');body.append(box)
@@ -104,15 +116,15 @@ function home(){
   box.append(button)
  }
  section('Zatrudnienie|Employment|Зайнятість');
- row('jobs',jobs,work().name);
+ row('jobs',routes.get('jobs'),work().name);
  const t=P.term(work(),selected);
  row('rules',rules,modes[t?.mode||'hour']);
- if(typeof WorkEngine123!=='undefined')box.append(choose('engine',engineHome123,T('Automatyczny podgląd|Automatic overview|Автоматичний огляд')));
- if(on('plan')){row('plan',()=>plan(home),T('Zaplanowane zmiany|Planned shifts|Заплановані зміни'));if(typeof SmartSchedule131!=='undefined')box.append(choose('smartplan',()=>smartSchedule131(home),T('Propozycje przyszłych zmian|Suggested future shifts|Пропозиції майбутніх змін')))}
- if(typeof SmartScan126!=='undefined')box.append(choose('scan',()=>scanHome126(home),T('Grafik ze zdjęcia|Schedule from photo|Графік з фото')));
+ if(routes.has('engine'))box.append(choose('engine',routes.get('engine'),T('Automatyczny podgląd|Automatic overview|Автоматичний огляд')));
+ if(on('plan')){row('plan',()=>plan(home),T('Zaplanowane zmiany|Planned shifts|Заплановані зміни'));if(routes.has('smartplan'))box.append(choose('smartplan',routes.get('smartplan'),T('Propozycje przyszłych zmian|Suggested future shifts|Пропозиції майбутніх змін')))}
+ if(routes.has('scan'))box.append(choose('scan',routes.get('scan'),T('Grafik ze zdjęcia|Schedule from photo|Графік з фото')));
  section('Rozliczenia|Pay|Виплати');
- if(typeof DataAudit133!=='undefined')box.append(choose('audit',()=>audit133(home),T('Sprawdź dane i możliwe niezgodności|Review data and possible discrepancies|Перевірте дані та можливі розбіжності')));
- if(typeof Finance132!=='undefined')box.append(choose('finance',()=>finance132(home),T('Wpływy, prognoza i porównania|Receipts, forecast and comparisons|Надходження, прогноз і порівняння')));
+ if(routes.has('audit'))box.append(choose('audit',routes.get('audit'),T('Sprawdź dane i możliwe niezgodności|Review data and possible discrepancies|Перевірте дані та можливі розбіжності')));
+ if(routes.has('finance'))box.append(choose('finance',routes.get('finance'),T('Wpływy, prognoza i porównania|Receipts, forecast and comparisons|Надходження, прогноз і порівняння')));
  row('report',()=>report(home),monthLabel(M())+' · '+T('sprawdź wypłatę|check your pay|перевірте виплату'));
  row('list',()=>entries(home),T('Premie, zaliczki i potrącenia|Bonuses, advances and deductions|Премії, аванси й утримання'));
  if(on('history'))row('history',history,T('Wypłaty z kolejnych miesięcy|Pay by month|Виплати за місяцями'));
@@ -149,9 +161,9 @@ function centreReview130(k,today,minute){
 function centreDay130(d,back){
  if(masked)return;selected=d;render();dayMenu();parentView=back;prev.hidden=false
 }
-function centre130(){
+function centre130(parent=home){
  if(masked)return guard(()=>{});
- screen('centre',home);rev=state.rev;nav(centre130);
+ screen('centre',typeof parent==='function'?parent:home);rev=state.rev;nav(()=>centre130(parent));
  const m=centreModel130(),{z,daily,next,pred,t,leave,comp}=m,w=work(),snapshot=state;const openDay=d=>{if(snapshot!==state)return centre130();centreDay130(d,centre130)};
  const box=el('div','workGroup63');body.append(box);
  bullet('jobs',w.name,jobs,T('Aktywne miejsce pracy|Active workplace|Активне місце роботи')+' · '+m.profiles,'centreJobs130',box);
@@ -200,8 +212,8 @@ function engineTime123(k=M()){
 }
 let engineCompSource124,engineCompCache124;
 function engineComp124(k){if(engineCompSource124!==state){engineCompSource124=state;engineCompCache124=new Map()}if(!engineCompCache124.has(k))engineCompCache124.set(k,WorkEngine124.compensation(work(),state.look,state.rows.flatMap(parts),WorkEngine124.period(work(),k),day()));return engineCompCache124.get(k)}
-function engineHome123(){
- screen('engine',home);nav(engineHome123);
+function engineHome123(parent=home){
+ screen('engine',typeof parent==='function'?parent:home);nav(()=>engineHome123(parent));
  const w=work(),c=WorkEngine123.config(w),k=M(),y=k.slice(0,4),t=engineTime123(k),b=balance121(w,y,day()),term=P.term(w,k+'-01');
  note('Automatyczny podgląd danych. Szacunki nie zmieniają zapisanych wypłat ani sald.|Automatic overview. Estimates do not change saved payments or balances.|Автоматичний огляд. Оцінки не змінюють збережені виплати чи залишки.');
  group('Czas pracy|Working time|Робочий час');
@@ -330,17 +342,17 @@ function features(){
  note('Ukrycie skrótu zachowuje wpisy i wyliczenia.|Hiding shortcuts keeps entries and totals.|Приховування зберігає записи й підсумки.');
  action('Zapisz|Save|Зберегти',()=>persist(w))
 }
-function quickOptions146(){
+function quickOptions146(back=quick){
  const entries=[],tile=(k,cb)=>entries.push({k,cb}),close=fn=>()=>{if(dlg.open)dlg.close();fn()};
  tile('shift',close(()=>openEdit()));if(on('absence'))tile('absence',close(()=>openMark()));
- if(on('plan'))tile('plan',()=>plan(quick));
+ if(on('plan'))tile('plan',()=>plan(back));
  if(on('driver')&&state.look.driver15?.on)tile('driver',close(()=>Driver15.edit()));
  const model=P.term(work(),selected)?.mode,common=['bonus','paid','advance','minus'];if(['sales','piece'].includes(model))common.unshift(model);
- for(const k of common)if(on(k))tile(k,()=>item(k,-1,quick));
- for(const k of ['piece','sales','correct'])if(k!==model&&on(k))tile(k,()=>item(k,-1,quick));
- if(on('report'))tile('report',()=>report(quick));
- if(ui3().desk40){if(on('history'))tile('history',history);if(on('tax'))tile('tax',()=>calculator(quick));if(on('pdf'))tile('pdf',()=>pdf(summary()))}
- tile('config',home);return entries
+ for(const k of common)if(on(k))tile(k,()=>item(k,-1,back));
+ for(const k of ['piece','sales','correct'])if(k!==model&&on(k))tile(k,()=>item(k,-1,back));
+ if(on('report'))tile('report',()=>report(back));
+ if(ui3().desk40){if(on('history'))tile('history',()=>history(back));if(on('tax'))tile('tax',()=>calculator(back));if(on('pdf'))tile('pdf',()=>pdf(summary()))}
+ tile('config',()=>home(back));return entries
 }
 function quickOpen146(k){
  if(busy||exiting||document.body.classList.contains('guarded')||document.querySelector('dialog[open]'))return false;
@@ -348,25 +360,29 @@ function quickOpen146(k){
  const entry=quickOptions146().find(x=>x.k===k);if(!entry)return false;
  window.Interface146?.noteAction(k);entry.cb();return true
 }
-function quick(){
+function quick(query=''){
  screen('shift');dlg.classList.add('quick60','quickGrid127');
  dlg.addEventListener('close',()=>dlg.classList.remove('quick60','quickGrid127'),{once:true});
  h.textContent=T('Dodaj wpis|Add entry|Додати запис');body.append(el('p','quickContext127',work().name+' · '+dateLabel(selected)));
  const grid=el('div','quickTiles127');
  const paths={shift:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2',absence:'M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16 M9 13l6 5 M15 13l-6 5',plan:workIcons63.plan,bonus:'M12 3v18 M3 12h18 M5 5l14 14 M19 5L5 19',minus:'M4 12h16',advance:'M3 7h18v13H3z M16 11h5v5h-5z M3 7l12-4',paid:'M3 5h18v14H3z M3 9h18 M7 15h4',driver:'M3 6h12v10H3z M15 9h4l2 4v3h-6 M6 18a2 2 0 1 0 0 .1 M18 18a2 2 0 1 0 0 .1',correct:'M4 16L16 4l4 4L8 20H4z',piece:'M4 4h16v16H4z M4 9h16 M9 4v16',sales:'M4 20L20 4 M7 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M17 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6',report:workIcons63.report,history:workIcons63.history,tax:workIcons63.tax,pdf:'M5 3h10l4 4v14H5z M12 10v7 M9 14l3 3 3-3',config:workIcons63.jobs};
- const tile=(k,cb)=>{const b=btn('',()=>{window.Interface146?.noteAction(k);cb()},'go30'+k,'quickTile127');b.dataset.kind=k;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[k]||workIcons63.features);svg.append(path);b.append(svg,el('span','',name(k)));grid.append(b)};
- const available=quickOptions146(),entries=window.Interface146?.orderActions(available,()=>{
+ const tile=(k,cb,extra=false)=>{const b=btn('',()=>{if(b.hidden||b.disabled||busy||exiting||masked||document.body.classList.contains('guarded'))return;window.Interface146?.noteAction(k);cb()},'go30'+k,'quickTile127');b.dataset.kind=k;if(extra){b.dataset.searchOnly165='true';b.hidden=true}const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[k]||workIcons63[k]||workIcons63.features);svg.append(path);b.append(svg,el('span','',k==='smart'?'Fajranto Lumi':name(k)));grid.append(b)};
+ const back=()=>quick(search.value),available=quickOptions146(back),entries=window.Interface146?.orderActions(available,()=>{
   if(masked||smartBlocked116()||typeof Automation135==='undefined'||ui3().smart654===false||smartPersonal117()?.context===false)return '';
   const m=smartModel654(new Date(),{all:true});return m?Automation135.shortcut(m.workflow?.next,selected,m.today):''
  })||available;
  for(const {k,cb} of entries)tile(k,cb);
+ for(const {k,cb} of workRoutes165(back))if(!entries.some(e=>e.k===k))tile(k,cb,true);
+ if(!smartBlocked116())tile('smart',()=>openSmartCentre116('inbox'),true);
  const search=el('input','quickSearch146');search.id='quickSearch146';search.type='search';search.placeholder=T('Szukaj akcji…|Find an action…|Знайти дію…');search.setAttribute('aria-label',search.placeholder);
  const empty=el('p','quickEmpty146',T('Brak pasujących akcji.|No matching actions.|Немає відповідних дій.'));empty.hidden=true;
- search.oninput=()=>{const norm=x=>String(x).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');const q=norm(search.value.trim());let count=0;for(const b of grid.children){b.hidden=!norm(b.textContent).includes(q);if(!b.hidden)count++}empty.hidden=!!count};
- body.append(search,empty,grid)
+ function filter165(){search.value=search.value.slice(0,120);const q=search.value.trim();let count=0;for(const b of grid.children){b.hidden=!q?b.dataset.searchOnly165==='true':!(window.Interface146?.actionMatch165(q,b.dataset.kind,b.textContent)??b.textContent.toLowerCase().includes(q.toLowerCase()));if(!b.hidden)count++}empty.hidden=!!count}
+ search.oninput=filter165;
+ search.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Escape'&&search.value){e.preventDefault();e.stopPropagation();search.value='';filter165()}else if(e.key==='Enter'&&search.value.trim()){const choices=[...grid.children].filter(b=>!b.hidden&&!b.disabled);if(choices.length===1){e.preventDefault();choices[0].click()}}});
+ search.value=typeof query==='string'?query:'';body.append(search,empty,grid);filter165()
 }
-function jobs(){
- screen('jobs',home);const w=structuredClone(work());
+function jobs(parent=home){
+ screen('jobs',typeof parent==='function'?parent:home);const w=structuredClone(work());
  const title=field('work','Aktywne miejsce pracy|Active workplace|Активне місце роботи',w.name);
  action('Zmień nazwę|Rename|Перейменувати',()=>{check(title.value.trim());w.name=title.value.trim();persist(w)},'rename30','soft30');
  group('Przełącz miejsce pracy|Switch workplace|Змінити місце роботи');
