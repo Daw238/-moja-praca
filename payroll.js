@@ -176,10 +176,14 @@ function prep(rows,w){
  for(const v of months.values())v.sort((a,b)=>a.d.localeCompare(b.d)||a.a-b.a);
  return months
 }
-function calc(k,w,list,driver,prior={},leave,marks){
+function calc(k,w,list,driver,prior={},leave,marks,at=d=>term(w,d)){
  const fixed=driver?.on?Driver15.salary(driver,k):0;
  const z={k,prior:{...prior},minutes:0,tips:0,ot:0,night:0,days:new Set(),base:0,overtimePay:0,nightPay:0,extra:0,premium:0,commission:0,minus:0,advance:0,paid:0,correct:0,separate:0,items:entries(w,k),pieces:[],fixed,byDay:{}};
- const t=term(w,monthLast167(k))||defaults,first=term(w,k+'-01')||defaults;
+ const t=at(monthLast167(k))||defaults,initial=at(k+'-01'),changes=w.terms.filter(x=>x.day>k+'-01'&&x.day.startsWith(k)).sort((a,b)=>a.day.localeCompare(b.day));
+ // An explicit calendar/cyclic salary starting mid-month has a well-defined start.
+ // Do not guess a monthly salary when earlier conditions or multiple changes conflict.
+ const explicitStart174=!initial&&changes.length===1&&salaryAdvanced168(changes[0])?changes[0]:null;
+ const first=initial||explicitStart174||defaults;
  const contexts=new Map(),daySeen=new Set();z.issues167=[];z.payrollIncomplete167=false;
  const issue=(reason,day,incomplete=false)=>{if(!z.issues167.some(x=>x.reason===reason&&x.day===day))z.issues167.push({reason,day});if(incomplete)z.payrollIncomplete167=true};
  const modern=first.modern167||w.terms.some(x=>x.modern167&&x.day.startsWith(k));
@@ -187,21 +191,25 @@ function calc(k,w,list,driver,prior={},leave,marks){
  let netBasis166=false,grossBasis166=false;
  const add=(key,value,gross=false,context=t)=>{sums[key][gross?1:0]+=value;if(value){if(gross){grossBasis166=true;contexts.set(taxKey167(context),context)}else netBasis166=true}};
  const rule170=config170(w,k),advanced=!fixed&&salaryAdvanced168(first);let salaryBase=first.rate;
+ const salaryMode=x=>['fixed','sales'].includes(x?.mode),salarySignature=x=>JSON.stringify([x.mode,x.rate,x.gross,taxKey167(x),x.salaryCycle168||'month',x.partial168||'manual',x.salaryFrom168||'',x.end167||'']);
+ if(!fixed)for(const x of changes)if(x!==explicitStart174&&(salaryMode(first)||salaryMode(x))&&salarySignature(x)!==salarySignature(first))issue('salaryChange174',x.day,true);
  if(fixed)add('base',fixed);
  else if(['fixed','sales'].includes(first.mode)){if(advanced){z.salaryDays168=salaryDays168(first,k);salaryBase=Object.values(z.salaryDays168).reduce((n,v)=>n+v,0);z.salaryCycle168=first.salaryCycle168||'month';if(first.gross)issue('salaryEstimate',k+'-01',false)}add('base',salaryBase,first.gross,first);if(!advanced&&first.end167&&first.end167<monthLast167(k))issue('partial',first.end167,true)}
  let last='',worked=0;
  for(const p of list){
- const s=term(w,p.d)||defaults,h=s.mode==='hour'?p.r.rate:s.mode==='day'?s.rate/8:['fixed','sales'].includes(s.mode)?(advanced?salaryBase:s.rate)/s.norm:0;
+ const s=at(p.d)||defaults,h=s.mode==='hour'?p.r.rate:s.mode==='day'?s.rate/8:['fixed','sales'].includes(s.mode)?(advanced?salaryBase:s.rate)/s.norm:0;
  if(p.d!==last){last=p.d;worked=0}
- const ineligible=advanced&&s.salaryFrom168&&p.d<s.salaryFrom168;if(ineligible)issue('salaryAbsence',p.d,true);
+ const ineligible=advanced&&p.d<(first.salaryFrom168||first.day);if(ineligible)issue('salaryAbsence',p.d,true);
  const ot=s.ot&&!ineligible?Math.max(0,worked+p.n-Math.max(worked,s.ot)):0;
  const night=s.night&&!ineligible&&!p.r.only50?(s.start<s.end?overlap(p.a,p.b,s.start,s.end):overlap(p.a,p.b,s.start,1440)+overlap(p.a,p.b,0,s.end)):0;
  if(s.expired167&&p.n)issue('expired',p.d,true);
- const origin=term(w,p.r.day)||defaults,basis=origin.mode==='day'?origin.dayBasis167||'calendar':'calendar';
+ const origin=at(p.r.day)||defaults,basis=origin.mode==='day'?origin.dayBasis167||'calendar':'calendar';
  let daily=s.mode==='day'&&!worked?s.rate:0;
  if(basis!=='calendar'){daily=p.d===p.r.day&&(basis==='shift'||!daySeen.has(p.r.day))?origin.rate:0;daySeen.add(p.r.day)}
  else if(s.mode==='day'&&p.d!==p.r.day)issue('legacyDay',p.r.day);
- const base=fixed?0:s.mode==='hour'?p.pay:daily;
+ // The start/shift basis belongs to the originating shift, even when midnight changes the model.
+ const base=fixed?0:basis!=='calendar'?daily:s.mode==='hour'?p.pay:daily;
+ if(p.d!==p.r.day&&(origin.mode!==s.mode||origin.gross!==s.gross||taxKey167(origin)!==taxKey167(s))&&(origin.mode==='day'||s.mode==='day'))issue('shiftTerms174',p.r.day,true);
  const overtimePay=round(ot*(fixed?fixed/s.norm:h)*(s.mult/100-(s.mode==="hour"&&!fixed?1:0))/60),nightPay=round(night*s.night/60),extra=overtimePay+nightPay;
  add('base',base,s.gross,s);add('overtimePay',overtimePay,!fixed&&s.gross,s);add('nightPay',nightPay,s.gross,s);
  z.minutes+=p.n;z.tips+=p.tip;z.days.add(p.d);z.ot+=ot;z.night+=night;
@@ -236,7 +244,7 @@ function calc(k,w,list,driver,prior={},leave,marks){
  if(x.saleRule170)continue;
  if(['bonus','piece','sales'].includes(x.kind)){
  if(['piece','sales'].includes(x.kind)&&(x.qty!==undefined||x.sales!==undefined||x.price!==undefined)&&!formula167(x))issue('formula',x.day,true);
- add(x.kind==='bonus'?'premium':x.kind==='piece'?'piece167':'sales167',x.amount,x.gross,term(w,x.day.startsWith(k)?x.day:k+'-01')||t);
+ add(x.kind==='bonus'?'premium':x.kind==='piece'?'piece167':'sales167',x.amount,x.gross,at(x.day.startsWith(k)?x.day:k+'-01')||t);
  if(x.settled.includes(k)){if(x.gross)paidGross+=x.amount;else z.separate+=x.amount}
  }else z[x.kind]+=x.amount*(x.negative?-1:1)
  }
@@ -251,12 +259,13 @@ function calc(k,w,list,driver,prior={},leave,marks){
  }
  // Monthly-derived amounts are included once in the existing commission and premium categories.
  z.markedAbsence172=Object.entries(marks||{}).some(([d,v])=>d.startsWith(k)&&(v===2||v===3));
- const rules=rules170(z,rule170,sums.base,issue);if(rules){z.rules170=rules;if(!rules.missing){const context=term(w,k+'-01')||t;add('sales167',rules.commission,rules.gross,context);for(const b of rules.bonuses)add('premium',b.value,rules.gross,context)}}
+ const rules=rules170(z,rule170,sums.base,issue);if(rules){z.rules170=rules;if(!rules.missing){const context=at(k+'-01')||t;add('sales167',rules.commission,rules.gross,context);for(const b of rules.bonuses)add('premium',b.value,rules.gross,context)}}
  // Gross work amount excludes vacation benefits; unknown/mixed basis or net-only
  // corrections cannot be represented as a complete gross work amount.
  z.workGross166=grossBasis166&&!netBasis166&&!z.correct&&!z.minus&&!z.l4?.netDeduction&&!vacation?.appliedNet?Object.entries(sums).filter(([key])=>key!=='vacationPay').reduce((n,[,v])=>n+v[1],0):null;
  z.financial166=!!(grossBasis166||netBasis166||fixed||first.rate||t.rate||z.items.length||z.tips);
  const gross=Object.values(sums).reduce((n,v)=>n+v[1],0),netBase=sums.base[0];
+ if(gross&&netBase)issue('mixedBasis174',k+'-01',true);
  if(contexts.size>1||(!modern&&contexts.size===1&&!contexts.has(taxKey167(t))))issue('contract',k+'-01',true);
  const taxTerm=modern&&contexts.size===1?contexts.values().next().value:t;
  const anchor=gross&&netBase?inverse(netBase,taxTerm,prior).gross:0;
@@ -276,29 +285,31 @@ function calc(k,w,list,driver,prior={},leave,marks){
  }
  const markedSick172=Object.keys(marks||{}).filter(d=>d.startsWith(k)&&marks[d]===3);
  const markedLeave172=Object.keys(marks||{}).filter(d=>d.startsWith(k)&&marks[d]===2);
- const missingSick172=markedSick172.filter(d=>!sickDates172.has(d)).length;
+ const missingSick172=markedSick172.filter(d=>!sickDates172.has(d)).length,unmarked174=marks?[...sickDates172].filter(d=>marks[d]!==3&&marks[d]!==2).length:0;
  const missingLeave172=Math.max(0,markedLeave172.length-(vacation?.days||0));
  const mixedDeduction172=!!(l4&&(l4.netDeduction||l4.grossDeduction)&&vacation&&(vacation.deductionGross||vacation.deductionNet));
  const l4WorkOverlap172=[...sickDates172].filter(d=>z.days.has(d)).length;
- const absence172={l4:{days:sickDates172.size,marked:markedSick172.length,missing:missingSick172,pending:l4?.pending||0,blocked:l4?.blocked||0,net:l4?.net||0,grossDeduction:l4?.appliedGross||0,netDeduction:l4?.appliedNet||0,external:l4?.external||0,received:l4?.received||0},leave:{days:markedLeave172.length,missing:missingLeave172,pending:vacation?.pending||0,blocked:vacation?.blocked||0,net:vacation?.net||0,grossDeduction:vacation?.appliedGross||0,netDeduction:vacation?.appliedNet||0},overlap:leaveOverlap172.size,duplicateSick:duplicateSick172.size,workOverlap:l4WorkOverlap172,autoConflict:autoConflict172,mixedDeduction:mixedDeduction172};
- absence172.review=!!(missingSick172||missingLeave172||absence172.l4.pending||absence172.l4.blocked||absence172.leave.pending||absence172.leave.blocked||absence172.overlap||absence172.duplicateSick||absence172.workOverlap||mixedDeduction172);
+ const absence172={l4:{days:sickDates172.size,marked:markedSick172.length,missing:missingSick172,unmarked:unmarked174,pending:l4?.pending||0,blocked:l4?.blocked||0,net:l4?.net||0,grossDeduction:l4?.appliedGross||0,netDeduction:l4?.appliedNet||0,external:l4?.external||0,received:l4?.received||0},leave:{days:markedLeave172.length,missing:missingLeave172,pending:vacation?.pending||0,blocked:vacation?.blocked||0,net:vacation?.net||0,grossDeduction:vacation?.appliedGross||0,netDeduction:vacation?.appliedNet||0},overlap:leaveOverlap172.size,duplicateSick:duplicateSick172.size,workOverlap:l4WorkOverlap172,autoConflict:autoConflict172,mixedDeduction:mixedDeduction172};
+ absence172.review=!!(missingSick172||unmarked174||missingLeave172||absence172.l4.pending||absence172.l4.blocked||absence172.leave.pending||absence172.leave.blocked||absence172.overlap||absence172.duplicateSick||absence172.workOverlap||mixedDeduction172);
  z.absence172=absence172;
  if(absence172.review)z.payrollIncomplete167=true;
  z.due=z.net-z.advance-z.separate-(z.l4?.external||0);z.balance=z.due-z.paid;z.received167=z.paid+z.advance+z.separate+(z.l4?.received||0);
  z.gross40=Object.values(sums).every(([n])=>!n)?gross:undefined;
  z.workEstimated120=!!(gross-(z.vacation?.gross||0))||!!(z.l4?.estimated&&(z.l4.appliedNet||z.l4.appliedGross))||!!(z.vacation?.estimated&&(z.vacation.appliedNet||z.vacation.appliedGross));
  z.estimated=z.payrollIncomplete167||!!gross||!!z.l4?.estimated||!!z.vacation?.estimated;
- const cfg168=config168(w,k);if(cfg168&&cfg168.mode!=='legacy'){let sick=0;if(marks)for(let d=k+'-01';d<=monthLast167(k);d=move(d,1))if(marks[d]===3)sick++;z.settlement168=settlement168(sick>(z.l4?.days||0)?{...z,payrollIncomplete167:true}:z,cfg168,w.payTargets169?.[k])}else z.settlement168=null;
+ const cfg168=config168(w,k);z.settlement168=cfg168&&cfg168.mode!=='legacy'?settlement168(z,cfg168,w.payTargets169?.[k]):null;
  return z
 }
 function book(w,rows,driver,leave,marks){
- const partsByMonth=prep(rows,w),cache=new Map();
+ const partsByMonth=prep(rows,w),cache=new Map(),termsByDate=new Map(),marksByMonth=new Map();
+ const at=d=>{if(!termsByDate.has(d))termsByDate.set(d,term(w,d));return termsByDate.get(d)};
+ if(marks)for(const [d,v] of Object.entries(marks)){const m=mo(d);if(!marksByMonth.has(m))marksByMonth.set(m,{});marksByMonth.get(m)[d]=v}
  function get(k){
  if(!cache.has(k)){
  const prior={year:+k.slice(0,4),base:0,z:0,free:0};
  for(let i=1;i<=Number(k.slice(5));i++){
  const m=k.slice(0,5)+pad(i);
- if(!cache.has(m))cache.set(m,calc(m,w,partsByMonth.get(m)||[],driver,prior,leave,marks));
+ if(!cache.has(m))cache.set(m,calc(m,w,partsByMonth.get(m)||[],driver,prior,leave,marks?marksByMonth.get(m)||{}:undefined,at));
  const y=cache.get(m).tax;prior.base+=y.base;prior.z+=y.z;prior.free+=y.free
  }
  }
@@ -402,12 +413,18 @@ function planMonth(w,k){
  const pieces=planProjection(plans).rows.flatMap(parts).filter(p=>p.d.startsWith(k));
  return {plans,minutes:pieces.reduce((n,p)=>n+p.n,0),days:new Set(pieces.map(p=>p.d))}
 }
-function forecastRows171(w,rows,marks,asOf,minute=0,fallback=typeof state!=='undefined'?state.rate:0){
+function forecastMarks174(marks,leave){
+ if(!leave?.entries?.length||typeof L4106==='undefined')return marks||{};
+ const effective={...marks};for(const e of leave.entries)for(const ds of Object.values(L4106.months(e)))for(const d of ds)effective[d]=3;
+ return effective
+}
+function forecastRows171(w,rows,marks,asOf,minute=0,fallback=typeof state!=='undefined'?state.rate:0,leave){
+ marks=forecastMarks174(marks,leave);
  const plans=w.plans.filter(p=>(!asOf||range(p)[1]>offset(asOf)+minute)&&marks?.[p.day]!==1&&!(p.b<p.a&&p.b>0&&marks?.[move(p.day,1)]===1)).map(p=>typeof Leave121!=='undefined'&&Leave121.forecastPlan?Leave121.forecastPlan(w,p,marks):![2,3].includes(marks?.[p.day])&&!(p.b<p.a&&p.b>0&&[2,3].includes(marks?.[move(p.day,1)]))?p:null).filter(Boolean).map(p=>({...p,rate:term(w,p.day)?.rate??fallback}));
  return planProjection(plans,rows).rows;
 }
 function forecast(w,rows,driver,k,marks,leave,asOf,minute=0){
- return book(w,rows.concat(forecastRows171(w,rows,marks,asOf,minute)),driver,leave,marks).get(k)
+ return book(w,rows.concat(forecastRows171(w,rows,marks,asOf,minute,undefined,leave)),driver,leave,marks).get(k)
 }
 // Isolated scenario: no generated records are written to the workplace, estimates share Payroll.
 function scenario171(w,rows,driver,k,marks={},leave,options={}){
@@ -415,7 +432,7 @@ function scenario171(w,rows,driver,k,marks={},leave,options={}){
  if(!monthOK(k)||typeof o.includePlan!=='boolean'||!integer(o.baseRate??0,9999999)||o.asOf!==undefined&&!validDate(o.asOf)||!integer(o.minute??0,1439))return fail('input');
  const baseRate=o.baseRate??0,shifts=o.shifts??[],max=999999999;
  if(!Array.isArray(shifts)||shifts.length>31||shifts.some(p=>!p||!validDate(p.day)||!same(p.day,k)||!integer(p.a,1439)||!integer(p.b,1439)||p.a===p.b||p.b<p.a&&p.b>0&&!same(move(p.day,1),k)))return fail('shift');
- const projectedRows=o.includePlan?forecastRows171(w,rows,marks,o.asOf,o.minute??0,baseRate):[],baseRows=rows.concat(projectedRows);
+ const projectedRows=o.includePlan?forecastRows171(w,rows,marks,o.asOf,o.minute??0,baseRate,leave):[],baseRows=rows.concat(projectedRows);
  const baseline=book(w,baseRows,driver,leave,marks).get(k),first=term(w,k+'-01')||{...defaults,rate:baseRate};
  let sw=w,scenarioRows=baseRows;
  if(o.rate!==undefined){
@@ -424,11 +441,12 @@ function scenario171(w,rows,driver,k,marks={},leave,options={}){
   sw={...w,terms:[...w.terms.filter(t=>t.day!==k+'-01'),{...first,day:k+'-01',rate:o.rate}]};
   if(first.mode==='hour')scenarioRows=baseRows.map(r=>same(r.day,k)?{...r,rate:o.rate}:r);
  }
+ const effective=forecastMarks174(marks,leave);
  const spans=scenarioRows.filter(r=>!r.only50).map(range),untimed=new Set(scenarioRows.filter(r=>r.only50).map(r=>r.day)),added=[];
  for(const p of shifts){
   const next=p.b<p.a&&p.b>0?move(p.day,1):null,t=term(sw,p.day);
   if(t?.expired167||next&&term(sw,next)?.expired167)return fail('terms');
-  if([2,3].includes(marks[p.day])||next&&[2,3].includes(marks[next]))return fail('absence');
+  if([2,3].includes(effective[p.day])||next&&[2,3].includes(effective[next]))return fail('absence');
   const [a,b]=range(p);if(untimed.has(p.day)||next&&untimed.has(next)||spans.some(([x,y])=>x<b&&y>a))return fail('collision');
   spans.push([a,b]);added.push({day:p.day,a:p.a,b:p.b,rate:t?.rate??baseRate,tip:0})
  }
@@ -442,7 +460,7 @@ function scenario171(w,rows,driver,k,marks={},leave,options={}){
  if(o.bonus!==undefined){const x=o.bonus;if(!x||!integer(x.amount,max)||!x.amount||typeof x.gross!=='boolean')return fail('bonus');extras.push(entry('bonus',x.amount,x.gross))}
  if(extras.length)sw={...sw,items:sw.items.concat(extras)};
  const result=book(sw,scenarioRows.concat(added),driver,leave,marks).get(k);
- const unknown=z=>z.absence172?.review||z.payrollIncomplete167||z.l4?.pending||z.l4?.blocked||z.vacation?.pending||z.vacation?.blocked||Object.entries(marks).filter(([d,v])=>same(d,k)&&v===3).length>(z.l4?.days||0)||Object.entries(marks).filter(([d,v])=>same(d,k)&&v===2).length>(z.vacation?.days||0);
+ const unknown=z=>z.payrollIncomplete167||z.absence172?.review;
  return {ok:true,baseline,result,delta:result.net-baseline.net,incomplete:!!(unknown(baseline)||unknown(result)),estimated:!!(result.estimated||baseline.estimated),addedMinutes:added.reduce((n,r)=>n+(r.b-r.a+1440)%1440,0),planMinutes:projectedRows.flatMap(parts).filter(p=>same(p.d,k)).reduce((n,p)=>n+p.n,0)}
 }
 // The goal uses the same net and projected minutes as the planner (not tips or transfers).
@@ -452,16 +470,17 @@ function goalGuide652(w,k,goal,actual,projected,baseRate,today){
   const percent=n=>Math.floor(100*n/target);
   return {target,earned,forecast,actualPct:percent(earned),forecastPct:percent(forecast),gap:Math.max(0,target-forecast),surplus:Math.max(0,forecast-target),reached:earned>=target}
  };
- const pay=metric(goal?.pay,actual.net,projected.net),hours=metric(goal?.n,actual.minutes,projected.minutes);
+ const pay=metric(goal?.pay,actual.net,projected.net),hours=metric(goal?.n,actual.minutes,projected.minutes),actualIncomplete=!!actual.payrollIncomplete167,incomplete=actualIncomplete||!!projected.payrollIncomplete167;
+ if(pay&&actualIncomplete)pay.reached=false;
  const past=today.slice(0,7)>k;let extra=null;
- if(pay?.gap&&!past&&!projected.fixed&&!actual.estimated&&!projected.estimated&&!config170(w,k)?.enabled){
+ if(pay?.gap&&!incomplete&&!past&&!projected.fixed&&!actual.estimated&&!projected.estimated&&!config170(w,k)?.enabled){
   const first=today.slice(0,7)===k?today:k+'-01';
   const flat=t=>{if(!t)return baseRate;return t.mode==='hour'&&!t.gross&&!t.ot&&!t.night?t.rate:0};
   const rate=flat(term(w,first));
   // Do not guess for gross rates, non-hourly pay, premiums or changing future rates.
   if(integer(rate,9999999)&&rate>0&&w.terms.every(t=>t.day<=first||!t.day.startsWith(k)||flat(t)===rate))extra={rate,minutes:Math.ceil(pay.gap*60/rate)}
  }
- return {pay,hours,extra,past,estimated:!!projected.estimated,actualEstimated:!!actual.estimated}
+ return {pay,hours,extra,past,incomplete,actualIncomplete,estimated:!!projected.estimated||incomplete,actualEstimated:!!actual.estimated||actualIncomplete}
 }
-return {scenario171,forecastRows171,validRule170,validRules170,config170,commission170,validSale170,validTargets169,validParts169,salaryAdvanced168,validPlan168,config168,periods168,settlement168,nextPay168,qtyAmount168,scope167,dayBases167,units167,cardAmounts166,adaptiveCard166,smartKinds661,validSmart661,smartPayday661,plannerDashboard658,planMetrics658,validPlanCard658,cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+return {scenario171,forecastRows171,forecastMarks174,validRule170,validRules170,config170,commission170,validSale170,validTargets169,validParts169,salaryAdvanced168,validPlan168,config168,periods168,settlement168,nextPay168,qtyAmount168,scope167,dayBases167,units167,cardAmounts166,adaptiveCard166,smartKinds661,validSmart661,smartPayday661,plannerDashboard658,planMetrics658,validPlanCard658,cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
 })();

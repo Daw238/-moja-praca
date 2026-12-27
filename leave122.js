@@ -48,11 +48,11 @@
  function basisMonths(w,marks,k){const needed=new Set();for(const [d,v] of Object.entries(marks||{})){if(v!==2||!d.startsWith(k)||Leave120.config(w).entries[d])continue;const t=typed(w,d).type;if(['annual','demand'].includes(t))for(const m of period(w,marks,d,Leave120.config(w).months))needed.add(m);else if(['force','child','occasion'].includes(t))needed.add(k)}return [...needed].filter(monthOK).sort()}
  function pendingMonths(w,marks){const e=Leave120.config(w).entries;return [...new Set(Object.keys(marks||{}).filter(d=>marks[d]===2&&!e[d]).map(d=>d.slice(0,7)))].sort()}
  // Use pay statement raw logged components only as a review candidate, not paid/qualifying evidence.
- function candidate(z,t){if(!z||z.rules170||!t||t.salaryCycle168&&t.salaryCycle168!=='month'||t.partial168==='calendar'||t.contract!=='job'||!modes.includes(t.mode)||!z.minutes)return null;
+ function candidate(z,t){if(!z||z.rules170||!t||fixed(t)||t.salaryCycle168&&t.salaryCycle168!=='month'||t.partial168==='calendar'||t.contract!=='job'||!modes.includes(t.mode)||!z.minutes)return null;
   const pieces=z.pieces||[],items=(z.items||[]).filter(x=>['bonus','piece','sales'].includes(x.kind));
   if(z.fixed||z.deliveryPay||pieces.some(x=>x.gross!==t.gross||x.mode!==t.mode)||items.some(x=>x.gross!==t.gross))return null;
   const amount=pieces.reduce((n,x)=>n+x.value,0)+items.reduce((n,x)=>n+x.amount,0);return int(amount,999999999)?{amount,minutes:z.minutes,gross:t.gross,mode:t.mode}:null
  }
- function compare(z){if(!z?.vacation?.days||!z.items?.some(x=>x.kind==='paid')||!Number.isFinite(z.due)||!Number.isFinite(z.paid))return null;return {expected:z.due,received:z.paid,difference:z.due-z.paid,pending:!!(z.vacation.pending||z.vacation.blocked||z.l4?.pending||z.l4?.blocked)}}
+ function compare(z){if(!z?.vacation?.days||!z.items?.some(x=>x.kind==='paid')||!Number.isFinite(z.due)||!Number.isFinite(z.paid))return null;return {expected:z.due,received:z.paid,difference:z.due-z.paid,pending:!!(z.payrollIncomplete167||z.absence172?.review||z.vacation.pending||z.vacation.blocked||z.l4?.pending||z.l4?.blocked)}}
  const api={valid,validMonth,validDeduction,cfg,month,monthOK,otherSignature,otherAllowed,propose,basisMonths,pendingMonths,candidate,compare};root.Leave122=api;if(typeof module!=='undefined'&&module.exports)module.exports=api
 })(typeof window!=='undefined'?window:globalThis);

@@ -171,7 +171,7 @@ function weekdays671(m,k,today){
 function planForecast671(p,z,k,today,minute,P){
  const w=p.work;
  // Same remaining-schedule projection as the calendar and pay calculator.
- const rows=P.forecastRows171(w,p.rows,p.marks,today,minute,p.rate).filter(x=>x.day.startsWith(k)||x.b<x.a&&x.b>0&&move(x.day,1).startsWith(k));
+ const rows=P.forecastRows171(w,p.rows,p.marks,today,minute,p.rate,p.leave).filter(x=>x.day.startsWith(k)||x.b<x.a&&x.b>0&&move(x.day,1).startsWith(k));
  if(!rows.length)return null;
  const projected=P.book(w,p.rows.concat(rows),p.driver,p.leave,p.marks).get(k);
  return projected.minutes>z.minutes?{kind:'plan',net:projected.net,estimated:projected.estimated,extraMinutes:projected.minutes-z.minutes,projected}:null

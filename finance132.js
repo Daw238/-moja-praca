@@ -25,14 +25,14 @@ function reconcile169(z,today,incomplete=false){
 // Only unassigned existing payment records, with a unique matching date and amount.
  // Manual plans or exact closed-period derived amounts qualify; split estimates do not.
  function matches173(z,today,incomplete=false){
-  if(incomplete||!z.settlement168)return [];
+  if(incomplete||z.payrollIncomplete167||z.absence172?.review||!z.settlement168)return [];
   const entries=(z.items||[]).filter(x=>x.kind==='paid'&&x.month===z.k),out=[];
   for(const p of z.settlement168.rows){
    if(p.due>today||p.paid!==0||!(p.expected>0)||z.settlement168.rows.filter(q=>q.due===p.due).length!==1)continue;
    if(p.source169!=='manual'&&(p.source169!=='derived'||z.estimated||z.k>=today.slice(0,7)))continue;
    const same=entries.filter(x=>x.day===p.due);
    if(same.length!==1)continue;const x=same[0];
-   if(x.due168||x.repeat||x.amount!==p.expected)continue;
+   if(x.due168||x.repeat||x.negative||x.amount!==p.expected)continue;
    out.push({entry:x,due:p.due})
   }
   return out
@@ -40,7 +40,7 @@ function reconcile169(z,today,incomplete=false){
  // No amounts or transfer records are produced. The caller must confirm the proposed links.
  function applyMatches173(w,z,today,chosen,incomplete=false){
   const available=matches173(z,today,incomplete);
-  if(!Array.isArray(chosen)||!chosen.length||new Set(chosen.map(x=>x.entry)).size!==chosen.length||chosen.some(x=>!available.some(a=>a.entry===x.entry&&a.due===x.due)||!w.items.includes(x.entry)))return null;
+  if(!Array.isArray(chosen)||!chosen.length||chosen.some(x=>!x?.entry)||new Set(chosen.map(x=>x.entry)).size!==chosen.length||chosen.some(x=>!available.some(a=>a.entry===x.entry&&a.due===x.due)||!w.items.includes(x.entry)))return null;
   const links=new Map(chosen.map(x=>[x.entry,x.due]));
   return {...w,items:w.items.map(x=>links.has(x)?{...x,due168:links.get(x)}:x)}
  }

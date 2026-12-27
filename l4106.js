@@ -95,7 +95,7 @@ const L4106=(()=>{
   for(let i=0;i<n;i++){
    k=move(k+'-01',-1).slice(0,7);
    const t=Payroll.term(w,k+'-01');if(!t||Payroll.config170?.(w,k)?.enabled||t.salaryCycle168&&t.salaryCycle168!=='month'||t.partial168==='calendar'||!t.gross||t.contract!=='job'||!['fixed','hour','day'].includes(t.mode)||!t.rate||w.terms.some(x=>x.day.startsWith(k)&&!x.day.endsWith('-01'))||Object.entries(marks||{}).some(([d,v])=>d.startsWith(k)&&(v===2||v===3)))return;
-   const z=book.get(k);if(!z.gross40||z.items.length||z.extra||z.tax.zus<=0||t.mode==='fixed'&&z.gross40!==t.rate||t.mode!=='fixed'&&(!z.pieces.length||z.pieces.some(p=>!p.gross)))return;sum+=z.gross40-z.tax.zus;
+   const z=book.get(k);if(z.payrollIncomplete167||!z.gross40||z.items.length||z.extra||z.tax.zus<=0||t.mode==='fixed'&&z.gross40!==t.rate||t.mode!=='fixed'&&(!z.pieces.length||z.pieces.some(p=>!p.gross)))return;sum+=z.gross40-z.tax.zus;
   }
   return Math.round(sum/n);
  }
@@ -123,7 +123,7 @@ const L4106=(()=>{
   for(let i=0;i<n;i++){
    k=move(k+'-01',-1).slice(0,7);
    if(conditions114(w,k,P,driver)||Object.entries(marks||{}).some(([d,v])=>d.startsWith(k)&&(v===2||v===3)))return;
-   const z=book.get(k);if(!z.minutes||!z.pieces.length||!amount(z.net)||!z.net||z.items.length)return;
+   const z=book.get(k);if(z.payrollIncomplete167||P.config170?.(w,k)?.enabled||!z.minutes||!z.pieces.length||!amount(z.net)||!z.net||z.items.length)return;
    values.push(z.net);
   }
   return average(values);
