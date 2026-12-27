@@ -64,6 +64,7 @@ function appearance(l){if(window.Hub60?.safe)l=window.Hub60.plain(l);
 const clock=n=>pad(Math.floor(n/60))+':'+pad(n%60);
 let grid69='';
 function render(){
+ const renderStart147=performance.now();
  window.Calendar660?.reset();
  updatePulse33();
  appearance(state.look);refreshTools();draw26();
@@ -97,7 +98,7 @@ function render(){
  if(Driver15.fixedDay(selected))b.innerHTML='<div class="row">'+(p.r.only50?duration(p.n):clock(p.a)+' – '+clock(p.b))+'<b>'+duration(p.n)+'</b></div><span>'+loc312('Napiwki','Tips','Чайові')+' · '+money(p.tip)+'</span>';
  b.onclick=()=>openEdit(p.r);$('items').append(b);
  }
- Work30.refresh();Desk40.paint();window.Delivery50?.paint();window.Mood51?.mount();window.Hub60?.paint();window.Direct145?.afterRender();window.Interface146?.refresh();
+ Work30.refresh();Desk40.paint();window.Delivery50?.paint();window.Mood51?.mount();window.Hub60?.paint();window.Direct145?.afterRender();window.Interface146?.refresh();window.Performance69?.renderDuration147?.(performance.now()-renderStart147);
 }
 const calendarAnimations659=new WeakMap();
 function animateCalendar659(node,direction){
@@ -210,7 +211,7 @@ async function init(){
  req.onerror=()=>warning(loc312("Brak dostępu do pamięci. Otwórz aplikację w zwykłej karcie Safari.","Storage unavailable. Open in a regular Safari tab.","Сховище недоступне. Відкрийте у звичайній вкладці Safari."));
 }
 
-function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=null,onSaved=null){
+function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=null,onSaved=null,onFailed=null){
  if(busy||exiting||recovering645)return;
  try{
  const before41=state;if(ownerId)remember41(state);
@@ -238,9 +239,9 @@ function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=nu
  if(mode==='undo'||mode==='restore'||mode==='remote')store.delete('undo');
  store.put(next,'all');
  };
- tx.onabort=()=>{window.Hub60?.log("FJR-103");busy=false;alert(conflict?loc312("Dane zmieniły się w innej karcie. Odśwież stronę przed zapisem.","Data changed in another tab. Refresh before saving.","Дані змінено в іншій вкладці. Оновіть перед збереженням."):loc312("Nie zapisano. Sprawdź wolne miejsce na urządzeniu.","Save failed. Check free space on the device.","Не вдалося зберегти. Перевірте вільне місце на пристрої."))};
+ tx.onabort=()=>{window.Hub60?.log("FJR-103");busy=false;alert(conflict?loc312("Dane zmieniły się w innej karcie. Odśwież stronę przed zapisem.","Data changed in another tab. Refresh before saving.","Дані змінено в іншій вкладці. Оновіть перед збереженням."):loc312("Nie zapisano. Sprawdź wolne miejsce na urządzeniu.","Save failed. Check free space on the device.","Не вдалося зберегти. Перевірте вільне місце на пристрої."));onFailed?.()};
  tx.oncomplete=()=>{busy=false;state=next;try{window.System612?.saved()}catch{}if(dialog===$('edit')&&!editing&&mode===''&&!dialog?.dataset?.plan651)window.Hub60?.remember(next.rows.at(-1));if(mode==='remote')window.Hub60?.synced();daily41(before41);masked=!!state.look.ui?.mask;selected=day;if(dialog===$('edit'))switch3('calendar');if(dialog===$('studio')){window.Intro13?.commit();window.Energy41?.commit()}if(dialog?.id==='desk40')dialog.returnValue='saved';dialog?.close();if(dialog===$('studio'))$('prefs').close();if(dialog===$('arrange')){Timer21.apply(timerDraft21);$('prefs').close()}render();if(mode==='remote'||before41.token!==next.token||next.token!==next.base)afterLocal(mode);B01.notify(earned01,mode,before41.look.beta01);if(added&&!document.body.classList.contains("guarded"))finish32(false);if(onSaved)onSaved()};
- }catch(e){busy=false;alert(e.message)}
+ }catch(e){busy=false;alert(e.message);onFailed?.()}
 }
 const amount=id=>{
  const s=$(id).value.trim().replace(',','.')||(id==='tip'?'0':'');

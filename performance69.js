@@ -4,7 +4,7 @@ window.Performance69=(()=>{
  const modes=['auto','maximum','balanced','economy'];
  const titles=[T('Automatyczny','Automatic','Автоматичний'),T('Maksymalny','Maximum','Максимальний'),T('Zrównoważony','Balanced','Збалансований'),T('Oszczędny','Economy','Економний')];
  const info=[T('Dopasowuje obciążenie do możliwości urządzenia.','Adapts to device capabilities.','Адаптує навантаження до пристрою.'),T('Bogatsze efekty i częstsze sprawdzanie chmury.','Richer effects and more frequent cloud checks.','Більше ефектів і частіші перевірки хмари.'),T('Mniej cząsteczek i krótsza aktywność w bezruchu.','Fewer particles and shorter idle activity.','Менше частинок і коротша активність у спокої.'),T('Minimalne efekty i rzadsze kontrole w tle.','Minimal effects and fewer background checks.','Мінімум ефектів і рідші перевірки.')];
- let mode='auto',startup=null,latencies=new Map();
+ let mode='auto',startup=null,renderLast147=null,renderAverage147=null,latencies=new Map();
  try{const saved=localStorage.getItem(key);if(modes.includes(saved))mode=saved}catch{}
  const reduced69=matchMedia('(prefers-reduced-motion: reduce)');
  let adaptive=false,slowSamples=0,goodSamples=0,lastFrame=null,scrollTimer=0,sampleFrame=0,sampleTimer=0;
@@ -14,7 +14,7 @@ window.Performance69=(()=>{
  const next=adaptive?goodSamples<3:slowSamples>=2;
  if(next!==adaptive){adaptive=next;goodSamples=slowSamples=0;apply();draw()}}
  function stopSample(){clearTimeout(sampleTimer);cancelAnimationFrame(sampleFrame);sampleTimer=sampleFrame=0}
- function canSample(){return mode==='auto'&&baseMode()!=='economy'&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('scroll612')&&!!window.Energy41?.active?.()}
+ function canSample(){return mode==='auto'&&baseMode()!=='economy'&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('scroll612')&&!window.Hub60?.dragging&&!window.Direct145?.active()&&!!window.Energy41?.active?.()}
  function scheduleSample(){
  if(!canSample()){stopSample();return}
  if(sampleTimer||sampleFrame)return;
@@ -42,6 +42,7 @@ window.Performance69=(()=>{
  const metrics=()=>[
   [T('Tryb wydajności','Performance mode','Режим продуктивності'),active()],
   [T('Gotowość ekranu głównego','Home screen ready','Готовність головного екрана'),ms(startup)],
+  [T('Render ekranu · ostatni / średnia','Home render · last / mean','Рендер екрана · останній / середній'),ms(renderLast147)+' / '+ms(renderAverage147)],
   [T('Chmura · ostatni odczyt','Cloud · last read','Хмара · останнє читання'),responseTime('cloud')],
   [T('Aktualizacje · ostatnia kontrola','Updates · last check','Оновлення · остання перевірка'),responseTime('updates')],
   [T('Aktywne animacje','Active animations','Активні анімації'),String(count())],
@@ -77,5 +78,5 @@ window.Performance69=(()=>{
  reduced69.addEventListener('change',()=>{apply();scheduleSample();draw()});
  navigator.connection?.addEventListener?.('change',()=>{apply();scheduleSample();draw()});
  requestAnimationFrame(()=>{apply();scheduleSample()});
- return {responseTime,effective,metrics,repeat,choose,open,active,visibilityChanged:scheduleSample,rendered(){if(startup===null)startup=performance.now()},response(v,s){latencies.set(s,v);draw()},syncInterval(live){return baseMode()==='economy'?(live?600000:120000):baseMode()==='maximum'?(live?180000:30000):(live?300000:60000)}}
+ return {renderDuration147(ms){if(Number.isFinite(ms)&&ms>=0){renderLast147=ms;renderAverage147=renderAverage147===null?ms:renderAverage147*.8+ms*.2}},responseTime,effective,metrics,repeat,choose,open,active,visibilityChanged:scheduleSample,rendered(){if(startup===null)startup=performance.now()},response(v,s){latencies.set(s,v);draw()},syncInterval(live){return baseMode()==='economy'?(live?600000:120000):baseMode()==='maximum'?(live?180000:30000):(live?300000:60000)}}
 })();

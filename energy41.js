@@ -1,6 +1,6 @@
 window.Energy41=(()=>{
  const body=document.body,m=$('motion'),key=localName+':eco41',studio=$('studio');
- let eco=false,slow=false,idle=false,t1,t2,last=0,frame=0;
+ let eco=false,slow=false,idle=false,t1,t2,last=0,frame=0,scaled147=false;
  function load(){try{eco=localStorage.getItem(key)==='1'}catch{}}
  load();
  m.options[1].text=loc312('Zrównoważony','Balanced','Збалансований');
@@ -37,13 +37,14 @@ window.Energy41=(()=>{
  const sparks=el.querySelectorAll('.spark,.fall,.ember01,.rain,.ripple,.water,.neon,.air31 i,.flake01,.fire01,.eq01');
  let n=0;for(const s of sparks)s.classList.toggle('quiet41',n++>=budget);
  }
- for(const a of document.getAnimations()){
+ const needScale147=slow||mode==='eco';
+ if(!document.hidden&&(needScale147||scaled147))for(const a of document.getAnimations()){
  const t=a.effect?.target?.element||a.effect?.target;
  if(!t?.closest?.(scope)||t.closest('#finish')||a.effect.getTiming().iterations!==Infinity)continue;
  const speed=t.closest('.passportCard621,.seasonHero625,#daily619[data-passport625] .dailyHero619')?1:slow?.35:mode==='eco'?.65:1;
  if(a.playbackRate!==speed)a.updatePlaybackRate(speed)
  }
- window.Performance69?.visibilityChanged?.();
+ if(!document.hidden)scaled147=needScale147;window.Performance69?.visibilityChanged?.();
  }
  function refresh(){
  if(m.value==='1'&&eco)m.value='eco';

@@ -991,8 +991,8 @@ window.addEventListener('blur',()=>finishDrawer626(null,true));
 window.addEventListener('resize',()=>{if(opened&&!swipe)renderDrawer626(getDrawerStops626()[drawerStage626])});
 const motion61=()=>!reduced.matches&&document.body.dataset.motion!=='0'&&!safe;
 function flip61(nodes,change){
+ if(!motion61()||document.body.dataset.power41==='eco'){change();return}
  const pos=new Map(nodes.map(n=>[n,n.getBoundingClientRect()]));change();
- if(!motion61())return;
  for(const n of nodes){
  const from=pos.get(n);n.flip61?.cancel();const to=n.getBoundingClientRect();
  const x=from.left-to.left,y=from.top-to.top;
@@ -1161,8 +1161,8 @@ function activateDrag626(g){
  if(g.touch&&!reduced.matches&&document.body.dataset.motion!=='0')try{navigator.vibrate?.(8)}catch{}
 }
 function begin(e,p){
- if(globalThis.Direct145||safe||busy||drag||document.querySelector('dialog[open]'))return;
- const n=e.target.closest('[data-tile40]');if(!n||n.parentNode!==root||e.target.closest('input,select,textarea,a,.payActions656,.payToggle127,.calendarScan127,.plannerGear658,.plannerOpen658,.plannerAdd659,.plannerToggle660'))return;
+ if(globalThis.Direct145?.active?.()||safe||busy||drag||document.hidden||document.body?.classList?.contains?.('guarded')||document.querySelector('dialog[open]'))return;
+ const n=e.target.closest('[data-tile40]');if(!n||n.parentNode!==root||e.target.closest('input,select,textarea,a,button:not([data-tile40]):not(.setGoal3),.directGrip145,.payActions656,.payToggle127,.calendarScan127,.plannerGear658,.plannerOpen658,.plannerAdd659,.plannerToggle660'))return;
  const instant=editingLayout626&&e.pointerType!=='touch'&&e.type==='pointerdown';
  const g=drag={n,x:p.clientX,y:p.clientY,sy:scrollY,rev:state.rev,instant,touch:e.type==='touchstart'||e.pointerType==='touch',pointerId:e.pointerId};
  if(instant){if(e.cancelable)e.preventDefault();return}
@@ -1183,17 +1183,23 @@ function updateDrag(e,p){
  if(!g.remove){
  if(!g.auto626&&edge626(p.clientY))g.auto626=requestAnimationFrame(()=>autoScroll626(g));
  if(!edge626(p.clientY)&&g.auto626){cancelAnimationFrame(g.auto626);g.auto626=0}
- const dest=document.elementFromPoint(p.clientX,p.clientY)?.closest('[data-tile40]');
+ const a=visible(),from=a.indexOf(g.n);
+ let dest=document.elementFromPoint(p.clientX,p.clientY)?.closest('[data-tile40]');
+ // A gap beside a half-width card is a valid target too. Use its visible row, not a fictional card.
+ if((!dest||dest===g.n||dest.parentNode!==root)&&g.n.dataset.size40==='S'){
+  dest=a.filter(n=>n!==g.n&&n.dataset.size40==='S').map(n=>({n,b:n.getBoundingClientRect()})).filter(({b})=>p.clientY>=b.top&&p.clientY<=b.bottom&&p.clientX>=root.getBoundingClientRect().left&&p.clientX<=root.getBoundingClientRect().right).sort((x,y)=>Math.abs(p.clientX-(x.b.left+x.b.right)/2)-Math.abs(p.clientX-(y.b.left+y.b.right)/2))[0]?.n
+ }
  if(dest&&dest!==g.n&&dest.parentNode===root){
- const a=visible(),from=a.indexOf(g.n),to=a.indexOf(dest),dir=Math.sign(to-from);
+ const to=a.indexOf(dest),b=dest.getBoundingClientRect(),dir=Math.sign(to-from);
  const delta=g.last?Math.hypot(p.clientX-g.last.x,p.clientY-g.last.y,scrollY-g.last.scroll):100;
  const forward=!g.last||dir===g.last.dir||dir*(p.clientY-g.last.y+scrollY-g.last.scroll)>12||Math.abs(p.clientX-g.last.x)>30;
  if(from>=0&&to>=0&&delta>13&&forward){
- g.last={x:p.clientX,y:p.clientY,dir,scroll:scrollY};g.target?.classList.remove('target626','after626');g.target=dest;dest.classList.add(dir>0?'after626':'target626');
- const nodes=Array.from(root.children),cut=nodes.indexOf(g.n),end=nodes.indexOf(dest);
- flip61(a.filter(n=>n!==g.n),()=>{
- if(dir>0)g.n.before(...nodes.slice(cut+1,end+1));else g.n.after(...nodes.slice(end,cut))
- })
+ const after=Number.isFinite(b.width)&&b.width>0?(dest.dataset.size40==='S'&&g.n.dataset.size40==='S'?p.clientX>b.left+b.width/2:p.clientY>b.top+b.height/2):dir>0;
+ const order=a.filter(n=>n!==g.n),index=order.indexOf(dest)+(after?1:0);
+ if(index!==from){
+ g.last={x:p.clientX,y:p.clientY,dir,scroll:scrollY};g.target?.classList.remove('target626','after626');g.target=dest;dest.classList.add(after?'after626':'target626');
+ flip61(a.filter(n=>n!==g.n),()=>{if(after)dest.after(g.n);else dest.before(g.n)})
+ }
  }
  }
  }
@@ -1209,6 +1215,7 @@ function autoScroll626(g){
  if(scrollY!==before)updateDrag({cancelable:false},g.lastPointer)
 }
 function stopDrag(keep=false){
+ if(typeof cancelMove147==='function')cancelMove147();
  const g=drag;if(!g)return;clearTimeout(g.timer);drag=null;
  if(!g.active)return;
  if(g.auto626)cancelAnimationFrame(g.auto626);g.target?.classList.remove('target626','after626');
@@ -1233,23 +1240,36 @@ function drop(e){
  v.flow62=keys;delete v.extra60
  }
  Desk40.sync(a);const look={...state.look,ui:a.u};if(k==='mood'||k==='food')look.work30=w;
- save({look})
+ if(!g.remove&&typeof commitMove147==='function')commitMove147(look);else save({look})
 }
 root.addEventListener('contextmenu',e=>{if(e.target.closest('[data-tile40]'))e.preventDefault()});
 root.addEventListener('click',e=>{if(editingLayout626&&e.target.closest('[data-tile40]')||drag?.active||Date.now()<blockClick){e.preventDefault();e.stopImmediatePropagation()}},true);
 root.addEventListener('touchstart',e=>e.touches.length===1?begin(e,e.touches[0]):stopDrag(),{passive:true,capture:true});
-root.addEventListener('touchmove',e=>e.touches.length===1?updateDrag(e,e.touches[0]):stopDrag(),{passive:false,capture:true});
-root.addEventListener('touchend',e=>{if(drag?.active)e.stopPropagation();drop(e)},{passive:false,capture:true});
+root.addEventListener('touchmove',e=>e.touches.length===1?queueMove147(e,e.touches[0]):stopDrag(),{passive:false,capture:true});
+root.addEventListener('touchend',e=>{if(drag?.active)e.stopPropagation();flushMove147();drop(e)},{passive:false,capture:true});
 root.addEventListener('touchcancel',stopDrag);
 root.addEventListener('dragstart',e=>{if(e.target.closest('[data-tile40]'))e.preventDefault()});
 root.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&!e.button&&e.isPrimary!==false)begin(e,e)});
-window.addEventListener('pointermove',e=>{if(drag&&e.pointerType!=='touch'&&drag.pointerId===e.pointerId)updateDrag(e,e)});
-window.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'&&drag?.pointerId===e.pointerId)drop(e)});
+window.addEventListener('pointermove',e=>{if(drag&&e.pointerType!=='touch'&&drag.pointerId===e.pointerId)queueMove147(e,e)});
+window.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'&&drag?.pointerId===e.pointerId){flushMove147();drop(e)}});
 window.addEventListener('pointercancel',e=>{if(drag?.pointerId===e.pointerId)stopDrag()});
 window.addEventListener('blur',()=>stopDrag());
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editingLayout626)setLayoutEdit626(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(drag)stopDrag();else if(editingLayout626)setLayoutEdit626(false)}});
 window.addEventListener('scroll',()=>{if(drag&&!drag.active)stopDrag()},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDrag();expand(false)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDrag();hideUndo147();expand(false)}});
+// One frame per series of pointer events, not a FLIP animation for every touch sample.
+let frameMove147=0,pendingMove147=null,undoMove147=null,undoTimer147=0;
+function cancelMove147(){if(frameMove147)cancelAnimationFrame(frameMove147);frameMove147=0;pendingMove147=null}
+function flushMove147(){const p=pendingMove147;cancelMove147();if(p&&drag)updateDrag({cancelable:false},p)}
+function queueMove147(e,p){if(!drag)return;if(!drag.active){updateDrag(e,p);return}if(e.cancelable)e.preventDefault();pendingMove147={clientX:p.clientX,clientY:p.clientY};if(!frameMove147)frameMove147=requestAnimationFrame(flushMove147)}
+const undoTile147=B(T('Cofnij przesunięcie|Undo move|Скасувати переміщення'),()=>{
+ const u=undoMove147;hideUndo147();if(!u||busy||ownerId!==u.owner||Work30.work().name!==u.work||JSON.stringify(state.look.ui)!==u.after)return;
+ save({look:{...state.look,ui:u.before}})
+},'undoTile147');undoTile147.hidden=true;undoTile147.setAttribute('aria-label',undoTile147.textContent);document.body.append(undoTile147);
+function hideUndo147(){clearTimeout(undoTimer147);undoMove147=null;undoTile147.hidden=true}
+function commitMove147(look){const before=structuredClone(state.look.ui),owner=ownerId,work=Work30.work().name;
+ save({look},null,selected,'',null,null,()=>{undoMove147={before,owner,work,after:JSON.stringify(state.look.ui)};undoTile147.hidden=false;clearTimeout(undoTimer147);undoTimer147=setTimeout(hideUndo147,12000)},()=>render())
+}
 function log(code){const history=get('errors',[]);if(history[0]?.code===code&&Date.now()-history[0].at<10000)return;put('errors',[{at:Date.now(),code},...history].slice(0,20))}
 window.addEventListener('error',()=>log('FJR-101'));window.addEventListener('unhandledrejection',()=>log('FJR-102'));
 const diagnostic=T('Centrum diagnostyczne|Diagnostics|Діагностика'),safeText=T('Tryb bezpieczny|Safe mode|Безпечний режим');

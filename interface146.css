@@ -34,3 +34,8 @@ html.zoomLock146 :is(input:not([type=checkbox],[type=radio],[type=range],[type=c
 #calendar26>nav #layoutEdit626[hidden]{display:none!important}
 #calendar26>nav #month{min-width:0;overflow-wrap:anywhere;line-height:1.15}
 #calendar26 #quickHome146{padding:0;border:0;background:transparent;box-shadow:none;border-radius:0;margin:6px 0 10px}
+#undoTile147[hidden]{display:none!important}
+#undoTile147{position:fixed;z-index:64;bottom:calc(112px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:90vw;min-height:44px;background:var(--panel);color:var(--ink);border:1px solid var(--a);border-radius:16px;box-shadow:0 6px 24px #0005;padding:9px 16px}
+body.guarded #undoTile147,body:has(dialog[open]) #undoTile147{display:none!important}
+#cards .lift60{will-change:translate;box-shadow:0 8px 24px #10071b55}
+body[data-power41="eco"] #cards .lift60{transition:none!important;scale:1;box-shadow:none}
