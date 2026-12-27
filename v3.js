@@ -174,8 +174,9 @@ const progress3=(title,n,target,unit)=>{
  const pct=target?Math.floor(n/target*100):0;
  return '<div class="row"><b>'+title+'</b><b>'+(target?pct+'%':'')+'</b></div>'+(target?'<progress max="100" value="'+Math.min(100,pct)+'"></progress><div>'+unit(n)+' / '+unit(target)+'</div>':loc312("Ustaw cel w zakładce Cele","Set a goal in Goals","Установіть ціль у розділі «Цілі»"));
 };
-function dashboard(mins,pay,tips){
- const u=ui3(),key=period3(),goal=state.look.goals?.[key],num=Object.keys(days).length;
+function dashboard(mins,pay,tips,u=ui3()){
+ const active3=k=>u.on.includes(k);
+ const key=period3(),goal=state.look.goals?.[key],num=Object.keys(days).length;
  $('eye').setAttribute('aria-label',masked?loc312("Pokaż kwoty","Show amounts","Показати суми"):loc312("Ukryj kwoty","Hide amounts","Приховати суми"));$('slash').style.display=masked?'':'none';
  for(const k of ['stats','goals','math'])$(k+'Btn').hidden=!active3(k);
  if(page3!=='calendar'&&!active3(page3)&&!window.Hub60?.navHas(page3))switch3('calendar');

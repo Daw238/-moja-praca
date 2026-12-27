@@ -31,3 +31,31 @@
 #studio.layout144:not(.live144) .studioList144{max-height:none;overflow:visible}
 #studio.live144 .studioHost144{height:clamp(120px,24dvh,240px)}
 #studio.layout144 #studioFoot{position:sticky;bottom:0}
+
+/* 0.6.145: compact appearance editor; direct layout tools on the real dashboard. */
+#studio .seg26{grid-template-columns:repeat(3,minmax(0,1fr))}
+#studio .seg26 button{min-height:40px}
+#studio .seg26 button[hidden],#studio .studioBar144[hidden],#studio .studioBar144 button[hidden]{display:none!important}
+#studio #sample32{height:86px;margin:6px 0 12px}
+#studio .directStyleMore145{margin-block:12px;border-top:1px solid #ffffff26;padding-top:10px}
+#studio .directStyleMore145 summary{cursor:pointer;padding:9px 0;font-weight:650}
+@media(min-width:700px){#studio{width:min(94vw,720px)}#studio .seg26{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#direct145[hidden]{display:none!important}
+#direct145{position:sticky;top:0;z-index:12;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:9px;margin:6px 0 12px;box-shadow:0 6px 18px #0002;min-width:0}
+.directRow145{display:flex;gap:6px;align-items:stretch}
+.directRow145 button{flex:1;min-width:0;min-height:40px;padding:5px;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+.directRow145 button[aria-pressed=true]{background:var(--a);color:var(--on);border-color:var(--a)}
+.directName145{display:block;font-size:13px;margin:7px 0 4px;overflow-wrap:anywhere}
+.directMore145{margin-top:5px}
+.directMore145 summary{font-size:13px;padding:7px 2px;cursor:pointer}
+.directOptions145{display:grid;gap:7px;max-height:min(34dvh,260px);overflow:auto;overscroll-behavior:contain;padding:2px}
+.directOptions145 select,.directOptions145>button{width:100%;min-height:40px;min-width:0}
+.directStatus145{font-size:11px;color:var(--sub);margin:4px 0 0;line-height:1.3}
+#cards.directEditing145>[data-tile40]{position:relative;outline:1px dashed var(--a);outline-offset:-1px;cursor:pointer}
+#cards.directEditing145>[data-direct-selected145=true]{outline:2px solid var(--a);outline-offset:-2px}
+#cards .directGrip145{display:none}
+#cards.directEditing145>[data-tile40]>.directGrip145{display:flex;position:absolute;top:4px;right:4px;z-index:9;min-width:48px;min-height:36px;align-items:center;justify-content:center;padding:3px 6px;border-radius:10px;background:var(--panel);color:var(--ink);border:1px solid var(--a);font:700 13px system-ui;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#cards.directEditing145>.directMove145{opacity:.55}
+#cards.directEditing145>.directDrop145{outline:3px solid var(--a)}
+#cards.directEditing145 .dragGrip626{display:none!important}
+@media(max-height:500px){#direct145{position:relative}.directOptions145{max-height:180px}}

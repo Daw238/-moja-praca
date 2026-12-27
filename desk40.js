@@ -43,8 +43,8 @@ function plannerLayout658(v){
  }
  return copy
 }
-function plannerVisible658(){
- const u=ui3(),v=u.desk40;return W.plannerEnabled()&&(v?plannerLayout658(v).on.includes('cal')&&plannerLayout658(v).on.includes('plan'):u.showCalendar19!==false&&u.planner659!==false)
+function plannerVisible658(u=ui3()){
+ const v=u.desk40;return W.plannerEnabled()&&(v?plannerLayout658(v).on.includes('cal')&&plannerLayout658(v).on.includes('plan'):u.showCalendar19!==false&&u.planner659!==false)
 }
 const stamp=()=>JSON.stringify([ownerId,state.look.ui,state.look.driver15,state.look.work30,state.rate]);
 function start(u){
@@ -87,7 +87,7 @@ function patch(a,l){
  }
  l.ui=a.u;if(a.w.card655||a.w.mood51||a.w.delivery50||l.work30||a.w.terms.length||a.w.hidden.length)l.work30=a.w;return true
 }
-function values(){
+function values(u=ui3()){
  const z=W.summary(),w=W.work(),m=period3(),now=iso(new Date()),d=state.look.driver15,s=d?.on?Driver15.totals(d,m):{},r={},amt=money;
  r.latest={empty:!z.pieces.length};
  const put=(k,v,sub='',extra='',empty=false)=>r[k]={v,sub,extra,empty};
@@ -119,7 +119,7 @@ function values(){
  put(k,n?amt(Math.round(z.net/n)):'—',k==='perkm'?(n||0)+' km':duration(z.minutes),amt(z.net),!n)
  }
  for(const k of ['km','jobs','repair','tow','rental','mileage'])put(k,k==='km'?s.km+' km':k==='mileage'?s.count:s[k],monthLabel(m),s.km+' km · '+s.jobs+' '+names.jobs,!s[k==='mileage'?'count':k]);
- if(ui3().desk40?.on.some(k=>badgeKeys.includes(k))){
+ if(u.desk40?.on.some(k=>badgeKeys.includes(k))){
  const b=B01.progress40();put('lastBadge',masked?'•••':b.last||'—',b.date||'','',!b.last);
  put('nextBadge',masked?'•••':b.next||'✓',b.pct+'%');put('gift',b.gift||'✓',b.percent+'%',b.n+' / 13')
  }
@@ -135,12 +135,12 @@ function jump(k){
  
  W.card40(k)
 }
-function paintPlanner659(){
- const cal=$('calendarCard'),visible=!cal.hidden&&plannerVisible658();
+function paintPlanner659(u=ui3()){
+ const cal=$('calendarCard'),visible=!cal.hidden&&plannerVisible658(u);
  W.paintPlanner660(visible,cal.hidden)
 }
-function paint(){
- const u=ui3(),v=u.desk40?plannerLayout658(u.desk40):null,root=$('cards'),car=$('driverCard');
+function paint(u=ui3()){
+ const v=u.desk40?plannerLayout658(u.desk40):null,root=$('cards'),car=$('driverCard');
  const reused69=new Map();
  for(const n of root.querySelectorAll('.dynamic40')){
   if(n.classList.contains('tile40')&&n.dataset.tile40)reused69.set(n.dataset.tile40,n);else n.remove()
@@ -149,8 +149,8 @@ function paint(){
  for(const [k,id] of [['summary','hero'],['cal','calendarCard'],['leave','leave19'],['driver','driverCard']]){
  const node=$(id);hold(node,k);node.removeAttribute('data-size40')
  }
- if(!v){for(const n of reused69.values())n.remove();paintPlanner659();return}
- const data=values(),map={summary:$('hero'),cal:$('calendarCard'),driver:car,leave:$('leave19')};
+ if(!v){for(const n of reused69.values())n.remove();paintPlanner659(u);return}
+ const data=values(u),map={summary:$('hero'),cal:$('calendarCard'),driver:car,leave:$('leave19')};
  for(const n of root.querySelectorAll('.extra3'))map[n.dataset.key40]=n;
  if(v.on.includes('latest')&&!map.latest&&!v.hide){
  const empty=E('section','dynamic40 extra3');empty.dataset.key40='latest';
@@ -186,7 +186,7 @@ function paint(){
  }
  node.hidden=false;node.dataset.size40=s;node.dataset.tile40=k;root.append(node);hold(node,k)
  }
- for(const n of reused69.values())n.remove();paintPlanner659()
+ for(const n of reused69.values())n.remove();paintPlanner659(u)
 }
 function check(parent,title,on,change,id){
  const l=E('label','check40'),x=E('input');x.type='checkbox';x.checked=on;x.onchange=()=>change(x.checked);if(id)x.id=id;

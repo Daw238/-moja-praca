@@ -1101,9 +1101,9 @@ layoutHint626.hidden=true;root.before(layoutEdit626,layoutHint626);$('calendar26
 const layoutTouch631=matchMedia('(hover: none) and (pointer: coarse)');
 let editingLayout626=false;
 function setLayoutEdit626(on){
- stopDrag();const touch=layoutTouch631.matches;editingLayout626=!!on&&!safe&&!touch;layoutEdit626.hidden=safe||touch;root.classList.toggle('editing626',editingLayout626);
+ stopDrag();const touch=layoutTouch631.matches;editingLayout626=!!on&&!safe&&!touch;layoutEdit626.hidden=safe||(touch&&!globalThis.Direct145);root.classList.toggle('editing626',editingLayout626);
  layoutEdit626.textContent=editingLayout626?T('✓ Zakończ edycję układu|✓ Done editing layout|✓ Завершити редагування'):T('⠿ Edytuj układ kafelków|⠿ Edit card layout|⠿ Редагувати картки');
- layoutEdit626.setAttribute('aria-pressed',String(editingLayout626));layoutHint626.hidden=safe||(!touch&&!editingLayout626);layoutHint626.classList.toggle('touchHint631',touch);
+ layoutEdit626.setAttribute('aria-pressed',String(editingLayout626));layoutHint626.hidden=safe||!!globalThis.Direct145||(!touch&&!editingLayout626);layoutHint626.classList.toggle('touchHint631',touch);
  layoutHint626.textContent=touch?T('Przytrzymaj i przesuń kafelki. Układ zapisuje się automatycznie.|Hold and drag cards. The layout is saved automatically.|Утримуйте й перетягуйте картки. Розкладка зберігається автоматично.'):T('Przeciągnij kafelki w nowe miejsce. Każde przesunięcie zapisuje układ. Kliknij Zakończ, aby wrócić do normalnego używania.|Drag cards to a new spot. Each move saves the layout. Click Done to use the cards normally.|Перетягуйте картки на нові місця. Кожне переміщення зберігає розкладку. Натисніть Завершити для звичайного користування.');
  for(const n of root.querySelectorAll(':scope > [data-tile40]')){
   let grip=n.querySelector(':scope > .dragGrip626');
@@ -1130,7 +1130,7 @@ function hints61(){
  }
 
 }
-function place62(){
+function place62(v=ui3().desk40){
  const byKey=new Map(),add=[];
  for(const [k,id] of Object.entries(extras)){
  const n=$(id);if(!n)continue;n.dataset.tile40=k;
@@ -1139,7 +1139,7 @@ function place62(){
  }
  const base=[];
  for(const n of root.children){const k=n.dataset.tile40;if(k&&!n.hidden&&!(k in extras)){base.push(k);byKey.set(k,n)}}
- const order=Desk40.arrange62(base,ui3().desk40,add);
+ const order=Desk40.arrange62(base,v,add);
  let next=null;
  for(const k of order.reverse()){
  const el=byKey.get(k);
@@ -1161,7 +1161,7 @@ function activateDrag626(g){
  if(g.touch&&!reduced.matches&&document.body.dataset.motion!=='0')try{navigator.vibrate?.(8)}catch{}
 }
 function begin(e,p){
- if(safe||busy||drag||document.querySelector('dialog[open]'))return;
+ if(globalThis.Direct145||safe||busy||drag||document.querySelector('dialog[open]'))return;
  const n=e.target.closest('[data-tile40]');if(!n||n.parentNode!==root||e.target.closest('input,select,textarea,a,.payActions656,.payToggle127,.calendarScan127,.plannerGear658,.plannerOpen658,.plannerAdd659,.plannerToggle660'))return;
  const instant=editingLayout626&&e.pointerType!=='touch'&&e.type==='pointerdown';
  const g=drag={n,x:p.clientX,y:p.clientY,sy:scrollY,rev:state.rev,instant,touch:e.type==='touchstart'||e.pointerType==='touch',pointerId:e.pointerId};
