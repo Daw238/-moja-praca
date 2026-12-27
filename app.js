@@ -97,7 +97,7 @@ function render(){
  if(Driver15.fixedDay(selected))b.innerHTML='<div class="row">'+(p.r.only50?duration(p.n):clock(p.a)+' – '+clock(p.b))+'<b>'+duration(p.n)+'</b></div><span>'+loc312('Napiwki','Tips','Чайові')+' · '+money(p.tip)+'</span>';
  b.onclick=()=>openEdit(p.r);$('items').append(b);
  }
- Work30.refresh();Desk40.paint();window.Delivery50?.paint();window.Mood51?.mount();window.Hub60?.paint();window.Direct145?.afterRender();
+ Work30.refresh();Desk40.paint();window.Delivery50?.paint();window.Mood51?.mount();window.Hub60?.paint();window.Direct145?.afterRender();window.Interface146?.refresh();
 }
 const calendarAnimations659=new WeakMap();
 function animateCalendar659(node,direction){

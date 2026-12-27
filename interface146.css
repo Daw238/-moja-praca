@@ -1,0 +1,36 @@
+/* Compact shortcuts and search; no change to the user's existing card/navigation layout. */
+#quickHome146[hidden],#prefs .menu613>[hidden],#prefs .interfaceTools146 [hidden],#work30 .quickTiles127>[hidden],#work30 .quickEmpty146[hidden]{display:none!important}
+#calendar26:has(#cards.directEditing145) #quickHome146,body.guarded #quickHome146{display:none!important}
+#quickHome146{margin:8px 0 2px}
+.quickHomeRow146{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.quickHomeRow146>button{flex:1 1 0;min-width:0;min-height:44px;padding:6px 5px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);font-size:clamp(11px,3vw,14px);line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+.quickHomeRow146>button:first-child{border-color:var(--a)}
+#prefs .interfaceTools146{display:grid;gap:8px;margin:12px 0 4px;min-width:0}
+#prefs .searchRow146{display:flex;gap:6px;align-items:center}
+#prefs .settingsSearch146,#work30 .quickSearch146{width:100%;min-width:0;min-height:44px;background:var(--line);color:inherit;font-size:16px;border:1px solid var(--line);padding:10px;border-radius:12px}
+#prefs .searchRow146>button{flex:none;padding-inline:9px}
+#prefs .recent146{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#prefs .recentLabel146{font-size:12px;color:var(--muted614)}
+#prefs .recent146>button{flex:0 1 auto;min-height:38px;max-width:100%;font-size:12px;padding:7px;white-space:normal;overflow-wrap:anywhere}
+#prefs .settingsEmpty146,#work30 .quickEmpty146{font-size:13px;color:var(--sub);padding:8px}
+#prefs .interfaceConfig146{border:1px solid var(--line);border-radius:12px;padding:9px}
+#prefs .interfaceConfig146 summary{cursor:pointer;font-weight:650;font-size:14px;padding-block:5px}
+#prefs .interfaceFields146{display:grid;gap:8px;margin-top:8px}
+#prefs .interfaceCheck146,#prefs .interfaceField146{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;min-width:0;overflow-wrap:anywhere}
+#prefs .interfaceCheck146 input{flex:none;width:24px;min-height:24px;margin:0}
+#prefs .interfaceField146 select{min-width:0;max-width:75%;width:70%;font-size:16px}
+#prefs .interfaceHint146{font-size:12px;color:var(--muted614);margin:0}
+#work30 .quickSearch146{margin:8px 0 12px}
+@media(min-width:650px){.quickHomeRow146>button{max-width:220px;font-size:14px}}
+/* Keep pinch/double-tap from zooming the PWA, without restricting desktop viewport zoom.
+   Do not use maximum-scale/user-scalable=no; the in-app accessibility toggle can restore gestures. */
+html.zoomLock146,html.zoomLock146 body{touch-action:pan-x pan-y}
+html.zoomLock146 #calendarCard,html.zoomLock146 #monthViewport660{touch-action:pan-y}
+html.zoomLock146 :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden],[type=button],[type=submit]),select,textarea){font-size:max(16px,1em)!important}
+/* Replace the large Direct editor entry with a discreet calendar toolbar icon. */
+#calendar26>nav #layoutEdit626{width:44px;min-width:44px;max-width:44px;height:44px;min-height:44px;margin:0;padding:0;flex:0 0 44px;border:0;border-radius:12px;background:transparent;color:var(--sub);font-size:0;display:grid;place-items:center}
+#calendar26>nav #layoutEdit626::before{content:'✎';font:600 23px/1 system-ui;color:var(--ink);opacity:.78}
+#calendar26>nav #layoutEdit626:hover::before,#calendar26>nav #layoutEdit626:focus-visible::before{opacity:1;color:var(--a)}
+#calendar26>nav #layoutEdit626[hidden]{display:none!important}
+#calendar26>nav #month{min-width:0;overflow-wrap:anywhere;line-height:1.15}
+#calendar26 #quickHome146{padding:0;border:0;background:transparent;box-shadow:none;border-radius:0;margin:6px 0 10px}
