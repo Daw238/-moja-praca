@@ -35,7 +35,8 @@ function monthPlan(){
 function screen(key,parent=null){
  smartStopTyping118();dlg.classList.remove('smartCentre116','lumiFull125','lumiClosing125','quickGrid127','quick60');
  if(!dlg.open){rev=state.rev;dlg.showModal()}
- h.textContent=name(key);parentView=parent;prev.hidden=!parent;body.replaceChildren();body.scrollTop=0
+ h.textContent=name(key);parentView=parent;prev.hidden=!parent;body.replaceChildren();body.scrollTop=0;
+ if(typeof smartVisit134==='function')smartVisit134(key)
 }
 function bullet(k,text,fn,sub='',id='',target=body){
  const b=btn('',fn,id,'entry30');b.append(el('i','',icon[k]||'•'));const col=el('span','',text);
@@ -1389,20 +1390,27 @@ function smartPersonal117(){
  }return smartPrefs117
 }
 function smartSavePrefs117(p){const e=smartEngine117();if(!e)return;smartPrefs117=e.clean(p);try{localStorage.setItem(smartScope117(),JSON.stringify(smartPrefs117))}catch{}}
-function smartLearn117(topic){const e=smartEngine117(),p=smartPersonal117();if(e&&p)smartSavePrefs117(e.learn(p,topic))}
+function smartLearn117(topic,id){const e=smartEngine117(),p=smartPersonal117();if(e&&p?.learning)smartSavePrefs117(e.learn(p,topic,{day:day(),id}))}
+function smartVisit134(key){
+ const map={shift:'hours',plan:'planner',smartplan:'planner',scan:'planner',centre:'planner',report:'report',finance:'report',audit:'report',history:'report',list:'report',paid:'report',bonus:'report',minus:'report',advance:'report',piece:'report',sales:'report',correct:'report',rules:'rates',engine:'engine',absence:'leave',tax:'netgross',stats:'statistics',goals:'goals',math:'netgross'};
+ const topic=map[key];if(!topic||masked||smartBlocked116())return;
+ const e=smartEngine117(),p=smartPersonal117();if(!e||!p?.learning)return;
+ const d=day();if(p.signals.some(x=>x.kind==='visit'&&x.topic===topic&&x.day===d))return;
+ smartSavePrefs117(e.learn(p,topic,{day:d,kind:'visit'}))
+}
 function smartClearChat117(){smartStopTyping118();smartChat117=[];smartInput117='';smartQuery117='';smartScenario117=0;smartScenarioMonth117='';smartUndo117=null;smartChatSerial117++}
 const smartLang117=()=>typeof appLang312==='string'?appLang312:'pl';
 const smartTitle117=(id)=>{const e=smartEngine117();return e?.L(e.topic(id)?.title||'Fajranto Smart',smartLang117())||'Fajranto Smart'};
 const smartNickname117=()=>typeof state.look.passport621?.nickname==='string'?state.look.passport621.nickname.trim().slice(0,32):'';
 function smartGreeting117(p){
- const nick=smartNickname117(),now=new Date(),hour=now.getHours();
+ const nick=p.nickname?smartNickname117():'',now=new Date(),hour=now.getHours();
  const greet=p.tone==='formal'?T('Dzień dobry|Good day|Добрий день'):p.tone==='short'?T('Twój Lumi|Your Lumi|Ваш Lumi'):hour<12?T('Dzień dobry|Good morning|Добрий ранок'):hour<18?T('Cześć|Hello|Привіт'):T('Dobry wieczór|Good evening|Добрий вечір');
  return greet+(nick?', '+nick:'')+'!'
 }
 function smartContext117(res,q,forcedMonth){
  // Read only. Work book/forecast functions are already used by the app and preserve established calculations.
  const e=smartEngine117(),now=new Date(),today=iso(now),k=forcedMonth||e.months(q,today.slice(0,7),M()),w=work(),id=res.id;
- const c={month:monthLabel(k),workplace:w.name,nickname:smartNickname117(),version:typeof currentVersion!=='undefined'?currentVersion:'0.6.117 Beta'};
+ const c={month:monthLabel(k),workplace:w.name,nickname:(!masked&&(typeof smartPersonal117!=='function'||smartPersonal117()?.nickname!==false))?smartNickname117():'',version:typeof currentVersion!=='undefined'?currentVersion:'0.6.117 Beta'};
  if(res.type!=='fact'){if(!masked&&!smartBlocked116()&&res.type==='faq'){const term=P.term(w,k===today.slice(0,7)?today:k+'-01');c.lumiMode=term?.mode;c.lumiGross=term?.gross}return c}
  if(masked||smartBlocked116())return {...c,unavailable:true};
  if(id==='auditValue'&&typeof DataAudit133!=='undefined')c.auditSummary=auditSummary133(auditModel133(k,now));
@@ -1458,7 +1466,7 @@ function smartContext117(res,q,forcedMonth){
  if(id==='rateValue'){const d=k===today.slice(0,7)?today:k+'-01',t=P.term(w,d);c.rate=t?money(t.rate)+' · '+(modes[t.mode]||'')+' · '+(t.gross?'brutto':'netto'):state.rate?money(state.rate)+' / h · netto':T('Brak stawki|No rate|Немає ставки')}
  if(id==='todayValue'){const m=smartModel654(now,{all:true});if(m?.suggestions?.length)c.todayText=m.suggestions.map(x=>'• '+T(smartCopy116(x)[0])).join('\n')}
  if(id==='syncValue')c.sync=$('syncLabel')?.textContent||T('Brak informacji|No information|Немає інформації');
- if(id==='memoryValue'){const p=smartPersonal117(),top=e.preferred(p);c.memoryText=T('Najczęstszy temat: |Preferred topic: |Найчастіша тема: ')+(top==='auto'?T('jeszcze brak|not yet|ще немає'):smartTitle117(top))+'. '+T('Liczba rozpoznanych interakcji: |Recognized interactions: |Розпізнані взаємодії: ')+Object.values(p.counts).reduce((a,b)=>a+b,0)+'.'}
+ if(id==='memoryValue'){const p=smartPersonal117(),top=e.preferred(p,day());c.memoryText=T('Najczęstszy temat: |Preferred topic: |Найчастіша тема: ')+(top==='auto'?T('jeszcze brak|not yet|ще немає'):smartTitle117(top))+'. '+T('Liczba rozpoznanych interakcji: |Recognized interactions: |Розпізнані взаємодії: ')+Object.values(p.counts).reduce((a,b)=>a+b,0)+'. '+T('Uczenie: |Learning: |Навчання: ')+T(p.learning?'włączone|on|увімкнено':'wyłączone|off|вимкнено')+'. '+T('Dopasowanie do bieżących spraw: |Current-item adaptation: |Адаптація до поточних справ: ')+T(p.context?'włączone|on|увімкнено':'wyłączone|off|вимкнено')+'.'}
  return c
 }
 function smartRoute117(key,period,scope=smartScope117()){
@@ -1498,18 +1506,33 @@ function smartAsk117(question,intent=null,forcedPeriod=null){
  if(!intent&&previous?.type==='fact'&&previous.id!=='nextShift'&&/^(a |and |а )?(w |za |in |for |у |в )?(poprzedni|zeszly|nastepny|wybrany|tym|last month|next month|this month|previous month|минулий|наступний|попередній|цьому|stycz|lut|marzec|marc|kwiet|maj|czerw|lip|sierp|wrzes|pazdz|listopad|grudz|20\d{2})/.test(normalized)&&!/(zarob|godzin|grafik|l4|urlop|tips|earn|xp|pay|odznak|napiwk|cel|wyplat)/.test(normalized))res=previous;
  if(res.id==='leaveValue'){const yr=q.match(/\b(19|20)\d{2}\b/)?.[0];if(yr)period=yr+'-01'}
  let answer;try{const c=smartContext117(res,q,period);if(res.type==='faq'&&['faq052','faq053','faq073','faq074'].includes(res.id)){const detail={type:'fact',id:res.topic==='l4'?'l4Value':'leaveValue',topic:res.topic};c.lumiDetail=e.reply(detail,smartContext117(detail,q,period),lang,pref.tone).text}answer=(lumi||e).reply(res,c,lang,pref.tone)}catch{answer={text:T('Nie udało się odczytać danych. Otwórz odpowiedni moduł.|Could not read the data. Open the relevant module.|Не вдалося прочитати дані. Відкрийте відповідний модуль.'),action:'knowledge',topic:'app'}}
- if(!['unknown','clarify'].includes(res.type))smartLearn117(answer.topic);
+ if(!['unknown','clarify'].includes(res.type))smartLearn117(answer.topic,res.id);
  smartChat117.push({question:q||smartTitle117(res.topic),answer:answer.text,action:answer.action,choices:answer.choices||[],period,intent:res,rev:state.rev});
  smartChat117=smartChat117.slice(-16);smartStartTyping118(smartChat117.at(-1));smartInput117='';smartChatSerial117++;smartView116='chat';smartViewSig116='';drawSmartCentre116();
 }
 function smartRouteButton117(label,key,period){const scope=smartScope117();return btn(label,()=>smartRoute117(key,period,scope),undefined,'smartLink117')}
-function smartQuick117(target){
- const e=smartEngine117(),p=smartPersonal117(),pref=e.preferred(p),wrap=el('div','smartChips117');
+function smartContextRank134(items=[]){
+ const boost={};if(masked||smartBlocked116())return boost;
+ const add=(id,w)=>boost[id]=Math.max(boost[id]||0,w);
+ for(const x of items){if(x.kind==='l4')add('l4Value',85);else if(x.kind==='leave')add('leaveValue',85);else if(x.issue==='finance132'||x.kind==='payday')add('financeValue',80);else if(x.issue==='audit133'||['engineL4','engineLeave','engineComp'].includes(x.issue))add('auditValue',85);else if(x.kind==='review')add(x.issue==='scan126'?'scanValue':'centreValue',85);else if(['active','upcoming','tomorrow'].includes(x.kind))add('nextShift',75);else if(x.kind==='report')add('financeValue',60);else if(['hours','pay','forecast'].includes(x.kind))add('goalValue',65)}
+ const w=work(),k=day().slice(0,7),g=state.look.goals?.[k];
+ if(active3('goals')&&(g?.pay||g?.n))add('goalValue',18);
+ if(on('plan')&&w.plans.length)add('nextShift',24);
+ if(state.rows.length||w.items.length)add('financeValue',20);
+ if(state.look.driver15?.on||w.delivery50?.on)add('centreValue',12);
+ if(on('plan')&&!w.plans.length)add('smartPlanValue',8);
+ return boost
+}
+function smartQuick117(target,items=[]){
+ const e=smartEngine117(),p=smartPersonal117(),wrap=el('div','smartChips117');
  const entries=[
  ['planner','Zaproponuj grafik|Suggest a schedule|Запропонуй графік','smartPlanValue'],
  ['planner','Pokaż Centrum Pracy|Show Work Centre|Покажи центр роботи','centreValue'],
  ['report','Sprawdź moje dane|Review my data|Перевір мої дані','auditValue'],
  ['report','Pokaż Finanse Pro|Show Finance Pro|Покажи Фінанси Pro','financeValue'],
+ ['planner','Co zostało w Smart Scan?|What remains in Smart Scan?|Що залишилось у Smart Scan?','scanValue'],
+ ['hours','Ile mam godzin?|How many hours do I have?|Скільки у мене годин?','hoursValue'],
+ ['report','Ile średnio zarabiam?|What is my average pay?|Яка моя середня зарплата?','financeTrendValue'],
  ['report','Ile zarobiłem?|How much have I earned?|Скільки заробив?', 'payValue'],
  ['planner','Kiedy pracuję?|When do I work?|Коли працюю?', 'nextShift'],
  ['goals','Jak idą moje cele?|How are my goals?|Як ідуть мої цілі?', 'goalValue'],
@@ -1517,10 +1540,17 @@ function smartQuick117(target){
  ['leave','Ile mam urlopu?|How much leave is left?|Скільки відпустки?', 'leaveValue'],
  ['forecast','Ile jeszcze zarobię?|How much will I earn?|Скільки зароблю?', 'forecastValue'],
  ['xp','Ile mam XP?|How much XP do I have?|Скільки в мене XP?', 'xpValue'],
+ ['badges','Ile mam odznak?|How many badges do I have?|Скільки у мене відзнак?','badgesValue'],
+ ['rates','Jaka jest moja stawka?|What is my rate?|Яка моя ставка?','rateValue'],
+ ['tips','Ile mam napiwków?|How much in tips?|Скільки чайових?','tipsValue'],
+ ['engine','Pokaż czas pracy i urlopy|Show working time and leave|Покажи робочий час і відпустки','engineValue'],
+ ['sync','Czy dane są zapisane?|Are my records saved?|Чи збережені мої дані?','syncValue'],
+ ['statistics','Pokaż statystyki|Show statistics|Покажи статистику',null],
+ ['driver','Co z profilem kierowcy?|What about driver profile?|Що з профілем водія?',null],
  ['arcade','Co to jest Arcade?|What is Arcade?|Що таке Arcade?', null]
  ];
- entries.sort((a,b)=>Number(b[0]===pref)-Number(a[0]===pref));
- for(const [topic,label,id] of entries.slice(0,target==='home'?4:entries.length))wrap.append(btn(T(label),()=>smartAsk117(T(label),id?{type:'fact',id,topic}:{type:'help',id:topic,topic}),undefined,'smartChip117'));
+ const ranked=e.rank(p,entries,p.context?smartContextRank134(items):{},day());
+ for(const [topic,label,id] of ranked.slice(0,target==='home'?4:ranked.length))wrap.append(btn(T(label),()=>smartAsk117(T(label),id?{type:'fact',id,topic}:{type:'help',id:topic,topic}),undefined,'smartChip117'));
  return wrap
 }
 function smartHero117(items){
@@ -1533,19 +1563,19 @@ function smartHero117(items){
   brief.append(el('small','',monthLabel(day().slice(0,7))),el('b','',money(z.net)+(z.estimated?' ≈':'')),el('small','',T('Netto bez napiwków · |Net excluding tips · |Нетто без чайових · ')+duration(z.minutes)));
   hero.append(brief)
  }
- hero.append(btn(T('Porozmawiaj ze mną|Talk to me|Поговоріть зі мною'),()=>{smartView116='chat';smartViewSig116='';drawSmartCentre116()},undefined,'primary'));body.append(hero,smartQuick117('home'))
+ hero.append(btn(T('Porozmawiaj ze mną|Talk to me|Поговоріть зі мною'),()=>{smartView116='chat';smartViewSig116='';drawSmartCentre116()},undefined,'primary'));body.append(hero,smartQuick117('home',items))
 }
-function smartChatView117(){
+function smartChatView117(items=[]){
  const e=smartEngine117(),p=smartPersonal117(),chat=el('div','smartChat117');chat.setAttribute('aria-live','polite');
  const intro=el('div','smartBubble117 bot',smartGreeting117(p)+' '+T('Jestem Lumi, Twój lokalny asystent. Zapytaj o pracę, wypłatę, urlop, Passport lub aplikację.|I’m Lumi, your local assistant. Ask about work, pay, leave, Passport or the app.|Я Lumi, ваш локальний асистент. Запитайте про роботу, зарплату, відпустку, Passport або застосунок.'));chat.append(el('small','lumiActive125',T('Aktywne miejsce pracy: |Active workplace: |Активне місце роботи: ')+work().name),intro);
- if(!smartChat117.length){const model=smartModel654(new Date(),{all:true}),items=model?.suggestions||[];if(items.length){const row=el('div','lumiChatItems125');row.append(el('small','',T('Aktualne sprawy|Current items|Поточні справи')+' · '+items.length));for(const x of items.slice(0,2)){const notice=el('article','smartNotice116');notice.append(lumiOrb125('smartIcon116'),smartContent116(x,model.today,true));row.append(notice)}chat.append(row)}}
+ if(!smartChat117.length&&p.context){const model={today:day()};if(items.length){const row=el('div','lumiChatItems125');row.append(el('small','',T('Aktualne sprawy|Current items|Поточні справи')+' · '+items.length));for(const x of items.slice(0,2)){const notice=el('article','smartNotice116');notice.append(lumiOrb125('smartIcon116'),smartContent116(x,model.today,true));row.append(notice)}chat.append(row)}}
  let active=null,last=null;
  for(const m of smartChat117){
   const u=el('div','smartBubble117 user',m.question),a=el('div','smartBubble117 bot');last=a;
   if(smartTyping118?.message===m){active={a,m}}else{a.textContent=m.answer;smartAnswerEnd118(a,m)}
   chat.append(u,a)
  }
- body.append(chat,smartQuick117('chat'));
+ body.append(chat,smartQuick117('chat',items));
  const form=el('form','smartComposer117'),input=el('input');input.type='text';input.maxLength=300;input.value=smartInput117;input.placeholder=T('Zapytaj o pracę lub aplikację…|Ask about work or the app…|Запитайте про роботу чи застосунок…');input.setAttribute('aria-label',input.placeholder);input.oninput=()=>smartInput117=input.value;
  const send=el('button','smartSend117','↑');send.type='submit';send.setAttribute('aria-label',T('Wyślij|Send|Надіслати'));form.append(input,send);form.onsubmit=ev=>{ev.preventDefault();smartAsk117(input.value)};body.append(form);
  if(smartChat117.length){const clear=btn(T('Wyczyść rozmowę|Clear chat|Очистити розмову'),()=>{smartClearChat117();smartViewSig116='';drawSmartCentre116()},undefined,'smartLink117');body.append(clear);if(active){smartAnimate118(active.a,active.m,chat);smartFollow118(active.a,true)}else if(last)smartFollow118(last,true)}
@@ -1571,11 +1601,18 @@ function smartMemoryView117(){
  body.append(el('p','',T('Preferencje są lokalne dla bieżącego konta i miejsca pracy. Rozmowa pozostaje tylko w pamięci sesji. Możesz wyczyścić preferencje.|Preferences are local to the current account and workplace. Chat stays in session memory only. You can clear preferences.|Налаштування локальні для поточного облікового запису й місця роботи. Розмова лише в пам’яті сеансу. Їх можна очистити.')));
  pair(T('Miejsce pracy|Workplace|Місце роботи'),work().name);pair(T('Preferowany temat|Preferred topic|Бажана тема'),topic==='auto'?T('Jeszcze brak|Not yet|Ще немає'):smartTitle117(topic));
  const set=(key,values,label)=>{
-  const row=el('label','field30',T(label)),sel=el('select');for(const [v,x] of values)sel.add(new Option(x,v));sel.value=p[key];sel.onchange=()=>{const d=smartPersonal117();smartUndo117=structuredClone(d);d[key]=sel.value;smartSavePrefs117(d);smartViewSig116='';drawSmartCentre116()};row.append(sel);body.append(row)
+  const row=el('label','field30',T(label)),sel=el('select');for(const [v,x] of values)sel.add(new Option(x,v));sel.id='lumi134-'+key;sel.value=String(p[key]);sel.onchange=()=>{const d=structuredClone(smartPersonal117());smartUndo117=structuredClone(d);d[key]=typeof p[key]==='boolean'?sel.value==='true':sel.value;smartSavePrefs117(d);smartViewSig116='';drawSmartCentre116()};row.append(sel);body.append(row)
  };
  set('tone',[['friendly',T('Przyjazny|Friendly|Дружній')],['short',T('Krótki|Brief|Короткий')],['formal',T('Profesjonalny|Formal|Професійний')]],'Styl rozmowy|Conversation tone|Тон розмови');
- set('focus',[['auto',T('Automatyczny|Automatic|Автоматичний')],...e.topics.filter(x=>['report','planner','goals','l4','leave','xp','arcade','forecast'].includes(x.id)).map(x=>[x.id,smartTitle117(x.id)])],'Priorytet|Priority|Пріоритет');
+ set('focus',[['auto',T('Automatyczny|Automatic|Автоматичний')],...e.topics.filter(x=>['report','planner','hours','goals','l4','leave','xp','arcade','forecast','statistics','badges','rates','engine','tips','driver','sync'].includes(x.id)).map(x=>[x.id,smartTitle117(x.id)])],'Priorytet|Priority|Пріоритет');
+ set('landing',[['chat',T('Rozmowa|Chat|Розмова')],['inbox',T('Sprawy|Items|Справи')],['knowledge',T('Wiedza|Knowledge|Знання')]],'Ekran po otwarciu Lumi|Open Lumi on|Екран при відкритті Lumi');
+ const yesno=[[true,T('Tak|Yes|Так')],[false,T('Nie|No|Ні')]];
+ set('learning',yesno,'Ucz się tematów i używanych modułów|Learn topics and used modules|Вивчати теми та використані модулі');
+ set('context',yesno,'Dopasuj skróty do bieżących spraw|Adapt shortcuts to current items|Адаптувати ярлики до поточних справ');
+ set('nickname',yesno,'Używaj pseudonimu Passport|Use Passport nickname|Використовувати псевдонім Passport');
+ note('Uczenie zapisuje tylko kategorie pytań i odwiedzonych modułów, lokalnie dla tej pracy. Nie zapisuje treści rozmów ani kwot. Wyłączenie uczenia nie wyłącza automatyzacji.|Learning stores question and visited-module categories locally for this job only. It never saves chat text or amounts. Disabling learning does not disable automation.|Навчання зберігає лише категорії запитань і відвіданих модулів локально для цієї роботи, без тексту чату чи сум. Вимкнення навчання не вимикає автоматизацію.');
  for(const k of p.recent.slice(0,5))pair(smartTitle117(k),String(p.counts[k]||0));
+ body.append(btn(T('Wyczyść wyuczone tematy|Clear learned topics|Очистити вивчені теми'),()=>{smartUndo117=structuredClone(smartPersonal117());smartSavePrefs117(e.clearLearning(smartUndo117));smartViewSig116='';drawSmartCentre116()},'lumi134-clear','soft30'));
  body.append(btn(T('Wyczyść preferencje|Clear preferences|Очистити налаштування'),()=>{if(!confirm(T('Wyczyścić preferencje Smart dla tego miejsca pracy?|Clear Smart preferences for this workplace?|Очистити налаштування Smart цього місця роботи?')))return;smartUndo117=structuredClone(smartPersonal117());smartSavePrefs117(e.defaults());smartViewSig116='';drawSmartCentre116()},undefined,'soft30'));
  if(smartUndo117)body.append(btn(T('Cofnij ostatnią zmianę preferencji|Undo last preference change|Скасувати останню зміну налаштувань'),()=>{smartSavePrefs117(smartUndo117);smartUndo117=null;smartViewSig116='';drawSmartCentre116()},undefined,'soft30'));
  body.append(btn(T('Historia powiadomień|Notification history|Історія сповіщень'),()=>{smartView116='history';smartViewSig116='';drawSmartCentre116()},undefined,'soft30'))
@@ -1595,9 +1632,9 @@ function closeSmart125(){
  if(!dlg.open||!dlg.classList.contains('smartCentre116'))return;smartStopTyping118();if(!smartMotion118()||!dlg.animate||dlg.classList.contains('lumiFull125')){dlg.close();return}if(dlg.classList.contains('lumiClosing125'))return;dlg.classList.add('lumiClosing125');const anim=dlg.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.10)',opacity:0}],{duration:220,easing:'ease-in',fill:'none'});anim.finished.then(()=>{if(dlg.open&&dlg.classList.contains('lumiClosing125'))dlg.close()},()=>{if(dlg.open&&dlg.classList.contains('lumiClosing125'))dlg.close()})
 }
 function lumiAnchor125(){const r=smartButton116.getBoundingClientRect?.();if(!r?.width||!dlg.style)return;const w=window.innerWidth,h=window.innerHeight;if(!w||!h)return;dlg.style.setProperty('--lumi-right',Math.max(8,w-r.right)+'px');dlg.style.setProperty('--lumi-bottom',Math.max(8,h-r.bottom)+'px')}
-function openSmartCentre116(view='chat'){
+function openSmartCentre116(view){
  if(smartBlocked116())return;if(masked)return guard(()=>{});
- smartHideBanner116(true);lumiAnchor125();screen('config');dlg.classList.add('smartCentre116');h.textContent='Fajranto Lumi';if(typeof lumiExpand125!=='undefined'){lumiExpand125.textContent='⤢';lumiExpand125.setAttribute('aria-pressed','false')}smartView116=smartEngine117()?view:'inbox';smartViewSig116='';drawSmartCentre116();
+ smartHideBanner116(true);lumiAnchor125();screen('config');dlg.classList.add('smartCentre116');h.textContent='Fajranto Lumi';if(typeof lumiExpand125!=='undefined'){lumiExpand125.textContent='⤢';lumiExpand125.setAttribute('aria-pressed','false')}smartView116=smartEngine117()?(view||smartPersonal117()?.landing||'chat'):'inbox';smartViewSig116='';drawSmartCentre116();
 }
 function drawSmartCentre116(model=undefined){
  if(!dlg.open||!dlg.classList.contains('smartCentre116'))return;
@@ -1610,7 +1647,7 @@ function drawSmartCentre116(model=undefined){
  for(const [k,label] of (engine?[['inbox','Sprawy|Items|Справи'],['chat','Rozmowa|Chat|Розмова'],['knowledge','Wiedza|Knowledge|Знання'],['memory','Pamięć|Memory|Пам’ять'],['settings','Auto|Auto|Авто']]:[['inbox','Powiadomienia|Notifications|Сповіщення'],['settings','Automatyzacje|Automation|Автоматизація'],['history','Historia|History|Історія']])){
   const b=btn(T(label),()=>{smartView116=k;drawSmartCentre116()});b.setAttribute('aria-pressed',String(k===smartView116));tabs.append(b)
  }body.append(tabs);if(engine)tabs.classList.add('smartTabs117');
- if(engine&&smartView116==='chat')smartChatView117();
+ if(engine&&smartView116==='chat')smartChatView117(items);
  else if(engine&&smartView116==='knowledge')smartKnowledge117();
  else if(engine&&smartView116==='memory')smartMemoryView117();
  else if(engine&&smartView116==='scenario')smartScenarioView117();
@@ -2053,5 +2090,5 @@ function scanReview126(entries,mode,back,memory){
  preview()
 }
 
-return {openCentre130:()=>guard(centre130),openReport127:()=>guard(()=>report()),openScan:()=>guard(()=>scanHome126()),vacationReview120,openSmart661:()=>{if(document.querySelector('dialog[open]')){smartSettings661();return}openSmartCentre116()},eraseSmart116,calendarDays660,paintPlanner660,plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+return {learnVisit134:smartVisit134,openCentre130:()=>guard(centre130),openReport127:()=>guard(()=>report()),openScan:()=>guard(()=>scanHome126()),vacationReview120,openSmart661:()=>{if(document.querySelector('dialog[open]')){smartSettings661();return}openSmartCentre116()},eraseSmart116,calendarDays660,paintPlanner660,plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();

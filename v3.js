@@ -163,6 +163,7 @@ function switch3(k){
  }
  if(k==='goals')drawGoals();
  if(k==='math')calculator();
+ if(['stats','goals','math'].includes(k))window.Work30?.learnVisit134?.(k);
  window.Hub60?.drawNav();
  window.scrollTo(0,0)
 }

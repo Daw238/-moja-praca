@@ -151,18 +151,46 @@
   if(tone==='friendly'&&c.nickname&&['payValue','goalValue','forecastValue','todayValue'].includes(res.id))text=c.nickname+' — '+text;
   return r(text,act,t.id)
  }
- const defaults=()=>({tone:'friendly',focus:'auto',counts:{},recent:[]});
+ // Local personalization: bounded topic/intent categories only, never raw conversations or pay.
+ const day134=d=>typeof d==='string'&&/^20\d{2}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00Z'))&&new Date(d+'T00:00Z').toISOString().slice(0,10)===d;
+ const intent134=id=>typeof id==='string'&&(!!topic(id)||facts.some(x=>x.id===id)||/^faq\d{3}$/.test(id)||['financeValue','financeTrendValue','auditValue','smartPlanValue','centreValue','scanValue','engineValue'].includes(id));
+ const defaults=()=>({tone:'friendly',focus:'auto',counts:{},recent:[],learning:true,context:true,nickname:true,landing:'chat',signals:[]});
  function clean(raw){
   const d=defaults();if(!raw||typeof raw!=='object')return d;
   if(['friendly','short','formal'].includes(raw.tone))d.tone=raw.tone;
   if(raw.focus==='auto'||topic(raw.focus))d.focus=raw.focus;
+  for(const key of ['learning','context','nickname'])if(typeof raw[key]==='boolean')d[key]=raw[key];
+  if(['chat','inbox','knowledge'].includes(raw.landing))d.landing=raw.landing;
   for(const t of topics){const x=raw.counts?.[t.id];if(Number.isInteger(x)&&x>0)d.counts[t.id]=Math.min(999,x)}
   if(Array.isArray(raw.recent))d.recent=[...new Set(raw.recent.filter(x=>typeof x==='string'&&topic(x)))].slice(0,8);
+  if(Array.isArray(raw.signals)){const seen=new Set();for(const x of raw.signals.slice(0,120)){if(!x||!topic(x.topic)||!day134(x.day)||!['question','visit'].includes(x.kind))continue;const id=x.kind==='question'&&intent134(x.id)?x.id:'';const key=[x.topic,x.day,x.kind,id].join(':');if(seen.has(key))continue;seen.add(key);d.signals.push({topic:x.topic,day:x.day,kind:x.kind,id});if(d.signals.length>=48)break}}
   return d
  }
- function learn(memory,id){const d=clean(memory);if(topic(id)){d.counts[id]=Math.min(999,(d.counts[id]||0)+1);d.recent=[id,...d.recent.filter(x=>x!==id)].slice(0,8)}return d}
- function preferred(m){const d=clean(m);return d.focus!=='auto'?d.focus:Object.keys(d.counts).sort((a,b)=>d.counts[b]-d.counts[a]||d.recent.indexOf(a)-d.recent.indexOf(b))[0]||'auto'}
+ const today134=()=>new Date().toISOString().slice(0,10);
+ function learn(memory,id,meta={}){
+  const d=clean(memory);if(!d.learning||!topic(id))return d;
+  const day=day134(meta.day)?meta.day:today134(),kind=meta.kind==='visit'?'visit':'question',intent=kind==='question'&&intent134(meta.id)?meta.id:'';
+  // A return to a module or repeat of the same question on the same day is one ranking signal.
+  const key=x=>x.topic===id&&x.day===day&&x.kind===kind&&x.id===intent;
+  if(kind==='visit'&&d.signals.some(key))return d;
+  if(kind==='question'){d.counts[id]=Math.min(999,(d.counts[id]||0)+1);d.recent=[id,...d.recent.filter(x=>x!==id)].slice(0,8)}
+  d.signals=[{topic:id,day,kind,id:intent},...d.signals.filter(x=>!key(x)&&x.day<=day&&Date.parse(day)-Date.parse(x.day)<=31*86400000)].slice(0,48);
+  return d
+ }
+ function clearLearning(m){const d=clean(m);d.counts={};d.recent=[];d.signals=[];return d}
+ function weights(m,day=today134()){
+  const d=clean(m),topicsWeight={},intents={};if(!d.learning)return {topicsWeight,intents};
+  for(const x of d.signals){const age=(Date.parse(day)-Date.parse(x.day))/86400000;if(age<0||age>30)continue;const weight=(x.kind==='question'?6:2)*(age<=2?3:age<=7?2:1);topicsWeight[x.topic]=(topicsWeight[x.topic]||0)+weight;if(x.id)intents[x.id]=(intents[x.id]||0)+weight}
+  // Legacy memory remains useful until there is newer, more specific activity.
+  if(!d.signals.length)for(const [id,n] of Object.entries(d.counts))topicsWeight[id]=Math.min(n,12);
+  return {topicsWeight,intents}
+ }
+ function preferred(m,day=today134()){const d=clean(m);if(d.focus!=='auto')return d.focus;const {topicsWeight}=weights(d,day);return Object.keys(topicsWeight).sort((a,b)=>topicsWeight[b]-topicsWeight[a]||d.recent.indexOf(a)-d.recent.indexOf(b))[0]||'auto'}
+ function rank(m,entries,context={},day=today134()){
+  const d=clean(m),{topicsWeight,intents}=weights(d,day);
+  return entries.map((entry,i)=>{const [t,,id]=entry,activity=Math.min(36,topicsWeight[t]||0)+Math.min(40,intents[id]||0),explicit=d.focus!=='auto'&&d.focus===t?200:0,live=d.context&&id?Math.min(90,Math.max(0,Number(context[id])||0)):0;return {entry,i,score:explicit+activity+live}}).sort((a,b)=>b.score-a.score||a.i-b.i).map(x=>x.entry)
+ }
  function erase(storage,prefix){try{for(let i=storage.length-1;i>=0;i--){const k=storage.key(i);if(k?.startsWith(prefix+':smart117:'))storage.removeItem(k)}return true}catch{return false}}
- const api={N,L,topics,groups,facts,resolve,months,topic,reply,defaults,clean,learn,preferred,erase};
+ const api={N,L,topics,groups,facts,resolve,months,topic,reply,defaults,clean,learn,preferred,rank,clearLearning,erase};
  root.Smart117=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
