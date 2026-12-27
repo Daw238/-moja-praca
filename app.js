@@ -216,7 +216,7 @@ async function init(){
 function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=null,onSaved=null,onFailed=null){
  if(busy||exiting||recovering645)return;
  try{
- const before41=state;if(ownerId)remember41(state);
+ const before41=state,baseAtStart158=state.base??null,tokenAtStart158=state.token??null;if(ownerId)remember41(state);
  const next={...state,...change,rev:state.rev+1};const added=dialog===$('edit')&&!editing&&change.rows&&mode==='';
  if(dialog===$('edit')&&change.rows&&mode===''&&next.look.marks32){
  const m={...next.look.marks32};for(const p of parts(next.rows.at(-1)))if(m[p.d]!==3&&!(m[p.d]===2&&typeof Leave121!=='undefined'&&Leave121.partial?.(next.look.work30,p.d)&&!Leave121.overlaps(next.look.work30,p)))delete m[p.d];
@@ -227,13 +227,19 @@ function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=nu
  validate(next);
  const earned01=mode==="remote"?[]:B01.award(next,dialog,mode);
  if(ownerId){
- next.token=mode==='remote'?syncBase:!syncBase&&mode===''&&JSON.stringify(pack(next))===JSON.stringify(pack(state))?state.token:crypto.randomUUID();
+ next.token=mode==='remote'?syncBase:!syncBase&&mode===''&&JSON.stringify(pack(next))===JSON.stringify(pack(state))?(state.token??null):crypto.randomUUID();
  next.base=syncBase||state.base||null;
  }
  const tx=db.transaction('data','readwrite'),store=tx.objectStore('data'),req=store.get('all');
  busy=true;let conflict=false;
  req.onsuccess=()=>{
- if((req.result?.rev??0)!==state.rev||(req.result?.base||null)!==(state.base||null)){conflict=true;tx.abort();return}
+ if((req.result?.rev??0)!==state.rev||(req.result?.base??null)!==(state.base??null)||(req.result?.token??null)!==(state.token??null)){conflict=true;tx.abort();return}
+ // A sync acknowledgement may have completed while this transaction was queued.
+ // Rebase only the same in-memory revision, never another tab or an explicit restore.
+ if(ownerId&&(state.base??null)!==baseAtStart158){
+  if(syncBase||before41!==state){conflict=true;tx.abort();return}
+  next.base=state.base??null;if((next.token??null)===tokenAtStart158)next.token=state.token??null;
+ }
  const stamp=Date.now();
  if(conflictBackup)store.put({at:stamp,data:exportState(conflictBackup),conflict:true},'conflict645');
  store.put({at:stamp,data:state},'previous'+(state.rev%5));

@@ -31,7 +31,8 @@ window.System612=(()=>{
   row(out,T('Zmiany oczekujące|Pending changes|Очікувані зміни'),!ownerId?'—':state.token!==state.base?T('Tak · zapis lokalny|Yes · saved locally|Так · локальне збереження'):T('Brak|None|Немає'));
   row(out,T('Synchronizacja na żywo|Live sync|Синхронізація наживо'),!ownerId?'—':live41&&navigator.onLine?T('Połączono|Connected|Підключено'):T('Niepołączona|Disconnected|Не підключено'));
   row(out,T('Ostatnia informacja chmury|Latest cloud status|Останній стан хмари'),$('syncLabel').textContent);
-  if(ownerId)row(out,T('Czas odczytu chmury|Cloud read time|Час читання з хмари'),Performance69.responseTime('cloud'));$('syncNow612').disabled=!ownerId||!navigator.onLine||busy||syncing||!!conflictRow
+  if(ownerId){row(out,T('Czas odczytu chmury|Cloud read time|Час читання з хмари'),Performance69.responseTime('cloud'));if(retryAt158>Date.now()&&navigator.onLine)row(out,T('Planowana kolejna próba|Next scheduled attempt|Наступна запланована спроба'),date(retryAt158))}
+  $('syncNow612').disabled=!ownerId||!navigator.onLine||busy||syncing
  }
  const oldAccount=$('syncLabel');function account(){ $('sync612')?.close();$('account').showModal()}
  function sync(){const d=modal('sync','sync612');if(!d)return;const hero=E('div','systemHero612');hero.id='syncHero612';hero.append(icon('sync'),E('strong'));const data=E('div','systemData612');data.id='syncData612';const go=B(T('Synchronizuj teraz|Sync now|Синхронізувати зараз'),async()=>{if($('prefs').open)$('prefs').close();await syncNow();refresh()});go.id='syncNow612';const open=B(T('Konto, logowanie i konflikty|Account, sign-in and conflicts|Обліковий запис, вхід і конфлікти'),account);

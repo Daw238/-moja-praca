@@ -76,7 +76,7 @@ async function exit26(remove=false){
  if(exiting||!ownerId)return;
  if(busy||syncing)return alert(loc312("Trwa zapis. Spróbuj za chwilę.","Saving. Try again shortly.","Триває збереження. Спробуйте за мить."));
  const erase=remove||$('wipe26').checked,petScope=localName+accountSuffix();
- if(erase&&(!known||state.token!==state.base||conflictRow))return alert(loc312("Najpierw potwierdź synchronizację. Zachowaj kopię JSON.","Confirm sync first. Keep a JSON backup.","Спочатку перевірте синхронізацію. Збережіть копію JSON."));
+ if(erase&&(!known||state.token!==state.base||conflictRow||state.base&&$('syncLabel').dataset.ok!=='true'))return alert(loc312("Najpierw potwierdź synchronizację. Zachowaj kopię JSON.","Confirm sync first. Keep a JSON backup.","Спочатку перевірте синхронізацію. Збережіть копію JSON."));
  if(remove){
  if(!confirm(loc312("Usuniesz konto Fajranto i jego historię ze wszystkich synchronizowanych urządzeń. Usuniesz też zapis pupila w chmurze i na tym urządzeniu. Eksportuj dane pracy przed usunięciem. Kontynuować?","This will delete your Fajranto account and history on all synced devices. Your cloud and local pet saves on this device will also be deleted. Export work data first. Continue?","Обліковий запис Fajranto та історію на всіх синхронізованих пристроях буде видалено. Збереження улюбленця у хмарі та на цьому пристрої також буде видалено. Спершу експортуйте робочі дані. Продовжити?")))return;
  if(prompt(loc312("Wpisz USUŃ, aby trwale usunąć konto i historię z chmury.","Type DELETE to permanently delete your account and cloud history.","Введіть ВИДАЛИТИ, щоб назавжди видалити обліковий запис та історію в хмарі."))!==loc312("USUŃ","DELETE","ВИДАЛИТИ"))return;

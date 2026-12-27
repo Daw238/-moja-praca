@@ -1507,7 +1507,7 @@ function smartContext117(res,q,forcedMonth){
  if(id==='rateValue'){const d=k===today.slice(0,7)?today:k+'-01',t=P.term(w,d);c.rate=t?money(t.rate)+' · '+(modes[t.mode]||'')+' · '+(t.gross?'brutto':'netto'):state.rate?money(state.rate)+' / h · netto':T('Brak stawki|No rate|Немає ставки')}
  if(id==='agendaValue'&&typeof Automation135!=='undefined'){const m=smartModel654(now,{all:true}),items=m?.suggestions||[];c.agendaEnabled=ui3().smart654!==false;c.agendaText=agendaText135(items);c.agendaCount=items.length;c.agendaNext=m?.workflow?.next?workflowLabel157(m.workflow.next):'';c.agendaActionable=!!m?.workflow?.actionable}
  if(id==='todayValue'){const m=smartModel654(now,{all:true});if(m?.suggestions?.length)c.todayText=m.suggestions.map(x=>'• '+T(smartCopy116(x)[0])).join('\n')}
- if(id==='syncValue')c.sync=$('syncLabel')?.textContent||T('Brak informacji|No information|Немає інформації');
+ if(id==='syncValue'){c.sync=$('syncLabel')?.textContent||T('Brak informacji|No information|Немає інформації');if(ownerId&&$('syncInfo')?.textContent)c.sync+=' · '+$('syncInfo').textContent}
  if(id==='memoryValue'){const p=smartPersonal117(),top=e.preferred(p,day());c.memoryText=T('Najczęstszy temat: |Preferred topic: |Найчастіша тема: ')+(top==='auto'?T('jeszcze brak|not yet|ще немає'):smartTitle117(top))+'. '+T('Liczba rozpoznanych interakcji: |Recognized interactions: |Розпізнані взаємодії: ')+Object.values(p.counts).reduce((a,b)=>a+b,0)+'. '+T('Uczenie: |Learning: |Навчання: ')+T(p.learning?'włączone|on|увімкнено':'wyłączone|off|вимкнено')+'. '+T('Dopasowanie do bieżących spraw: |Current-item adaptation: |Адаптація до поточних справ: ')+T(p.context?'włączone|on|увімкнено':'wyłączone|off|вимкнено')+'.'}
  return c
 }
@@ -1571,6 +1571,7 @@ function smartContextRank134(items=[]){
  const add=(id,w)=>boost[id]=Math.max(boost[id]||0,w);
  for(const x of items){if(x.kind==='l4')add('l4Value',85);else if(x.kind==='leave')add('leaveValue',85);else if(['finance132','receipt135'].includes(x.issue)||x.kind==='payday')add('financeValue',80);else if(x.issue==='audit133'||['engineL4','engineLeave','engineComp'].includes(x.issue))add('auditValue',85);else if(x.kind==='review')add(x.issue==='scan126'?'scanValue':'centreValue',85);else if(['active','upcoming','tomorrow'].includes(x.kind))add('nextShift',75);else if(x.kind==='report')add('financeValue',60);else if(['hours','pay','forecast'].includes(x.kind))add('goalValue',65)}
  if(items.length)add('agendaValue',typeof Automation135!=='undefined'&&Automation135.workflow(items).actionable?100:60);
+ if(ownerId&&(conflictRow||!syncing&&navigator.onLine&&state.token!==state.base&&fail41>0))add('syncValue',110);
  const w=work(),k=day().slice(0,7),g=state.look.goals?.[k];
  if(active3('goals')&&(g?.pay||g?.n))add('goalValue',18);
  if(on('plan')&&w.plans.length)add('nextShift',24);
