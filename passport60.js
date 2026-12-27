@@ -59,6 +59,8 @@ function applySet(item,style,d){
  const l={...state.look},w=structuredClone(Work30.work());
  if(style){
  for(const k of styleKeys){delete l[k];if(item[k]!==undefined)l[k]=item[k]}
+ const themeId=l.fx32?.theme>=0?l.fx32.theme+26:l.art||0,paper=l.fx32?.paper;if(B01.locked(themeId)||(/^\d+$/.test(paper||'')&&B01.locked(+paper+26)))throw Error(T('Motyw jest zablokowany w Passport.|Theme is locked in Passport.|Тема заблокована в Passport.'));
+ if(item.layout144){const a=Desk40.unified144.begin();if(!Desk40.unified144.restore(a,item.layout144)||!Desk40.unified144.patch(a,l))throw Error(T('Nieprawidłowy układ zestawu.|Invalid preset layout.|Недійсний макет набору.'))}
  }else{
  l.ui={...item.ui,mask:masked,day:ui3().day};w.hidden=item.hidden;w.mood51=item.mood;
  if(w.delivery50||item.food)w.delivery50={...Delivery50.defaults(),...w.delivery50,on:item.food};
@@ -92,6 +94,11 @@ function collection(style){
  const del=B('×',()=>write(x.name,true));del.setAttribute('aria-label',T('Usuń|Remove|Видалити')+' '+x.name);r.append(b,del);list.append(r)
  }}
 }
+// Unified uses the same IndexedDB style collection (old entries stay readable).
+const styleSets144={
+ read(done){try{const req=db.transaction('data').objectStore('data').get('styles60');req.onsuccess=()=>done(Array.isArray(req.result)?req.result:[]);req.onerror=()=>done(null)}catch{done(null)}},
+ put(name,value,done){try{const tx=db.transaction('data','readwrite'),store=tx.objectStore('data'),req=store.get('styles60');let ok=false;req.onsuccess=()=>{const items=Array.isArray(req.result)?req.result:[];if(items.some(x=>x.name===name)){return}store.put([{name,value},...items],'styles60');ok=true};tx.oncomplete=()=>done(ok);tx.onabort=()=>done(false)}catch{done(false)}}
+};
 function profileButton(node){node.append(B(profileName,()=>collection(false)))}
 const pane62=E('div','sets62'),tab62=B(T('Zestawy|Sets|Набори'),()=>pane32('sets62'),'tab62');
 pane62.id='sets62';pane62.hidden=true;tab62.dataset.pane='sets62';
@@ -1342,7 +1349,7 @@ async function diagnose(){
  }
  out.append(E('p','',T('Uruchom kontrolę, aby sprawdzić dane i połączenie. Raport nie zawiera wpisów ani tokenów.|Run checks to inspect data and connection. The report excludes entries and tokens.|Запустіть перевірку даних і підключення. Звіт не містить записів чи токенів.')));
 }
-return {openArcade:arcadeHub675,openPets(){if(busy||exiting||document.body.classList.contains('guarded')||document.querySelector('dialog[open]')||!window.Pets675)return false;arcadeHub675();window.Pets675.open(sheet);return !!document.getElementById('pets675')?.open},validPassport621,badgeRewards672,showLevel635,editNav:customNav,commitNav(a){if(a.nav613===undefined)return;if(!put('nav',a.nav613))return alert(bad);drawNav();if(page3!=='calendar'&&!this.navHas(page3))switch3('calendar')},place62,diagnose,dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
+return {openArcade:arcadeHub675,openPets(){if(busy||exiting||document.body.classList.contains('guarded')||document.querySelector('dialog[open]')||!window.Pets675)return false;arcadeHub675();window.Pets675.open(sheet);return !!document.getElementById('pets675')?.open},validPassport621,badgeRewards672,showLevel635,editNav:customNav,commitNav(a){if(a.nav613===undefined)return;if(!put('nav',a.nav613))return alert(bad);drawNav();if(page3!=='calendar'&&!this.navHas(page3))switch3('calendar')},place62,styleSets144,diagnose,dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
 })();
 
 // Size each row span from the actual card height. Keep the saved DOM order.

@@ -27,7 +27,7 @@ const profiles=[
 const driverKeys=groups[4][1],statsKeys=groups[3][1],badgeKeys=groups[5][1],isDriver=k=>driverKeys.includes(k);
 const own=(o,k)=>Object.hasOwn(o,k);
 const ok=(a,allowed)=>Array.isArray(a)&&a.length<=allowed.length&&new Set(a).size===a.length&&a.every(k=>allowed.includes(k));
-function valid(v){return v===undefined||!!(v&&ok(v.order,ids)&&v.order.length===ids.length&&ok(v.on,ids)&&ok(v.fold,[0,1,2,3,4,5,6])&&typeof v.hide==='boolean'&&(v.planner658===undefined||typeof v.planner658==='boolean')&&v.sizes&&Object.entries(v.sizes).every(([k,s])=>ids.includes(k)&&['S','M','L'].includes(s)))}
+function valid(v){return v===undefined||!!(v&&ok(v.order,ids)&&v.order.length===ids.length&&ok(v.on,ids)&&ok(v.fold,[0,1,2,3,4,5,6])&&typeof v.hide==='boolean'&&(v.columns144===undefined||[1,2].includes(v.columns144))&&(v.dense144===undefined||typeof v.dense144==='boolean')&&(v.planner658===undefined||typeof v.planner658==='boolean')&&v.sizes&&Object.entries(v.sizes).every(([k,s])=>ids.includes(k)&&['S','M','L'].includes(s)))}
 const set=(a,k,v)=>{if(v&&!a.includes(k))a.push(k);if(!v&&a.includes(k))a.splice(a.indexOf(k),1)};
 function initial(u){
  const order=u.order.flatMap(k=>k==='calendar'?['cal','driver','plan','leave']:[k]);
@@ -119,7 +119,7 @@ function values(){
  put(k,n?amt(Math.round(z.net/n)):'—',k==='perkm'?(n||0)+' km':duration(z.minutes),amt(z.net),!n)
  }
  for(const k of ['km','jobs','repair','tow','rental','mileage'])put(k,k==='km'?s.km+' km':k==='mileage'?s.count:s[k],monthLabel(m),s.km+' km · '+s.jobs+' '+names.jobs,!s[k==='mileage'?'count':k]);
- if(ui3().desk40.on.some(k=>badgeKeys.includes(k))){
+ if(ui3().desk40?.on.some(k=>badgeKeys.includes(k))){
  const b=B01.progress40();put('lastBadge',masked?'•••':b.last||'—',b.date||'','',!b.last);
  put('nextBadge',masked?'•••':b.next||'✓',b.pct+'%');put('gift',b.gift||'✓',b.percent+'%',b.n+' / 13')
  }
@@ -145,7 +145,7 @@ function paint(){
  for(const n of root.querySelectorAll('.dynamic40')){
   if(n.classList.contains('tile40')&&n.dataset.tile40)reused69.set(n.dataset.tile40,n);else n.remove()
  }
- root.classList.toggle('grid40',!!v);
+ root.classList.toggle('grid40',!!v);root.dataset.columns144=String(v?.columns144||2);root.dataset.dense144=String(!!v?.dense144);
  for(const [k,id] of [['summary','hero'],['cal','calendarCard'],['leave','leave19'],['driver','driverCard']]){
  const node=$(id);hold(node,k);node.removeAttribute('data-size40')
  }
@@ -597,6 +597,33 @@ function edit(tab='home',target){
 function driverOn(l){
  const id='v'+Date.now();l.driver15=l.driver15?{...l.driver15,on:true}:{on:true,active:id,logs:{},cars:[{id,name:T('Mój pojazd|My vehicle|Мій автомобіль'),rates:{km:0,job:0,base:0,pct:0}}]}
 }
+// Unified Studio uses the existing layout draft, not a second data model.
+const unified144={
+ begin:()=>start(structuredClone(ui3())),
+ snapshot:layoutSnapshot612,
+ restore:restoreLayout612,
+ active:a=>shown(a),
+ allowed:a=>ids.filter(k=>k!=='timer'&&k!=='plan'&&(!isDriver(k)||a.driver)),
+ size:(a,k)=>extra62.includes(k)?'M':size(a.v,k),
+ sizes:k=>extra62.includes(k)?['M']:['cal','driver','summary','chart','latest','leave'].includes(k)?['M','L']:['S','M','L'],
+ move(a,k,target,after=false){const order=shown(a);if(k===target||!order.includes(k)||!order.includes(target))return false;order.splice(order.indexOf(k),1);order.splice(order.indexOf(target)+(after?1:0),0,k);a.v.custom=true;a.v.flow62=order;a.v.order=[...new Set([...order.filter(x=>!extra62.includes(x)),...a.v.order])];delete a.v.extra60;return true},
+ resize(a,k,s){if(!this.sizes(k).includes(s)||extra62.includes(k)||!ids.includes(k))return false;a.v.sizes[k]=s;return true},
+ toggle(a,k){if(!this.allowed(a).includes(k))return false;set(a.v.on,k,!a.v.on.includes(k));if(a.v.on.includes(k))set(a.v.fold,group(k),false);return true},
+ preset(a,i){if(![0,1,2].includes(i))return false;layoutPreset612(a,i);return true},
+ patch(a,l){if(stamp()!==a.rev||!valid(a.v))return false;sync(a);l.ui=a.u;return true},
+ preview(a,cards){
+  const real=new Map(Array.from($('cards').children).filter(n=>n.dataset.tile40&&!n.hidden).map(n=>[n.dataset.tile40,n]));
+  cards.replaceChildren();cards.dataset.columns144=String(a.v.columns144||2);cards.dataset.dense144=String(!!a.v.dense144);
+  for(const k of shown(a,true)){
+   const current=k==='summary'?$('hero'):k==='cal'?$('calendarCard'):real.get(k);let copy;
+   if(current){copy=current.cloneNode(true);copy.hidden=false;if(k==='summary')W.payCard655(copy,a.u,a.w);if(k==='cal'){copy.querySelector('.monthGrid660')?.remove();const grid=copy.querySelector('#grid');if(grid)grid.style.transform='';const viewport=copy.querySelector('#monthViewport660');if(viewport){viewport.style.minHeight='';delete viewport.dataset.sliding660;delete viewport.dataset.settle660}const panel=copy.querySelector('#plannerCard658');if(panel)panel.hidden=true;}}
+   else{copy=E('section','tile40');copy.append(E('span','label40',symbol(k)+'  '+names[k]),E('strong','','—'),E('small','',T('Po zapisaniu układu|After saving layout|Після збереження макета')))}
+   // Clone lives in a separate shadow root; no action handlers or embedded controls may run.
+   copy.dataset.size40=this.size(a,k);copy.dataset.tile40=k;copy.inert=true;copy.removeAttribute('tabindex');cards.append(copy);
+  }
+  if(!cards.children.length)cards.append(E('p','',T('Wybierz kafelki|Pick cards|Виберіть картки')));
+ }
+};
 $('personal').onclick=()=>edit();
-return {plannerVisible658,plannerLayout658,arrange62,names,layoutsUI612,layoutPreset612,restoreLayout612,layoutSnapshot612,rememberLayout612,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
+return {unified144,plannerVisible658,plannerLayout658,arrange62,names,layoutsUI612,layoutPreset612,restoreLayout612,layoutSnapshot612,rememberLayout612,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
 })();
