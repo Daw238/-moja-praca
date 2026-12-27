@@ -1470,18 +1470,20 @@ function smartContext117(res,q,forcedMonth){
   const pl=M()===k?monthPlan():P.planMonth(w,k);c.planHours=duration(pl.minutes);
   const pred=on('plan')&&pl.plans.length?(M()===k?forecast():P.forecast(w,state.rows,state.look.driver15,k,state.look.marks32,state.look.l4105)):null;
   if(pred){c.forecast=money(pred.net)+(pred.estimated?T(' (szacunek)| (estimate)| (оцінка)'):'');c.forecastNet=pred.net}
+  const incomplete=['goalValue','scenario'].includes(id)&&((typeof Finance132!=='undefined'&&financeMonth132(k,today).incomplete)||!!(z?.l4?.pending||z?.l4?.blocked||z?.vacation?.pending||z?.vacation?.blocked||pred?.l4?.pending||pred?.l4?.blocked||pred?.vacation?.pending||pred?.vacation?.blocked));
   if(id==='goalValue'){
    const g=state.look.goals?.[k],pieces=[],guide=P.goalGuide652(w,k,g,z,pred||z,state.rate,today);
    if(guide.pay){pieces.push(T('Cel finansowy: |Pay goal: |Фінансова ціль: ')+money(g.pay)+' · '+guide.pay.actualPct+'% · '+T('brakuje: |remaining: |залишилось: ')+money(Math.max(0,g.pay-z.net)));if(pred)pieces.push(T('Prognoza celu: |Goal forecast: |Прогноз цілі: ')+guide.pay.forecastPct+'%')}
    if(guide.hours){pieces.push(T('Cel godzin: |Hours goal: |Ціль годин: ')+duration(g.n)+' · '+guide.hours.actualPct+'% · '+T('brakuje: |remaining: |залишилось: ')+duration(Math.max(0,g.n-z.minutes)));if(pred)pieces.push(T('Prognoza godzin: |Forecast hours: |Прогноз годин: ')+duration(pred.minutes))}
-   if(pieces.length&&typeof Finance132!=='undefined'&&financeMonth132(k,today).incomplete)pieces.push(T('Niepełne rozliczenie — wyniki mogą się zmienić.|Incomplete settlement — results may change.|Неповний розрахунок — результати можуть змінитися.'));
+   if(guide.extra&&!incomplete&&!state.look.driver15?.on&&!w.delivery50?.on)pieces.push(T('Dodatkowe godziny poza zapisanym grafikiem (szacunek): |Extra hours beyond saved schedule (estimate): |Додаткові години понад збережений графік (оцінка): ')+duration(guide.extra.minutes));
+   if(pieces.length&&incomplete)pieces.push(T('Niepełne rozliczenie — wyniki mogą się zmienić.|Incomplete settlement — results may change.|Неповний розрахунок — результати можуть змінитися.'));
    c.goalText=pieces.join('. ')||undefined;
   }
   if(id==='scenario'){
    const flat=t=>!t?state.rate:t.mode==='hour'&&!t.gross&&!t.ot&&!t.night?t.rate:0;
    const first=k===today.slice(0,7)?today:k+'-01',rate=flat(P.term(w,first));
-   if(k>=today.slice(0,7)&&on('plan')&&rate>0&&(!pred||!pred.estimated)&&!z.estimated&&!z.fixed&&!state.look.driver15?.on&&!w.delivery50?.on&&w.terms.every(t=>t.day<=first||!t.day.startsWith(k)||flat(t)===rate)){
-    c.scenarioRate=rate;c.forecastNet=pred?.net??z.net;c.scenarioBase=money(c.forecastNet)
+   if(!incomplete&&k>=today.slice(0,7)&&on('plan')&&rate>0&&(!pred||!pred.estimated)&&!z.estimated&&!z.fixed&&!state.look.driver15?.on&&!w.delivery50?.on&&w.terms.every(t=>t.day<=first||!t.day.startsWith(k)||flat(t)===rate)){
+    c.scenarioRate=rate;c.forecastNet=pred?.net??z.net;c.scenarioBase=money(c.forecastNet);c.scenarioGoal161=state.look.goals?.[k]?.pay||0
    }
   }
  }
@@ -1545,15 +1547,28 @@ function smartRoute117(key,period,scope=smartScope117()){
  };
  guard(()=>{if(monthActions.includes(key)&&page3!=='calendar'&&!['goals','stats'].includes(key))switch3('calendar');if(monthActions.includes(key))render();target()})
 }
+function smartVisiblePeriod161(){
+ if(typeof page3!=='undefined'&&page3==='stats'&&typeof mode665!=='undefined'&&(typeof scope665==='undefined'||scope665==='active')){
+  const k=mode665==='year'?String(yr26)+'-'+String(focus26+1).padStart(2,'0'):mode665==='compare'?right26:month665;
+  if(/^20\d{2}-(0[1-9]|1[0-2])$/.test(k||''))return k
+ }
+ return M()
+}
+function smartScenarioAmount161(base,rate,minutes){return base+Math.round(rate*minutes/60)}
+function smartScenarioText161(c,sc){
+ if(c.unavailable||!c.scenarioRate)return T('Nie mogę bezpiecznie obliczyć symulacji: potrzebne jest pełne rozliczenie i stała stawka netto. Sprawdź Planner.|I cannot safely calculate this scenario: complete records and a flat net rate are required. Check Planner.|Не можу безпечно розрахувати сценарій: потрібні повні записи та стала ставка нетто. Перевірте планер.');
+ const projected=smartScenarioAmount161(c.forecastNet,c.scenarioRate,sc.minutes);
+ const lead=T('Jeżeli te godziny są dodatkowe poza zapisanym grafikiem:|If these hours are additional to the saved schedule:|Якщо ці години додаткові до збереженого графіка:');
+ return c.workplace+' · '+c.month+'\n'+lead+' '+duration(sc.minutes)+'\n'+T('Podstawa (zapisane netto lub prognoza grafiku): |Baseline (recorded net or schedule forecast): |Основа (записане нетто або прогноз графіка): ')+money(c.forecastNet)+'\n'+T('Dodatkowo: |Extra: |Додатково: ')+money(projected-c.forecastNet)+'\n'+T('Szacowane netto bez napiwków: |Estimated net excluding tips: |Орієнтовне нетто без чайових: ')+money(projected)+(c.scenarioGoal161>0?'\n'+(projected>=c.scenarioGoal161?T('Cel osiągnięty w symulacji.|Goal reached in scenario.|Ціль досягнуто у сценарії.'):T('Do celu zabraknie: |Remaining to goal: |До цілі залишиться: ')+money(c.scenarioGoal161-projected)):'')+'\n'+T('Symulacja według stałej stawki netto, bez zapisu i bez sprawdzania kolizji grafiku.|Flat net rate estimate, no saving or schedule overlap check.|Оцінка за сталою ставкою нетто, без збереження та перевірки перетинів графіка.')
+}
 function smartAsk117(question,intent=null,forcedPeriod=null){
  const e=smartEngine117();if(!e||smartBlocked116()||masked||!dlg.open||!dlg.classList.contains('smartCentre116'))return;
  const q=String(question||'').trim().slice(0,300);if(!q&&!intent)return;
- const pref=smartPersonal117(),lumi=lumi125(),last=smartChat117.at(-1),lang=smartLang117(),follow=!intent&&lumi?.follow(q,last,window.Lumi125.langKey(lang));let period=forcedPeriod||e.months(q,day().slice(0,7),M()),res=intent||lumi?.resolve(q,lang,last)||e.resolve(q);
- if(follow&&last?.period&&!intent)period=last.period;
- const previous=last?.intent,normalized=e.N(q);
- if(!intent&&previous?.type==='fact'&&previous.id!=='nextShift'&&/^(a |and |а )?(w |za |in |for |у |в )?(poprzedni|zeszly|nastepny|wybrany|tym|last month|next month|this month|previous month|минулий|наступний|попередній|цьому|stycz|lut|marzec|marc|kwiet|maj|czerw|lip|sierp|wrzes|pazdz|listopad|grudz|20\d{2})/.test(normalized)&&!/(zarob|godzin|grafik|l4|urlop|tips|earn|xp|pay|odznak|napiwk|cel|wyplat)/.test(normalized))res=previous;
+ const pref=smartPersonal117(),lumi=lumi125(),last=smartChat117.at(-1),lang=smartLang117(),current=day().slice(0,7);
+ const selection=lumi?.contextual161(q,{lang,previous:last,current,selected:smartVisiblePeriod161(),enabled:pref.context,forcedIntent:intent,forcedPeriod});
+ let period=selection?.period||forcedPeriod||e.months(q,current,M()),res=selection?.intent||intent||lumi?.resolve(q,lang,last)||e.resolve(q);
  if(res.id==='leaveValue'){const yr=q.match(/\b(19|20)\d{2}\b/)?.[0];if(yr)period=yr+'-01'}
- let answer;try{const c=smartContext117(res,q,period);if(res.type==='faq'&&['faq052','faq053','faq073','faq074'].includes(res.id)){const detail={type:'fact',id:res.topic==='l4'?'l4Value':'leaveValue',topic:res.topic};c.lumiDetail=e.reply(detail,smartContext117(detail,q,period),lang,pref.tone).text}answer=(lumi||e).reply(res,c,lang,pref.tone)}catch{answer={text:T('Nie udało się odczytać danych. Otwórz odpowiedni moduł.|Could not read the data. Open the relevant module.|Не вдалося прочитати дані. Відкрийте відповідний модуль.'),action:'knowledge',topic:'app'}}
+ let answer;try{const c=smartContext117(res,q,period);if(selection?.scenario)c.scenarioText161=smartScenarioText161(c,selection.scenario);if(res.type==='faq'&&['faq052','faq053','faq073','faq074'].includes(res.id)){const detail={type:'fact',id:res.topic==='l4'?'l4Value':'leaveValue',topic:res.topic};c.lumiDetail=e.reply(detail,smartContext117(detail,q,period),lang,pref.tone).text}answer=(lumi||e).reply(res,c,lang,pref.tone)}catch{answer={text:T('Nie udało się odczytać danych. Otwórz odpowiedni moduł.|Could not read the data. Open the relevant module.|Не вдалося прочитати дані. Відкрийте відповідний модуль.'),action:'knowledge',topic:'app'}}
  if(!['unknown','clarify'].includes(res.type))smartLearn117(answer.topic,res.id);
  smartChat117.push({question:q||smartTitle117(res.topic),answer:answer.text,action:answer.action,choices:answer.choices||[],period,intent:res,rev:state.rev});
  smartChat117=smartChat117.slice(-16);smartStartTyping118(smartChat117.at(-1));smartInput117='';smartChatSerial117++;smartView116='chat';smartViewSig116='';drawSmartCentre116();
@@ -1686,8 +1701,8 @@ function smartScenarioView117(){
  body.append(el('p','',T('To symulacja, nie zmiana grafiku ani rozliczenia.|This is a simulation, not a schedule or settlement change.|Це симуляція, не зміна графіка чи розрахунку.')));
  if(!c.scenarioRate){body.append(el('p','',T('Nie mogę bezpiecznie zastosować stałej stawki netto w tym okresie. Użyj prognozy w Plannerze.|A flat net rate cannot safely be applied here. Use the Planner forecast.|Не можу безпечно застосувати сталу ставку нетто. Скористайтеся прогнозом у планері.')),smartRouteButton117(T('Planner ›|Planner ›|Планер ›'),'planner',period));return}
  pair(T('Podstawa scenariusza|Scenario baseline|Основа сценарію'),c.scenarioBase);pair(T('Stawka za dodatkową godzinę|Extra hourly rate|Ставка додаткової години'),money(c.scenarioRate));
- const step=el('div','smartStep117'),count=el('b','',smartScenario117+' h'),amount=el('strong','smartAmount117',money(c.forecastNet+smartScenario117*c.scenarioRate));
- const adjust=d=>{smartScenario117=Math.max(0,Math.min(80,smartScenario117+d));count.textContent=smartScenario117+' h';amount.textContent=money(c.forecastNet+smartScenario117*c.scenarioRate)};
+ const step=el('div','smartStep117'),count=el('b','',smartScenario117+' h'),amount=el('strong','smartAmount117',money(smartScenarioAmount161(c.forecastNet,c.scenarioRate,smartScenario117*60)));
+ const adjust=d=>{smartScenario117=Math.max(0,Math.min(80,smartScenario117+d));count.textContent=smartScenario117+' h';amount.textContent=money(smartScenarioAmount161(c.forecastNet,c.scenarioRate,smartScenario117*60))};
  const minus=btn('−',()=>adjust(-1)),plus=btn('+',()=>adjust(1));minus.setAttribute('aria-label',T('Mniej godzin|Fewer hours|Менше годин'));plus.setAttribute('aria-label',T('Więcej godzin|More hours|Більше годин'));step.append(minus,count,plus);body.append(step,amount,smartRouteButton117(T('Otwórz Planner ›|Open Planner ›|Відкрити планер ›'),'planner',period))
 }
 

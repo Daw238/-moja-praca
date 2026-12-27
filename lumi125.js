@@ -107,6 +107,57 @@ function create(base){
   if(b.type!=='unknown')return b;
   return choose(r.slice(0,3).map(x=>x.e.id),lang,first?.e.topic||'app');
  }
+ // Session-only context. Explicit phrases and periods beat earlier turns; no new persisted fields.
+ const periodIds161=new Set(['payValue','tipsValue','hoursValue','balance','forecastValue','scenario','goalValue','l4Value','compareValue','planValue','rateValue','financeValue','financeTrendValue','auditValue','centreValue','engineValue','wrappedMonthValue','wrappedYearValue','leaveValue']);
+ const monthNames161=[/^(stycze\w*|styczn\w*|january|січ\S*)$/,/^(luty|lutego|lutym|february|лют\S*)$/,/^(marzec|marca|marcu|march|берез\S*)$/,/^(kwiecien|kwiet\w*|april|квіт\S*)$/,/^(maj|maja|maju|may|трав\S*)$/,/^(czerwiec|czerw\w*|june|черв\S*)$/,/^(lipiec|lipca|lipcu|july|лип\S*)$/,/^(sierpien|sierpn\w*|august|серп\S*)$/,/^(wrzesien|wrzesn\w*|september|верес\S*)$/,/^(pazdzier\w*|october|жовт\S*)$/,/^(listopad\w*|november|листопад\S*)$/,/^(grudzien|grudni\w*|december|груд\S*)$/];
+ const validPeriod161=k=>/^20\d{2}-(0[1-9]|1[0-2])$/.test(k||'');
+ const shift161=(k,d)=>{if(!validPeriod161(k))return null;const [y,m]=k.split('-').map(Number),i=y*12+m-1+d,year=Math.floor(i/12),month=i%12+1;return year>=2000&&year<=2099?year+'-'+String(month).padStart(2,'0'):null};
+ function period161(q,current,selected,previous){
+  const raw=String(q),n=norm(raw),found=new Set(),words=n.split(' '),years=[...new Set(raw.match(/\b(?:19|20)\d{2}\b/g)||[])];
+  const explicit=[...raw.matchAll(/\b(20\d{2})[-./](0[1-9]|1[0-2])\b/g)];for(const m of explicit)found.add(m[1]+'-'+m[2]);
+  // Treat English "may" as a month only in a time phrase, not as the auxiliary verb.
+  for(const [i,re] of monthNames161.entries())if(words.some((w,j)=>re.test(w)&&(w!=='may'||j===0&&words.length===1||/^(in|for|last|this|since|during|and|to)$/.test(words[j-1]||'')||/^20\d{2}$/.test(words[j+1]||''))))found.add((years.length===1?years[0]:current.slice(0,4))+'-'+String(i+1).padStart(2,'0'));
+  const relative=[];
+  if(/\b(wybran[a-z]*|selected|обран\S*)\b/.test(n)||/\b(ten ekran|this screen)\b/.test(n))relative.push(selected);
+  if(/^(a )?w tym$/.test(n)||/\b(ten miesiac|tym miesiacu|biezac[a-z]* miesiac|this month|current month)\b/.test(n)||/(цьому місяці|цей місяць|поточний місяць)/.test(n))relative.push(current);
+  if(/^(a )?w (poprzednim|zeszlym)$/.test(n)||/\b(poprzedni[a-z]* miesiac[a-z]*|zeszl[a-z]* miesiac[a-z]*|ostatni miesiac|last month|previous month)\b/.test(n)||/(минулий місяць|минулому місяці|попередній місяць)/.test(n))relative.push(shift161(current,-1));
+  if(/^(a )?w nastepnym$/.test(n)||/\b(nastepn[a-z]* miesiac[a-z]*|next month)\b/.test(n)||/наступний місяць/.test(n))relative.push(shift161(current,1));
+  if(/\b(miesiac wczesniej|jeszcze wczesniej|month before|one month earlier)\b/.test(n)||/місяцем раніше/.test(n))relative.push(shift161(previous,-1));
+  if(/\b(miesiac pozniej|month after|one month later)\b/.test(n)||/місяцем пізніше/.test(n))relative.push(shift161(previous,1));
+  if(/\b(wtedy|then|same month|ten sam miesiac|tym samym miesiacu)\b/.test(n)||/той самий місяць/.test(n))relative.push(previous);
+  for(const k of relative)found.add(k||'');
+  if(found.size>1||years.length>1||[...found].some(x=>!validPeriod161(x)))return {kind:'ambiguous'};
+  if(found.size===1)return {kind:'explicit',period:[...found][0]};
+  return {kind:'none'};
+ }
+ function scenario161(q,previous){
+  const n=norm(q),p=previous?.intent||previous,what=/^(a )?(co jesli|jesli|co gdybym|gdybym|what if|if i|if we|а якщо|що якщо|якщо)( |$)/.test(n),extra=/\b(dodatkow[a-z]*|jeszcze|wiecej|extra|additional|more)\b/.test(n)||/додатков|ще /.test(n);
+  const matches=[...String(q).matchAll(/(?:^|\s)(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:h\b|godz(?:in\w*|\.)?\b|hours?\b|год(?:ин[а-яіїє]*)?(?=\s|$|[?.,!]))/gi)];
+  // No interpretation of time ranges, two numbers, or unsupported minute-only replacements.
+  if(!matches.length||(!what&&!extra)||(!what&&!['goalValue','forecastValue','scenario'].includes(p?.id)))return null;
+  if(matches.length!==1||/\b(nie|not|less|mniej|odjac|odejme|minus|instead|zamiast|bez|fewer)\b/.test(n)||/(не |менше|замість)/.test(n)||/\b\d{1,2}:\d{2}\b|\d\s*[-–]\s*\d|\d\s*(min|minutes|хв)|\d\s*(dni|days|дні)/i.test(q))return {ambiguous:true};
+  const hours=Number(matches[0][1].replace(',','.')),minutes=hours*60;if(!Number.isFinite(hours)||hours<=0||hours>80||Math.abs(minutes-Math.round(minutes))>1e-8)return {ambiguous:true};
+  return {minutes:Math.round(minutes),conditional:!extra};
+ }
+ function contextual161(q,{lang='pl',previous=null,current,selected=current,enabled=true,forcedIntent=null,forcedPeriod=null}={}){
+  lang=langKey(lang);const n=norm(q),prev=previous?.intent||previous,prior=validPeriod161(previous?.period)?previous.period:null,explicit=period161(q,current,selected,prior);
+  let res=forcedIntent||resolve(q,lang,previous),period=validPeriod161(forcedPeriod)?forcedPeriod:enabled&&validPeriod161(selected)?selected:current;
+  const exact=index.get(n),followup=!forcedIntent&&follow(q,previous,lang),sc=!forcedIntent?scenario161(q,previous):null;
+  const periodOnly=!forcedIntent&&prev?.type==='fact'&&periodIds161.has(prev.id)&&explicit.kind!=='none'&&(/^(a |and |а )?(w |we |za |in |for |у |в )?(poprzedni|zeszl|nastepn|wybran|tym |ten |biezac|last month|next month|this month|previous month|current month|минулий|попередній|наступний|цьому|цей|wtedy|then|miesiac |jeszcze wczesniej|month before|month after|one month|місяцем|20\d{2}|stycz|lut|marzec|marca|kwiet|maj|czerw|lip|sierp|wrzes|pazdz|listopad|grudz)/.test(n)||monthNames161.some(re=>n.split(' ').length<=4&&n.split(' ').some(w=>re.test(w))))&&!/(zarob|godzin|grafik|l4|urlop|tips|earn|xp|pay|odznak|napiwk|cel|wyplat|hours|leave|salary|goal|зарплат|годин|відпуст|чайов|ціл)/.test(n);
+  if(periodOnly&&!exact)res=prev;
+  if(!forcedIntent&&!exact&&explicit.kind==='explicit'&&prev?.type==='fact'){
+   const shorthand=n.match(/^(?:a |and |а )?(napiwki|tips|чайові|godziny|hours|години|zarobki|pay|salary|зарплата|l4|sick leave|лікарняні|urlop|leave|відпустка|prognoza|forecast|прогноз) (?:w |we |in |for |у |в |za )/);
+   if(shorthand){const f=follow(shorthand[1],previous,lang);if(f)res=f}
+  }
+  if(!forcedIntent&&!exact&&!periodOnly&&(/\b(ile|jak dlugo)\b.*\b(cel[a-z]*|do celu)\b.*|\b(how many|how much)\b.*\b(goal|target)\b/.test(n)||/скільки.*(ціл|мети)/.test(n))&&/(godzin|przeprac|brakuje|hours|remaining|left|годин|залиш)/.test(n))res=cleanResult(byId.get('goalValue'));
+  if(!forcedIntent&&sc&&!exact)res=byId.has('scenario')?cleanResult(byId.get('scenario')):{type:'fact',id:'scenario',topic:'forecast'};
+  if(!forcedPeriod&&explicit.kind==='explicit')period=explicit.period;
+  else if(!forcedPeriod&&explicit.kind==='none'&&prior&&!forcedIntent&&(followup||(/^((a|and|а) )?(ile|how many|how much|скільки)/.test(n)&&res.id==='goalValue'&&prev?.id==='goalValue')||sc&&['scenario','goalValue','forecastValue','payValue'].includes(prev?.id)||/^(a |and |а )?(ile brakuje|ile do celu|how much left|скільки залишилось)$/.test(n)))period=prior;
+  if(!forcedPeriod&&explicit.kind==='ambiguous'&&(periodIds161.has(res.id)||periodOnly||sc))return {intent:{type:'clarify',topic:res.topic||'app',reason161:'period'},period};
+  if(sc?.ambiguous&&!exact)return {intent:{type:'clarify',topic:'forecast',reason161:'scenario'},period};
+  return {intent:res,period,...(sc&&!exact&&res.id==='scenario'?{scenario:sc}:{})};
+ }
+
  function reply(r,c={},lang='pl',tone='friendly'){
   lang=langKey(lang);
   if(r.type==='faq'){
@@ -133,6 +184,8 @@ function create(base){
   if(r.id==='smartPlanValue'&&r.type==='fact')return {text:c.unavailable||c.smartPlanCount===undefined?localized('Dane niedostępne lub grafik wyłączony.|Data unavailable or schedule disabled.|Дані недоступні або графік вимкнено.',lang):localized('Na najbliższe 7 dni od jutra znalazłem propozycje na podstawie powtarzalnych godzin:|For the 7 days starting tomorrow, I found repeated-hour suggestions:|На 7 днів від завтра знайдено пропозиції за повторюваними годинами:',lang)+' '+c.smartPlanCount+'. '+localized('Same początki do uzupełnienia:|Starts only, to complete:|Лише початки для доповнення:',lang)+' '+(c.smartPlanPartial||0)+'. '+localized('Pominięte z powodu danych lub kolizji:|Skipped due to records or overlaps:|Пропущено через записи або перетини:',lang)+' '+c.smartPlanBlocked+'. '+localized('Otwórz Smart Grafik, sprawdź propozycje i potwierdź wybrane plany.|Open Smart Schedule, review suggestions and confirm selected plans.|Відкрийте Smart Grafik, перевірте пропозиції та підтвердьте вибрані плани.',lang),action:'smartplan',topic:'planner',choices:[]};
   if(r.id==='centreValue'&&r.type==='fact')return {text:c.unavailable||!c.centreSummary?localized('Dane niedostępne.|Data unavailable.|Дані недоступні.',lang):c.workplace+' · '+c.month+'\n'+c.centreSummary,action:'centre',topic:'planner',choices:[]};
   if(r.id==='scanValue'&&r.type==='fact')return {text:c.unavailable||c.scanPending===undefined?localized('Dane niedostępne.|Data unavailable.|Дані недоступні.',lang):localized('Wpisy Smart Scan do uzupełnienia:|Smart Scan entries to complete:|Записи Smart Scan до заповнення:',lang)+' '+c.scanPending+'. '+localized('Importy w historii:|Imports in history:|Імпорти в історії:',lang)+' '+c.scanImports+'.'+(c.scanDetail?'\n'+localized('Same początki:|Starts only:|Лише початки:',lang)+' '+c.scanDetail.starts+' · '+localized('Oznaczenia do sprawdzenia:|Marks to review:|Позначки для перевірки:',lang)+' '+c.scanDetail.absences+' · '+localized('Zaległe dni:|Overdue days:|Прострочені дні:',lang)+' '+c.scanDetail.overdue+(c.scanDetail.next?'\n'+localized('Najstarszy wpis:|Oldest entry:|Найстаріший запис:',lang)+' '+c.scanDetail.next:''):'') ,action:'scan',topic:'planner',choices:[]};
+  if(r.type==='clarify'&&r.reason161)return {text:localized(r.reason161==='period'?'Wskaż jeden miesiąc (np. listopad 2026). Do porównania dowolnych dwóch miesięcy użyj Statystyk.|Specify one month (e.g. November 2026). Use Statistics to compare any two months.|Вкажіть один місяць (наприклад, листопад 2026). Для порівняння двох місяців відкрийте Статистику.':'Podaj jedną liczbę dodatkowych godzin (maks. 80), np. 10 h. Nie zmieniam grafiku.|Enter one extra-hour amount (max 80), e.g. 10 h. I will not change the schedule.|Вкажіть одну кількість додаткових годин (до 80), наприклад 10 год. Графік не змінюю.',lang),action:r.reason161==='period'?'stats':'scenario',topic:r.topic,choices:[]};
+  if(r.id==='scenario'&&r.type==='fact'&&c.scenarioText161!==undefined)return {text:c.unavailable?localized('Dane niedostępne.|Data unavailable.|Дані недоступні.',lang):c.scenarioText161,action:'scenario',topic:'forecast',choices:[]};
   if(r.type==='clarify')return {text:localized(r.choices?.length?'Doprecyzujmy. Wybierz pasujące pytanie albo napisz więcej.|Let’s clarify. Choose a matching question or add detail.|Уточнімо. Оберіть відповідне запитання або додайте подробиці.':'Chodzi o wynagrodzenie, grafik, urlop, L4, Passport, Arcade czy ustawienia? Wybierz temat w Wiedzy lub napisz, co chcesz sprawdzić.|Is this about pay, schedule, leave, sick leave, Passport, Arcade or settings? Choose a topic in Knowledge or add detail.|Йдеться про зарплату, графік, відпустку, лікарняний, Passport, Arcade чи налаштування? Оберіть тему в Знаннях або уточніть.',lang),topic:r.topic,action:'knowledge',choices:r.choices||[]};
   return base.reply(r,c,lang,tone);
  }
@@ -140,7 +193,7 @@ function create(base){
   lang=langKey(lang);const n=norm(q);
   return faq.filter(e=>(group==='all'||base.topic(e.topic)?.group===group)&&(!n||n.split(' ').every(w=>norm(e.q[lang].join(' ')+' '+e.a[lang]+' '+base.L(base.topic(e.topic)?.title||'',lang)).includes(w))));
  }
- return {resolve,reply,search,entries,follow,counts:{faq:faq.length,facts:facts.length,phrases:variants.length,topics:new Set(entries.map(e=>e.topic)).size}};
+ return {resolve,reply,search,entries,follow,contextual161,counts:{faq:faq.length,facts:facts.length,phrases:variants.length,topics:new Set(entries.map(e=>e.topic)).size}};
 }
 const api={create,data,langKey};root.Lumi125=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
