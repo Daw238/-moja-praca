@@ -36,3 +36,12 @@ body[data-local-theme150] main section:not(#hero){background:color-mix(in srgb,v
 @keyframes localMist150{0%,100%{transform:translateX(-22px);opacity:.2}50%{transform:translateX(32px);opacity:.8}}
 body[data-motion="0"] .localSpark150,body[data-power41="eco"] .localSpark150,body.hidden41 .localSpark150{animation:none!important;opacity:.3}
 @media(prefers-reduced-motion:reduce){.localSpark150{animation:none!important;opacity:.3}}
+/* Smart Art Studio — independent source crop and two output frames */
+.localLayer150 .localPic150{transform:scale(var(--localZoom151,1));transform-origin:var(--localX150,50%) var(--localY150,50%)}
+.localLayer150 img[hidden]{display:none!important}
+#localTheme150 #cropMode151{margin-bottom:2px}
+#localTheme150 .cropHint151{font-size:.82rem;color:var(--sub);margin:5px 0}
+#localTheme150 .localPreview150{touch-action:none;cursor:grab}
+#localTheme150 .localPreview150[data-wall151=true]{height:min(38vh,260px);max-width:180px;margin-inline:auto;aspect-ratio:9/16}
+#localTheme150 .cropControls151{margin:8px 0}
+#localTheme150 .localActions150 button[aria-pressed=true]{background:var(--a);color:var(--on)}
