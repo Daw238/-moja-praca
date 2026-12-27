@@ -12,7 +12,8 @@
  const active=(x,k)=>x.month===k||x.repeat&&x.month<k&&(!x.until||x.until>=k);
  function otherSignature(w,k){let hash=2166136261;const list=(w.items||[]).filter(x=>['minus','correct'].includes(x.kind)&&active(x,k)).map(x=>JSON.stringify([x.kind,x.day,x.month,x.until||'',x.repeat,x.amount,x.gross,x.negative,x.note||''])).sort();for(const ch of JSON.stringify(list)){hash=Math.imul(hash^ch.charCodeAt(0),16777619)>>>0}return hash}
  const otherAllowed=(w,k)=>!!month(w,k).allowOther&&month(w,k).otherSignature===otherSignature(w,k);
- const variable=(w,t,keys)=>!!(w.delivery50?.on||t.ot||t.night||['sales','piece','day'].includes(t.mode)||(w.items||[]).some(x=>['bonus','sales','piece','correct'].includes(x.kind)&&keys.some(k=>active(x,k))));
+ const rules170=(w,k)=>(w.payRules170||[]).filter(r=>r.from<=k).sort((a,b)=>b.from.localeCompare(a.from))[0]?.enabled;
+ const variable=(w,t,keys)=>!!(keys.some(k=>rules170(w,k))||w.delivery50?.on||t.ot||t.night||['sales','piece','day'].includes(t.mode)||(w.items||[]).some(x=>['bonus','sales','piece','correct'].includes(x.kind)&&keys.some(k=>active(x,k))));
  const basis=(w,t,keys)=>{const a=keys.map(k=>month(w,k).basis);if(!a.every(x=>x&&x.mode===t.mode&&x.gross===t.gross))return null;return a.reduce((r,x)=>({amount:r.amount+x.amount,minutes:r.minutes+x.minutes}),{amount:0,minutes:0})};
  const snapshot=(n,amount,kind,source,extra={})=>({minutes:n,amount,kind,source,estimated:true,...extra});
  const validDeduction=d=>d===undefined||obj(d)&&int(d.amount,999999999)&&d.amount>0&&typeof d.gross==='boolean'&&(!('norm' in d)||int(d.norm,44640)&&d.norm>0)&&(!('salary' in d)||int(d.salary,999999999)&&d.salary>0);
