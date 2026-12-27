@@ -153,14 +153,15 @@
  }
  // Local personalization: bounded topic/intent categories only, never raw conversations or pay.
  const day134=d=>typeof d==='string'&&/^20\d{2}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00Z'))&&new Date(d+'T00:00Z').toISOString().slice(0,10)===d;
- const intent134=id=>typeof id==='string'&&(!!topic(id)||facts.some(x=>x.id===id)||/^faq\d{3}$/.test(id)||['financeValue','financeTrendValue','auditValue','smartPlanValue','centreValue','scanValue','engineValue'].includes(id));
- const defaults=()=>({tone:'friendly',focus:'auto',counts:{},recent:[],learning:true,context:true,nickname:true,landing:'chat',signals:[]});
+ const intent134=id=>typeof id==='string'&&(!!topic(id)||facts.some(x=>x.id===id)||/^faq\d{3}$/.test(id)||['financeValue','financeTrendValue','auditValue','smartPlanValue','centreValue','scanValue','engineValue','agendaValue'].includes(id));
+ const defaults=()=>({tone:'friendly',focus:'auto',counts:{},recent:[],learning:true,context:true,nickname:true,landing:'chat',noticeMode:'all',signals:[]});
  function clean(raw){
   const d=defaults();if(!raw||typeof raw!=='object')return d;
   if(['friendly','short','formal'].includes(raw.tone))d.tone=raw.tone;
   if(raw.focus==='auto'||topic(raw.focus))d.focus=raw.focus;
   for(const key of ['learning','context','nickname'])if(typeof raw[key]==='boolean')d[key]=raw[key];
   if(['chat','inbox','knowledge'].includes(raw.landing))d.landing=raw.landing;
+  if(['all','important','inbox'].includes(raw.noticeMode))d.noticeMode=raw.noticeMode;
   for(const t of topics){const x=raw.counts?.[t.id];if(Number.isInteger(x)&&x>0)d.counts[t.id]=Math.min(999,x)}
   if(Array.isArray(raw.recent))d.recent=[...new Set(raw.recent.filter(x=>typeof x==='string'&&topic(x)))].slice(0,8);
   if(Array.isArray(raw.signals)){const seen=new Set();for(const x of raw.signals.slice(0,120)){if(!x||!topic(x.topic)||!day134(x.day)||!['question','visit'].includes(x.kind))continue;const id=x.kind==='question'&&intent134(x.id)?x.id:'';const key=[x.topic,x.day,x.kind,id].join(':');if(seen.has(key))continue;seen.add(key);d.signals.push({topic:x.topic,day:x.day,kind:x.kind,id});if(d.signals.length>=48)break}}

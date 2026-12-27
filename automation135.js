@@ -1,0 +1,51 @@
+/* One transient queue over existing Smart sources. Never writes work or payroll records. */
+(function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.Automation135=api})(typeof window==='undefined'?globalThis:window,()=>{
+'use strict';
+const kinds=['review','active','upcoming','tomorrow','payday','leave','l4','report','hours','pay','forecast','backup'];
+function group(x){
+ if(x.kind==='active'||x.kind==='upcoming'||x.kind==='tomorrow'||x.kind==='payday'||x.kind==='leave'&&x.due&&!x.settle)return 'upcoming';
+ if(['hours','pay','forecast'].includes(x.kind))return 'info';
+ return 'review';
+}
+function priority(x){
+ if(['engineL4','engineLeave'].includes(x.issue))return 0;
+ if(x.kind==='active')return 5;
+ if(x.kind==='payday'&&x.days===0)return 9;
+ if(x.kind==='upcoming')return 10;
+ if(x.issue==='audit133')return 14;
+ if(x.kind==='review')return 20;
+ if(x.kind==='l4'||x.kind==='leave'&&!x.due)return 25;
+ if(x.issue==='engineComp')return 26;
+ if(x.issue==='finance132'||x.issue==='receipt135')return 32;
+ if(x.kind==='report')return 35;
+ if(x.kind==='payday')return 40;
+ if(x.kind==='leave'&&x.due)return 45;
+ if(x.kind==='backup')return 50;
+ if(x.kind==='tomorrow')return 55;
+ return 70;
+}
+const focus=x=>x.plan?.day||x.focus||x.due||'';
+function queue(raw,today,identity){
+ const found=new Set(),out=[],direct=new Set(raw.filter(x=>x?.kind==='review'&&x.plan).map(x=>x.plan.day));
+ for(const x of raw){if(!x||!kinds.includes(x.kind))continue;
+  // Same date: direct plan editor is more precise than generic older-plan reminder.
+  if(x.issue==='centre130'&&direct.has(x.focus))continue;
+  const id=identity?identity(x,today):JSON.stringify([x.kind,x.issue||'',focus(x),x.plan?.a,x.plan?.b,x.reason,x.stamp,!!x.settle]);if(found.has(id))continue;
+  found.add(id);out.push(x)
+ }
+ return out.map((x,i)=>({x,i})).sort((a,b)=>priority(a.x)-priority(b.x)||focus(a.x).localeCompare(focus(b.x))||a.i-b.i).map(x=>x.x)
+}
+function counts(items){const c={review:0,upcoming:0,info:0};for(const x of items)c[group(x)]++;return c}
+function popup(items,mode='all',plannerVisible=false){
+ if(mode==='inbox')return [];
+ return items.filter(x=>(!plannerVisible||!x.plan)&&(mode!=='important'||priority(x)<=26||x.kind==='payday'&&x.days===0))
+}
+function receipt(m,today,payday){
+ if(!m?.closed||m.incomplete||m.estimated||m.transferStatus!=='unrecorded'||!(m.due>0)||m.paid!==0||!Number.isInteger(payday)||payday<1||payday>31)return null;
+ const [y,mo,d]=today.split('-').map(Number),last=new Date(Date.UTC(y,mo,0)).getUTCDate();
+ if(d<=Math.min(payday,last))return null;
+ return {kind:'report',issue:'receipt135',focus:m.k+'-01'}
+}
+function tomorrow(now){const d=new Date(now);d.setDate(d.getDate()+1);d.setHours(9,0,0,0);return +d}
+return {group,priority,queue,counts,popup,receipt,tomorrow}
+});
