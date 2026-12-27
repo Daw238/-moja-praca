@@ -88,6 +88,8 @@ const Fit032=(()=>{
   const manual=!!frames[id]?.some((v,j)=>v!==[100,0,0][j])||photoManual;
   const kind=id>=5&&id<=8?'atlas':id===9?'photo':node.matches('svg')?'vector':node.matches('.pixel150')?'pixel':node.matches('.premiumScene622,.retired150')?'native':'image';
   node.dataset.fit154=kind;node.dataset.manual154=String(manual);
+  // Dedicated full compositions supplement (never replace) legacy assets or saved framing.
+  if(!manual&&kind==='image'&&(id===16||id===27))node.dataset.compose156=id===16?'meteor':'sakura';else delete node.dataset.compose156;
   if(!manual)node.classList.remove('framed032','soft032');
   if(node.matches('svg'))node.setAttribute('preserveAspectRatio',manual?'xMidYMid slice':'xMaxYMid meet');
  }
@@ -157,6 +159,25 @@ const Fit155=(()=>{
   return {mode,width:height*ratio,height}
  }
  let photoKey='',photoRatio=0,photoJob=0,frame=0,observer=null,observed=new Set();
+ // Natural dimensions for future image files absent from the bundled ratio index.
+ const measured=new Map();
+ function measure(src){
+  if(!src||!/^url\(/.test(src))return 0;
+  if(measured.has(src))return measured.get(src);
+  if(measured.size>=64)measured.delete(measured.keys().next().value);
+  measured.set(src,0);const im=new Image();
+  im.onload=()=>{if(measured.has(src)){measured.set(src,im.naturalWidth/im.naturalHeight);queue()}};
+  im.src=src.slice(4,-1).replace(/^[\"']|[\"']$/g,'');return 0;
+ }
+ function source(n,kind){
+  if(kind==='local'){const im=n.querySelector('img:not([hidden])');return im?.src?'url('+JSON.stringify(im.src)+')':''}
+  if(n===n.closest('.payScene109')?.querySelector(':scope > .art'))return document.body.style.getPropertyValue('--image').trim();
+  return n.style.backgroundImage||'';
+ }
+ function composition(ratio,kind,full){
+  return full?'deep':ratio>=2.6&&['image','atlas','photo','local'].includes(kind)?'atmosphere':'';
+ }
+
  function photo(){
   const url=document.body.style.getPropertyValue('--image').trim();
   if(!url.startsWith('url('))return 0;
@@ -164,6 +185,7 @@ const Fit155=(()=>{
   return photoRatio
  }
  function ratioFor(n,kind){
+  if(n.dataset.compose156)return 1.5;
   if(kind==='atlas')return 4.04;
   if(kind==='photo')return photo();
   if(kind==='local'){const pic=n.querySelector('canvas:not([hidden]),img:not([hidden])');return pic?.matches('canvas')?pic.width/pic.height:pic?.naturalWidth/pic?.naturalHeight}
@@ -172,12 +194,12 @@ const Fit155=(()=>{
   if(n.matches('svg')){const b=n.viewBox.baseVal;return b.width/b.height}
   if(n===n.closest('.payScene109')?.querySelector(':scope > .art')){
    const id=+document.body.dataset.art;if(id>=18)return 480/140;
-   return ratios[classicFiles152[id]||'scene'+id+'.webp']
+   return ratios[classicFiles152[id]||'scene'+id+'.webp']||measure(source(n,kind))
   }
   const file=(n.style.backgroundImage||'').match(/(?:^|[/"'(])([^/"'()]+\.webp)(?:["')]|$)/)?.[1];
-  return ratios[file]
+  return ratios[file]||measure(source(n,kind))
  }
- function reset(root){delete root.dataset.fit155;delete root.dataset.fitKind155;root.style.removeProperty('--fit155w');root.style.removeProperty('--fit155h')}
+ function reset(root){delete root.dataset.fit155;delete root.dataset.fitKind155;delete root.dataset.composition156;delete root.dataset.composePalette156;root.style.removeProperty('--fit155w');root.style.removeProperty('--fit155h');root.style.removeProperty('--fit156src')}
  function refresh(root){
   if(!root?.isConnected)return;
   const header=root.querySelector(':scope > .payScene109');if(!header){reset(root);return}
@@ -190,8 +212,14 @@ const Fit155=(()=>{
   const h=Math.max(headerH,r.bottom-hr.top-extraH-2);
   const ratio=ratioFor(n,kind),metrics=root.querySelector('#metrics,[data-pay655="metrics"]'),hasMetrics=!!metrics&&!metrics.hidden&&metrics.childElementCount>0;
   const total=header.querySelector('strong'),dense=hasMetrics&&(!!metrics.querySelector('progress')||w<310||((total?.textContent||'').length>13));
-  const p=plan(w,h,headerH,ratio,dense,hasMetrics);if(!p){reset(root);return}
+  const comp=composition(ratio,kind,n.dataset.compose156);
+  const p=plan(w,h,headerH,ratio,dense,comp==='deep'?false:hasMetrics);if(!p){reset(root);return}
   root.dataset.fit155=p.mode;root.dataset.fitKind155=kind;
+  if(comp){root.dataset.composition156=comp;
+   if(comp==='deep')root.dataset.composePalette156=n.dataset.compose156;else delete root.dataset.composePalette156;
+   if(comp==='atmosphere'){const src=source(n,kind);if(src&&src.startsWith('url('))root.style.setProperty('--fit156src',src);else root.style.removeProperty('--fit156src')}
+   else root.style.removeProperty('--fit156src');
+  }else{delete root.dataset.composition156;delete root.dataset.composePalette156;root.style.removeProperty('--fit156src')}
   const set=(k,v)=>{const s=v.toFixed(2)+'px';if(root.style.getPropertyValue(k)!==s)root.style.setProperty(k,s)};
   set('--fit155w',p.width);set('--fit155h',p.height);
  }
@@ -206,6 +234,6 @@ const Fit155=(()=>{
  }
  function queue(){if(!frame)frame=requestAnimationFrame(run)}
  window.addEventListener('resize',queue,{passive:true});
- return {plan,queue,refresh}
+ return {plan,queue,refresh,composition}
 })();
 window.Fit155=Fit155;

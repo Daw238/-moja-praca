@@ -684,3 +684,39 @@ body[data-fx] :is(#hero,.payPreview655)[data-fit155] .payScene109 > :is(#banner,
 #studio #sample32:not(.paper33) > :is(.pic33,.still31)[data-fit154="image"][data-manual154="false"]{
  mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(0deg,transparent,#000 19%);mask-composite:intersect;
 }
+
+/* 0.6.156 — Adaptive Theme Composition. Card geometry remains unchanged.
+   Full-art alternatives only for automatic card/preview rendering. */
+:is(#hero .payScene109,.payPreview655 .payScene109,#studio #sample32:not(.paper33)) [data-compose156="meteor"]{
+ background-image:url(fit156-meteor.webp)!important;
+}
+:is(#hero .payScene109,.payPreview655 .payScene109,#studio #sample32:not(.paper33)) [data-compose156="sakura"]{
+ background-image:url(fit156-sakura.webp)!important;
+}
+body[data-fx] :is(#hero,.payPreview655)[data-composition156="deep"]{
+ background:var(--fit156deep)!important;color:white;
+ --fit155base:var(--fit156deep);
+}
+body[data-fx] :is(#hero,.payPreview655)[data-compose-palette156="meteor"]{--fit156deep:#191537}
+body[data-fx] :is(#hero,.payPreview655)[data-compose-palette156="sakura"]{--fit156deep:#30142f}
+body[data-fx] :is(#hero,.payPreview655)[data-composition156="deep"] .payScene109 > :is(.art,#banner,.previewBanner109){
+ mask-image:none;
+}
+body[data-fx] :is(#hero,.payPreview655)[data-composition156="deep"] .payScene109 > :is(.art,#banner,.previewBanner109)::after{
+ background:linear-gradient(90deg,color-mix(in srgb,var(--fit156deep) 85%,transparent),color-mix(in srgb,var(--fit156deep) 42%,transparent) 39%,transparent 80%),
+ linear-gradient(0deg,var(--fit156deep),color-mix(in srgb,var(--fit156deep) 68%,transparent) 16%,transparent 54%),
+ linear-gradient(180deg,#100c2360,transparent 55%)!important;
+}
+body[data-fx] :is(#hero,.payPreview655)[data-composition156="deep"] :is(.payScene109>small,.payScene109>strong,#metrics,.payMetric655){color:white!important;text-shadow:0 1px 5px #100c23}
+body[data-fx] :is(#hero,.payPreview655)[data-composition156="deep"] .payMetric655 progress{accent-color:var(--a)}
+/* A panorama without a larger source keeps its complete foreground.
+   A separate, blurred reflection supplies atmosphere, not a stretched subject.
+   Do not draw the full multi-image atlas; use the same selected frame. */
+body[data-fx] :is(#hero,.payPreview655)[data-composition156="atmosphere"]::before{
+ content:"";position:absolute;pointer-events:none;z-index:-1;
+ inset:0 0 0 0;background-image:var(--fit156src,none);background-size:cover;background-position:center;
+ filter:blur(16px);opacity:.28;mask-image:linear-gradient(180deg,transparent 10%,#000 38%,#000 60%,transparent 96%);
+}
+body[data-fx] :is(#hero,.payPreview655)[data-composition156="atmosphere"][data-fit-kind155="atlas"]::before{
+ background-size:100% 404%;background-position:center var(--pos);height:var(--fit155h);top:var(--fit155h);bottom:auto;transform:scaleY(-1);
+}
