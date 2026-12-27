@@ -145,7 +145,7 @@ function learnExamples(old,e){
 }
 function context(entries,memory=[]){
  const desc=entries.map(e=>descriptors(e.raw));
- const seeds=entries.map((e,i)=>({a:e.a,i,desc:desc[i],verified:!!e.selected})).filter(({a,i})=>entries[i].kind==='start'&&validMinute(a)&&!entries[i].annotation&&!entries[i].blank&&entries[i].raw);
+ const seeds=entries.map((e,i)=>({a:e.a,i,desc:desc[i],verified:!!e.selected})).filter(({a,i})=>entries[i].kind==='start'&&validMinute(a)&&!entries[i].annotation&&!entries[i].blank&&(!entries[i].fusionPrefill||entries[i].selected)&&entries[i].raw);
  const saved=validExamples(memory).map(e=>({a:e.a,i:-1,desc:fromStored(e),verified:true}));
  const allSeeds=[...seeds,...saved];
  return entries.map((e,i)=>{
