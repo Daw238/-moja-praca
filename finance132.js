@@ -24,7 +24,7 @@ function reconcile169(z,today,incomplete=false){
 }
 function month(z,today,{missingL4=false,missingLeave=false}={}){
  const l=z.l4||{},v=z.vacation||{},net=val(z.net),tips=val(z.tips),paid=val(z.paid),external=val(l.external),received=val(l.received),due=val(z.due),balance=due-paid,externalBalance=external-received;
- const incomplete=!!(z.payrollIncomplete167||missingL4||missingLeave||l.pending||l.blocked||v.pending||v.blocked),estimated=!!z.estimated,closed=z.k<today.slice(0,7);
+ const incomplete=!!(z.absence172?.review||z.payrollIncomplete167||missingL4||missingLeave||l.pending||l.blocked||v.pending||v.blocked),estimated=!!z.estimated,closed=z.k<today.slice(0,7);
  const data=!!(z.minutes||z.pieces?.length||z.items?.length||net||tips||paid||due||z.advance||z.separate||external||received||l.days||v.days||incomplete);
  const waiting168=!!z.settlement168?.rows.some(p=>p.due>=today);
  const transferStatus=!data?'empty':incomplete?'incomplete':(!closed||waiting168)?'open':!paid&&due>0?'unrecorded':balance?'difference':'matched';
@@ -32,7 +32,7 @@ function month(z,today,{missingL4=false,missingLeave=false}={}){
  // A difference is a prompt to compare records, never proof of underpayment.
  const reconciliation169=reconcile169(z,today,incomplete);
  const review=closed&&!incomplete&&!estimated&&((!waiting168&&paid>0&&balance!==0)||(received>0&&externalBalance!==0));
- return {k:z.k,net,tips,total:net+tips,minutes:val(z.minutes),deductions:val(z.minus),paid,due,balance,advance:val(z.advance),separate:val(z.separate),external,received,externalBalance,transferStatus,externalStatus,estimated,incomplete,closed,data,review,l4Net:val(l.net),leaveNet:val(v.net),l4Days:val(l.days),leaveDays:val(v.days),...(reconciliation169?{reconciliation169}:{}),...(z.rules170?{rules170:z.rules170}:{})}
+ return {k:z.k,net,tips,total:net+tips,minutes:val(z.minutes),deductions:val(z.minus),paid,due,balance,advance:val(z.advance),separate:val(z.separate),external,received,externalBalance,transferStatus,externalStatus,estimated,incomplete,closed,data,review,l4Net:val(l.net),leaveNet:val(v.net),l4Days:val(l.days),leaveDays:val(v.days),...(reconciliation169?{reconciliation169}:{}),...(z.rules170?{rules170:z.rules170}:{}),...(z.absence172?{absence172:z.absence172}:{})}
 }
 function history(rows){
  const used=rows.filter(m=>m.closed&&m.data),sum=k=>used.reduce((n,m)=>n+m[k],0),count=used.length;

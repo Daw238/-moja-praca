@@ -8,10 +8,10 @@
  const config=w=>w.leave120||{policy:'auto',months:3,entries:{}};
  const parts120=p=>{const out=[{d:p.day,n:p.b>=p.a?p.b-p.a:1440-p.a}];if(p.b<p.a&&p.b>0)out.push({d:new Date(Date.parse(p.day+'T00:00Z')+86400000).toISOString().slice(0,10),n:p.b});return out};
  function schedule(w){const m=new Map();for(const p of w.plans||[]){for(const x of parts120(p)){const a=m.get(x.d)||[];a.push({a:x.d===p.day?p.a:0,b:x.d===p.day?p.b<p.a?1440:p.b:p.b});m.set(x.d,a)}}const result=new Map();for(const [d,a] of m){a.sort((x,y)=>x.a-y.a);let end=-1,n=0,ambiguous=false;for(const x of a){if(x.a<end)ambiguous=true;n+=Math.max(0,x.b-Math.max(x.a,end));end=Math.max(end,x.b)}result.set(d,{minutes:n,ambiguous})}return result}
- function month(w,marks,k,worked){
+ function month(w,marks,k,worked,blockedDates=new Set()){
   const actual=Array.isArray(worked)?worked:null,workDays=actual?new Set(actual.map(p=>p.d)):worked,conflict=d=>workDays?.has(d)&&(!actual||typeof Leave121==='undefined'||!Leave121.partial?.(w,d)||actual.some(p=>p.d===d&&Leave121.overlaps(w,p)));
   let days=0,minutes=0,net=0,gross=0,included=0,unpaid=0,pending=0,estimated=false,deductionNet=0,deductionGross=0;const types={},deductionSnapshots=[];
-  for(const [d,v] of Object.entries(marks||{})){if(v!==2||!d.startsWith(k))continue;days++;const type=typeof Leave121!=='undefined'?Leave121.meta(w,d).type:'annual';types[type]=(types[type]||0)+1;const e=config(w).entries[d];if(!e||conflict(d)){pending++;continue}minutes+=e.minutes;estimated||=e.estimated;if(e.deduction){deductionSnapshots.push(e.deduction);if(e.deduction.gross)deductionGross+=e.deduction.amount;else deductionNet+=e.deduction.amount;}if(e.kind==='gross')gross+=e.amount;else if(e.kind==='net')net+=e.amount;else if(e.kind==='included')included++;else unpaid++}
+  for(const [d,v] of Object.entries(marks||{})){if(v!==2||!d.startsWith(k))continue;days++;const type=typeof Leave121!=='undefined'?Leave121.meta(w,d).type:'annual';types[type]=(types[type]||0)+1;const e=config(w).entries[d];if(!e||conflict(d)||blockedDates.has(d)){pending++;continue}minutes+=e.minutes;estimated||=e.estimated;if(e.deduction){deductionSnapshots.push(e.deduction);if(e.deduction.gross)deductionGross+=e.deduction.amount;else deductionNet+=e.deduction.amount;}if(e.kind==='gross')gross+=e.amount;else if(e.kind==='net')net+=e.amount;else if(e.kind==='included')included++;else unpaid++}
   return {days,minutes,net,gross,included,unpaid,pending,estimated,types,deductionNet,deductionGross,deductionSnapshots}
  }
  function propose({w,rows,marks,k,rate,term,driver}){

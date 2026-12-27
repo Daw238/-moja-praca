@@ -48,7 +48,7 @@
  function basisMonths(w,marks,k){const needed=new Set();for(const [d,v] of Object.entries(marks||{})){if(v!==2||!d.startsWith(k)||Leave120.config(w).entries[d])continue;const t=typed(w,d).type;if(['annual','demand'].includes(t))for(const m of period(w,marks,d,Leave120.config(w).months))needed.add(m);else if(['force','child','occasion'].includes(t))needed.add(k)}return [...needed].filter(monthOK).sort()}
  function pendingMonths(w,marks){const e=Leave120.config(w).entries;return [...new Set(Object.keys(marks||{}).filter(d=>marks[d]===2&&!e[d]).map(d=>d.slice(0,7)))].sort()}
  // Use pay statement raw logged components only as a review candidate, not paid/qualifying evidence.
- function candidate(z,t){if(!z||!t||t.salaryCycle168&&t.salaryCycle168!=='month'||t.partial168==='calendar'||t.contract!=='job'||!modes.includes(t.mode)||!z.minutes)return null;
+ function candidate(z,t){if(!z||z.rules170||!t||t.salaryCycle168&&t.salaryCycle168!=='month'||t.partial168==='calendar'||t.contract!=='job'||!modes.includes(t.mode)||!z.minutes)return null;
   const pieces=z.pieces||[],items=(z.items||[]).filter(x=>['bonus','piece','sales'].includes(x.kind));
   if(z.fixed||z.deliveryPay||pieces.some(x=>x.gross!==t.gross||x.mode!==t.mode)||items.some(x=>x.gross!==t.gross))return null;
   const amount=pieces.reduce((n,x)=>n+x.value,0)+items.reduce((n,x)=>n+x.amount,0);return int(amount,999999999)?{amount,minutes:z.minutes,gross:t.gross,mode:t.mode}:null

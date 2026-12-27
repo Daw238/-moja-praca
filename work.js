@@ -148,7 +148,7 @@ function centreModel130(k=M(),now=new Date()){
  const next=WorkCentre130.next(on('plan')?w.plans:[],state.rows,marks,pending,at,centreProjection130.blocked);
  const pred=on('plan')&&plans.length?(k===M()?forecast():P.forecast(w,state.rows,state.look.driver15,k,marks,state.look.l4105)):null;
  const t=engineTime123(k),leave=balance121(w,k.slice(0,4),today),comp=engineComp124(k).filter(x=>!x.validLink&&(!P.term(w,x.day)||P.term(w,x.day).contract==='job')),term=P.term(w,k+'-01');
- const model={k,today,z,daily,next,pred,t,leave,comp,term,profiles:1+(w.others||[]).length,missingL4:!!(z.l4?.pending||z.l4?.blocked||Object.entries(marks).filter(([d,m])=>d.startsWith(k)&&m===3).length>(z.l4?.days||0)),missingLeave:!!(z.vacation?.pending||z.vacation?.blocked||leave.unknown)};
+ const model={k,today,z,daily,next,pred,t,leave,comp,term,profiles:1+(w.others||[]).length,missingL4:!!(z.l4?.pending||z.l4?.blocked||Object.entries(marks).filter(([d,m])=>d.startsWith(k)&&m===3).length>(z.l4?.days||0)),missingLeave:!!(z.absence172?.overlap||z.absence172?.mixedDeduction||z.absence172?.leave.missing||z.vacation?.pending||z.vacation?.blocked||leave.unknown)};
  centreCache130.set(stamp,model);return model
 }
 let centreReviewSource130,centreReviewKey130,centreReviewCache130;
@@ -970,11 +970,14 @@ function rows(z){return reportModel670(z).sections.flatMap(g=>g.rows.map(x=>[x.n
 // Monthly report: all figures come from the existing payroll result, never recomputed here.
 function reportModel670(z){
  const group=(title,rows)=>({title:T(title),rows:rows.map(([name,value,unit='PLN',estimate=false,strong=false])=>({name:T(name),value,unit,estimate,strong}))});
- const est=z.estimated,known=!!(z.days.size||z.items.length||z.net||z.tips||z.paid||z.advance||z.separate||z.l4?.days||z.vacation119);
+ const est=z.estimated,known=!!(z.absence172?.review||z.days.size||z.items.length||z.net||z.tips||z.paid||z.advance||z.separate||z.l4?.days||z.vacation119);
  const balance=z.balance<0?'Nadwyżka wypłaty|Overpayment|Переплата':'Pozostało do wypłaty|Outstanding|Залишок до виплати';
  return {known,progress:z.due>0?Math.max(0,Math.min(1,z.paid/z.due)):null,status:!known?'empty':z.balance<0?'over':z.balance>0?'due':'done',sections:[
   group('Podsumowanie|Summary|Підсумок',[
    ['Netto bez napiwków|Net excluding tips|Нетто без чайових',z.net,'PLN',est,true],['Czas pracy|Hours worked|Час роботи',z.minutes,'min'],['Dni pracy|Workdays|Робочі дні',z.days.size,'count'],['Napiwki osobno|Tips separately|Чайові окремо',z.tips],['Zarobek z napiwkami|Earnings with tips|Разом з чайовими',z.net+z.tips,'PLN',est],...(z.vacation119?[['Oznaczone dni urlopu|Marked leave days|Позначені дні відпустки',z.vacation119,'count'],['Urlop · dodatkowe netto|Leave · additional net|Відпустка · додаткове нетто',z.vacation?.net||0,'PLN',!!z.vacation?.estimated],['Godziny urlopowe rozliczone|Settled leave hours|Розраховані години відпустки',z.vacation?.minutes||0,'min'],['Dni do rozliczenia|Days awaiting settlement|Дні до розрахунку',z.vacation?.pending||0,'count'],...(z.vacation?.appliedNet||z.vacation?.appliedGross||z.vacation?.blocked?[['Potrącenie urlopu netto|Leave reduction net|Утримання відпустки нетто',z.vacation.appliedNet||0],['Potrącenie urlopu brutto|Leave reduction gross|Утримання відпустки брутто',z.vacation.appliedGross||0],['Potrącenia do sprawdzenia|Reductions to review|Утримання для перевірки',z.vacation.blocked||0,'count']]:[])]:[])]),
+  ...(z.absence172?.review?[group('Nieobecności do sprawdzenia|Absences to review|Відсутності для перевірки',[
+   ['Dni L4 bez rozliczenia|Sick dates without record|Дні лікарняних без запису',z.absence172.l4.missing,'count'],['Nakładające się dni L4 i urlopu|Overlapping sick and leave days|Перетин лікарняних і відпустки',z.absence172.overlap,'count']
+  ])]:[]),
   ...(z.vacation?.types&&Object.keys(z.vacation.types).length?[group('Rodzaje urlopu / nieobecności|Leave types|Види відпустки',Object.entries(z.vacation.types).map(([t,n])=>[typeof leaveLabels121!=='undefined'&&leaveLabels121[t]?leaveLabels121[t].join('|'):'Urlop|Leave|Відпустка',n,'count']))]:[]),
   group('Składniki wynagrodzenia|Pay breakdown|Складові зарплати',[
    ['Podstawa|Base|База',z.base,'PLN',est],['Nadgodziny|Overtime|Понаднормові',z.ot,'min'],['Godziny nocne|Night hours|Нічні години',z.night,'min'],['Dodatek za nadgodziny|Overtime premium|Доплата за понаднормові',z.overtimePay,'PLN',est],['Dodatek nocny|Night premium|Нічна доплата',z.nightPay,'PLN',est],['Premie i dodatki|Bonuses and extras|Премії й доплати',z.premium,'PLN',est],['Zlecenia i prowizje|Jobs and commissions|Замовлення й комісії',z.commission,'PLN',est],...(z.piece167?[['w tym jednostki / zadania|of which units / tasks|з них одиниці / завдання',z.piece167,'PLN',est]]:[]),...(z.sales167?[['w tym prowizje|of which commissions|з них комісії',z.sales167,'PLN',est]]:[]),...(z.delivery167?[['w tym dowozy|of which deliveries|з них доставка',z.delivery167,'PLN',est]]:[]),['Potrącenia|Deductions|Утримання',-z.minus],['Korekta|Adjustment|Корекція',z.correct]]),
@@ -1052,11 +1055,26 @@ function financeStatus132(m){
  return T(labels[m])
 }
 function financeTrendRows159(h){return Finance132.trendRows159(Finance132.trend159(h.rows),T,monthLabel,money,duration,v=>v.toLocaleString(appLang312))}
+function absenceRows172(a){
+ if(!a||!(a.l4.days||a.l4.marked||a.leave.days||a.review))return [];
+ const rows=[];
+ for(const [x,label] of [[a.l4,'L4'],[a.leave,T('Urlop|Leave|Відпустка')]]){
+  if(!(x.days||x.marked||x.missing||x.pending||x.blocked))continue;
+  rows.push([label+' · '+T('dni|days|дні'),String(Math.max(x.days,x.marked||0))]);
+  if(x.grossDeduction||x.netDeduction)rows.push([label+' · '+T('potrącenia netto / brutto|reductions net / gross|відрахування нетто / брутто'),money(x.netDeduction)+' / '+money(x.grossDeduction)]);
+  if(x.missing||x.pending||x.blocked)rows.push([label+' · '+T('Status|Status|Статус'),T('Wymaga uzupełnienia lub sprawdzenia|Needs completion or review|Потребує доповнення або перевірки')]);
+ }
+ rows.push([T('Rozliczenie nieobecności|Absence settlement|Розрахунок відсутностей'),a.review?T('Do sprawdzenia|Needs review|Для перевірки'):T('Według zapisów|Based on records|За записами')]);
+ if(a.overlap||a.duplicateSick||a.workOverlap)rows.push([T('Nakładające się nieobecności lub praca|Overlapping absences or work|Перетин відсутностей або роботи'),T('Sprawdź daty|Review dates|Перевірте дати')]);
+ if(a.autoConflict||a.mixedDeduction)rows.push([T('Łączenie potrąceń|Combined reductions|Поєднання відрахувань'),T('Sprawdź podstawę i zapisane kwoty|Review basis and recorded amounts|Перевірте базу та записані суми')]);
+ return rows
+}
 function financeRows132(m){
  const f=(v,estimate=false)=>(estimate?'≈ ':'')+money(v);
  return [
  [T('Netto bez napiwków|Net excluding tips|Нетто без чайових'),f(m.net,m.estimated||m.incomplete)],
  [T('Napiwki|Tips|Чайові'),f(m.tips)],
+ ...absenceRows172(m.absence172),
  ...(m.rules170?[[T('Obrót do reguł (nie zarobek)|Sales for rules (not earnings)|Оборот для правил (не заробіток)'),f(m.rules170.sales)],[T(m.rules170.gross?'Prowizja i premie automatyczne brutto|Automatic gross commission and bonuses|Автоматичні комісії та премії брутто':'Prowizja i premie automatyczne netto|Automatic net commission and bonuses|Автоматичні комісії та премії нетто'),f(m.rules170.commission+m.rules170.bonuses.reduce((n,b)=>n+b.value,0))]]:[]),
  ...(m.deductions?[[T('Zapisane potrącenia netto|Logged net deductions|Записані відрахування нетто'),f(m.deductions)]]:[]),
  [T('Łącznie z napiwkami|Total with tips|Разом із чайовими'),f(m.total,m.estimated||m.incomplete)],
@@ -1112,7 +1130,13 @@ function finance132(parent=home,n=6){
  if(m.estimated)note('Kwoty netto są szacunkowe.|Net amounts are estimated.|Нетто є орієнтовним.');
  note('Różnica to porównanie zapisów, nie dowód niedopłaty. Brak zapisu nie oznacza braku przelewu.|A difference compares records, not proof of underpayment. A missing record does not mean no transfer.|Різниця порівнює записи, а не доводить недоплату. Відсутність запису не означає відсутність переказу.');
  }
- if(m.incomplete){const z=summary(k);if(z.l4?.pending||z.l4?.blocked||(financeMarks132.get(k)||0)>(z.l4?.days||0))bullet('absence',T('Sprawdź L4|Review sick leave|Перевірити лікарняні'),()=>{dlg.close();window.L4105?.openReview115?.(k)});if(z.vacation?.pending||z.vacation?.blocked||(z.vacation119||0)>(z.vacation?.days||0))bullet('absence',T('Sprawdź urlop|Review leave|Перевірити відпустку'),()=>vacationReview120(back))}
+
+ if(m.absence172?.review||m.absence172?.l4.days||m.absence172?.leave.days){
+  group('Sprawdź nieobecności|Review absences|Перевірте відсутності');
+  if(m.absence172.l4.days||m.absence172.l4.marked)body.append(btn(T('Otwórz rozliczenie L4|Open sick leave settlement|Відкрити розрахунок лікарняних'),()=>{dlg.close();window.L4105?.openReview115?.(k)},'financeSick172','soft30'));
+  if(m.absence172.leave.days)body.append(btn(T('Otwórz rozliczenie urlopu|Open leave settlement|Відкрити розрахунок відпустки'),()=>vacationReview120(back),'financeLeave172','soft30'));
+  if(m.absence172.autoConflict)note('Wstrzymano niepewne automatyczne potrącenie L4. Zapisane kwoty pozostają; potwierdź właściwe rozliczenie.|An uncertain automatic sick leave reduction was withheld. Saved amounts remain; confirm the correct settlement.|Невизначене автоматичне відрахування лікарняних призупинено. Записані суми збережено; підтвердіть розрахунок.');
+ }
  settlementPanel168(summary(k),back);
  body.append(btn(T('Harmonogram wypłat|Payment schedule|Графік виплат'),()=>payPlan168(back),'financePayPlan168','soft30'));
  body.append(btn(T('Reguły wynagrodzenia|Pay rules|Правила оплати'),()=>payRules170(back),'financeRules170','soft30'));
@@ -1153,7 +1177,7 @@ function auditModel133(k=M(),now=new Date()){
  const daily=WorkCentre130.daily(k,plans,z.pieces,marks,pending,state.rows,WorkCentre130.base(today)+minute,P.planProjection(plans),d=>!!Leave121.partial?.(w,d)&&!z.pieces.some(p=>p.d===d&&Leave121.overlaps(w,p)));
  if(!auditOther133){auditOther133=new Map();for(const o of w.others||[])for(const r of o.rows)for(const p of parts(r)){const m=p.d.slice(0,7);if(!auditOther133.has(m))auditOther133.set(m,[]);auditOther133.get(m).push(p)}}
  const finance=financeMonth132(k,today),comp=w.engine123?engineComp124(k).filter(x=>!x.validLink&&(!P.term(w,x.day)||P.term(w,x.day).contract==='job')):[];
- const m=DataAudit133.checks({k,today,z,daily,finance,missingL4:!!(z.l4?.pending||z.l4?.blocked||Object.entries(marks).filter(([d,v])=>d.startsWith(k)&&v===3).length>(z.l4?.days||0)),missingLeave:!!(z.vacation?.pending||z.vacation?.blocked||(z.vacation119||0)>(z.vacation?.days||0)||balance121(w,k.slice(0,4),today).firstUnknown?.startsWith(k)),comp,otherPieces:auditOther133.get(k)||[],driver:!!z.fixed,delivery:!!w.delivery50?.on});
+ const m=DataAudit133.checks({k,today,z,daily,finance,missingL4:!!(z.absence172?.l4.missing||z.absence172?.overlap||z.absence172?.duplicateSick||z.absence172?.workOverlap||z.absence172?.mixedDeduction||z.l4?.pending||z.l4?.blocked),missingLeave:!!(z.absence172?.overlap||z.absence172?.mixedDeduction||z.absence172?.leave.missing||z.vacation?.pending||z.vacation?.blocked||(z.vacation119||0)>(z.vacation?.days||0)||balance121(w,k.slice(0,4),today).firstUnknown?.startsWith(k)),comp,otherPieces:auditOther133.get(k)||[],driver:!!z.fixed,delivery:!!w.delivery50?.on});
  auditCache133.set(key,m);return m
 }
 const auditLabels133={payroll:'Rozliczenie wymaga sprawdzenia|Payroll needs review|Розрахунок потребує перевірки',absence:'Praca pokrywa się z nieobecnością|Work overlaps absence|Робота перетинається з відсутністю',cross:'Godziny w dwóch miejscach pracy pokrywają się|Hours overlap across workplaces|Години в різних місцях роботи перетинаються',duplicate:'Możliwy powtórzony wpis finansowy|Possible duplicate pay entry|Можливий повтор фінансового запису',rate:'Zapisana praca godzinowa ze stawką 0|Hourly work logged at zero rate|Погодинна робота зі ставкою 0',l4:'L4 do rozliczenia lub sprawdzenia|Sick leave to settle or review|Лікарняний до розрахунку або перевірки',leave:'Urlop do rozliczenia lub sprawdzenia|Leave to settle or review|Відпустка до розрахунку або перевірки',scan:'Smart Scan do uzupełnienia|Smart Scan to complete|Smart Scan до доповнення',missing:'Brak zapisu po planie|No log after scheduled shift|Немає запису після плану',compare:'Różnica grafik / zapis|Schedule / log difference|Різниця графіка й запису',comp:'Sprawdź rekompensatę za pracę|Review work compensation|Перевірте компенсацію за роботу',transfer:'Różnica w zapisach przelewów|Recorded transfer difference|Різниця записаних переказів'};
@@ -2028,6 +2052,7 @@ function vacationReview120(parent=null){
   note('Kwoty są propozycjami do zatwierdzenia. Netto i historia wpisów to szacunek, nie pasek płac. Pensja stała nie jest doliczana drugi raz.|Amounts are proposals for confirmation. Net and logged history are estimates, not payslips. Fixed salary is not added twice.|Суми є пропозиціями до підтвердження. Нетто та історія записів — оцінка, а не розрахунковий лист. Оклад не додається двічі.');
   pair(monthLabel(k),T('Urlop · |Leave · |Відпустка · ')+(v?.days||0));pair(T('Zapisana dodatkowa kwota netto|Recorded additional net|Записана додаткова сума нетто'),money(v?.net||0));
   if(typeof Leave122!=='undefined'){if(v?.appliedNet||v?.appliedGross)pair(T('Potrącenia urlopu netto / brutto|Leave reductions net / gross|Утримання відпустки нетто / брутто'),money(v.appliedNet)+' / '+money(v.appliedGross));if(v?.blocked)note('Sprawdź nakładające się potrącenia lub zmianę podstawy. Część potrącenia może nie być zastosowana.|Review overlapping reductions or changes in basis. Some reduction may not apply.|Перевірте накладення утримань або зміну бази. Частину утримання може не бути застосовано.');const cmp=Leave122.compare(z);if(cmp){pair(T('Oczekiwany przelew (bez napiwków)|Expected transfer (excl. tips)|Очікуваний переказ (без чайових)'),money(cmp.expected));pair(T('Zapisana otrzymana wypłata|Recorded transfer|Записана виплата'),money(cmp.received));pair(T('Różnica (nie jest dowodem niedopłaty)|Difference (not proof of underpayment)|Різниця (не доказ недоплати)'),money(cmp.difference));if(cmp.pending)note('Porównanie niepełne — są nierozliczone wpisy.|Comparison incomplete — pending entries.|Порівняння неповне — є нерозраховані записи.')}bullet('rules',T('Podstawy, wymiar i godziny zastępcze|Bases, monthly norm and fallback hours|База, норма й запасні години'),()=>leaveBasis122(k));if(Leave122.basisMonths(w,state.look.marks32,k).length)bullet('rules',T('Przygotuj podstawy z historii|Prepare bases from history|Підготувати бази з історії'),()=>leaveBasisHistory122(k));const keys=leavePendingMonths122();if(keys.length)bullet('absence',T('Rozlicz starsze i pozostałe miesiące|Review older and other months|Розрахувати старі й інші місяці'),leaveBatch122,keys.length+' '+T('miesięcy|months|місяців'));}
+  if(z.absence172?.overlap||z.absence172?.mixedDeduction||z.absence172?.autoConflict)note('Sprawdź wspólne rozliczenie L4 i urlopu w Finansach Pro; zapisane dane nie są usuwane.|Review combined sick and leave settlement in Finance Pro; saved data is not deleted.|Перевірте спільний розрахунок лікарняних і відпустки у Фінансах Pro; записи не видаляються.');
   const policy=field('leavePolicy120','Tryb propozycji|Suggestion mode|Режим пропозицій',cfg.policy,{auto:T('Auto — podgląd|Auto — preview|Авто — попередній перегляд'),ask:T('Zapytaj|Ask|Запитати'),off:T('Wyłącz|Off|Вимкнути')});
   const months=field('leaveMonths120','Historia (miesiące)|History (months)|Історія (місяці)',cfg.months,{3:'3',12:'12'});
   action('Zapisz ustawienia|Save settings|Зберегти налаштування',()=>{if(+months.value===12&&!confirm(T('12 miesięcy stosuj przy znaczących wahaniach i po sprawdzeniu podstawy. Kontynuować?|Use 12 months for significant fluctuations after checking the basis. Continue?|12 місяців використовуйте при значних коливаннях після перевірки бази. Продовжити?')))return;persist({...w,leave120:{...cfg,policy:policy.value,months:+months.value}})},'saveLeavePolicy120','soft30');

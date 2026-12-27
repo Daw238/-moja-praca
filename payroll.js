@@ -36,7 +36,7 @@ function rules170(z,c,base,issue){
  let value=0,blocked=false;
  if(met){if(b.kind==='cash')value=b.value;
  else if(b.metric==='sales')value=pct170(sales,b.value);
- else if(base[c.gross?0:1]!==0||base[c.gross?1:0]<0||z.l4?.days||z.vacation?.days||z.payrollIncomplete167){blocked=true;issue('rulesBasis170',z.k+'-01',true)}
+ else if(base[c.gross?0:1]!==0||base[c.gross?1:0]<0||z.l4?.days||z.vacation?.days||z.markedAbsence172||z.payrollIncomplete167){blocked=true;issue('rulesBasis170',z.k+'-01',true)}
  else value=pct170(base[c.gross?1:0],b.value)}
  return {...b,actual,met,value,blocked}
  });
@@ -211,9 +211,20 @@ function calc(k,w,list,driver,prior={},leave,marks){
  if(w.delivery50){
  const d=Delivery50.month(w.delivery50,k);z.tips+=d.tip;z.deliveryPay=d.pay;add('delivery167',d.pay)
  }
+ // Read-only absence ledger: match calendar dates, not only monthly counts.
+ const sickDates172=new Set(),duplicateSick172=new Set(),leaveOverlap172=new Set();
+ if(leave&&typeof L4106!=='undefined')for(const entry of leave.entries||[]){
+  if(entry.start.slice(0,7)>k||entry.end.slice(0,7)<k)continue;
+  for(const d of L4106.months(entry)[k]||[]){if(sickDates172.has(d))duplicateSick172.add(d);sickDates172.add(d);if(marks?.[d]===2)leaveOverlap172.add(d)}
+ }
+ const vacation=typeof Leave120!=='undefined'&&marks?Leave120.month(w,marks,k,list,leaveOverlap172):null;
  const l4=leave&&typeof L4106!=='undefined'?L4106.month(leave,k,z.days):null;
+ let autoConflict172=false;
  if(l4?.days){
-  const auto=rule170?.enabled&&l4.autoDays?(l4.blocked++,0):L4106.automatic(l4,k,first,fixed,list,w.terms),deduct=l4.grossDeduction+auto;
+  // Do not guess whether manual/monthly absence reductions already include automatic sick deductions.
+  autoConflict172=!!(l4.autoDays&&(advanced||rule170?.enabled||duplicateSick172.size||leaveOverlap172.size||l4.grossDeduction||l4.netDeduction||vacation?.deductionGross||vacation?.deductionNet||z.items.some(x=>['minus','correct'].includes(x.kind)&&x.amount)));
+  const auto=autoConflict172?(l4.blocked++,0):L4106.automatic(l4,k,first,fixed,list,w.terms),deduct=l4.grossDeduction+auto;
+  l4.automaticGross172=auto;
   if(advanced){issue('salaryAbsence',k+'-01',true)}
   if(deduct>sums.base[1])l4.blocked++;
   l4.appliedGross=Math.min(sums.base[1],deduct);
@@ -229,7 +240,6 @@ function calc(k,w,list,driver,prior={},leave,marks){
  if(x.settled.includes(k)){if(x.gross)paidGross+=x.amount;else z.separate+=x.amount}
  }else z[x.kind]+=x.amount*(x.negative?-1:1)
  }
- const vacation=typeof Leave120!=='undefined'&&marks?Leave120.month(w,marks,k,list):null;
  if(vacation?.days){
   if(advanced)issue('salaryAbsence',k+'-01',true);
   const hasDeduction=!!(vacation.deductionGross||vacation.deductionNet),cfg122=typeof Leave122!=='undefined'?Leave122.month(w,k):{},conflict=hasDeduction&&(advanced||!['fixed','sales'].includes(first.mode)||fixed||!(typeof Leave122!=='undefined'&&Leave122.otherAllowed(w,k))&&z.items.some(x=>['minus','correct'].includes(x.kind)));
@@ -240,6 +250,7 @@ function calc(k,w,list,driver,prior={},leave,marks){
   sums.vacationPay=[vacation.net,vacation.gross];if(vacation.gross)contexts.set(taxKey167(first),first);z.vacation=vacation
  }
  // Monthly-derived amounts are included once in the existing commission and premium categories.
+ z.markedAbsence172=Object.entries(marks||{}).some(([d,v])=>d.startsWith(k)&&(v===2||v===3));
  const rules=rules170(z,rule170,sums.base,issue);if(rules){z.rules170=rules;if(!rules.missing){const context=term(w,k+'-01')||t;add('sales167',rules.commission,rules.gross,context);for(const b of rules.bonuses)add('premium',b.value,rules.gross,context)}}
  // Gross work amount excludes vacation benefits; unknown/mixed basis or net-only
  // corrections cannot be represented as a complete gross work amount.
@@ -263,6 +274,16 @@ function calc(k,w,list,driver,prior={},leave,marks){
   z.net+=z.l4.net-z.l4.appliedNet;
   z.l4.outstanding=z.l4.external-z.l4.received;
  }
+ const markedSick172=Object.keys(marks||{}).filter(d=>d.startsWith(k)&&marks[d]===3);
+ const markedLeave172=Object.keys(marks||{}).filter(d=>d.startsWith(k)&&marks[d]===2);
+ const missingSick172=markedSick172.filter(d=>!sickDates172.has(d)).length;
+ const missingLeave172=Math.max(0,markedLeave172.length-(vacation?.days||0));
+ const mixedDeduction172=!!(l4&&(l4.netDeduction||l4.grossDeduction)&&vacation&&(vacation.deductionGross||vacation.deductionNet));
+ const l4WorkOverlap172=[...sickDates172].filter(d=>z.days.has(d)).length;
+ const absence172={l4:{days:sickDates172.size,marked:markedSick172.length,missing:missingSick172,pending:l4?.pending||0,blocked:l4?.blocked||0,net:l4?.net||0,grossDeduction:l4?.appliedGross||0,netDeduction:l4?.appliedNet||0,external:l4?.external||0,received:l4?.received||0},leave:{days:markedLeave172.length,missing:missingLeave172,pending:vacation?.pending||0,blocked:vacation?.blocked||0,net:vacation?.net||0,grossDeduction:vacation?.appliedGross||0,netDeduction:vacation?.appliedNet||0},overlap:leaveOverlap172.size,duplicateSick:duplicateSick172.size,workOverlap:l4WorkOverlap172,autoConflict:autoConflict172,mixedDeduction:mixedDeduction172};
+ absence172.review=!!(missingSick172||missingLeave172||absence172.l4.pending||absence172.l4.blocked||absence172.leave.pending||absence172.leave.blocked||absence172.overlap||absence172.duplicateSick||absence172.workOverlap||mixedDeduction172);
+ z.absence172=absence172;
+ if(absence172.review)z.payrollIncomplete167=true;
  z.due=z.net-z.advance-z.separate-(z.l4?.external||0);z.balance=z.due-z.paid;z.received167=z.paid+z.advance+z.separate+(z.l4?.received||0);
  z.gross40=Object.values(sums).every(([n])=>!n)?gross:undefined;
  z.workEstimated120=!!(gross-(z.vacation?.gross||0))||!!(z.l4?.estimated&&(z.l4.appliedNet||z.l4.appliedGross))||!!(z.vacation?.estimated&&(z.vacation.appliedNet||z.vacation.appliedGross));
@@ -421,7 +442,7 @@ function scenario171(w,rows,driver,k,marks={},leave,options={}){
  if(o.bonus!==undefined){const x=o.bonus;if(!x||!integer(x.amount,max)||!x.amount||typeof x.gross!=='boolean')return fail('bonus');extras.push(entry('bonus',x.amount,x.gross))}
  if(extras.length)sw={...sw,items:sw.items.concat(extras)};
  const result=book(sw,scenarioRows.concat(added),driver,leave,marks).get(k);
- const unknown=z=>z.payrollIncomplete167||z.l4?.pending||z.l4?.blocked||z.vacation?.pending||z.vacation?.blocked||Object.entries(marks).filter(([d,v])=>same(d,k)&&v===3).length>(z.l4?.days||0)||Object.entries(marks).filter(([d,v])=>same(d,k)&&v===2).length>(z.vacation?.days||0);
+ const unknown=z=>z.absence172?.review||z.payrollIncomplete167||z.l4?.pending||z.l4?.blocked||z.vacation?.pending||z.vacation?.blocked||Object.entries(marks).filter(([d,v])=>same(d,k)&&v===3).length>(z.l4?.days||0)||Object.entries(marks).filter(([d,v])=>same(d,k)&&v===2).length>(z.vacation?.days||0);
  return {ok:true,baseline,result,delta:result.net-baseline.net,incomplete:!!(unknown(baseline)||unknown(result)),estimated:!!(result.estimated||baseline.estimated),addedMinutes:added.reduce((n,r)=>n+(r.b-r.a+1440)%1440,0),planMinutes:projectedRows.flatMap(parts).filter(p=>same(p.d,k)).reduce((n,p)=>n+p.n,0)}
 }
 // The goal uses the same net and projected minutes as the planner (not tips or transfers).
