@@ -1385,7 +1385,7 @@ function smartFollow118(node,force=false){
 function smartAnswerEnd118(a,m){
  if(m.rev!==state.rev)a.append(el('small','',T('Odpowiedź z wcześniejszego stanu danych.|Answer from an earlier data state.|Відповідь з попереднього стану даних.')));
  if(m.choices?.length){const wrap=el('div','smartChips117 lumiChoices125'),scope=smartScope117();for(const choice of m.choices)wrap.append(btn(choice.label,()=>{if(scope===smartScope117()&&!masked&&!smartBlocked116())smartAsk117(choice.label,choice.intent,m.period)},undefined,'smartChip117'));a.append(wrap)}
- if(m.action)a.append(smartRouteButton117(T('Otwórz powiązaną funkcję ›|Open related feature ›|Відкрити пов’язану функцію ›'),m.action,m.period))
+ if(m.action)a.append(smartRouteButton117(smartActionLabel153(m.action),m.action,m.period))
 }
 function smartAnimate118(a,m,chat){
  const typing=smartTyping118;if(!typing||typing.message!==m)return;
@@ -1449,7 +1449,7 @@ function smartContext117(res,q,forcedMonth){
  // Read only. Work book/forecast functions are already used by the app and preserve established calculations.
  const e=smartEngine117(),now=new Date(),today=iso(now),k=forcedMonth||e.months(q,today.slice(0,7),M()),w=work(),id=res.id;
  const c={month:monthLabel(k),workplace:w.name,nickname:(!masked&&(typeof smartPersonal117!=='function'||smartPersonal117()?.nickname!==false))?smartNickname117():'',version:typeof currentVersion!=='undefined'?currentVersion:'0.6.117 Beta'};
- if(res.type!=='fact'){if(!masked&&!smartBlocked116()&&res.type==='faq'){const term=P.term(w,k===today.slice(0,7)?today:k+'-01');c.lumiMode=term?.mode;c.lumiGross=term?.gross}return c}
+ if(res.type!=='fact'){if(id==='faq202'&&Array.isArray(window.fajrantoReleases)){const r=window.fajrantoReleases[0];c.releaseNotes=[...(r?.added||[]),...(r?.changed||[]),...(r?.removed||[])]}if(!masked&&!smartBlocked116()&&res.type==='faq'){const term=P.term(w,k===today.slice(0,7)?today:k+'-01');c.lumiMode=term?.mode;c.lumiGross=term?.gross}return c}
  if(masked||smartBlocked116())return {...c,unavailable:true};
  if(id==='auditValue'&&typeof DataAudit133!=='undefined')c.auditSummary=auditSummary133(auditModel133(k,now));
  if(id==='financeValue'&&typeof Finance132!=='undefined'){const m=financeMonth132(k,today);c.financeSummary=m.data?financeRows132(m).map(x=>x.join(': ')).concat(financeStatus132(m.transferStatus),m.incomplete?T('Dane niepełne|Incomplete records|Неповні дані'):'').filter(Boolean).join('\n'):T('Brak zapisów w miesiącu.|No records this month.|Немає записів за місяць.');}
@@ -1529,7 +1529,7 @@ function smartRoute117(key,period,scope=smartScope117()){
    case 'driver':state.look.driver15?.on?Driver15.edit():Desk40.edit('preset');break;
    case 'delivery':state.look.work30?.delivery50?.on?Delivery50.details():Desk40.edit('preset');break;
    case 'passport':$('profileButton621')?.click();break;case 'badges':B01.openAlbum();break;case 'arcade':window.Hub60?.openArcade?.();break;
-   case 'appearance':$('studioBtn')?.click();break;case 'layout':$('personal')?.click();break;case 'paycard':Desk40.edit('pay');break;
+   case 'localArt':$('localThemeBtn150')?.click();break;case 'homeLayout':window.Direct145?.start();break;case 'appearance':$('studioBtn')?.click();break;case 'layout':$('personal')?.click();break;case 'paycard':Desk40.edit('pay');break;
    case 'navigation':window.Hub60?.editNav?.();break;case 'settingsApp':$('options')?.click();break;
    case 'sync':$('syncLabel')?.click();break;case 'backup':if(toolsReady)panel('safe');break;case 'alerts':$('bell')?.click();break;
    case 'updates':showNews(true);break;case 'diagnostics':window.Hub60?.diagnose?.();break;
@@ -1550,6 +1550,8 @@ function smartAsk117(question,intent=null,forcedPeriod=null){
  smartChat117.push({question:q||smartTitle117(res.topic),answer:answer.text,action:answer.action,choices:answer.choices||[],period,intent:res,rev:state.rev});
  smartChat117=smartChat117.slice(-16);smartStartTyping118(smartChat117.at(-1));smartInput117='';smartChatSerial117++;smartView116='chat';smartViewSig116='';drawSmartCentre116();
 }
+const smartLabels153={"localArt":"Otwórz Smart Art Studio|Open Smart Art Studio|Відкрити Smart Art Studio","homeLayout":"Edytuj ekran główny|Edit home screen|Редагувати головний екран","appearance":"Otwórz Visual Studio|Open Visual Studio|Відкрити Visual Studio","layout":"Otwórz personalizację|Open personalization|Відкрити персоналізацію","entry":"Dodaj wpis|Add entry|Додати запис","calendar":"Otwórz kalendarz|Open calendar|Відкрити календар","planner":"Otwórz grafik|Open schedule|Відкрити графік","scan":"Otwórz Smart Scan|Open Smart Scan|Відкрити Smart Scan","finance":"Otwórz Finanse Pro|Open Finance Pro|Відкрити Фінанси Pro","audit":"Sprawdź dane|Review records|Перевірити дані","smartplan":"Otwórz Smart Grafik|Open Smart Schedule|Відкрити Смарт Графік","centre":"Otwórz Centrum Pracy|Open Work Centre|Відкрити Центр Праці","l4":"Otwórz rozliczenia L4|Open sick leave review|Відкрити лікарняні","leave":"Otwórz oznaczenia dni|Open day marks|Відкрити позначки днів","leaveReview":"Otwórz rozliczenia urlopów|Open leave review|Відкрити розрахунок відпусток","passport":"Otwórz Passport|Open Passport|Відкрити Passport","badges":"Otwórz odznaki|Open badges|Відкрити відзнаки","goals":"Otwórz cele|Open goals|Відкрити цілі","stats":"Otwórz statystyki|Open statistics|Відкрити статистику","report":"Otwórz raport|Open report|Відкрити звіт","settings":"Otwórz Auto|Open Auto|Відкрити Авто","knowledge":"Otwórz Wiedzę|Open Knowledge|Відкрити Знання","memory":"Otwórz pamięć Lumi|Open Lumi memory|Відкрити пам’ять Lumi","inbox":"Otwórz sprawy Lumi|Open Lumi tasks|Відкрити справи Lumi","settingsApp":"Otwórz ustawienia|Open settings|Відкрити налаштування","updates":"Otwórz aktualizacje|Open updates|Відкрити оновлення","navigation":"Edytuj skróty|Edit shortcuts|Редагувати ярлики","paycard":"Dostosuj wynagrodzenie|Customize pay card|Налаштувати оплату","sync":"Sprawdź synchronizację|Check sync|Перевірити синхронізацію","alerts":"Otwórz powiadomienia|Open notifications|Відкрити сповіщення","jobs":"Otwórz miejsca pracy|Open workplaces|Відкрити місця роботи","nextIssue":"Otwórz najbliższą sprawę|Open next task|Відкрити наступну справу"};
+function smartActionLabel153(key){return T(smartLabels153[key]||"Otwórz powiązaną funkcję|Open related feature|Відкрити пов’язану функцію")+" ›"}
 function smartRouteButton117(label,key,period){const scope=smartScope117();return btn(label,()=>smartRoute117(key,period,scope),undefined,'smartLink117')}
 const agendaGroups135={review:'Do sprawdzenia|Needs review|Потребує перевірки',upcoming:'Nadchodzące i bieżące|Upcoming and current|Майбутні й поточні',info:'Informacje|Information|Інформація'};
 function agendaText135(items){
