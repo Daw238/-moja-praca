@@ -1,0 +1,38 @@
+/* Local-only decorative appearance, never writes the user's synced look. */
+.pixel150{position:relative;background:#151629;overflow:hidden}
+.pixel150 canvas{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+#banner .pixel150 canvas{object-position:center 55%}
+#wall .pixel150 canvas{object-position:center 45%}
+#localTheme150{width:min(94vw,480px);max-height:90dvh;overflow:auto;padding:16px}
+#localTheme150 h2{margin:0 0 8px}#localTheme150 label{display:block;margin:10px 0}
+#localTheme150 input:not([type=range]),#localTheme150 select{width:100%}
+#localTheme150 .localActions150{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#localTheme150 .localActions150 button{flex:1}
+#localTheme150 .localPreview150{position:relative;overflow:hidden;height:160px;border-radius:var(--r);isolation:isolate;background:var(--localBase150,#242434);color:#fff;margin:12px 0}
+.localPreview150 b{position:absolute;z-index:2;left:12px;top:14px;text-shadow:0 1px 5px #000}
+.localLayer150{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.localLayer150 .localPic150{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--localX150,50%) var(--localY150,50%)}
+.localLayer150:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--localBase150,#242434) 0%,transparent 80%),linear-gradient(0deg,var(--localBase150,#242434),transparent 25%);pointer-events:none}
+#wall .localLayer150:after{background:linear-gradient(180deg,#12121a77,#17172540 55%,#11111ccc)}
+body[data-local-theme150] #wall{display:block;background:var(--localBase150)!important}
+body[data-local-theme150] #wall>.scene,body[data-local-theme150] #wall>.pic33,body[data-local-theme150] #wall>.print032{visibility:hidden}
+body[data-local-theme150] #wall>.localLayer150{visibility:visible}
+body[data-local-theme150] #hero .payScene109{isolation:isolate;position:relative;background:var(--localBase150)!important;color:white;min-height:var(--sceneMin110,145px)}
+body[data-local-theme150] #hero .payScene109>.art,body[data-local-theme150] #hero .payScene109>#banner{visibility:hidden}
+body[data-local-theme150] #hero .payScene109>.localLayer150{z-index:-1;visibility:visible}
+body[data-local-theme150] #hero .payScene109>small,body[data-local-theme150] #hero .payScene109>strong{color:#fff;text-shadow:0 1px 6px #000}
+body[data-local-theme150]:not(.light){--bg:var(--localBase150)!important;--panel:var(--localPanel150)!important;--base:var(--localBase150)!important;--a:var(--localAccent150)!important;--on:#101319!important;--sub:#e1e4eb!important}
+body[data-local-theme150].light{--a:var(--localAccent150)!important;--on:#101319!important}
+body[data-local-theme150].guarded #wall{display:none!important}
+body[data-local-theme150] main section:not(#hero){background:color-mix(in srgb,var(--panel) 86%,transparent)}
+.localSpark150{position:absolute;z-index:1;left:var(--x);top:var(--y);width:3px;height:3px;background:#fff6c4;border-radius:50%;box-shadow:0 0 7px 2px var(--localAccent150,#b9ccff);animation:localSpark150 5s var(--lag) infinite ease-in-out;opacity:.65}
+.localLayer150[data-effect=rain] .localSpark150{width:1px;height:12px;border-radius:0;background:#b9dcff;animation:localRain150 2s var(--lag) infinite linear;box-shadow:none}
+.localLayer150[data-effect=stars] .localSpark150{background:#e8e1ff;animation:localStars150 4s var(--lag) infinite ease-in-out}
+.localLayer150[data-effect=mist] .localSpark150{width:64px;height:20px;border-radius:50%;background:#cbd2ff22;box-shadow:none;filter:blur(8px);animation:localMist150 11s var(--lag) infinite ease-in-out}
+.localLayer150[data-effect=none] .localSpark150{display:none}
+@keyframes localSpark150{0%,100%{transform:translate(0,8px);opacity:.2}50%{transform:translate(4px,-12px);opacity:.95}}
+@keyframes localRain150{from{transform:translate(10px,-30px);opacity:0}30%{opacity:.55}to{transform:translate(-12px,75px);opacity:0}}
+@keyframes localStars150{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:.9;transform:scale(1.35)}}
+@keyframes localMist150{0%,100%{transform:translateX(-22px);opacity:.2}50%{transform:translateX(32px);opacity:.8}}
+body[data-motion="0"] .localSpark150,body[data-power41="eco"] .localSpark150,body.hidden41 .localSpark150{animation:none!important;opacity:.3}
+@media(prefers-reduced-motion:reduce){.localSpark150{animation:none!important;opacity:.3}}

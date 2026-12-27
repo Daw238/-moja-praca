@@ -59,7 +59,7 @@ function appearance(l){if(window.Hub60?.safe)l=window.Hub60.plain(l);
  const lum=l.color.slice(1).match(/../g).reduce((sum,h,i)=>{
  let c=parseInt(h,16)/255;return sum+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)},0);
  b.style.setProperty('--a',l.color);b.style.setProperty('--on',lum>.179?'#000':'#fff');
- b.style.setProperty('--r',[8,20,30][l.radius]+'px');apply32(l);
+ b.style.setProperty('--r',[8,20,30][l.radius]+'px');apply32(l);window.LocalThemes150?.refresh();
 }
 const clock=n=>pad(Math.floor(n/60))+':'+pad(n%60);
 let grid69='';
@@ -182,7 +182,7 @@ function recover645(raw){
 }
 function read(){
  const req=db.transaction('data').objectStore('data').get('all');
- req.onsuccess=()=>{if(req.result!==undefined){if(!validLocal645(req.result))return recover645(req.result);state={...req.result,rev:req.result.rev??0}}masked=!!state.look.ui?.mask;setupTools();startSync();render();window.Performance69?.rendered();if(!window.Setup20?.boot(!!req.result))showNews();B01.start();$('add').disabled=$('options').disabled=false};
+ req.onsuccess=()=>{if(req.result!==undefined){if(!validLocal645(req.result))return recover645(req.result);state={...req.result,rev:req.result.rev??0}}masked=!!state.look.ui?.mask;setupTools();startSync();render();window.Performance69?.rendered();if(!window.Setup20?.boot(!!req.result))showNews();B01.start();$('add').disabled=$('options').disabled=false;window.LocalThemes150?.refresh()};
  req.onerror=()=>warning(loc312("Nie udało się odczytać danych. Odśwież stronę.","Could not read data. Refresh the page.","Не вдалося прочитати дані. Оновіть сторінку."));
 }
 $('add').disabled=$('options').disabled=true;

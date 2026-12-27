@@ -136,7 +136,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  $('safe').querySelector('summary').after(note);
  const version=prefs.querySelector('small [data-version]')?.parentElement;
  group('work','Praca i wynagrodzenie|Work & pay|Робота й оплата','Stawki, profile i pojazdy|Rates, profiles and vehicles|Ставки, профілі й транспорт',$('paySettings30'),action('Profile pracy i skróty|Work profiles & shortcuts|Профілі й ярлики',()=>Desk40.edit('profiles')),$('driverSetup'));
- group('style','Personalizacja|Personalization|Персоналізація','Motywy, tapeta, tekst i efekty|Themes, wallpaper, text and effects|Теми, шпалери, текст та ефекти',$('studioBtn'));
+ group('style','Personalizacja|Personalization|Персоналізація','Motywy, tapeta, tekst i efekty|Themes, wallpaper, text and effects|Теми, шпалери, текст та ефекти',$('studioBtn'),...($('localThemeBtn150')?[$('localThemeBtn150')]:[]));
  group('home','Ekran główny i nawigacja|Home & navigation|Головний екран і навігація','Kafelki, układy i dolny pasek|Cards, layouts and bottom bar|Картки, макети й нижня панель',$('personal'),$('custom60'));
  direct('notices','Powiadomienia|Notifications|Сповіщення','Wybierz, jakie alerty otrzymujesz|Choose which alerts you receive|Виберіть, які сповіщення отримувати',action('',()=>tools('push31')));
  const backupLink=action('',()=>tools('safe'));backupLink.id='backupLink617';

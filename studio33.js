@@ -14,8 +14,9 @@ function classicArt33(i){
 const artList33=Array.from($('art').options).map(o=>[+o.value,o.text]);
 const titles33=Object.fromEntries(artList33);
 themes.forEach(([n],i)=>{titles33[i+26]=n+(artList33.some(([,t])=>t===n)?' · Live':'')});
-rename01(titles33);titles33[27]=L33('Sakura','Sakura','Сакура');const order33=Object.keys(titles33).map(Number).filter(i=>i&&i!==9).sort((a,b)=>titles33[a].localeCompare(titles33[b],appLang312));
+rename01(titles33);titles33[27]=L33('Sakura','Sakura','Сакура');const order33=Object.keys(titles33).map(Number).filter(i=>i&&i!==9&&i!==117).sort((a,b)=>titles33[a].localeCompare(titles33[b],appLang312));
 for(const i of order33)$('paper').add(new Option(titles33[i],i<26?'a'+i:String(i-26)),$('paper').options.length-1);
+const retired150Option=new Option(L33('Wycofany motyw','Retired theme','Вилучена тема'),'91');retired150Option.hidden=true;$('paper').add(retired150Option);
 const chosen33=()=>classic?+$('art').value:theme+26;
 function compose33(){return {...look(),frames032:Fit032.draft(),fx32:read32(),wall32:photoURL||undefined,fav33:[...favorites33]}}
 function refresh33(){appearance(compose33())}

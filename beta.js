@@ -350,7 +350,7 @@ function validPending663(x){
  return x===undefined||!!(x&&typeof x==='object'&&!Array.isArray(x)&&Object.entries(x).every(([i,v])=>/^(?:[89]|1[0-9]|2[01]|35|40)$/.test(i)&&v&&Number.isSafeInteger(v.at)&&v.at>0&&v.at<=8640000000000000&&typeof v.sig==='string'&&/^[0-9a-f]{8}$/.test(v.sig)))
 }
 function valid(z){
- return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&validXP618(z.xp618)&&validPending663(z.pending663)&&Array.isArray(z.ids)&&z.ids.length<=118&&z.ids.every(i=>integer(i,117))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,badgeTotal620)&&String(+i)===i&&validDate(d)))
+ return z===undefined||!!(z&&typeof z==='object'&&validDate(z.start)&&validXP618(z.xp618)&&validPending663(z.pending663)&&Array.isArray(z.ids)&&z.ids.length<=119&&z.ids.every(i=>integer(i,118))&&Array.isArray(z.events)&&z.events.every(k=>['copy','style','wrapped','logo'].includes(k))&&z.won&&Object.entries(z.won).every(([i,d])=>integer(+i,badgeTotal620)&&String(+i)===i&&validDate(d)))
 }
 function collect(s,prev={},visit=false,entry=false,tip=false){
  const b=s.look.beta01||{},id=idOf(s.look),now=today();
