@@ -44,6 +44,7 @@ function appearance(l){if(window.Hub60?.safe)l=window.Hub60.plain(l);
  const b=document.body;
  const a=l.art||0;
  b.dataset.art=a;
+ b.dataset.photoManual154=String(a===9&&((l.pan??50)!==50||(l.crop??50)!==50||[l.zoom,l.stretchX,l.stretchY].some(v=>v!==undefined&&v!==100)));
  $('custom').hidden=a!==9;
  if(a===9){
  b.style.setProperty('--image',l.photo?'url("'+l.photo+'")':'none');

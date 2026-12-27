@@ -82,16 +82,26 @@ const Fit032=(()=>{
  const wide=horizontal?Math.max(1,1/scale):1,tall=horizontal?1:Math.max(1,1/scale);
  for(const [key,val] of Object.entries({wide:wide*100+'%',tall:tall*100+'%',left:(1-wide)*50+'%',top:(1-tall)*50+'%',scale,dx:x*.48/wide+'%',dy:y*.48/tall+'%'}))node.style.setProperty('--f32'+key,val)
  }
+ // Automatic card fit respects a deliberately saved manual framing.
+ function cardFit154(node,id,frames=active,photoManual=false){
+  if(!node)return;
+  const manual=!!frames[id]?.some((v,j)=>v!==[100,0,0][j])||photoManual;
+  const kind=id>=5&&id<=8?'atlas':id===9?'photo':node.matches('svg')?'vector':node.matches('.pixel150')?'pixel':node.matches('.premiumScene622,.retired150')?'native':'image';
+  node.dataset.fit154=kind;node.dataset.manual154=String(manual);
+  if(!manual)node.classList.remove('framed032','soft032');
+  if(node.matches('svg'))node.setAttribute('preserveAspectRatio',manual?'xMidYMid slice':'xMaxYMid meet');
+ }
  function main(){
  const id=canonical(classic?+document.body.dataset.art:theme+26);
  const old=$('hero').querySelector('.art');
  old.querySelector('.copy032')?.remove();old.classList.remove('cut032');
- if(classic&&id&&id!==9&&active[id]){
+ cardFit154(old,id,active,document.body.dataset.photoManual154==='true');
+ if(classic&&id&&id!==9&&active[id]?.some((v,j)=>v!==[100,0,0][j])){
  const copy=document.createElement('div'),css=getComputedStyle(old);
  copy.className='copy032';copy.style.backgroundImage=css.backgroundImage;copy.style.backgroundPosition=css.backgroundPosition;copy.style.backgroundSize=css.backgroundSize;
  old.prepend(copy);old.classList.add('cut032');apply(copy,id)
  }
- apply($('banner').firstElementChild,id);
+ apply($('banner').firstElementChild,id);cardFit154($('banner').firstElementChild,id);
  const w=$('wall'),key=wallpaperId($('paper').value,id);
  w.querySelector('.print032')?.remove();
  if(key){
@@ -129,7 +139,7 @@ const Fit032=(()=>{
  }
  function preview(){
  $('fit032Box').sync();$('wall032Box').sync();
- if($('walls').hidden)apply($('sample32').querySelector('.scene,.pic33'),canonical(chosen33()),draft);
+ if($('walls').hidden){const n=$('sample32').querySelector('.scene,.pic33'),id=canonical(chosen33());apply(n,id,draft);cardFit154(n,id,draft,document.body.dataset.photoManual154==='true');}
  }
  return {pattern,canonical,idOf,valid,start,apply,controls,main,mount,preview,load:l=>active=l.frames032||{},draft:()=>draft}
 })();

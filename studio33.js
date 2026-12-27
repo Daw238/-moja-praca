@@ -10,7 +10,7 @@ function classicArt33(i){
  if(classicFiles152[i])return '<div class="pic33 art152" style="background-image:url('+classicFiles152[i]+');background-size:cover;background-position:center"></div>';
  if(i===9)return '<div class="pic33 own33"></div>';
  const image=i>=10?'scene'+i:'sheet'+Math.ceil(i/4);
- return '<div class="pic33" style="background-image:url('+image+'.webp);'+(i>=3&&i<=8?'background-size:100% 404%;background-position:center '+(i-1)%4*100/3+'%;':'')+'"></div>'
+ return '<div class="pic33" style="background-image:url('+image+'.webp);'+(i>=5&&i<=8?'background-size:100% 404%;background-position:center '+(i-1)%4*100/3+'%;':'')+'"></div>'
 }
 const artList33=Array.from($('art').options).map(o=>[+o.value,o.text]);
 const titles33=Object.fromEntries(artList33);

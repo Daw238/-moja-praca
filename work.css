@@ -560,3 +560,87 @@ body main .tabs26 .smartDock116 .smartButton116{position:relative;width:49px;min
 @media(max-width:480px){#work30 .scanFields126:has(.timeRollLabel667){grid-template-columns:1fr}}
 
 #work30 .scanRaw128{overflow-wrap:anywhere;white-space:pre-wrap;opacity:.8}
+
+/* 0.6.154 Smart Theme Fit — one compact pay header; artwork behind the amount.
+   Keep the image on its native aspect ratio, render to the right of the text,
+   no separate banner. Legacy atlas is one cropped sprite, not a full image.
+   Explicit user framing, wall, motion and palette are not rewritten. */
+body[data-fx="0"]:not([data-art="0"]) #hero .payScene109,
+body[data-fx="0"]:not([data-art="0"]) .payPreview655 .payScene109 {
+ min-height:var(--sceneMin110); background:transparent;
+}
+body[data-fx="0"]:not([data-art="0"]) #hero .payScene109>.art,
+body[data-fx="0"]:not([data-art="0"]) .payPreview655 .payScene109>.art {
+ position:absolute!important;inset:0!important;margin:0!important;width:100%;height:100%;
+ aspect-ratio:auto;z-index:-1;pointer-events:none;mask-image:none;
+}
+body[data-fx="0"]:not([data-art="0"]) #hero .payScene109>.art,
+body[data-fx="0"]:not([data-art="0"]) .payPreview655 .payScene109>.art {
+ --blend154:var(--a);
+}
+body[data-fx="0"][data-scene=yes] :is(#hero,.payPreview655) .payScene109>.art {--blend154:var(--night)}
+body[data-fx="0"][data-scene=yes] #hero:has(#metrics[hidden]) .payScene109>.art{inset:0!important}
+/* Blend only the left text area and the bottom edge; do not darken the top of the subject. */
+body[data-fx="0"]:not([data-art="0"]) :is(#hero,.payPreview655) .payScene109>.art::after {
+ display:block!important;content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(90deg,var(--blend154) 0%,var(--blend154) 26%,transparent 66%),
+ linear-gradient(0deg,var(--blend154),transparent 16%);animation:none!important;
+}
+body[data-fx="0"]:not([data-art="0"]) :is(#hero,.payPreview655) .payScene109>.art[data-fit154=image]:not(.cut032),
+body[data-fx="0"]:not([data-art="0"]) :is(#hero,.payPreview655) .payScene109>.art[data-fit154=vector]:not(.cut032){
+ background-size:contain!important;background-position:right center!important;background-repeat:no-repeat;
+}
+body[data-fx="0"] :is(#hero,.payPreview655) .payScene109>.art[data-fit154=atlas]{
+ top:auto!important;bottom:0!important;height:auto;aspect-ratio:4.04;
+ background-size:100% 404%!important;background-position:center var(--pos)!important;
+}
+body[data-fx="0"][data-art="9"] :is(#hero,.payPreview655) .payScene109>.art[data-manual154=false]::before{
+ background-size:contain;background-position:right center;
+}
+body[data-fx="0"]:not([data-art="0"]) :is(#hero,.payPreview655) .payScene109>strong{
+ position:relative;max-width:100%;
+}
+body[data-fx="0"]:not([data-art="0"]) :is(#hero,.payPreview655) .payScene109>small{
+ position:relative;max-width:100%;
+}
+/* The same fitting rule in the actual card, pay preview and Visual Studio. */
+:is(#banner,.previewBanner109,#sample32:not(.paper33)) > :is(.still31,.pic33)[data-fit154=image][data-manual154=false]:not(.framed032){
+ background-size:contain!important;background-position:right center!important;background-repeat:no-repeat;
+}
+:is(#banner,.previewBanner109,#sample32:not(.paper33)) > .pixel150[data-manual154=false] canvas{
+ object-fit:contain;object-position:right center;
+}
+#sample32:not(.paper33)>.pic33[data-fit154=atlas]{inset:auto 0 0;height:auto;aspect-ratio:4.04}
+#sample32:not(.paper33)>.own33[data-manual154=false]{background-size:contain;background-position:right center}
+#studio #sample32:not(.paper33){height:auto;aspect-ratio:2.55;min-height:94px;max-height:184px}
+#studio #sample32:not(.paper33) .txt33{background:linear-gradient(90deg,var(--base) 0%,color-mix(in srgb,var(--base) 85%,transparent) 30%,transparent 78%)}
+body[data-fx="1"] #hero #banner:has(.still31):after,.payPreview655 .previewBanner109:has(.still31):after{
+ background:linear-gradient(90deg,var(--base) 0%,var(--base) 26%,transparent 67%),linear-gradient(0deg,var(--base),transparent 16%);
+}
+/* Existing manual zoom >100% can intentionally crop; automatic base frame never
+   crops before the saved zoom / pan. Keep wallpaper rendering independent. */
+:is(#hero .payScene109,.payPreview655 .payScene109,#localTheme150 .localPreview150)>.localLayer150[data-card-fit154=true] .localPic150{
+ object-fit:contain;
+}
+body[data-local-theme150] #hero .payScene109,.payPreview655 .payScene109:has(>.localLayer150){
+ background:var(--localBase150)!important;color:white;
+}
+body[data-local-theme150] #hero .payScene109>.art,.payPreview655 .payScene109:has(>.localLayer150)>.art{
+ display:none!important;
+}
+
+/* Classic palette in the live illustration preview, same text contrast as card. */
+body[data-fx="0"]:not([data-art="0"]) #studio #sample32:not(.paper33){
+ background:var(--a);
+}
+body[data-fx="0"]:not([data-art="0"]) #studio #sample32:not(.paper33) .txt33{
+ background:linear-gradient(90deg,var(--a) 0%,var(--a) 26%,transparent 66%),linear-gradient(0deg,var(--a),transparent 16%);
+ text-shadow:none;
+}
+body[data-fx="0"]:not([data-art="0"]) #studio #sample32:not(.paper33) .txt33 :is(span,strong,small){color:var(--on)}
+body[data-fx="0"][data-scene=yes] #studio #sample32:not(.paper33){background:linear-gradient(125deg,var(--sky),var(--night))}
+body[data-fx="0"][data-scene=yes] #studio #sample32:not(.paper33) .txt33{
+ background:linear-gradient(90deg,var(--night) 0%,transparent 72%);
+ text-shadow:0 1px 5px #160812;
+}
+body[data-fx="0"][data-scene=yes] #studio #sample32:not(.paper33) .txt33 :is(span,strong,small){color:white}

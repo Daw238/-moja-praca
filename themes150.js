@@ -90,7 +90,7 @@ window.LocalThemes150=(()=>{
  function clear(){document.body.removeAttribute('data-local-theme150');document.querySelectorAll('#wall>.localLayer150,#hero .payScene109>.localLayer150').forEach(n=>n.remove());if(liveURL)URL.revokeObjectURL(liveURL);liveURL=liveID='';}
  const imageURL=item=>URL.createObjectURL(new Blob([item.image],{type:'image/jpeg'}));
  function css(n,it){n.style.setProperty('--localAccent150',it.accent);n.style.setProperty('--localBase150',it.base);n.style.setProperty('--localPanel150',it.panel)}
- function frame151(n,item,wall){const zoom=(wall?item.wallZoom151:item.zoom151)||100;n.dataset.fit152=zoom<100?'contain':'cover';n.style.setProperty('--localX150',(wall?item.wallX:item.x)+'%');n.style.setProperty('--localY150',(wall?item.wallY:item.y)+'%');n.style.setProperty('--localZoom151',((wall?item.wallZoom151:item.zoom151)||100)/100)}
+ function frame151(n,item,wall){const zoom=(wall?item.wallZoom151:item.zoom151)||100;n.dataset.fit152=zoom<100?'contain':'cover';n.dataset.cardFit154=String(!wall);n.style.setProperty('--localX150',(wall?item.wallX:item.x)+'%');n.style.setProperty('--localY150',(wall?item.wallY:item.y)+'%');n.style.setProperty('--localZoom151',((wall?item.wallZoom151:item.zoom151)||100)/100)}
  function layer(item,url,wall=false,source=null){const n=E('div');n.className='localLayer150';n.setAttribute('aria-hidden','true');n.dataset.effect=item.effect;css(n,item);
   frame151(n,item,wall);
   const im=E('img');im.className='localPic150';im.alt='';im.decoding='async';n.append(im);
