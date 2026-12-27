@@ -381,10 +381,48 @@ function planMonth(w,k){
  const pieces=planProjection(plans).rows.flatMap(parts).filter(p=>p.d.startsWith(k));
  return {plans,minutes:pieces.reduce((n,p)=>n+p.n,0),days:new Set(pieces.map(p=>p.d))}
 }
+function forecastRows171(w,rows,marks,asOf,minute=0,fallback=typeof state!=='undefined'?state.rate:0){
+ const plans=w.plans.filter(p=>(!asOf||range(p)[1]>offset(asOf)+minute)&&marks?.[p.day]!==1&&!(p.b<p.a&&p.b>0&&marks?.[move(p.day,1)]===1)).map(p=>typeof Leave121!=='undefined'&&Leave121.forecastPlan?Leave121.forecastPlan(w,p,marks):![2,3].includes(marks?.[p.day])&&!(p.b<p.a&&p.b>0&&[2,3].includes(marks?.[move(p.day,1)]))?p:null).filter(Boolean).map(p=>({...p,rate:term(w,p.day)?.rate??fallback}));
+ return planProjection(plans,rows).rows;
+}
 function forecast(w,rows,driver,k,marks,leave,asOf,minute=0){
- const plans=w.plans.filter(p=>!asOf||range(p)[1]>offset(asOf)+minute).map(p=>typeof Leave121!=='undefined'&&Leave121.forecastPlan?Leave121.forecastPlan(w,p,marks):![2,3].includes(marks?.[p.day])&&!(p.b<p.a&&p.b>0&&[2,3].includes(marks?.[move(p.day,1)]))?p:null).filter(Boolean).map(p=>({...p,rate:term(w,p.day)?.rate??state.rate}));
- const future=planProjection(plans,rows).rows;
- return book(w,rows.concat(future),driver,leave,marks).get(k)
+ return book(w,rows.concat(forecastRows171(w,rows,marks,asOf,minute)),driver,leave,marks).get(k)
+}
+// Isolated scenario: no generated records are written to the workplace, estimates share Payroll.
+function scenario171(w,rows,driver,k,marks={},leave,options={}){
+ const fail=reason=>({ok:false,reason}),o=options;
+ if(!monthOK(k)||typeof o.includePlan!=='boolean'||!integer(o.baseRate??0,9999999)||o.asOf!==undefined&&!validDate(o.asOf)||!integer(o.minute??0,1439))return fail('input');
+ const baseRate=o.baseRate??0,shifts=o.shifts??[],max=999999999;
+ if(!Array.isArray(shifts)||shifts.length>31||shifts.some(p=>!p||!validDate(p.day)||!same(p.day,k)||!integer(p.a,1439)||!integer(p.b,1439)||p.a===p.b||p.b<p.a&&p.b>0&&!same(move(p.day,1),k)))return fail('shift');
+ const projectedRows=o.includePlan?forecastRows171(w,rows,marks,o.asOf,o.minute??0,baseRate):[],baseRows=rows.concat(projectedRows);
+ const baseline=book(w,baseRows,driver,leave,marks).get(k),first=term(w,k+'-01')||{...defaults,rate:baseRate};
+ let sw=w,scenarioRows=baseRows;
+ if(o.rate!==undefined){
+  if(!integer(o.rate,first.mode==='hour'?9999999:max)||first.expired167||first.mode==='piece'||driver?.on||salaryAdvanced168(first)||first.salaryFrom168||first.end167&&first.end167<monthLast167(k)||w.terms.some(t=>t.day>k+'-01'&&same(t.day,k))||Object.entries(marks).some(([d,v])=>same(d,k)&&[2,3].includes(v))||baseline.l4?.days||baseline.vacation?.days)return fail('rate');
+  if(baseRows.some(r=>r.b<r.a&&r.b>0&&same(r.day,k)!==same(move(r.day,1),k)))return fail('boundary');
+  sw={...w,terms:[...w.terms.filter(t=>t.day!==k+'-01'),{...first,day:k+'-01',rate:o.rate}]};
+  if(first.mode==='hour')scenarioRows=baseRows.map(r=>same(r.day,k)?{...r,rate:o.rate}:r);
+ }
+ const spans=scenarioRows.filter(r=>!r.only50).map(range),untimed=new Set(scenarioRows.filter(r=>r.only50).map(r=>r.day)),added=[];
+ for(const p of shifts){
+  const next=p.b<p.a&&p.b>0?move(p.day,1):null,t=term(sw,p.day);
+  if(t?.expired167||next&&term(sw,next)?.expired167)return fail('terms');
+  if([2,3].includes(marks[p.day])||next&&[2,3].includes(marks[next]))return fail('absence');
+  const [a,b]=range(p);if(untimed.has(p.day)||next&&untimed.has(next)||spans.some(([x,y])=>x<b&&y>a))return fail('collision');
+  spans.push([a,b]);added.push({day:p.day,a:p.a,b:p.b,rate:t?.rate??baseRate,tip:0})
+ }
+ const extras=[],entry=(kind,amount,gross,extra={})=>({kind,amount,gross,day:k+'-01',month:k,note:'',type:0,negative:false,repeat:false,settled:[],...extra});
+ if(o.sales!==undefined){
+  const x=o.sales;if(!x||!integer(x.amount,max)||x.amount===0||!['auto','manual'].includes(x.method))return fail('sales');
+  if(x.method==='auto'){const c=config170(sw,k);if(!c?.enabled||c.commission==='none'&&!c.bonuses.some(b=>b.metric==='sales'))return fail('rules');extras.push(entry('sales',0,false,{sales:x.amount,saleRule170:true}))}
+  else {if(!integer(x.rate,10000)||!x.rate||typeof x.gross!=='boolean')return fail('sales');extras.push(entry('sales',pct170(x.amount,x.rate),x.gross,{sales:x.amount,price:x.rate,formula167:true}))}
+ }
+ if(o.units!==undefined){const x=o.units;if(!x||!integer(x.qtyMilli,99999999)||!x.qtyMilli||!integer(x.price,max)||!x.price||typeof x.gross!=='boolean')return fail('units');const amount=qtyAmount168(x.qtyMilli,x.price);if(!integer(amount,max))return fail('units');extras.push(entry('piece',amount,x.gross,{qty:x.qtyMilli/1000,qtyMilli168:x.qtyMilli,price:x.price,unit167:'item'}))}
+ if(o.bonus!==undefined){const x=o.bonus;if(!x||!integer(x.amount,max)||!x.amount||typeof x.gross!=='boolean')return fail('bonus');extras.push(entry('bonus',x.amount,x.gross))}
+ if(extras.length)sw={...sw,items:sw.items.concat(extras)};
+ const result=book(sw,scenarioRows.concat(added),driver,leave,marks).get(k);
+ const unknown=z=>z.payrollIncomplete167||z.l4?.pending||z.l4?.blocked||z.vacation?.pending||z.vacation?.blocked||Object.entries(marks).filter(([d,v])=>same(d,k)&&v===3).length>(z.l4?.days||0)||Object.entries(marks).filter(([d,v])=>same(d,k)&&v===2).length>(z.vacation?.days||0);
+ return {ok:true,baseline,result,delta:result.net-baseline.net,incomplete:!!(unknown(baseline)||unknown(result)),estimated:!!(result.estimated||baseline.estimated),addedMinutes:added.reduce((n,r)=>n+(r.b-r.a+1440)%1440,0),planMinutes:projectedRows.flatMap(parts).filter(p=>same(p.d,k)).reduce((n,p)=>n+p.n,0)}
 }
 // The goal uses the same net and projected minutes as the planner (not tips or transfers).
 function goalGuide652(w,k,goal,actual,projected,baseRate,today){
@@ -395,7 +433,7 @@ function goalGuide652(w,k,goal,actual,projected,baseRate,today){
  };
  const pay=metric(goal?.pay,actual.net,projected.net),hours=metric(goal?.n,actual.minutes,projected.minutes);
  const past=today.slice(0,7)>k;let extra=null;
- if(pay?.gap&&!past&&!projected.fixed&&!actual.estimated&&!projected.estimated){
+ if(pay?.gap&&!past&&!projected.fixed&&!actual.estimated&&!projected.estimated&&!config170(w,k)?.enabled){
   const first=today.slice(0,7)===k?today:k+'-01';
   const flat=t=>{if(!t)return baseRate;return t.mode==='hour'&&!t.gross&&!t.ot&&!t.night?t.rate:0};
   const rate=flat(term(w,first));
@@ -404,5 +442,5 @@ function goalGuide652(w,k,goal,actual,projected,baseRate,today){
  }
  return {pay,hours,extra,past,estimated:!!projected.estimated,actualEstimated:!!actual.estimated}
 }
-return {validRule170,validRules170,config170,commission170,validSale170,validTargets169,validParts169,salaryAdvanced168,validPlan168,config168,periods168,settlement168,nextPay168,qtyAmount168,scope167,dayBases167,units167,cardAmounts166,adaptiveCard166,smartKinds661,validSmart661,smartPayday661,plannerDashboard658,planMetrics658,validPlanCard658,cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+return {scenario171,forecastRows171,validRule170,validRules170,config170,commission170,validSale170,validTargets169,validParts169,salaryAdvanced168,validPlan168,config168,periods168,settlement168,nextPay168,qtyAmount168,scope167,dayBases167,units167,cardAmounts166,adaptiveCard166,smartKinds661,validSmart661,smartPayday661,plannerDashboard658,planMetrics658,validPlanCard658,cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
 })();

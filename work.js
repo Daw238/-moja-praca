@@ -424,7 +424,9 @@ function breakdown(y,target=body){
  for(const [k,s] of Object.entries({gross:'Brutto|Gross|Брутто',zus:'ZUS',health:'Zdrowotna|Health insurance|Медичне страхування',pit:'PIT',ppk:'PPK',net:'Netto|Net|Нетто'}))pair(T(s),money(y[k]),k==='net'?'strong30':'',target)
 }
 function calculator(parent){
- screen('tax',parent);const amt=field('cash','Kwota miesięczna (zł)|Monthly amount (PLN)|Сума на місяць (зл)',6000,'cash');
+ screen('tax',parent);
+ body.append(btn(T('Symulacje wynagrodzenia|Pay scenarios|Симуляції оплати'),()=>scenario171(()=>calculator(parent)),'openScenario171','primary'));
+ const amt=field('cash','Kwota miesięczna (zł)|Monthly amount (PLN)|Сума на місяць (зл)',6000,'cash');
  const year=field('year','Rok obliczeń|Calculation year|Рік розрахунку',M().slice(0,4),{2026:'2026',2027:'2027',[M().slice(0,4)]:M().slice(0,4)});
  const dir=field('dir','Przelicz|Convert|Перерахунок','gross',{gross:'Brutto → netto',net:'Netto → brutto'});
  const read=taxFields(P.term(work(),selected)||P.defaults);
@@ -439,7 +441,64 @@ function calculator(parent){
  updateYear();
  year.onchange=()=>{prior.value=zusBase.value=used.value='0';updateYear()};
  function run(){body.querySelectorAll('.line30').forEach(e=>e.remove());const r=(dir.value==='gross'?P.tax:P.inverse)(num(amt),read(),{year:+year.value,base:Math.round(num(prior)/100),z:num(zusBase),free:num(used)});breakdown(r);body.scrollTop=body.scrollHeight}
+ body.append(btn(T('Wczytaj zapisane podstawy od stycznia do poprzedniego miesiąca|Load recorded year-to-date bases before the month|Завантажити записані бази з початку року до місяця'),()=>{if(masked)return guard(()=>{});const z=summary(M()),p=z.prior;year.value=M().slice(0,4);prior.value=p.base;zusBase.value=p.z/100;used.value=p.free/100;updateYear();},'taxPrior171','soft30'));
+ note('Wczytanie podstaw dotyczy aktywnego miejsca pracy i wybranego miesiąca w kalendarzu. Nie uwzględnia dochodów z innych umów lub miejsc pracy.|Loaded bases are for the active workplace and calendar month. Other jobs or contracts are not included.|Бази стосуються активного місця роботи та місяця календаря. Інші договори й місця роботи не враховані.');
  action('Oblicz szacunkowo|Estimate|Обчислити',run)
+}
+function scenario171(parent=home,period=M()){
+ if(masked)return guard(()=>{});
+ screen('tax',parent);h.textContent=T('Symulacje wynagrodzenia|Pay scenarios|Симуляції оплати');const snapshot=state,w=work();
+ note('Testuj warianty bez zapisu. Kwoty netto nie obejmują napiwków. Zmiany dotyczą tylko symulacji aktywnego miejsca pracy.|Test scenarios without saving. Net amounts exclude tips. Changes apply only to the active workplace scenario.|Перевіряйте варіанти без збереження. Нетто без чайових. Зміни лише для сценарію активного місця роботи.');
+ const month=field('scMonth171','Miesiąc rozliczenia|Pay month|Місяць розрахунку',period,'month');
+ const base=field('scBase171','Punkt odniesienia|Baseline|База порівняння',on('plan')?'plan':'actual',{actual:T('Tylko zapisane dane|Recorded data only|Лише записані дані'),...(on('plan')?{plan:T('Zapisy i pozostały grafik|Records and remaining schedule|Записи та решта графіка')}: {})});
+ const info=el('div');body.append(info);
+ const rateOn=toggle(T('Zmień stawkę lub podstawę w całym miesiącu|Change rate or base for entire month|Змінити ставку або базу за весь місяць'),false,()=>draw(),'scRateOn171');
+ const rate=field('scRate171','Próbna stawka / podstawa (zł)|Trial rate / base (PLN)|Пробна ставка / база (зл)',(P.term(w,period+'-01')?.rate??state.rate)/100,'cash');
+ const shiftsOn=toggle(T('Dodaj hipotetyczne zmiany|Add hypothetical shifts|Додати гіпотетичні зміни'),false,()=>draw(),'scShiftsOn171');
+ const count=field('scCount171','Liczba kolejnych dni (1–31)|Consecutive days (1–31)|Послідовні дні (1–31)',1,'number');
+ const startDay=field('scDay171','Pierwszy dzień|First day|Перший день',period===day().slice(0,7)?day():period+'-01','date');
+ const a=field('scStart171','Od godziny|From time|З години','09:00','time'),b=field('scEnd171','Do godziny|Until time|До години','17:00','time');
+ const salesOn=toggle(T('Dodaj sprzedaż|Add sales|Додати продажі'),false,()=>draw(),'scSalesOn171');
+ const sales=field('scSales171','Dodatkowy obrót (zł)|Additional turnover (PLN)|Додатковий оборот (зл)',0,'cash');
+ const method=field('scMethod171','Prowizja|Commission|Комісія','manual',{manual:T('Próbna stawka %|Trial percentage|Пробний відсоток'),auto:T('Według reguł miesięcznych|Monthly rules|За місячними правилами')});
+ const salesPct=field('scPct171','Prowizja (%)|Commission (%)|Комісія (%)',0,'cash');
+ const salesGross=field('scSalesGross171','Prowizja jako|Commission as|Комісія як',0,{0:'Netto',1:'Brutto'});
+ const unitsOn=toggle(T('Dodaj jednostki lub zadania|Add units or tasks|Додати одиниці або завдання'),false,()=>draw(),'scUnitsOn171');
+ const qty=field('scQty171','Liczba jednostek (do 3 miejsc po przecinku)|Units (up to 3 decimal places)|Кількість одиниць (до 3 знаків)',1,'cash');
+ const price=field('scPrice171','Za jednostkę (zł)|Per unit (PLN)|За одиницю (зл)',0,'cash');
+ const unitsGross=field('scUnitsGross171','Kwota za jednostkę|Unit amount|Сума за одиницю',0,{0:'Netto',1:'Brutto'});
+ const bonusOn=toggle(T('Dodaj próbną premię|Add a trial bonus|Додати пробну премію'),false,()=>draw(),'scBonusOn171');
+ const bonus=field('scBonus171','Kwota premii (zł)|Bonus amount (PLN)|Сума премії (зл)',0,'cash');
+ const bonusGross=field('scBonusGross171','Premia jako|Bonus as|Премія як',0,{0:'Netto',1:'Brutto'});
+ const result=el('div');result.id='scenarioResult171';result.setAttribute('aria-live','polite');body.append(result);
+ function draw(reset=false){
+  const k=month.value;if(reset&&validDate(k+'-01')){const t=P.term(w,k+'-01')||P.defaults,c=P.config170(w,k);rate.value=(P.term(w,k+'-01')?.rate??state.rate)/100;startDay.value=k===day().slice(0,7)?day():k+'-01';salesPct.value=t.pct/100;price.value=t.mode==='piece'?t.rate/100:0;salesGross.value=unitsGross.value=bonusGross.value=t.gross?'1':'0';method.value=c?.enabled&&(c.commission!=='none'||c.bonuses.some(x=>x.metric==='sales'))?'auto':'manual';}
+  info.replaceChildren();if(validDate(k+'-01')){const t=P.term(w,k+'-01');pair(T('Model wynagrodzenia|Pay model|Модель оплати'),modes[t?.mode||'hour']+' · '+(t?.gross?'Brutto':'Netto'),'',info);if(P.config170(w,k)?.enabled)pair(T('Reguły prowizji i premii|Commission and bonus rules|Правила комісій і премій'),T('Aktywne|Active|Активні'),'',info)}
+  const vis=(on,fields)=>fields.forEach(f=>f.parentElement.hidden=!on);vis(rateOn.checked,[rate]);vis(shiftsOn.checked,[count,startDay,a,b]);vis(salesOn.checked,[sales,method]);vis(salesOn.checked&&method.value==='manual',[salesPct,salesGross]);vis(unitsOn.checked,[qty,price,unitsGross]);vis(bonusOn.checked,[bonus,bonusGross]);result.replaceChildren();
+ }
+ month.onchange=()=>draw(true);for(const f of [base,rate,count,startDay,a,b,sales,method,salesPct,salesGross,qty,price,unitsGross,bonus,bonusGross]){f.addEventListener('change',()=>draw());f.addEventListener('input',()=>result.replaceChildren())}draw(true);
+ const reasons={input:'Sprawdź miesiąc i dane.|Check month and inputs.|Перевірте місяць і дані.',shift:'Zmiany muszą mieścić się w wybranym miesiącu.|Shifts must fit within the selected month.|Зміни мають бути в межах місяця.',collision:'Hipotetyczna zmiana nachodzi na wpis lub uwzględniony grafik.|A hypothetical shift overlaps a record or included schedule.|Гіпотетична зміна перетинає запис або врахований графік.',absence:'Wybrany dzień obejmuje urlop lub L4.|Selected day includes leave or sick leave.|Вибраний день містить відпустку або лікарняний.',terms:'Brak aktywnych warunków w dniu zmiany.|No active terms on shift date.|Немає чинних умов на дату зміни.',rate:'Zmiana całej podstawy wymaga jednolitych warunków w miesiącu, bez niestandardowej pensji, nieobecności lub trybu kierowcy.|Full-month base change requires uniform terms without nonstandard salary, absences or driver mode.|Зміна бази за місяць потребує однакових умов без нестандартного окладу, відсутності чи режиму водія.',boundary:'Zmiana stawki przy zmianach przez granicę miesiąca wymaga osobnego sprawdzenia.|Rate changes across month boundaries need review.|Зміна ставки на межі місяців потребує перевірки.',rules:'Brak aktywnych reguł sprzedaży dla miesiąca.|No active sales rules for this month.|Немає активних правил продажів за місяць.',sales:'Sprawdź obrót oraz stawkę prowizji.|Review turnover and commission rate.|Перевірте оборот і ставку комісії.',units:'Sprawdź liczbę jednostek i cenę.|Review units and price.|Перевірте кількість одиниць і ціну.',bonus:'Sprawdź premię.|Review bonus.|Перевірте премію.'};
+ const run=()=>{result.replaceChildren();if(snapshot!==state)throw Error(T('Dane się zmieniły. Otwórz ponownie.|Data changed. Reopen this panel.|Дані змінилися. Відкрийте знову.'));
+  const now=new Date(),k=month.value,o={includePlan:base.value==='plan',asOf:iso(now),minute:now.getHours()*60+now.getMinutes(),baseRate:state.rate,shifts:[]};
+  if(rateOn.checked)o.rate=num(rate,P.term(w,k+'-01')?.mode==='hour'?9999999:999999999);
+  if(shiftsOn.checked){const n=num(count,31,1),from=startDay.value;check(n>0&&validDate(from));const start=minutes(a.id),end=minutes(b.id);o.shifts=Array.from({length:n},(_,i)=>({day:move(from,i),a:start,b:end}))}
+  if(salesOn.checked)o.sales={amount:num(sales),method:method.value,...(method.value==='manual'?{rate:num(salesPct,10000),gross:salesGross.value==='1'}:{})};
+  if(unitsOn.checked){const raw=qty.value.trim().replace(',','.');check(/^\d+(\.\d{1,3})?$/.test(raw));o.units={qtyMilli:Math.round(Number(raw)*1000),price:num(price),gross:unitsGross.value==='1'}}
+  if(bonusOn.checked)o.bonus={amount:num(bonus),gross:bonusGross.value==='1'};
+  const r=P.scenario171(w,state.rows,state.look.driver15,k,state.look.marks32||{},state.look.l4105,o);
+  if(!r.ok){result.append(el('p','',T(reasons[r.reason]||reasons.input)));return}
+  const x=r.baseline,y=r.result,prefix=r.estimated||r.incomplete?'≈ ':'',amt=n=>prefix+money(n),delta=n=>(n>0?'+':'')+amt(n);
+  result.append(el('h3','',T('Porównanie · netto bez napiwków|Comparison · net excluding tips|Порівняння · нетто без чайових')));
+  pair(T('Punkt odniesienia|Baseline|База порівняння'),amt(x.net),'',result);pair(T('Wynagrodzenie w symulacji|Pay in scenario|Оплата у симуляції'),amt(y.net),'strong30',result);pair(T('Różnica netto|Net difference|Різниця нетто'),delta(r.delta),'',result);
+  pair(T('Czas pracy: przed → po|Hours: before → after|Час: до → після'),duration(x.minutes)+' → '+duration(y.minutes),'',result);pair(T('Dni pracy: przed → po|Workdays: before → after|Робочі дні: до → після'),x.days.size+' → '+y.days.size,'',result);
+  for(const [label,key] of [['Podstawa|Base|База','base'],['Zlecenia i prowizje|Jobs and commissions|Замовлення й комісії','commission'],['Premie|Bonuses|Премії','premium'],['Nadgodziny i nocne|Overtime and night premiums|Понаднормові й нічні','extra']])if(x[key]||y[key])pair(T(label),amt(x[key])+' → '+amt(y[key]),'',result);
+  pair(T('Oczekiwana wypłata w wariancie|Expected pay in scenario|Очікувана виплата у сценарії'),amt(y.due),'',result);
+  const goal=state.look.goals?.[k]?.pay;if(goal>0)pair(T('Cel finansowy w wariancie|Pay goal in scenario|Фінансова ціль у сценарії'),Math.floor(y.net*100/goal)+'% · '+(y.net>=goal?T('Osiągnięty|Reached|Досягнуто'):T('Brakuje|Remaining|Залишок')+' '+amt(goal-y.net)),'',result);
+  if(r.incomplete)result.append(el('p','',T('Niepełne dane lub rozliczenie nieobecności — porównanie wymaga weryfikacji.|Incomplete data or absence settlement — review the comparison.|Неповні дані або розрахунок відсутності — перевірте порівняння.')));
+  if(r.estimated)disclaimer(k,result);
+  result.append(el('p','',T('Symulacja nie jest faktyczną wypłatą. Żaden wpis nie został dodany ani zmieniony.|Scenario is not actual pay. No records have been added or changed.|Симуляція не є фактичною виплатою. Записи не додано й не змінено.')));
+ };
+ action('Porównaj wariant|Compare scenario|Порівняти варіант',run,'runScenario171');body.append(result)
 }
 function units167(){return Object.fromEntries(Object.entries({job:'Zlecenie|Job|Замовлення',item:'Sztuka|Item|Штука',order:'Dostawa|Delivery|Доставка',km:'Kilometr|Kilometre|Кілометр',task:'Zadanie|Task|Завдання',project:'Projekt|Project|Проєкт',stage:'Etap|Milestone|Етап',manual:'Kwota ręczna|Manual amount|Ручна сума',time:'Tylko ewidencja czasu|Time tracking only|Лише облік часу'}).map(([k,v])=>[k,T(v)]))}
 function payPlan168(parent=home){
@@ -1057,6 +1116,7 @@ function finance132(parent=home,n=6){
  settlementPanel168(summary(k),back);
  body.append(btn(T('Harmonogram wypłat|Payment schedule|Графік виплат'),()=>payPlan168(back),'financePayPlan168','soft30'));
  body.append(btn(T('Reguły wynagrodzenia|Pay rules|Правила оплати'),()=>payRules170(back),'financeRules170','soft30'));
+ body.append(btn(T('Symulacje wynagrodzenia|Pay scenarios|Симуляції оплати'),()=>scenario171(back),'financeScenario171','soft30'));
  if(on('paid'))choose('paid',()=>{if(snapshot!==state)return back();item('paid',-1,back)});
  if(on('report'))choose('report',()=>report(back));
  if(on('plan')&&k>=today.slice(0,7)&&monthPlan().plans.length){
@@ -1589,7 +1649,7 @@ function smartContext117(res,q,forcedMonth){
  }
  if(['forecastValue','scenario','goalValue','planValue'].includes(id)){
   const pl=M()===k?monthPlan():P.planMonth(w,k);c.planHours=duration(pl.minutes);
-  const pred=on('plan')&&pl.plans.length?(M()===k?forecast():P.forecast(w,state.rows,state.look.driver15,k,state.look.marks32,state.look.l4105,day())):null;
+  const pred=on('plan')&&pl.plans.length?(M()===k?forecast():P.forecast(w,state.rows,state.look.driver15,k,state.look.marks32,state.look.l4105,today,now.getHours()*60+now.getMinutes())):null;
   if(pred){c.forecast=money(pred.net)+(pred.estimated?T(' (szacunek)| (estimate)| (оцінка)'):'');c.forecastNet=pred.net}
   const incomplete=['goalValue','scenario'].includes(id)&&((typeof Finance132!=='undefined'&&financeMonth132(k,today).incomplete)||!!(z?.l4?.pending||z?.l4?.blocked||z?.vacation?.pending||z?.vacation?.blocked||pred?.l4?.pending||pred?.l4?.blocked||pred?.vacation?.pending||pred?.vacation?.blocked));
   if(id==='goalValue'){
@@ -1603,7 +1663,7 @@ function smartContext117(res,q,forcedMonth){
   if(id==='scenario'){
    const flat=t=>!t?state.rate:t.mode==='hour'&&!t.gross&&!t.ot&&!t.night?t.rate:0;
    const first=k===today.slice(0,7)?today:k+'-01',rate=flat(P.term(w,first));
-   if(!incomplete&&k>=today.slice(0,7)&&on('plan')&&rate>0&&(!pred||!pred.estimated)&&!z.estimated&&!z.fixed&&!state.look.driver15?.on&&!w.delivery50?.on&&w.terms.every(t=>t.day<=first||!t.day.startsWith(k)||flat(t)===rate)){
+   if(!incomplete&&k>=today.slice(0,7)&&!P.config170?.(w,k)?.enabled&&on('plan')&&rate>0&&(!pred||!pred.estimated)&&!z.estimated&&!z.fixed&&!state.look.driver15?.on&&!w.delivery50?.on&&w.terms.every(t=>t.day<=first||!t.day.startsWith(k)||flat(t)===rate)){
     c.scenarioRate=rate;c.forecastNet=pred?.net??z.net;c.scenarioBase=money(c.forecastNet);c.scenarioGoal161=state.look.goals?.[k]?.pay||0
    }
   }
@@ -1652,7 +1712,7 @@ function smartRoute117(key,period,scope=smartScope117()){
  if(dlg.open)dlg.close();
  const target=()=>{
   switch(key){
-   case 'audit':audit133(home);break;case 'finance':finance132(home);break;case 'smartplan':smartSchedule131(home);break;case 'centre':centre130();break;case 'scan':scanHome126();break;case 'engine':engineHome123();break;case 'work':home();break;case 'jobs':jobs();break;case 'rules':rules();break;case 'calendar':switch3('calendar');render();break;
+   case 'audit':audit133(home);break;case 'payScenario171':scenario171(home,period||M());break;case 'finance':finance132(home);break;case 'smartplan':smartSchedule131(home);break;case 'centre':centre130();break;case 'scan':scanHome126();break;case 'engine':engineHome123();break;case 'work':home();break;case 'jobs':jobs();break;case 'rules':rules();break;case 'calendar':switch3('calendar');render();break;
    case 'entry':openEdit();break;case 'planner':if(on('plan'))plan();else Desk40.edit('planner','enable659');break;
    case 'report':report();break;case 'payments':if(on('history'))history();else report();break;
    case 'goals':switch3('goals');break;case 'stats':switch3('stats');break;case 'math':switch3('math');break;
@@ -1677,7 +1737,7 @@ function smartVisiblePeriod161(){
 }
 function smartScenarioAmount161(base,rate,minutes){return base+Math.round(rate*minutes/60)}
 function smartScenarioText161(c,sc){
- if(c.unavailable||!c.scenarioRate)return T('Nie mogę bezpiecznie obliczyć symulacji: potrzebne jest pełne rozliczenie i stała stawka netto. Sprawdź Planner.|I cannot safely calculate this scenario: complete records and a flat net rate are required. Check Planner.|Не можу безпечно розрахувати сценарій: потрібні повні записи та стала ставка нетто. Перевірте планер.');
+ if(c.unavailable||!c.scenarioRate)return T('Skrót wymaga pełnych danych i stałej godzinówki netto bez reguł premiowych. Otwórz symulację wynagrodzenia i wybierz konkretne dni oraz pozostałe składniki.|This shortcut requires complete data and flat net hourly pay without bonus rules. Open the pay scenario to select actual dates and other components.|Швидкий розрахунок потребує повних даних та сталої погодинної ставки нетто без преміальних правил. Відкрийте симуляцію оплати та виберіть дати й складові.');
  const projected=smartScenarioAmount161(c.forecastNet,c.scenarioRate,sc.minutes);
  const lead=T('Jeżeli te godziny są dodatkowe poza zapisanym grafikiem:|If these hours are additional to the saved schedule:|Якщо ці години додаткові до збереженого графіка:');
  return c.workplace+' · '+c.month+'\n'+lead+' '+duration(sc.minutes)+'\n'+T('Podstawa (zapisane netto lub prognoza grafiku): |Baseline (recorded net or schedule forecast): |Основа (записане нетто або прогноз графіка): ')+money(c.forecastNet)+'\n'+T('Dodatkowo: |Extra: |Додатково: ')+money(projected-c.forecastNet)+'\n'+T('Szacowane netto bez napiwków: |Estimated net excluding tips: |Орієнтовне нетто без чайових: ')+money(projected)+(c.scenarioGoal161>0?'\n'+(projected>=c.scenarioGoal161?T('Cel osiągnięty w symulacji.|Goal reached in scenario.|Ціль досягнуто у сценарії.'):T('Do celu zabraknie: |Remaining to goal: |До цілі залишиться: ')+money(c.scenarioGoal161-projected)):'')+'\n'+T('Symulacja według stałej stawki netto, bez zapisu i bez sprawdzania kolizji grafiku.|Flat net rate estimate, no saving or schedule overlap check.|Оцінка за сталою ставкою нетто, без збереження та перевірки перетинів графіка.')
@@ -1819,8 +1879,8 @@ function smartMemoryView117(){
 function smartScenarioView117(){
  const period=smartScenarioMonth117||day().slice(0,7),c=smartContext117({type:'fact',id:'scenario',topic:'forecast'},'',period);
  body.append(el('h3','',T('Scenariusz dodatkowych godzin|Extra-hours scenario|Сценарій додаткових годин')));
- body.append(el('p','',T('To symulacja, nie zmiana grafiku ani rozliczenia.|This is a simulation, not a schedule or settlement change.|Це симуляція, не зміна графіка чи розрахунку.')));
- if(!c.scenarioRate){body.append(el('p','',T('Nie mogę bezpiecznie zastosować stałej stawki netto w tym okresie. Użyj prognozy w Plannerze.|A flat net rate cannot safely be applied here. Use the Planner forecast.|Не можу безпечно застосувати сталу ставку нетто. Скористайтеся прогнозом у планері.')),smartRouteButton117(T('Planner ›|Planner ›|Планер ›'),'planner',period));return}
+ body.append(el('p','',T('To symulacja, nie zmiana grafiku ani rozliczenia.|This is a simulation, not a schedule or settlement change.|Це симуляція, не зміна графіка чи розрахунку.')),smartRouteButton117(T('Pełna symulacja wynagrodzenia ›|Full pay scenario ›|Повна симуляція оплати ›'),'payScenario171',period));
+ if(!c.scenarioRate){body.append(el('p','',T('W tym okresie nie można bezpiecznie użyć skrótu stałej stawki netto. W pełnej symulacji wybierz konkretne dni, obrót i składniki.|A flat net rate shortcut is not safe for this period. Select dates, sales and components in the full scenario.|Швидкий розрахунок за сталою ставкою нетто не підходить. У повній симуляції виберіть дати, продажі та складові.')),smartRouteButton117(T('Planner ›|Planner ›|Планер ›'),'planner',period));return}
  pair(T('Podstawa scenariusza|Scenario baseline|Основа сценарію'),c.scenarioBase);pair(T('Stawka za dodatkową godzinę|Extra hourly rate|Ставка додаткової години'),money(c.scenarioRate));
  const step=el('div','smartStep117'),count=el('b','',smartScenario117+' h'),amount=el('strong','smartAmount117',money(smartScenarioAmount161(c.forecastNet,c.scenarioRate,smartScenario117*60)));
  const adjust=d=>{smartScenario117=Math.max(0,Math.min(80,smartScenario117+d));count.textContent=smartScenario117+' h';amount.textContent=money(smartScenarioAmount161(c.forecastNet,c.scenarioRate,smartScenario117*60))};

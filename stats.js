@@ -170,10 +170,8 @@ function weekdays671(m,k,today){
 }
 function planForecast671(p,z,k,today,minute,P){
  const w=p.work;
- // Only unended shifts starting today or later; exclude marked absences and overlaps.
- const candidates=w.plans.filter(x=>x.day>=today&&x.day.startsWith(k)&&(x.day>today||x.b<x.a||x.b>minute)&&!p.marks[x.day]&&!(x.b<x.a&&x.b>0&&p.marks[move(x.day,1)]));
- if(!candidates.length)return null;
- const rows=P.planProjection(candidates.map(x=>({...x,rate:P.term(w,x.day)?.rate??p.rate})),p.rows).rows;
+ // Same remaining-schedule projection as the calendar and pay calculator.
+ const rows=P.forecastRows171(w,p.rows,p.marks,today,minute,p.rate).filter(x=>x.day.startsWith(k)||x.b<x.a&&x.b>0&&move(x.day,1).startsWith(k));
  if(!rows.length)return null;
  const projected=P.book(w,p.rows.concat(rows),p.driver,p.leave,p.marks).get(k);
  return projected.minutes>z.minutes?{kind:'plan',net:projected.net,estimated:projected.estimated,extraMinutes:projected.minutes-z.minutes,projected}:null
@@ -186,7 +184,7 @@ function profileForecast671(p,z,k,today,minute,P){
  // Pace extrapolation only for simple recorded hourly net pay, at least one week and three workdays.
  const elapsed=+today.slice(8),[y,m]=k.split('-').map(Number),length=new Date(y,m,0).getDate();
  const futureTerms=p.work.terms.some(t=>t.day>today&&t.day.startsWith(k)),currentTerm=P.term(p.work,today);
- if(elapsed<7||z.days.size<3||z.net<=0||z.estimated||z.fixed||z.premium||z.commission||z.minus||z.correct||z.extra||futureTerms||currentTerm&&(currentTerm.mode!=='hour'||currentTerm.gross||currentTerm.ot||currentTerm.night)||!z.pieces.length||z.pieces.some(x=>x.d>today||x.mode!=='hour'||x.gross))return null;
+ if(P.config170?.(p.work,k)?.enabled||elapsed<7||z.days.size<3||z.net<=0||z.estimated||z.fixed||z.premium||z.commission||z.minus||z.correct||z.extra||futureTerms||currentTerm&&(currentTerm.mode!=='hour'||currentTerm.gross||currentTerm.ot||currentTerm.night)||!z.pieces.length||z.pieces.some(x=>x.d>today||x.mode!=='hour'||x.gross))return null;
  const earned=z.pieces.reduce((n,x)=>n+x.value,0);if(earned!==z.net)return null;
  return {kind:'pace',net:Math.round(z.net*length/elapsed),estimated:true,extraMinutes:null,projected:null}
 }
