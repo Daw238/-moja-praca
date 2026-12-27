@@ -55,12 +55,15 @@ function createProfiles665(s,w,activeSummary,makeBook){
 function scopeProfiles665(profiles,scope){return scope==='all'?profiles:[profiles[scope==='active'?0:Number(scope)]||profiles[0]]}
 function monthData665(profiles,k,now){
  const result={pay:0,workPay120:0,n:0,tips:0,days:new Set(),paid:0,balance:0,ot:0,estimated:false,exists:false,daily:new Map(),dailyPay:true,dailyTips:true,l4days:new Set(),l4net:0,leaveDays119:0};
+ const financial159=[];
  const at=d=>{if(!result.daily.has(d))result.daily.set(d,{pay:0,tips:0,n:0});return result.daily.get(d)};
  for(const p of profiles){
-  result.leaveDays119+=Object.entries(p.marks||{}).filter(([d,v])=>v===2&&d.startsWith(k)).length;
+  const leaveCount=Object.entries(p.marks||{}).filter(([d,v])=>v===2&&d.startsWith(k)).length;result.leaveDays119+=leaveCount;
   const sick=Object.entries(p.marks||{}).filter(([d,v])=>v===3&&d.startsWith(k));for(const [d] of sick)result.l4days.add(d);if(sick.length)result.exists=true;
   if(k>now&&!p.recordedMonths.has(k))continue; // do not project configured salaries into unrecorded future months
-  const z=p.get(k);if(!(z.net||z.tips||z.minutes||z.items.length||z.pieces.length||z.paid||z.l4?.days||z.vacation?.days))continue;
+  const z=p.get(k);
+  if(typeof Finance132!=='undefined')financial159.push(Finance132.month(z,now,{missingL4:sick.length>(z.l4?.days||0),missingLeave:leaveCount>(z.vacation?.days||0)}));
+  if(!(z.net||z.tips||z.minutes||z.items.length||z.pieces.length||z.paid||z.l4?.days||z.vacation?.days))continue;
   result.exists=true;result.pay+=z.net;result.workPay120+=z.net-(z.l4?.net||0)-(z.vacation?.net||0);result.n+=z.minutes;result.tips+=z.tips;result.paid+=z.paid+(z.l4?.received||0);result.balance+=z.balance+(z.l4?.outstanding||0);result.ot+=z.ot;result.estimated||=z.estimated;result.l4net+=z.l4?.net||0;if(z.l4?.estimated)result.l4estimated=true;
   for(const d of z.days)result.days.add(d);
   let pay=0,tips=0;
@@ -69,6 +72,7 @@ function monthData665(profiles,k,now){
   if(z.fixed||z.estimated||z.pieces.some(x=>x.gross||!['hour','day'].includes(x.mode))||z.deliveryPay||z.premium||z.commission||z.correct||z.minus||pay!==z.net)result.dailyPay=false;
   if(tips!==z.tips)result.dailyTips=false
  }
+ if(typeof Finance132!=='undefined')result.finance159=Finance132.combined159(k,financial159,now);
  return result
 }
 function weekdayData665(m,metric){
@@ -136,7 +140,22 @@ function comparison671(m,prev,k,today){
  if(!m.exists||!prev?.exists||k>today.slice(0,7)||k==='1900-01')return null;
  const pk=move(k+'-01',-1).slice(0,7),partial=k===today.slice(0,7),[py,pm]=pk.split('-').map(Number),cut=partial?Math.min(+today.slice(8),new Date(py,pm,0).getDate()):31;
  const make=(key,allowed)=>{const a=partial&&allowed?periodSum671(m,k,cut,key):m[key],b=partial&&allowed?periodSum671(prev,pk,cut,key):prev[key];return {...delta671(a,b),samePeriod:partial&&allowed,fullPartial:partial&&!allowed}};
- const pay=make('pay',m.dailyPay&&prev.dailyPay),hours=make('n',true),tips=make('tips',m.dailyTips&&prev.dailyTips);const rate=!pay.fullPartial&&hours.current>0&&hours.previous>0?delta671(Math.round(pay.current*60/hours.current),Math.round(pay.previous*60/hours.previous)):null;return {previous:pk,partial,cut,pay,hours,tips,rate,estimated:m.estimated||prev.estimated}
+ const incomplete=!!(m.finance159?.incomplete||prev.finance159?.incomplete),pay=make('pay',m.dailyPay&&prev.dailyPay&&!incomplete),hours=make('n',true),tips=make('tips',m.dailyTips&&prev.dailyTips);const rate=!incomplete&&!pay.fullPartial&&hours.current>0&&hours.previous>0?delta671(Math.round(pay.current*60/hours.current),Math.round(pay.previous*60/hours.previous)):null;return {previous:pk,partial,cut,pay,hours,tips,rate,estimated:m.estimated||prev.estimated||incomplete,incomplete}
+}
+function activeComparison159(s,get,k,today){
+ if(k==='1900-01'||k>today.slice(0,7))return null;
+ const p={get,marks:s.look.marks32||{},recordedMonths:new Set()},prev=move(k+'-01',-1).slice(0,7),now=today.slice(0,7);
+ return comparison671(monthData665([p],k,now),monthData665([p],prev,now),k,today)
+}
+function comparisonText159(c,k){
+ if(!c)return S665('Brak dwóch miesięcy z zapisami do porównania.|Two months with records are needed for comparison.|Потрібні два місяці із записами для порівняння.');
+ const rows=[monthLabel(c.previous)+' → '+monthLabel(k)];
+ for(const [v,i,label] of [[c.pay,0,'Netto bez napiwków|Net excluding tips|Нетто без чайових'],[c.hours,1,'Godziny|Hours|Години'],[c.tips,3,'Napiwki|Tips|Чайові']]){
+  const est=i===0&&c.estimated?'≈ ':'',suffix=v.samePeriod?' · '+S665('Dni 1–|Days 1–|Дні 1–')+c.cut:v.fullPartial?' · '+S665('Całe zapisane rozliczenia; bieżący miesiąc trwa.|Full recorded statements; current month ongoing.|Повні записані розрахунки; поточний місяць триває.'):'';
+  rows.push(S665(label)+': '+est+fmt26(v.previous,i)+' → '+fmt26(v.current,i)+' · '+(v.diff>0?'+':v.diff<0?'−':'')+fmt26(Math.abs(v.diff),i)+suffix)
+ }
+ if(c.incomplete)rows.push(S665('Niepełne rozliczenie — kwoty mogą się zmienić.|Incomplete settlement — amounts may change.|Неповний розрахунок — суми можуть змінитися.'));else if(c.estimated)rows.push(S665('Kwoty netto szacunkowe, nie potwierdzone przelewy.|Estimated net amounts, not confirmed transfers.|Орієнтовне нетто, не підтверджені перекази.'));
+ return rows.join('\n')
 }
 function weekdays671(m,k,today){
  if(!m.dailyPay||k>today.slice(0,7))return null;
@@ -170,28 +189,33 @@ function profileForecast671(p,z,k,today,minute,P){
  return {kind:'pace',net:Math.round(z.net*length/elapsed),estimated:true,extraMinutes:null,projected:null}
 }
 function insightModel671(profiles,m,prev,k,today,minute,P){
- const comparison=comparison671(m,prev,k,today),week=weekdays671(m,k,today);
+ const incomplete=!!m.finance159?.incomplete,comparison=comparison671(m,prev,k,today),week=incomplete?null:weekdays671(m,k,today);
  const hour=m.n&&m.exists?Math.round(m.pay*60/m.n):null;
  let forecast=null,goal=null;
  if(k===today.slice(0,7)){
-  const projections=profiles.map(p=>{const z=p.get(k);return {p,z,f:profileForecast671(p,z,k,today,minute,P)}});
+  const projections=profiles.map(p=>{const z=p.get(k);return {p,z,f:incomplete?null:profileForecast671(p,z,k,today,minute,P)}});
   if(projections.length&&projections.every(x=>x.f)){
    const types=[...new Set(projections.map(x=>x.f.kind))];forecast={kind:types.length===1?types[0]:'mixed',net:projections.reduce((sum,x)=>sum+x.f.net,0),estimated:projections.some(x=>x.f.estimated),extraMinutes:types.includes('pace')?null:projections.reduce((sum,x)=>sum+x.f.extraMinutes,0)}
   }
   if(projections.length===1){const {p,z,f}=projections[0],target=p.goals[k]?.pay;
    if(target>0){const projected=f?.kind==='plan'?f.projected:z;
     const guide=P.goalGuide652(p.work,k,p.goals[k],z,projected,p.rate,today);
-    goal={target,actual:z.net,projected:projected.net,estimated:z.estimated||projected.estimated,remaining:Math.max(0,target-z.net),gap:guide.pay.gap,extra:guide.extra,remainingCalendarMinutes:(new Date(+k.slice(0,4),+k.slice(5),0).getDate()-+today.slice(8))*1440+1440-minute,hasPlan:f?.kind==='plan'}
+    goal={target,actual:z.net,projected:projected.net,estimated:z.estimated||projected.estimated||incomplete,remaining:Math.max(0,target-z.net),gap:guide.pay.gap,extra:incomplete?null:guide.extra,remainingCalendarMinutes:(new Date(+k.slice(0,4),+k.slice(5),0).getDate()-+today.slice(8))*1440+1440-minute,hasPlan:f?.kind==='plan'}
    }
   }
  }else if(profiles.length===1&&k<today.slice(0,7)){const target=profiles[0].goals[k]?.pay;if(target>0&&m.exists)goal={target,actual:m.pay,projected:m.pay,estimated:m.estimated,remaining:Math.max(0,target-m.pay),gap:Math.max(0,target-m.pay),extra:null,hasPlan:false,past:true}}
- return {comparison,week,hour,forecast,goal,estimated:m.estimated,partial:k===today.slice(0,7),scopeCount:profiles.length}
+ return {comparison,week,hour,forecast,goal,estimated:m.estimated||incomplete,incomplete,partial:k===today.slice(0,7),scopeCount:profiles.length}
 }
 function getInsights671(m){
  const now=new Date(),today=iso(now),minute=now.getHours()*60+now.getMinutes(),key=scope665+'|'+month665+'|'+today+'|'+minute;
  if(insightCache671.has(key))return insightCache671.get(key);
  const prev=month665==='1900-01'?null:getMonth665(move(month665+'-01',-1).slice(0,7));
  const x=insightModel671(scopeProfiles665(profiles665,scope665),m,prev,month665,today,minute,Payroll);
+ if(typeof Finance132!=='undefined'){
+  const end=month665<today.slice(0,7)?month665:Finance132.previous(today.slice(0,7)),rows=[];
+  for(let i=0;end&&i<3;i++){const k=Finance132.previous(end,i);if(k){const f=getMonth665(k).finance159;if(f)rows.push(f)}}
+  x.trend=Finance132.trend159(rows);
+ }
  if(insightCache671.size>=8)insightCache671.delete(insightCache671.keys().next().value);insightCache671.set(key,x);return x
 }
 function insightsCard671(m){
@@ -204,6 +228,10 @@ function insightsCard671(m){
   if(!insightsOpen671)return;
   if(masked){content.append(el665('p',S665('Odkryj kwoty ikoną oka, aby zobaczyć analizę.|Show amounts with the eye icon to view analysis.|Відкрийте суми значком ока, щоб побачити аналіз.')));return}
   const x=getInsights671(m),approx=(n,est)=> (est?'≈ ':'')+fmt26(n,0),tile=(label,value,desc='')=>{const t=el665('article','','insightTile671');t.append(el665('small',S665(label)),el665('strong',value));if(desc)t.append(el665('p',desc));content.append(t);return t};
+  if(x.incomplete)content.append(el665('p',S665('Niepełne rozliczenie — kwoty mogą się zmienić; bez szacowania dodatkowych godzin.|Incomplete settlement — figures may change; no extra-hours estimate.|Неповний розрахунок — суми можуть змінитися; без оцінки додаткових годин.')));
+  if(x.trend){const rows=Finance132.trendRows159(x.trend,S665,monthLabel,v=>fmt26(v,0),v=>fmt26(v,1),v=>v.toLocaleString(appLang312));const box=el665('article','','insightTile671');box.id='insightTrend159';
+   for(const [label,value] of rows){const row=el665('div','','insightDelta671');const text=el665('div');text.append(el665('small',label),el665('b',value));row.append(text);box.append(row)}content.append(box)}
+  if(m.finance159?.deductions)tile('Zapisane potrącenia netto|Logged net deductions|Записані відрахування нетто',fmt26(m.finance159.deductions,0),S665('Potrącenia w rozliczeniu pracy, nie wydatki prywatne.|Payroll deductions, not personal expenses.|Відрахування з оплати праці, не особисті витрати.'));
   if(x.hour!==null)tile('Netto / zapisana godzina|Net per logged hour|Нетто за записану годину',approx(x.hour,x.estimated),S665('Rozliczenie netto podzielone przez wpisane godziny, nie stawka umowna.|Net statement divided by logged hours, not the contractual hourly rate.|Нетто поділено на записані години, а не договірна ставка.'));
   if(x.comparison){
    const c=x.comparison,box=el665('article','','insightTile671');box.append(el665('b',S665('Zmiana względem poprzedniego miesiąca|Change vs previous month|Зміна проти попереднього місяця')),el665('small',monthLabel(c.previous)+' → '+monthLabel(month665)));
@@ -211,9 +239,10 @@ function insightsCard671(m){
     if(k==='tips'&&!v.current&&!v.previous)continue;
     const row=el665('div','','insightDelta671'),text=el665('div'),delta=(v.diff>0?'+':v.diff<0?'−':'')+fmt26(Math.abs(v.diff),i);
     text.append(el665('b',S665(label)),el665('small',fmt26(v.previous,i)+' → '+fmt26(v.current,i)));
+    if(k==='pay'&&c.incomplete)text.append(el665('small',S665('Niepełne rozliczenie|Incomplete settlement|Неповний розрахунок')));
     if(v.fullPartial)text.append(el665('small',S665('Całe zapisane rozliczenia; bieżący miesiąc trwa.|Full recorded statements; current month ongoing.|Повні записані розрахунки; поточний місяць триває.')));
     else if(v.samePeriod)text.append(el665('small',S665('Dni 1–|Days 1–|Дні 1–')+c.cut));
-    const value=el665('strong',(k==='pay'&&c.estimated?'≈ ':'')+delta+(v.pct!==null&&!v.fullPartial?' · '+(v.pct>0?'+':'')+v.pct.toLocaleString(appLang312)+'%':''));row.append(text,value);box.append(row)
+    const value=el665('strong',(k==='pay'&&c.estimated?'≈ ':'')+delta+(v.pct!==null&&!v.fullPartial&&!(k==='pay'&&c.incomplete)?' · '+(v.pct>0?'+':'')+v.pct.toLocaleString(appLang312)+'%':''));row.append(text,value);box.append(row)
    }
    if(c.rate){const r=c.rate,direction=r.diff>0?S665('wyższa|higher|вище'):r.diff<0?S665('niższa|lower|нижче'):S665('bez zmian|unchanged|без змін');
     box.append(el665('p',S665('Średnia netto na zapisaną godzinę: |Average net per logged hour: |Середнє нетто за записану годину: ')+(c.estimated?'≈ ':'')+fmt26(r.previous,0)+' → '+fmt26(r.current,0)+' · '+direction))}

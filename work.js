@@ -905,11 +905,13 @@ function financeStatus132(m){
  const labels={empty:'Brak zapisów|No records|Немає записів',incomplete:'Niepełne rozliczenie|Incomplete settlement|Неповний розрахунок',open:'Miesiąc bieżący lub przyszły|Current or future month|Поточний або майбутній місяць',unrecorded:'Brak zapisanego przelewu|No transfer recorded|Переказ не записано',difference:'Różnica w zapisach|Difference in records|Різниця в записах',matched:'Kwoty zgodne w zapisach|Recorded amounts match|Записані суми збігаються'};
  return T(labels[m])
 }
+function financeTrendRows159(h){return Finance132.trendRows159(Finance132.trend159(h.rows),T,monthLabel,money,duration,v=>v.toLocaleString(appLang312))}
 function financeRows132(m){
  const f=(v,estimate=false)=>(estimate?'≈ ':'')+money(v);
  return [
  [T('Netto bez napiwków|Net excluding tips|Нетто без чайових'),f(m.net,m.estimated||m.incomplete)],
  [T('Napiwki|Tips|Чайові'),f(m.tips)],
+ ...(m.deductions?[[T('Zapisane potrącenia netto|Logged net deductions|Записані відрахування нетто'),f(m.deductions)]]:[]),
  [T('Łącznie z napiwkami|Total with tips|Разом із чайовими'),f(m.total,m.estimated||m.incomplete)],
  [T('Oczekiwany przelew wg zapisów|Expected transfer per records|Очікуваний переказ за записами'),f(m.due,m.estimated||m.incomplete)],
  [T('Zarejestrowane przelewy|Logged transfers|Записані перекази'),f(m.paid)],
@@ -947,6 +949,7 @@ function finance132(parent=home,n=6){
  group('Historia zakończonych miesięcy|Past calendar months|Минулі календарні місяці');
  const sel=field('financeWindow132','Okres|Period|Період',n,{3:T('3 miesiące|3 months|3 місяці'),6:T('6 miesięcy|6 months|6 місяців'),12:T('12 miesięcy|12 months|12 місяців')});sel.onchange=()=>finance132(parent,+sel.value);
  const hist=financeHistory132(k,n,today),prefix=hist.estimated||hist.incomplete?'≈ ':'';
+ for(const [label,value] of financeTrendRows159(hist))pair(label,value);
  pair(T('Miesiące z zapisami|Months with records|Місяці із записами'),String(hist.count));
  if(hist.count){
  pair(T('Suma netto wg zapisów|Total net per records|Сума нетто за записами'),prefix+money(hist.net));
@@ -1456,7 +1459,7 @@ function smartContext117(res,q,forcedMonth){
  if(masked||smartBlocked116())return {...c,unavailable:true};
  if(id==='auditValue'&&typeof DataAudit133!=='undefined')c.auditSummary=auditSummary133(auditModel133(k,now));
  if(id==='financeValue'&&typeof Finance132!=='undefined'){const m=financeMonth132(k,today);c.financeSummary=m.data?financeRows132(m).map(x=>x.join(': ')).concat(financeStatus132(m.transferStatus),m.incomplete?T('Dane niepełne|Incomplete records|Неповні дані'):'').filter(Boolean).join('\n'):T('Brak zapisów w miesiącu.|No records this month.|Немає записів за місяць.');}
- if(id==='financeTrendValue'&&typeof Finance132!=='undefined'){const h=financeHistory132(k,6,today);c.financeSummary=h.count?T('Ostatnie 6 zakończonych miesięcy · z zapisami|Last 6 past months · with records|Останні 6 минулих місяців · із записами')+': '+h.count+'\n'+T('Średnia netto wg zapisów|Average net per records|Середнє нетто за записами')+': '+(h.estimated||h.incomplete?'≈ ':'')+money(h.average)+'\n'+T('Zarejestrowane przelewy|Logged transfers|Записані перекази')+': '+money(h.paid):T('Brak zapisów w zakończonych miesiącach.|No records in past months.|Немає записів за минулі місяці.');}
+ if(id==='financeTrendValue'&&typeof Finance132!=='undefined'){const h=financeHistory132(k,6,today);c.financeSummary=h.count?T('Ostatnie 6 zakończonych miesięcy · z zapisami|Last 6 past months · with records|Останні 6 минулих місяців · із записами')+': '+h.count+'\n'+T('Średnia netto wg zapisów|Average net per records|Середнє нетто за записами')+': '+(h.estimated||h.incomplete?'≈ ':'')+money(h.average)+'\n'+T('Zarejestrowane przelewy|Logged transfers|Записані перекази')+': '+money(h.paid):T('Brak zapisów w zakończonych miesiącach.|No records in past months.|Немає записів за минулі місяці.');c.financeSummary+='\n\n'+financeTrendRows159(h).map(x=>x.join(': ')).join('\n');}
  const payIds=['payValue','tipsValue','hoursValue','balance','forecastValue','scenario','goalValue','l4Value','compareValue'];
  let z;
  if(payIds.includes(id)){
@@ -1467,9 +1470,10 @@ function smartContext117(res,q,forcedMonth){
   const pred=on('plan')&&pl.plans.length?(M()===k?forecast():P.forecast(w,state.rows,state.look.driver15,k,state.look.marks32,state.look.l4105)):null;
   if(pred){c.forecast=money(pred.net)+(pred.estimated?T(' (szacunek)| (estimate)| (оцінка)'):'');c.forecastNet=pred.net}
   if(id==='goalValue'){
-   const g=state.look.goals?.[k],pieces=[];
-   if(g?.pay>0){pieces.push(T('Cel finansowy: |Pay goal: |Фінансова ціль: ')+money(g.pay)+' · '+Math.floor(100*z.net/g.pay)+'% · '+T('brakuje: |remaining: |залишилось: ')+money(Math.max(0,g.pay-z.net)));if(pred)pieces.push(T('Prognoza celu: |Goal forecast: |Прогноз цілі: ')+Math.floor(100*pred.net/g.pay)+'%')}
-   if(g?.n>0){pieces.push(T('Cel godzin: |Hours goal: |Ціль годин: ')+duration(g.n)+' · '+Math.floor(100*z.minutes/g.n)+'% · '+T('brakuje: |remaining: |залишилось: ')+duration(Math.max(0,g.n-z.minutes)));if(pred)pieces.push(T('Prognoza godzin: |Forecast hours: |Прогноз годин: ')+duration(pred.minutes))}
+   const g=state.look.goals?.[k],pieces=[],guide=P.goalGuide652(w,k,g,z,pred||z,state.rate,today);
+   if(guide.pay){pieces.push(T('Cel finansowy: |Pay goal: |Фінансова ціль: ')+money(g.pay)+' · '+guide.pay.actualPct+'% · '+T('brakuje: |remaining: |залишилось: ')+money(Math.max(0,g.pay-z.net)));if(pred)pieces.push(T('Prognoza celu: |Goal forecast: |Прогноз цілі: ')+guide.pay.forecastPct+'%')}
+   if(guide.hours){pieces.push(T('Cel godzin: |Hours goal: |Ціль годин: ')+duration(g.n)+' · '+guide.hours.actualPct+'% · '+T('brakuje: |remaining: |залишилось: ')+duration(Math.max(0,g.n-z.minutes)));if(pred)pieces.push(T('Prognoza godzin: |Forecast hours: |Прогноз годин: ')+duration(pred.minutes))}
+   if(pieces.length&&typeof Finance132!=='undefined'&&financeMonth132(k,today).incomplete)pieces.push(T('Niepełne rozliczenie — wyniki mogą się zmienić.|Incomplete settlement — results may change.|Неповний розрахунок — результати можуть змінитися.'));
    c.goalText=pieces.join('. ')||undefined;
   }
   if(id==='scenario'){
@@ -1503,7 +1507,7 @@ function smartContext117(res,q,forcedMonth){
  if(id==='xpValue'||id==='badgesValue'){
   const p=typeof B01!=='undefined'?B01.passport():null;if(p){c.level=p.level;c.xp=p.xp;c.nextXP=p.level<p.maxLevel?Math.max(0,p.next-p.xp):0;c.badges=Object.keys(p.won||{}).length;c.badgeTotal=p.total}
  }
- if(id==='compareValue'){const d=date(k+'-01');d.setMonth(d.getMonth()-1);const prev=summary(iso(d).slice(0,7));c.prior=money(prev.net)+(prev.estimated?T(' (szacunek)| (estimate)| (оцінка)'):'');c.delta=money(z.net-prev.net)}
+ if(id==='compareValue'){if(typeof activeComparison159==='function')c.insightComparison=comparisonText159(activeComparison159(state,summary,k,today),k);else{const d=date(k+'-01');d.setMonth(d.getMonth()-1);const prev=summary(iso(d).slice(0,7));c.prior=money(prev.net)+(prev.estimated?T(' (szacunek)| (estimate)| (оцінка)'):'');c.delta=money(z.net-prev.net)}}
  if(id==='rateValue'){const d=k===today.slice(0,7)?today:k+'-01',t=P.term(w,d);c.rate=t?money(t.rate)+' · '+(modes[t.mode]||'')+' · '+(t.gross?'brutto':'netto'):state.rate?money(state.rate)+' / h · netto':T('Brak stawki|No rate|Немає ставки')}
  if(id==='agendaValue'&&typeof Automation135!=='undefined'){const m=smartModel654(now,{all:true}),items=m?.suggestions||[];c.agendaEnabled=ui3().smart654!==false;c.agendaText=agendaText135(items);c.agendaCount=items.length;c.agendaNext=m?.workflow?.next?workflowLabel157(m.workflow.next):'';c.agendaActionable=!!m?.workflow?.actionable}
  if(id==='todayValue'){const m=smartModel654(now,{all:true});if(m?.suggestions?.length)c.todayText=m.suggestions.map(x=>'• '+T(smartCopy116(x)[0])).join('\n')}
