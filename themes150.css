@@ -58,3 +58,46 @@ body[data-local-theme150].light{--panel:color-mix(in srgb,var(--localAccent150) 
 @keyframes localPollen152{0%,100%{transform:translate(-9px,12px);opacity:.2}50%{transform:translate(13px,-23px);opacity:.8}}
 body[data-motion="0"] .localLayer150 .localSpark150,body[data-power41="eco"] .localLayer150 .localSpark150,body[data-power41="0"] .localLayer150 .localSpark150,body.hidden41 .localLayer150 .localSpark150{animation:none!important;opacity:.25}
 @media(prefers-reduced-motion:reduce){.localLayer150 .localSpark150{animation:none!important;opacity:.25}}
+
+ /* 0.6.162. Full Art uses one natural-aspect foreground over a soft palette,
+ never tiled or stretched. The same layer is used in the editor and card. */
+.localLayer150[data-composition162=full]{
+ background:radial-gradient(ellipse at 86% 28%,var(--localPanel150),transparent 80%),linear-gradient(130deg,var(--localBase150),var(--localPanel150));
+}
+.localLayer150:is([data-composition162=full],[data-composition162=original]) .localPic150{object-fit:contain}
+.localLayer150[data-composition162=full]::after{
+ background:linear-gradient(90deg,color-mix(in srgb,var(--localBase150) 86%,transparent),color-mix(in srgb,var(--localBase150) 40%,transparent) 39%,transparent 77%),
+ linear-gradient(0deg,color-mix(in srgb,var(--localBase150) 90%,transparent),transparent 52%);
+}
+body[data-local-theme150] #hero:has(>.payScene109>.localLayer150:is([data-composition162=full],[data-composition162=original])),
+.payPreview655:has(>.payScene109>.localLayer150:is([data-composition162=full],[data-composition162=original])){
+ position:relative;isolation:isolate;overflow:hidden;background:var(--localBase150)!important;color:white
+}
+body[data-local-theme150] #hero:has(>.payScene109>.localLayer150:is([data-composition162=full],[data-composition162=original]))>.payScene109,
+.payPreview655:has(>.payScene109>.localLayer150:is([data-composition162=full],[data-composition162=original]))>.payScene109{
+ position:static;overflow:visible;isolation:auto;background:transparent!important
+}
+body[data-local-theme150] #hero:has(>.payScene109>.localLayer150:is([data-composition162=full],[data-composition162=original])) :is(#metrics,#metrics b,#metrics small),
+.payPreview655:has(>.payScene109>.localLayer150:is([data-composition162=full],[data-composition162=original])) [data-pay655=metrics]{color:white!important;text-shadow:0 1px 5px #12121a}
+body[data-local-theme150] #hero:has(>.payScene109>.localLayer150:is([data-composition162=full],[data-composition162=original])) #metrics,
+.payPreview655:has(>.payScene109>.localLayer150:is([data-composition162=full],[data-composition162=original])) [data-pay655=metrics]{background:transparent!important;position:relative}
+.payPreview655 .localLayer150:is([data-composition162=full],[data-composition162=original]){z-index:-1}
+#localTheme150:has([data-composition162=full]) .localPreview150{background:var(--localBase150)}
+#localTheme150 .localStage162{position:sticky;top:0;z-index:5;padding:3px 0 6px;background:var(--panel);border-radius:12px}
+#localTheme150 .localStage162 .localActions150{margin-top:5px}
+#localTheme150 .localStage162 .localActions150 button{min-height:36px;padding:5px 8px;font-size:.83rem}
+#localTheme150 .localPreview150{height:auto;aspect-ratio:var(--previewRatio162,1.55);width:min(100%,calc(34dvh * var(--previewRatio162,1.55)));max-height:34dvh;margin:6px auto;cursor:grab}
+#localTheme150 .localPreview150[data-wall151=true]{height:min(32dvh,230px);width:min(100%,160px);aspect-ratio:9/16}
+#localTheme150 .localPreview150:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
+#localTheme150 .localSample162{position:absolute;inset:0;padding:12px 14px;display:flex;flex-direction:column;pointer-events:none;color:white;text-shadow:0 1px 5px #10121a}
+#localTheme150 .localSample162>strong{font-size:clamp(22px,6vw,32px);line-height:1.2}
+#localTheme150 .localSample162>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:auto;padding-top:8px;border-top:1px solid #fff4}
+#localTheme150 .localSample162 span{display:grid;gap:4px}
+#localTheme150 .localSample162 b{position:static;font-size:.88rem}
+#localTheme150 .localSample162 small{font-size:.72rem;line-height:1.2}
+#localTheme150 [hidden]{display:none!important}
+#localTheme150 .localStage162 .localPreview150 .localSwatches152{top:7px;bottom:auto;right:7px;opacity:.85}
+@media(max-height:540px){#localTheme150 .localStage162{position:relative}}
+
+.localLayer150[data-composition162=original]{background:var(--localBase150)}
+.localLayer150[data-composition162=original]::after{background:linear-gradient(90deg,color-mix(in srgb,var(--localBase150) 82%,transparent),transparent 75%),linear-gradient(0deg,color-mix(in srgb,var(--localBase150) 77%,transparent),transparent 38%)}

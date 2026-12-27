@@ -611,7 +611,7 @@ body[data-fx="0"]:not([data-art="0"]) :is(#hero,.payPreview655) .payScene109>sma
  object-fit:contain;object-position:right center;
 }
 #sample32:not(.paper33)>.pic33[data-fit154=atlas]{inset:auto 0 0;height:auto;aspect-ratio:4.04}
-#sample32:not(.paper33)>.own33[data-manual154=false]{background-size:contain;background-position:right center}
+#sample32:not(.paper33)>.own33[data-manual154=false]{background-size:contain;background-position:right center;background-repeat:no-repeat}
 #studio #sample32:not(.paper33){height:auto;aspect-ratio:2.55;min-height:94px;max-height:184px}
 #studio #sample32:not(.paper33) .txt33{background:linear-gradient(90deg,var(--base) 0%,color-mix(in srgb,var(--base) 85%,transparent) 30%,transparent 78%)}
 body[data-fx="1"] #hero #banner:has(.still31):after,.payPreview655 .previewBanner109:has(.still31):after{

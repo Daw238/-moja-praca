@@ -313,6 +313,8 @@ function payEditor655(a,box,update,standalone=false){
  const payCheck=check(root,T('Pokaż główną kwotę netto|Show net amount|Показати суму нетто'),c.pay,v=>{if(!v&&!c.auto&&!c.metrics.length){payCheck.checked=true;return}c.pay=v;commit()},'payAmount655');
  check(root,T('Pokaż skrót L4 na karcie wypłaty|Show sick leave on pay card|Показати лікарняні на картці зарплати'),c.l4!==false,v=>{c.l4=v;commit()},'payL4108');
  root.prepend(title,E('p','hint40',T('Ustawienia dotyczą: |Workplace: |Місце роботи: ')+a.w.name),preview,styleBox,modeBox);
+ if(artSource?.querySelector('.localLayer150'))root.insertBefore(B(T('Edytuj zdjęcie · Smart Art Studio|Edit photo · Smart Art Studio|Редагувати фото · Smart Art Studio'),()=>window.LocalThemes150?.openEditor162({active:true})),styleBox);
+
  root.append(own);own.append(choice,options);const order120=E('div','payOrder120');own.append(order120);
  box.append(root);
  function draw(){

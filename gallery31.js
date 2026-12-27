@@ -206,6 +206,7 @@ const Fit155=(()=>{
   const local=header.querySelector(':scope > .localLayer150'),banner=header.querySelector(':scope > #banner,:scope > .previewBanner109'),classicArt=header.querySelector(':scope > .art');
   const n=local||(document.body.dataset.fx==='1'?banner?.firstElementChild:classicArt);
   const kind=local?'local':n?.dataset.fit154;
+  if(['full','original'].includes(local?.dataset.composition162)){reset(root);return}
   if(!n||!kind||!local&&document.body.dataset.fx==='0'&&document.body.dataset.art==='0'||n.dataset.manual154==='true'||n.dataset.manual155==='true'){reset(root);return}
   const w=header.clientWidth,headerH=header.clientHeight,r=root.getBoundingClientRect(),hr=header.getBoundingClientRect();
   const extra=root.querySelector('.payExtra655'),extraH=extra&&!extra.hidden?extra.getBoundingClientRect().height+12:0;

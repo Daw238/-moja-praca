@@ -28,7 +28,7 @@
   const horizontalContrast=y=>{let n=0;if(y<=0||y>=h)return 0;for(let x=l;x<r;x++)if(dist(rgb(x,y),rgb(x,y-1))>32)n++;return n/cw};
   const lineIn=(a,z)=>{let hit=0;for(let y=Math.max(1,Math.round(t+ch*a));y<Math.min(h,Math.round(t+ch*z));y++)hit=Math.max(hit,horizontalContrast(y));return hit};
   const frameCue=lineIn(.015,.13)>.26&&lineIn(.82,.98)>.18,cardLike=ratio>.58&&ratio<.87&&((l+w-r)>w*.12||frameCue);
-  if(mode==='full'||(mode==='smart'&&cardLike)){
+  if((mode==='full'||mode==='smart')&&cardLike){
    // Conservative crop within the art region. No text is erased or generated.
    // Look for a strong horizontal text/section boundary; otherwise use a generic card window.
    const yStart=t+Math.round(ch*.48),yEnd=t+Math.round(ch*.66);
@@ -46,6 +46,7 @@
    const end=best>.16?clamp((candidate-t)/ch-.018,.45,.606):.61;
    return {rect:normalize([(l+cw*.04)/w,(t+ch*.105)/h,(r-cw*.04)/w,(t+ch*end)/h]),kind:'card'}
   }
+  if(mode==='full')return {rect:full(),kind:'whole'};
   return {rect:normalize([l/w,t/h,r/w,b/h]),kind:uniform&&(l||t||r<w||b<h)?'margin':'whole'}
  }
  function pixels(rect,w,h){const [l,t,r,b]=normalize(rect),x=Math.floor(l*w),y=Math.floor(t*h);return [x,y,Math.max(1,Math.min(w-x,Math.ceil(r*w)-x)),Math.max(1,Math.min(h-y,Math.ceil(b*h)-y))]}
@@ -70,5 +71,14 @@
   const effect=neutral/total>.77&&bright/total>.28?'snow':neutral/total>.72&&dark/total>.22?'mist':green/total>.28?'pollen':pink/total>.24?'glow':blue/total>.28&&dark/total>.26?'stars':blue/total>.3?'rain':warm/total>.22?'spark':edge/total>.28?'glow':'mist';
   return {accent,base,panel,effect,x:clamp(Math.round(fx/Math.max(1,weight)/Math.max(1,w-1)*100),20,80),y:clamp(Math.round(fy/Math.max(1,weight)/Math.max(1,h-1)*100),20,80),strength:clamp(Math.round(5+10*(1-edge/total)*(.5+dark/total*.5)),5,14)};
  }
- return {full,valid,normalize,infer,pixels,analyze}
+ // Same fit geometry as CSS object-fit + percentage transform origin; no stretching.
+ function frameMove162(frame,width,height,ratio,dx,dy,scale=1,cover=false){
+  const z=clamp(Number(frame.zoom)||100,35,250),next=clamp(z*(Number.isFinite(scale)&&scale>0?scale:1),35,250);
+  if(![width,height,ratio,dx,dy].every(Number.isFinite)||width<=0||height<=0||ratio<=0)return {x:clamp(frame.x??50,0,100),y:clamp(frame.y??50,0,100),zoom:next};
+  const fit=cover?Math.max(width/ratio,height):Math.min(width/ratio,height);
+  const ax=width-fit*ratio*next/100,ay=height-fit*next/100;
+  const step=(p,d,a)=>clamp((Number.isFinite(p)?p:50)+(Math.abs(a)>1?100*d/a:0),0,100);
+  return {x:step(frame.x,dx,ax),y:step(frame.y,dy,ay),zoom:next}
+ }
+ return {full,valid,normalize,infer,pixels,analyze,frameMove162}
 });

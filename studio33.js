@@ -63,6 +63,13 @@ function preview33(){
  for(const b of $('tiles').querySelectorAll('[data-id]'))b.setAttribute('aria-pressed',String(+b.dataset.id===i));
  $('myPhoto33').setAttribute('aria-pressed',String(i===9));
  const paper=!$('walls').hidden;
+ // Use a single live preview, next to the legacy photo controls while editing.
+ const sample=$('sample32'),legacy=i===9&&!paper;
+ if(legacy){if(sample.parentElement!==$('custom'))$('custom').prepend(sample)}
+ else if($('top33')&&sample.parentElement!==$('top33'))$('top33').querySelector('.row').after(sample);
+ if($('legacyPhoto162'))$('legacyPhoto162').hidden=!photo;
+ sample.dataset.editPhoto162=String(legacy);
+
  $('sample32').classList.toggle('paper33',paper);
  const art=paper?'<div class="paperArt33">'+$('wall').innerHTML+'</div>':i<26?classicArt33(i):scene(i-26);
  $('sample32').innerHTML=art+'<div class="txt33"><span></span><strong></strong><small></small></div>';
@@ -97,7 +104,19 @@ function init33(){
  },'stop33'));
  const names=L33('Galeria|Fajranto|Nagrody|Ulubione','Gallery|Fajranto|Rewards|Favorites','Галерея|Fajranto|Нагороди|Обране').split('|');
  names.forEach((v,i)=>$('filters33').append(button33(v,()=>{filter33=i;$('category01').value='-1';$('search01').value='';drawGallery33();preview33();$('studio').scrollTop=0})));
- $('myPhoto33').textContent='＋ '+titles33[9];$('myPhoto33').onclick=()=>photo?select33(9):$('photo').click();
+ $('myPhoto33').textContent='＋ '+titles33[9];$('myPhoto33').onclick=()=>window.LocalThemes150?.openEditor162({create:true,fromStudio:true});
+ const legacy=button33(L33('Edytuj wcześniej zapisane zdjęcie','Edit previously saved photo','Редагувати раніше збережене фото'),()=>{select33(9);$('custom').scrollIntoView({block:'start'})},'legacyPhoto162');
+ $('myPhoto33').after(legacy);legacy.hidden=true;
+ $('pick').textContent=L33('Otwórz zdjęcie w Smart Art Studio (lokalna kopia)','Open in Smart Art Studio (local copy)','Відкрити в Smart Art Studio (локальна копія)');
+ $('pick').onclick=()=>window.LocalThemes150?.openEditor162({create:true,fromStudio:true,legacy:photo||undefined});
+ const fingers=new Map(),gesture=()=>{const a=[...fingers.values()];return a.length>1?{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}:a[0]?{...a[0],d:0}:null};
+ const sample=$('sample32'),valid=()=>sample.dataset.editPhoto162==='true'&&$('studio').open;
+ sample.addEventListener('pointerdown',e=>{if(!valid()||e.button!==0||fingers.size>=2)return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{sample.setPointerCapture(e.pointerId)}catch{}});
+ sample.addEventListener('pointermove',e=>{if(!valid()||!fingers.has(e.pointerId))return;const a=gesture();fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});const b=gesture(),clamp=(v,l,h)=>Math.max(l,Math.min(h,Math.round(v)));
+ $('pan').value=clamp(+$('pan').value+(b.x-a.x)/sample.clientWidth*100,0,100);$('crop').value=clamp(+$('crop').value+(b.y-a.y)/sample.clientHeight*100,0,100);if(a.d>8&&b.d>8)$('zoom').value=clamp(+$('zoom').value*b.d/a.d,100,300);refresh33()});
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])sample.addEventListener(type,e=>fingers.delete(e.pointerId));
+ $('studio').addEventListener('close',()=>fingers.clear());
+
  $('effects').prepend($('try32'));
  $('studioFoot').prepend(button33(L33('Anuluj','Cancel','Скасувати'),()=>$('studio').close(),'cancel33'));
  $('studioBtn').onclick=()=>{

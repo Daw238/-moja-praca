@@ -27,7 +27,7 @@ body.guarded #tip33,body:has(dialog[open]) #tip33{display:none!important}
 .thumb33{position:relative;aspect-ratio:1.68;overflow:hidden}
 #tiles .thumb33 .scene{height:100%;width:100%}
 .pic33{position:absolute;inset:0;background-size:cover;background-position:center}
-.own33{background-image:var(--image);background-position:var(--px) var(--py);transform:scale(var(--sX),var(--sY));transform-origin:var(--px) var(--py)}
+.own33{background-image:var(--image);background-repeat:no-repeat;background-position:var(--px) var(--py);transform:scale(var(--sX),var(--sY));transform-origin:var(--px) var(--py)}
 #tiles .heart33{position:absolute;top:4px;left:4px;width:29px;height:29px;border-radius:50%;min-height:0;padding:0;font:18px/1 system-ui;background:#0b0a15aa}
 #tiles .heart33[aria-pressed=true]{color:#ff759b;outline:none}
 #studio :is(#myPhoto33,#pick,#reset32,#try32,#uploadBtn){width:100%;margin:12px 0;padding:10px;font-size:14px}
@@ -82,3 +82,8 @@ body[data-wall="1"] #wall:before{z-index:1}
 html[lang=uk] #studio .seg26 button{font-size:clamp(10px,2.85vw,12px)}
 #studio #sample32 .txt33{background:linear-gradient(90deg,rgba(12,9,23,.85),transparent 90%)}
 #studio #sample32 .txt33 small{color:white}
+
+/* A personal-image preview never tiles, and stays beside its legacy controls. */
+#studio #sample32[data-edit-photo162=true]{touch-action:none;cursor:grab;margin:8px 0;max-height:200px;background:var(--a)}
+#studio #sample32[data-edit-photo162=true] .own33{background-repeat:no-repeat!important}
+#studio #legacyPhoto162{width:100%;margin-bottom:8px}
