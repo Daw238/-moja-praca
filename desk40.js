@@ -71,6 +71,7 @@ function sync(a){
 function driverPay(a,l){
  if(!a.dirty||!l.driver15?.on)return;
  const x=a.terms,k=x.day.slice(0,7);
+ if(Payroll.salaryAdvanced168(x))return;
  if(Driver15.salary(l.driver15,k)){
  l.driver15={...l.driver15,salaries:{...l.driver15.salaries,[k]:x.mode==='fixed'&&!x.gross?x.rate:0}}
  }else if(x.mode==='fixed'&&!x.gross)l.driver15={...l.driver15,salaries:{...l.driver15.salaries,[k]:x.rate}}
@@ -82,6 +83,8 @@ function patch(a,l){
  sync(a);
  if(a.dirty){
  const x=a.terms;
+ if(!['fixed','sales'].includes(x.mode)){delete x.salaryCycle168;delete x.partial168;delete x.salaryFrom168}
+ if(x.salaryFrom168&&!x.salaryFrom168.startsWith(x.day.slice(0,7)))delete x.salaryFrom168;
  if(x.end167&&x.end167<x.day){alert(T('Sprawdź datę końca warunków.|Check the terms end date.|Перевірте дату завершення умов.'));return false}
  if(x.mode==='day'&&!x.dayBasis167)x.dayBasis167=Payroll.term(a.w,x.day)?.mode==='day'?'calendar':'start';x.modern167=true;
  if(!validDate(x.day)||!x.day.endsWith('-01')||!integer(x.rate,x.mode==='hour'?9999999:999999999)||!integer(x.pct,10000)){alert(T('Sprawdź miesiąc i stawkę.|Check month and rate.|Перевірте місяць і ставку.'));return false}
@@ -436,6 +439,7 @@ function terms(a,box){
  f.oninput=()=>{x[k]=f.value===''?0:Math.round(+f.value*100);a.edited=a.dirty=true};return line(s,f)
  };
  cash('rate','Stawka lub podstawa (zł)|Rate or base (PLN)|Ставка або оклад (зл)',9999999);
+ if(Payroll.salaryAdvanced168(x))box.append(E('p','hint40',T('Podstawa okresowa lub proporcja kalendarzowa: szczegóły zmień w Moja praca → Stawki i umowa.|Periodic base or calendar proportion: edit details in My work → Rates and contract.|Періодична база або календарна пропорція: змініть умови в Моя робота → Ставки й договір.')));
  select('gross','Rodzaj kwoty|Amount type|Тип суми',{false:'Netto',true:'Brutto'},v=>x.gross=v==='true');
  const pct=cash('pct','Prowizja (%)|Commission (%)|Комісія (%)',100);pct.hidden=x.mode!=='sales';
  const m=E('input');m.type='month';m.value=x.day.slice(0,7);m.oninput=()=>{x.day=m.value+'-01';a.edited=a.dirty=true};line('Od miesiąca|Effective month|Від місяця',m);window.DateRoll667?.attach(m);

@@ -2,7 +2,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.DataAudit133=api})(typeof window==='undefined'?globalThis:window,()=>{
 'use strict';
 const priority={payroll:3,absence:0,cross:1,duplicate:2,rate:3,l4:4,leave:5,scan:6,missing:7,compare:8,comp:9,transfer:10};
-function financialKey(x){return JSON.stringify([x.kind,x.type||0,x.day,x.month,x.amount,x.note||'',!!x.gross,!!x.negative,!!x.repeat,x.until||'',x.qty??null,x.price??null,x.sales??null])}
+function financialKey(x){return JSON.stringify([x.kind,x.type||0,x.day,x.month,x.amount,x.note||'',!!x.gross,!!x.negative,!!x.repeat,x.until||'',x.qty??null,x.price??null,x.sales??null,x.due168??null,x.qtyMilli168??null])}
 function checks({k,today,z,daily,missingL4=false,missingLeave=false,comp=[],finance,otherPieces=[],driver=false,delivery=false}){
  const issues=[],seen=new Set(),add=(kind,d,extra={})=>{const key=kind+':'+d+':'+(extra.index??'');if(!seen.has(key)){seen.add(key);issues.push({kind,day:d,...extra})}};
  for(const d of daily.days)for(const kind of d.issues)if(kind in priority&&kind!=='scan')add(kind,d.day,{actual:d.actual,planned:d.planned});

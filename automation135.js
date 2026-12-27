@@ -58,8 +58,9 @@ function popup(items,mode='all',plannerVisible=false){
  if(mode==='inbox')return [];
  return items.filter(x=>(!plannerVisible||!x.plan)&&(mode!=='important'||priority(x)<=26||x.kind==='payday'&&x.days===0))
 }
-function receipt(m,today,payday){
+function receipt(m,today,payday,schedule=null){
  if(!m?.closed||m.incomplete||m.estimated||m.transferStatus!=='unrecorded'||!(m.due>0)||m.paid!==0||!Number.isInteger(payday)||payday<1||payday>31)return null;
+ if(schedule)return schedule.rows.length&&schedule.rows.every(p=>p.due<today)?{kind:'report',issue:'receipt135',focus:m.k+'-01'}:null;
  const [y,mo,d]=today.split('-').map(Number),last=new Date(Date.UTC(y,mo,0)).getUTCDate();
  if(d<=Math.min(payday,last))return null;
  return {kind:'report',issue:'receipt135',focus:m.k+'-01'}

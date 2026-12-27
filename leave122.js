@@ -25,6 +25,7 @@
   const already=Object.entries(c.entries).filter(([d,e])=>d.startsWith(k)&&marks[d]===2&&e.deduction);let allocated=already.reduce((a,[,e])=>a+e.deduction.amount,0),allocatedMinutes=already.reduce((a,[,e])=>a+e.minutes,0);
   for(const it of base){const d=it.day,t=term(w,d),type=typed(w,d).type,n=it.minutes,keys=['force','child','occasion'].includes(type)?[k]:period(w,marks,d,c.months),confirmed=t&&basis(w,t,keys),hasVariable=t&&(variable(w,t,[...keys,k])||keys.some(m=>!!month(w,m).basis));let entry=it.entry,reason=it.reason;
    if(it.saved&&it.reason!=='collision'){const review=!!(fixed(t)&&['force','unpaid','care'].includes(type)&&!it.saved.deduction&&!((w.items||[]).some(x=>['minus','correct'].includes(x.kind)&&active(x,k))));out.push({...it,review});continue}
+   if(t&&(t.salaryCycle168&&t.salaryCycle168!=='month'||t.partial168==='calendar')&&!it.saved){out.push({...it,entry:null,reason:'qualifiedMissing'});continue}
    if(it.saved||['collision','off','schedule','contract'].includes(reason)||driver?.on||!t||t.contract!=='job'||!n){out.push(it);continue}
    const annual=['annual','demand'].includes(type),paid=['force','child','occasion'].includes(type),unpaid=['care','unpaid'].includes(type),deduct=type==='force'||unpaid;
    const simple=t.rate>0&&!hasVariable&&['hour','fixed'].includes(t.mode),ratio=type==='force'?.5:1;
@@ -46,7 +47,7 @@
  function basisMonths(w,marks,k){const needed=new Set();for(const [d,v] of Object.entries(marks||{})){if(v!==2||!d.startsWith(k)||Leave120.config(w).entries[d])continue;const t=typed(w,d).type;if(['annual','demand'].includes(t))for(const m of period(w,marks,d,Leave120.config(w).months))needed.add(m);else if(['force','child','occasion'].includes(t))needed.add(k)}return [...needed].filter(monthOK).sort()}
  function pendingMonths(w,marks){const e=Leave120.config(w).entries;return [...new Set(Object.keys(marks||{}).filter(d=>marks[d]===2&&!e[d]).map(d=>d.slice(0,7)))].sort()}
  // Use pay statement raw logged components only as a review candidate, not paid/qualifying evidence.
- function candidate(z,t){if(!z||!t||t.contract!=='job'||!modes.includes(t.mode)||!z.minutes)return null;
+ function candidate(z,t){if(!z||!t||t.salaryCycle168&&t.salaryCycle168!=='month'||t.partial168==='calendar'||t.contract!=='job'||!modes.includes(t.mode)||!z.minutes)return null;
   const pieces=z.pieces||[],items=(z.items||[]).filter(x=>['bonus','piece','sales'].includes(x.kind));
   if(z.fixed||z.deliveryPay||pieces.some(x=>x.gross!==t.gross||x.mode!==t.mode)||items.some(x=>x.gross!==t.gross))return null;
   const amount=pieces.reduce((n,x)=>n+x.value,0)+items.reduce((n,x)=>n+x.amount,0);return int(amount,999999999)?{amount,minutes:z.minutes,gross:t.gross,mode:t.mode}:null

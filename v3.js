@@ -188,7 +188,7 @@ function dashboard(mins,pay,tips,u=ui3()){
  const now=new Date(),today=iso(now),cur=today.slice(0,7);
  const last=(y,m)=>new Date(y,m+1,0).getDate();
  const payday=i=>{const y=now.getFullYear(),m=now.getMonth()+i;return iso(new Date(y,m,Math.min(u.day,last(y,m))))};
- const due=payday(0)<today?payday(1):payday(0);
+ const due=(typeof Payroll!=='undefined'&&typeof Work30!=='undefined'?Payroll.nextPay168(Work30.work(),today,u.day,45)?.due:null)||(payday(0)<today?payday(1):payday(0));
  const map=active3('delta')||active3('chart')?totals26(state.rows):null;
  for(const k of u.order){
  if(k==='summary'){cards.append(hero);continue}

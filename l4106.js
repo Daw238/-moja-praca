@@ -80,7 +80,7 @@ const L4106=(()=>{
  // Only a regular fixed gross salary on an employment contract is eligible for automatic deduction.
  function automatic(z,k,first,driverFixed,list,terms){
   if(!z.autoDays)return 0;
-  if(driverFixed||first.mode!=='fixed'||!first.gross||first.contract!=='job'||terms.some(t=>t.day.startsWith(k)&&!t.day.endsWith('-01'))){z.blocked++;return 0}
+  if(driverFixed||first.salaryCycle168&&first.salaryCycle168!=='month'||first.partial168==='calendar'||first.mode!=='fixed'||!first.gross||first.contract!=='job'||terms.some(t=>t.day.startsWith(k)&&!t.day.endsWith('-01'))){z.blocked++;return 0}
   const [y,m]=k.split('-').map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate();
   if(z.autoDays===n&&!list.length)return first.rate;
   // 30 absence days in a 31-day month with logged work need individual verification.
@@ -94,7 +94,7 @@ const L4106=(()=>{
   const book=Payroll.book(w,rows,driver);let k=start.slice(0,7),sum=0;
   for(let i=0;i<n;i++){
    k=move(k+'-01',-1).slice(0,7);
-   const t=Payroll.term(w,k+'-01');if(!t||!t.gross||t.contract!=='job'||!['fixed','hour','day'].includes(t.mode)||!t.rate||w.terms.some(x=>x.day.startsWith(k)&&!x.day.endsWith('-01'))||Object.entries(marks||{}).some(([d,v])=>d.startsWith(k)&&(v===2||v===3)))return;
+   const t=Payroll.term(w,k+'-01');if(!t||t.salaryCycle168&&t.salaryCycle168!=='month'||t.partial168==='calendar'||!t.gross||t.contract!=='job'||!['fixed','hour','day'].includes(t.mode)||!t.rate||w.terms.some(x=>x.day.startsWith(k)&&!x.day.endsWith('-01'))||Object.entries(marks||{}).some(([d,v])=>d.startsWith(k)&&(v===2||v===3)))return;
    const z=book.get(k);if(!z.gross40||z.items.length||z.extra||z.tax.zus<=0||t.mode==='fixed'&&z.gross40!==t.rate||t.mode!=='fixed'&&(!z.pieces.length||z.pieces.some(p=>!p.gross)))return;sum+=z.gross40-z.tax.zus;
   }
   return Math.round(sum/n);

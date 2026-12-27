@@ -8,8 +8,55 @@ const scope167=w=>w.scope167??w.name;
 const term=(w,d)=>{if(d.endsWith('-31'))d=monthLast167(d.slice(0,7));const t=w.terms.filter(t=>t.day<=d).sort((a,b)=>b.day.localeCompare(a.day))[0];return t?.end167&&d>t.end167?{...t,mode:'piece',rate:0,pct:0,ot:0,night:0,payKind167:'time',expired167:true}:t};
 const monthLast167=k=>k+'-'+pad(new Date(+k.slice(0,4),+k.slice(5),0).getDate());
 const validTerm167=t=>(t.modern167===undefined||typeof t.modern167==='boolean')&&(t.dayBasis167===undefined||dayBases167.includes(t.dayBasis167))&&(t.payKind167===undefined||units167.includes(t.payKind167))&&(!t.end167||validDate(t.end167)&&t.end167>=t.day);
-const formula167=x=>x.kind==='piece'?integer(x.qty,99999)&&x.qty>0&&integer(x.price,999999999)&&x.price>0&&x.amount===x.qty*x.price:x.kind==='sales'?integer(x.sales,999999999)&&x.sales>0&&integer(x.price,10000)&&x.price>0&&x.amount===round(x.sales*x.price/10000):true;
+const formula167=x=>x.qtyMilli168!==undefined?validQty168(x):x.kind==='piece'?integer(x.qty,99999)&&x.qty>0&&integer(x.price,999999999)&&x.price>0&&x.amount===x.qty*x.price:x.kind==='sales'?integer(x.sales,999999999)&&x.sales>0&&integer(x.price,10000)&&x.price>0&&x.amount===round(x.sales*x.price/10000):true;
 const validItem167=x=>(x.formula167===undefined||typeof x.formula167==='boolean')&&(!x.formula167||formula167(x))&&(x.unit167===undefined||units167.includes(x.unit167))&&(x.receipt167===undefined||['transfer','cash','other'].includes(x.receipt167));
+// Explicit user-configured calendar allocation, not statutory payroll deductions.
+const salaryAdvanced168=t=>!!t&&['fixed','sales'].includes(t.mode)&&(t.salaryCycle168==='week'||t.salaryCycle168==='fortnight'||t.partial168==='calendar');
+const validSalary168=t=>(t.salaryFrom168===undefined||validDate(t.salaryFrom168)&&t.salaryFrom168>=t.day&&t.salaryFrom168.startsWith(mo(t.day))&&(!t.end167||t.salaryFrom168<=t.end167)&&salaryAdvanced168(t))&&(t.salaryCycle168===undefined||['month','week','fortnight'].includes(t.salaryCycle168))&&(t.partial168===undefined||['manual','calendar'].includes(t.partial168))&&(!(t.salaryCycle168||t.partial168)||['fixed','sales'].includes(t.mode));
+const qtyAmount168=(q,price)=>Number((BigInt(q)*BigInt(price)+500n)/1000n);
+const validQty168=x=>x.qtyMilli168===undefined||x.kind==='piece'&&integer(x.qtyMilli168,99999999)&&x.qtyMilli168>0&&x.qty===x.qtyMilli168/1000&&integer(x.price,999999999)&&x.price>0&&x.amount===qtyAmount168(x.qtyMilli168,x.price);
+const validPlan168=c=>c===undefined||Array.isArray(c)&&c.length<=2400&&new Set(c.map(x=>x?.from)).size===c.length&&c.every(x=>x&&monthOK(x.from)&&['legacy','split','weekly','fortnight'].includes(x.mode)&&(x.mode==='legacy'||x.mode==='split'&&integer(x.first,31)&&x.first>0&&integer(x.second,31)&&x.second>0&&integer(x.share,99)&&x.share>0&&typeof x.next==='boolean'&&(x.next||x.first<x.second&&x.first<28)||['weekly','fortnight'].includes(x.mode)&&validDate(x.anchor)&&integer(x.delay,14)));
+const config168=(w,k)=>(w.payPlans168||[]).filter(x=>x.from<=k).sort((a,b)=>b.from.localeCompare(a.from))[0];
+const addMonth168=(k,n)=>{const d=new Date(Date.UTC(+k.slice(0,4),+k.slice(5)-1+n,1));return d.toISOString().slice(0,7)};
+const atDay168=(k,d)=>k+'-'+pad(Math.min(d,+monthLast167(k).slice(8)));
+const delta168=(a,b)=>(offset(b)-offset(a))/1440;
+function salaryDays168(t,k){
+ const days={},last=monthLast167(k),len=+last.slice(8),period=t.salaryCycle168==='week'?7:t.salaryCycle168==='fortnight'?14:len;
+ for(let d=k+'-01';d<=last;d=move(d,1)){if(d<(t.salaryFrom168||t.day)||t.end167&&d>t.end167)continue;
+ const n=period===len?+d.slice(8)-1:delta168(t.salaryFrom168||t.day,d);
+ days[d]=round(t.rate*(n+1)/period)-round(t.rate*n/period)}
+ return days
+}
+function periods168(k,c){
+ if(!c||c.mode==='legacy')return [];
+ if(c.mode==='split')return [{from:k+'-01',to:monthLast167(k),due:atDay168(k,c.first),share:c.share},{from:k+'-01',to:monthLast167(k),due:atDay168(c.next?addMonth168(k,1):k,c.second),share:100-c.share}];
+ const n=c.mode==='weekly'?7:14,last=monthLast167(k),out=[];
+ for(let d=k+'-01';d<=last;){const index=((delta168(c.anchor,d)%n)+n)%n,end=move(d,n-1-index),to=end<last?end:last;out.push({from:d,to,due:move(end,c.delay)});d=move(to,1)}return out
+}
+// Monthly ledger is authoritative. Only exact, date-attributable net may be assigned to weeks.
+function settlement168(z,c){
+ const periods=periods168(z.k,c);if(!periods.length)return null;
+ const split=c.mode==='split',daily={...z.salaryDays168};let attributable=!z.estimated&&!z.payrollIncomplete167&&!z.fixed&&!z.deliveryPay&&!z.l4?.days&&!z.vacation?.days;
+ for(const p of z.pieces||[]){if(p.gross)attributable=false;daily[p.d]=(daily[p.d]||0)+p.value}
+ for(const x of z.items||[]){if(x.kind==='paid')continue;if(x.gross||x.repeat||!x.day.startsWith(z.k)){attributable=false;continue}
+ const amount=['minus','advance'].includes(x.kind)?-x.amount:x.kind==='correct'&&x.negative?-x.amount:['bonus','piece','sales'].includes(x.kind)&&x.settled.includes(z.k)?0:x.amount;
+ daily[x.day]=(daily[x.day]||0)+amount}
+ attributable&&=Object.values(daily).reduce((a,b)=>a+b,0)===z.due&&Object.values(daily).every(n=>n>=0);
+ const total=z.due>=0&&!z.payrollIncomplete167&&!z.l4?.pending&&!z.l4?.blocked&&!z.vacation?.pending&&!z.vacation?.blocked?z.due:null;
+ let allocated=0,assigned=0;
+ const rows=periods.map((p,i)=>{const expected=total===null?null:split?i===periods.length-1?total-allocated:round(total*p.share/100):attributable?Object.entries(daily).filter(([d])=>d>=p.from&&d<=p.to).reduce((n,[,v])=>n+v,0):null;if(expected!==null)allocated+=expected;
+ const paid=(z.items||[]).filter(x=>x.kind==='paid'&&x.due168===p.due).reduce((n,x)=>n+x.amount,0);assigned+=paid;return {...p,expected,paid,balance:expected===null?null:expected-paid}});
+ return {mode:c.mode,rows,estimated:split||!!z.estimated,unassigned:z.paid-assigned,unallocated:total===null?null:total-allocated,complete:total!==null&&rows.every(p=>p.expected!==null)&&allocated===total}
+}
+function nextPay168(w,today,legacyDay,lead=3){
+ if(!w.payPlans168?.length)return smartPayday661(today,legacyDay,lead);
+ const k=mo(today),candidates=[];
+ for(let n=-2;n<=1;n++){const m=addMonth168(k,n),c=config168(w,m);
+ if(!c||c.mode==='legacy'){if(integer(legacyDay,31)&&legacyDay>0)candidates.push({due:atDay168(addMonth168(m,1),legacyDay),focus:m+'-01'});continue}
+ for(const p of periods168(m,c))candidates.push({due:p.due,focus:m+'-01',advanced:true})}
+ const next=candidates.filter(x=>x.due>=today).sort((a,b)=>a.due.localeCompare(b.due)||a.focus.localeCompare(b.focus))[0];if(!next)return null;
+ const days=delta168(today,next.due);return days<=lead?{kind:'payday',due:next.due,days,...(next.advanced?{focus:next.focus,issue:'payPlan168'}:{})}:null
+}
 const taxKey167=t=>JSON.stringify([t.contract,t.student,t.young,t.ppk,t.sick,t.pit]);
 const color649=c=>['accent','violet','blue','green'].includes(c);
 const validTemplate649=t=>!!t&&typeof t.name==='string'&&t.name.trim().length>0&&t.name.length<=40&&integer(t.a,1439)&&integer(t.b,1439)&&t.a!==t.b&&color649(t.color);
@@ -57,9 +104,9 @@ function plannerDashboard658(w,rows,marks,k,today,minute,month=planMonth(w,k)){
 }
 function valid(w,child=false){
  const num=n=>integer(n,999999999),str=s=>typeof s==='string'&&s.length<=200;
- return w&&(w.smart131===undefined||typeof SmartSchedule131!=='undefined'&&SmartSchedule131.valid(w.smart131))&&(w.scan126===undefined||typeof SmartScan126!=='undefined'&&SmartScan126.valid(w.scan126))&&(w.engine124===undefined||typeof WorkEngine124!=='undefined'&&WorkEngine124.valid(w.engine124))&&(w.engine123===undefined||typeof WorkEngine123!=='undefined'&&WorkEngine123.valid(w.engine123))&&(w.leaveInterrupted123===undefined||typeof WorkEngine123!=='undefined'&&WorkEngine123.validHistory(w.leaveInterrupted123))&&validPlanCard658(w.planCard658)&&validCard655(w.card655)&&(w.leave122===undefined||typeof Leave122!=='undefined'&&Leave122.valid(w.leave122))&&(w.leave121===undefined||typeof Leave121!=='undefined'&&Leave121.valid(w.leave121))&&(w.leave120===undefined||typeof Leave120!=='undefined'&&Leave120.valid(w.leave120))&&(!w.delivery50||Delivery50.valid(w.delivery50))&&str(w.name)&&(w.scope167===undefined||str(w.scope167)&&!!w.scope167)&&['terms','items','plans','hidden','others'].every(k=>Array.isArray(w[k])&&w[k].length<=50000)
- &&w.hidden.every(str)&&new Set(w.terms.map(x=>x.day)).size===w.terms.length&&w.terms.every(t=>validTerm167(t)&&validDate(t.day)&&['hour','fixed','day','piece','sales'].includes(t.mode)&&['job','civil','task'].includes(t.contract)&&num(t.rate)&&(t.mode!=='hour'||t.rate<=9999999)&&['student','young','ppk','sick','gross'].every(k=>typeof t[k]==='boolean')&&integer(t.ot,1440)&&integer(t.mult,1000)&&t.mult>=100&&num(t.night)&&integer(t.start,1439)&&integer(t.end,1439)&&integer(t.norm,744)&&t.norm>0&&integer(t.pct,10000)&&[0,100,150,300].includes(t.pit))
- &&w.items.every(x=>validItem167(x)&&['bonus','minus','advance','paid','piece','sales','correct'].includes(x.kind)&&num(x.amount)&&validDate(x.day)&&monthOK(x.month)&&(!x.until||monthOK(x.until))&&str(x.note)&&integer(x.type,20)&&['gross','negative','repeat'].every(k=>typeof x[k]==='boolean')&&Array.isArray(x.settled)&&x.settled.every(monthOK))
+ return w&&(w.smart131===undefined||typeof SmartSchedule131!=='undefined'&&SmartSchedule131.valid(w.smart131))&&(w.scan126===undefined||typeof SmartScan126!=='undefined'&&SmartScan126.valid(w.scan126))&&(w.engine124===undefined||typeof WorkEngine124!=='undefined'&&WorkEngine124.valid(w.engine124))&&(w.engine123===undefined||typeof WorkEngine123!=='undefined'&&WorkEngine123.valid(w.engine123))&&(w.leaveInterrupted123===undefined||typeof WorkEngine123!=='undefined'&&WorkEngine123.validHistory(w.leaveInterrupted123))&&validPlanCard658(w.planCard658)&&validCard655(w.card655)&&(w.leave122===undefined||typeof Leave122!=='undefined'&&Leave122.valid(w.leave122))&&(w.leave121===undefined||typeof Leave121!=='undefined'&&Leave121.valid(w.leave121))&&(w.leave120===undefined||typeof Leave120!=='undefined'&&Leave120.valid(w.leave120))&&(!w.delivery50||Delivery50.valid(w.delivery50))&&str(w.name)&&validPlan168(w.payPlans168)&&(w.scope167===undefined||str(w.scope167)&&!!w.scope167)&&['terms','items','plans','hidden','others'].every(k=>Array.isArray(w[k])&&w[k].length<=50000)
+ &&w.hidden.every(str)&&new Set(w.terms.map(x=>x.day)).size===w.terms.length&&w.terms.every(t=>validTerm167(t)&&validSalary168(t)&&validDate(t.day)&&['hour','fixed','day','piece','sales'].includes(t.mode)&&['job','civil','task'].includes(t.contract)&&num(t.rate)&&(t.mode!=='hour'||t.rate<=9999999)&&['student','young','ppk','sick','gross'].every(k=>typeof t[k]==='boolean')&&integer(t.ot,1440)&&integer(t.mult,1000)&&t.mult>=100&&num(t.night)&&integer(t.start,1439)&&integer(t.end,1439)&&integer(t.norm,744)&&t.norm>0&&integer(t.pct,10000)&&[0,100,150,300].includes(t.pit))
+ &&w.items.every(x=>validItem167(x)&&validQty168(x)&&(x.due168===undefined||x.kind==='paid'&&validDate(x.due168))&&['bonus','minus','advance','paid','piece','sales','correct'].includes(x.kind)&&num(x.amount)&&validDate(x.day)&&monthOK(x.month)&&(!x.until||monthOK(x.until))&&str(x.note)&&integer(x.type,20)&&['gross','negative','repeat'].every(k=>typeof x[k]==='boolean')&&Array.isArray(x.settled)&&x.settled.every(monthOK))
  &&(w.templates649===undefined||Array.isArray(w.templates649)&&w.templates649.length<=24&&w.templates649.every(validTemplate649))
  &&w.plans.every(x=>validDate(x.day)&&integer(x.a,1439)&&integer(x.b,1439)&&x.a!==x.b&&str(x.note)&&(x.color649===undefined||color649(x.color649))&&(x.actual651===undefined||integer(x.actual651,Number.MAX_SAFE_INTEGER))&&(x.smart131===undefined||typeof SmartSchedule131!=='undefined'&&SmartSchedule131.idOK(x.smart131)))
  &&new Set(w.plans.filter(p=>p.actual651!==undefined).map(p=>p.actual651)).size===w.plans.filter(p=>p.actual651!==undefined).length
@@ -108,14 +155,16 @@ function calc(k,w,list,driver,prior={},leave,marks){
  const sums={base:[0,0],overtimePay:[0,0],nightPay:[0,0],premium:[0,0],piece167:[0,0],sales167:[0,0],delivery167:[0,0]};
  let netBasis166=false,grossBasis166=false;
  const add=(key,value,gross=false,context=t)=>{sums[key][gross?1:0]+=value;if(value){if(gross){grossBasis166=true;contexts.set(taxKey167(context),context)}else netBasis166=true}};
+ const advanced=!fixed&&salaryAdvanced168(first);let salaryBase=first.rate;
  if(fixed)add('base',fixed);
- else if(['fixed','sales'].includes(first.mode)){add('base',first.rate,first.gross,first);if(first.end167&&first.end167<monthLast167(k))issue('partial',first.end167,true)}
+ else if(['fixed','sales'].includes(first.mode)){if(advanced){z.salaryDays168=salaryDays168(first,k);salaryBase=Object.values(z.salaryDays168).reduce((n,v)=>n+v,0);z.salaryCycle168=first.salaryCycle168||'month';if(first.gross)issue('salaryEstimate',k+'-01',false)}add('base',salaryBase,first.gross,first);if(!advanced&&first.end167&&first.end167<monthLast167(k))issue('partial',first.end167,true)}
  let last='',worked=0;
  for(const p of list){
- const s=term(w,p.d)||defaults,h=s.mode==='hour'?p.r.rate:s.mode==='day'?s.rate/8:['fixed','sales'].includes(s.mode)?s.rate/s.norm:0;
+ const s=term(w,p.d)||defaults,h=s.mode==='hour'?p.r.rate:s.mode==='day'?s.rate/8:['fixed','sales'].includes(s.mode)?(advanced?salaryBase:s.rate)/s.norm:0;
  if(p.d!==last){last=p.d;worked=0}
- const ot=s.ot?Math.max(0,worked+p.n-Math.max(worked,s.ot)):0;
- const night=s.night&&!p.r.only50?(s.start<s.end?overlap(p.a,p.b,s.start,s.end):overlap(p.a,p.b,s.start,1440)+overlap(p.a,p.b,0,s.end)):0;
+ const ineligible=advanced&&s.salaryFrom168&&p.d<s.salaryFrom168;if(ineligible)issue('salaryAbsence',p.d,true);
+ const ot=s.ot&&!ineligible?Math.max(0,worked+p.n-Math.max(worked,s.ot)):0;
+ const night=s.night&&!ineligible&&!p.r.only50?(s.start<s.end?overlap(p.a,p.b,s.start,s.end):overlap(p.a,p.b,s.start,1440)+overlap(p.a,p.b,0,s.end)):0;
  if(s.expired167&&p.n)issue('expired',p.d,true);
  const origin=term(w,p.r.day)||defaults,basis=origin.mode==='day'?origin.dayBasis167||'calendar':'calendar';
  let daily=s.mode==='day'&&!worked?s.rate:0;
@@ -134,6 +183,7 @@ function calc(k,w,list,driver,prior={},leave,marks){
  const l4=leave&&typeof L4106!=='undefined'?L4106.month(leave,k,z.days):null;
  if(l4?.days){
   const auto=L4106.automatic(l4,k,first,fixed,list,w.terms),deduct=l4.grossDeduction+auto;
+  if(advanced){issue('salaryAbsence',k+'-01',true)}
   if(deduct>sums.base[1])l4.blocked++;
   l4.appliedGross=Math.min(sums.base[1],deduct);
   sums.base[1]-=l4.appliedGross;
@@ -149,7 +199,8 @@ function calc(k,w,list,driver,prior={},leave,marks){
  }
  const vacation=typeof Leave120!=='undefined'&&marks?Leave120.month(w,marks,k,list):null;
  if(vacation?.days){
-  const hasDeduction=!!(vacation.deductionGross||vacation.deductionNet),cfg122=typeof Leave122!=='undefined'?Leave122.month(w,k):{},conflict=hasDeduction&&(!['fixed','sales'].includes(first.mode)||fixed||!(typeof Leave122!=='undefined'&&Leave122.otherAllowed(w,k))&&z.items.some(x=>['minus','correct'].includes(x.kind)));
+  if(advanced)issue('salaryAbsence',k+'-01',true);
+  const hasDeduction=!!(vacation.deductionGross||vacation.deductionNet),cfg122=typeof Leave122!=='undefined'?Leave122.month(w,k):{},conflict=hasDeduction&&(advanced||!['fixed','sales'].includes(first.mode)||fixed||!(typeof Leave122!=='undefined'&&Leave122.otherAllowed(w,k))&&z.items.some(x=>['minus','correct'].includes(x.kind)));
   vacation.appliedGross=conflict?0:Math.min(sums.base[1],vacation.deductionGross||0);vacation.appliedNet=conflict?0:Math.min(sums.base[0],vacation.deductionNet||0);
   vacation.blocked=Number(vacation.appliedGross!==(vacation.deductionGross||0)||vacation.appliedNet!==(vacation.deductionNet||0));
   if(hasDeduction&&vacation.deductionSnapshots?.some(d=>d.gross!==first.gross||d.salary!==undefined&&d.salary!==first.rate||d.norm!==undefined&&d.norm!==cfg122.norm))vacation.blocked++;
@@ -182,6 +233,7 @@ function calc(k,w,list,driver,prior={},leave,marks){
  z.gross40=Object.values(sums).every(([n])=>!n)?gross:undefined;
  z.workEstimated120=!!(gross-(z.vacation?.gross||0))||!!(z.l4?.estimated&&(z.l4.appliedNet||z.l4.appliedGross))||!!(z.vacation?.estimated&&(z.vacation.appliedNet||z.vacation.appliedGross));
  z.estimated=z.payrollIncomplete167||!!gross||!!z.l4?.estimated||!!z.vacation?.estimated;
+ const cfg168=config168(w,k);if(cfg168&&cfg168.mode!=='legacy'){let sick=0;if(marks)for(let d=k+'-01';d<=monthLast167(k);d=move(d,1))if(marks[d]===3)sick++;z.settlement168=settlement168(sick>(z.l4?.days||0)?{...z,payrollIncomplete167:true}:z,cfg168)}else z.settlement168=null;
  return z
 }
 function book(w,rows,driver,leave,marks){
@@ -318,5 +370,5 @@ function goalGuide652(w,k,goal,actual,projected,baseRate,today){
  }
  return {pay,hours,extra,past,estimated:!!projected.estimated,actualEstimated:!!actual.estimated}
 }
-return {scope167,dayBases167,units167,cardAmounts166,adaptiveCard166,smartKinds661,validSmart661,smartPayday661,plannerDashboard658,planMetrics658,validPlanCard658,cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+return {salaryAdvanced168,validPlan168,config168,periods168,settlement168,nextPay168,qtyAmount168,scope167,dayBases167,units167,cardAmounts166,adaptiveCard166,smartKinds661,validSmart661,smartPayday661,plannerDashboard658,planMetrics658,validPlanCard658,cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
 })();
