@@ -54,7 +54,7 @@
 .air31.electric i{background:linear-gradient(130deg,transparent,#6fdaff55,transparent)}
 .air31[class] i{animation-delay:var(--lag)}
 #tiles .air31,body[data-motion="0"] .air31{display:none!important}
-#finish.animated:has(.still31[style*='spider31']),#finish.animated:has(.pic33[style*="kitty"]){animation:none}
+
 @keyframes glow31{0%,12%{opacity:.04}76%,100%{opacity:.95}}
 @keyframes drift31{0%{opacity:0;transform:translate(25px,-80px)}30%,70%{opacity:.85}100%{opacity:0;transform:translate(-28px,80px) rotate(250deg)}}
 @keyframes rain31{0%{opacity:0;transform:translate(24px,-115px) rotate(12deg)}50%{opacity:.8}100%{opacity:0;transform:translate(-24px,115px) rotate(12deg)}}

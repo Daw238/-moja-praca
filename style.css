@@ -1585,3 +1585,6 @@ header{gap:5px}header b{font-size:clamp(16px,5vw,21px)}
 #account #syncInfo{color:var(--ink);font-weight:650}
 #clash{padding:10px;border:1px solid var(--sub);border-radius:16px}
 #account summary{cursor:pointer}
+
+/* Standalone original artwork, no classic atlas slicing. */
+body:is([data-art="1"],[data-art="2"],[data-art="3"],[data-art="4"],[data-art="14"],[data-art="17"]) .art{background-size:cover!important;background-position:center!important}

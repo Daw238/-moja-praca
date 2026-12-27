@@ -7,8 +7,9 @@ function button33(t,fn,id){
 function classicArt33(i){
  if(!i)return '';
  if(i>=18)return landscape(i-18).replaceAll('sun','peak'+(++uid32)).replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" class="scene" ');
+ if(classicFiles152[i])return '<div class="pic33 art152" style="background-image:url('+classicFiles152[i]+');background-size:cover;background-position:center"></div>';
  if(i===9)return '<div class="pic33 own33"></div>';
- const image=i===1?'kitty':i===2?'black':i>=10?'scene'+i:'sheet'+Math.ceil(i/4);
+ const image=i>=10?'scene'+i:'sheet'+Math.ceil(i/4);
  return '<div class="pic33" style="background-image:url('+image+'.webp);'+(i>=3&&i<=8?'background-size:100% 404%;background-position:center '+(i-1)%4*100/3+'%;':'')+'"></div>'
 }
 const artList33=Array.from($('art').options).map(o=>[+o.value,o.text]);
@@ -21,6 +22,7 @@ const chosen33=()=>classic?+$('art').value:theme+26;
 function compose33(){return {...look(),frames032:Fit032.draft(),fx32:read32(),wall32:photoURL||undefined,fav33:[...favorites33]}}
 function refresh33(){appearance(compose33())}
 function select33(i){
+ $('studio').dataset.themeChosen152='1';
  if(i!==9){$('paper').value='auto';$('pattern').value=Fit032.pattern(i)}
 
  classic=i<26;
@@ -99,7 +101,7 @@ function init33(){
  $('effects').prepend($('try32'));
  $('studioFoot').prepend(button33(L33('Anuluj','Cancel','Скасувати'),()=>$('studio').close(),'cancel33'));
  $('studioBtn').onclick=()=>{
- classicDraft=false;const l=state.look;Fit032.start(l);
+ delete $('studio').dataset.themeChosen152;classicDraft=false;const l=state.look;Fit032.start(l);
  for(const id of ['theme','pattern','radius','art','font'])$(id).value=l[id]??0;
  resetPicture(l);photo=l.photo||'';$('color').value=l.color;
  favorites33=[...new Set((l.fav33||[]).map(Fit032.canonical))];filter33=0;

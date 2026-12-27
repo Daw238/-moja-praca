@@ -11,7 +11,7 @@ function swatch01(i){
 }
 for(let i=0;i<lines01.length;i++)themes.push(swatch01(i))
 function rename01(t){
- const names=loc312('Gdańsk · Motława|Grand Prix|Zielona trybuna|Królewski stadion|Miami Drive|Infinity Energy|Gamma Power|Red Web|Neon Stage|Zielone święta|Pierwszy śnieg|Złote lampki','Gdańsk · Motława|Grand Prix|Green Stadium|Royal Stadium|Miami Drive|Infinity Energy|Gamma Power|Red Web|Neon Stage|Green Christmas|First Snow|Golden Lights','Гданськ · Мотлава|Гран-прі|Зелена трибуна|Королівський стадіон|Маямі Драйв|Енергія безмежності|Гамма-енергія|Червона павутина|Неонова сцена|Зелене Різдво|Перший сніг|Золоті вогні').split('|')
+ const names=loc312('Gdańsk · Motława|Crimson Circuit|Emerald Arena|Royal Arena|Sunset Boulevard|Celestial Pact|Verdant Pulse|Prism Network|Velvet Stage|Winter Grove|Pierwszy śnieg|Złote lampki','Gdańsk · Motława|Crimson Circuit|Emerald Arena|Royal Arena|Sunset Boulevard|Celestial Pact|Verdant Pulse|Prism Network|Velvet Stage|Winter Grove|First Snow|Golden Lights','Гданськ · Мотлава|Crimson Circuit|Emerald Arena|Royal Arena|Sunset Boulevard|Celestial Pact|Verdant Pulse|Prism Network|Velvet Stage|Winter Grove|Перший сніг|Золоті вогні').split('|')
  names.forEach((v,i)=>{t[i+38]=themes[i+12][0]=v});
  t[26]=themes[0][0]='Fajranto · Horizon';
 }

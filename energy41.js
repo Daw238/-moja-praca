@@ -74,7 +74,7 @@ window.Energy41=(()=>{
  }},{rootMargin:'160px'});
  refresh();wake(true);
  return {refresh,queue,active:()=>!document.hidden&&!reduced.matches&&body.dataset.power41!=='0'&&[...shown].some(el=>el.isConnected&&!el.classList.contains('pause41')),wake:()=>wake(true),commit(){try{const value=m.value==='eco'?'1':'0';if(localStorage.getItem(key)!==value)localStorage.setItem(key,value)}catch{}},
- thumb(el,id){if(id>=76&&id<=111){el.dataset.src41='g'+id+'.webp';el.style.backgroundImage='none';lazy.observe(el)}},
+ thumb(el,id){if(id>=76&&id<=111){el.dataset.src41=galleryFiles152[id]||'g'+id+'.webp';el.style.backgroundImage='none';lazy.observe(el)}},
  reset(){lazy.disconnect()}}
 })();
 

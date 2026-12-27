@@ -49,5 +49,26 @@
   return {rect:normalize([l/w,t/h,r/w,b/h]),kind:uniform&&(l||t||r<w||b<h)?'margin':'whole'}
  }
  function pixels(rect,w,h){const [l,t,r,b]=normalize(rect),x=Math.floor(l*w),y=Math.floor(t*h);return [x,y,Math.max(1,Math.min(w-x,Math.ceil(r*w)-x)),Math.max(1,Math.min(h-y,Math.ceil(b*h)-y))]}
- return {full,valid,normalize,infer,pixels}
+ // Deterministic local sample of the selected artwork: palette and visual cues, not semantic AI.
+ function analyze(data,w,h){
+  const hex=a=>'#'+a.map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('');
+  const bins=new Map();let total=0,light=0,neutral=0,dark=0,blue=0,green=0,warm=0,pink=0,bright=0,edge=0,fx=0,fy=0,weight=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=(y*w+x)*4,r=data[i],g=data[i+1],b=data[i+2];if(data[i+3]<128)continue;
+   const max=Math.max(r,g,b),min=Math.min(r,g,b),sat=max-min,l=.2126*r+.7152*g+.0722*b;
+   total++;light+=l;neutral+=sat<24;dark+=l<66;bright+=l>205;
+   blue+=b>r*1.12&&b>g*.98&&sat>22;green+=g>r*1.12&&g>b*1.05&&sat>25;warm+=r>g*1.08&&r>b*1.2&&sat>25;pink+=r>g*1.18&&b>g*1.08&&sat>30;
+   let d=x>0?Math.abs(r-data[i-4])+Math.abs(g-data[i-3])+Math.abs(b-data[i-2]):0;edge+=d>110;
+   const z=(sat*.45+Math.min(d,160)*.55+5)*(1-.35*Math.abs(x/(w-1||1)-.5));fx+=z*x;fy+=z*y;weight+=z;
+   const key=[r,g,b].map(v=>Math.floor(v/40)).join(',');const bin=bins.get(key)||{score:0,n:0,rgb:[0,0,0]};
+   bin.score+=(.25+sat/100)*(l>28&&l<232?1:.22);bin.n++;[r,g,b].forEach((v,j)=>bin.rgb[j]+=v);bins.set(key,bin);
+  }
+  total=Math.max(1,total);const dominant=[...bins.values()].sort((a,b)=>b.score-a.score)[0];
+  const rgb=dominant?dominant.rgb.map(v=>v/dominant.n):[130,170,215],max=Math.max(...rgb),min=Math.min(...rgb),chroma=max-min;
+  const accent=hex(rgb.map(v=>chroma<24?Math.max(164,v*.35+145):v*.58+112+(255-max)*.09));
+  const base=hex(rgb.map(v=>12+v*.105)),panel=hex(rgb.map(v=>22+v*.145));
+  const effect=neutral/total>.77&&bright/total>.28?'snow':neutral/total>.72&&dark/total>.22?'mist':green/total>.28?'pollen':pink/total>.24?'glow':blue/total>.28&&dark/total>.26?'stars':blue/total>.3?'rain':warm/total>.22?'spark':edge/total>.28?'glow':'mist';
+  return {accent,base,panel,effect,x:clamp(Math.round(fx/Math.max(1,weight)/Math.max(1,w-1)*100),20,80),y:clamp(Math.round(fy/Math.max(1,weight)/Math.max(1,h-1)*100),20,80),strength:clamp(Math.round(5+10*(1-edge/total)*(.5+dark/total*.5)),5,14)};
+ }
+ return {full,valid,normalize,infer,pixels,analyze}
 });

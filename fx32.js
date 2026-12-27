@@ -14,6 +14,7 @@ const themes=[
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let uid32=0;
 function scene(i,format='card'){
+ if(i>=13&&i<=21)return scene152(i,format);
  if(i>=37&&i<=49)return G31.art(i+26,format);if(i===1||i>=50)return G31.art(i+26,format);if(i>=24)return sky01(i-24,format);if(i>=12)return art33(i-12);
  const [name,a,dark,sky,sun,land]=themes[i],id='im'+(++uid32),small=format==='card',wide=format==='wall';
  let seed=3187+i*952;
@@ -66,15 +67,15 @@ function scene(i,format='card'){
 loc312('', 'Fajranto|Cherry blossom|Space|Night Drive|Winter|Aurora|Ocean|Pine valley|Dunes|Blue hour|Neon city|Lavender','Fajranto|Сакура|Космос|Night Drive|Зима|Сяйво|Океан|Соснова долина|Дюни|Синя година|Неонове місто|Лаванда').split('|').forEach((v,i)=>{if(v)themes[i][0]=v});
 const fresh=[
 ['Gdańsk · Motława','#ffd397','#14233d','#cf6a63','#ffce83','#102036'],
-['F1 · Nocny tor','#ff8276','#170f21','#8d2530','#ff5e39','#1c111b'],
-['Lechia Gdańsk','#63efb5','#023431','#12ab73','#e0ffed','#032b21'],
-['Real Madrid','#ffe19d','#112054','#7261d4','#fff3c9','#111937'],
-['Miami · GTA VI','#ffabde','#372058','#f4508d','#ffe27d','#28133d'],
-['Avengers · Sojusz','#8ee9ff','#102343','#4455a7','#ffd796','#0d172e'],
-['Hulk · Energia gamma','#c4ff65','#281744','#5c7338','#c5ff5a','#161426'],
-['Spider-Man · Sieć','#ff9393','#0e244c','#bc304a','#ffdfdf','#121935'],
-['Rihanna · Koncert','#ff99bf','#270c2a','#bb1549','#ffdeba','#200c1c'],
-['Grinch · Zielone święta','#cdff69','#193727','#668636','#eeff8d','#102a23'],
+['Crimson Circuit','#ff8276','#170f21','#8d2530','#ff5e39','#1c111b'],
+['Emerald Arena','#63efb5','#023431','#12ab73','#e0ffed','#032b21'],
+['Royal Arena','#ffe19d','#112054','#7261d4','#fff3c9','#111937'],
+['Sunset Boulevard','#ffabde','#372058','#f4508d','#ffe27d','#28133d'],
+['Celestial Pact','#8ee9ff','#102343','#4455a7','#ffd796','#0d172e'],
+['Verdant Pulse','#c4ff65','#281744','#5c7338','#c5ff5a','#161426'],
+['Prism Network','#ff9393','#0e244c','#bc304a','#ffdfdf','#121935'],
+['Velvet Stage','#ff99bf','#270c2a','#bb1549','#ffdeba','#200c1c'],
+['Winter Grove','#cdff69','#193727','#668636','#eeff8d','#102a23'],
 ['Święta · Pierwszy śnieg','#ffdf9a','#13263c','#4d7694','#fff7cd','#0c2036'],
 ['Święta · Złote lampki','#ffdb84','#2c0f1d','#b72d35','#ffeb98','#360f19']
 ]
@@ -123,7 +124,7 @@ function art33(n){
  return '<svg class="scene" viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice">'+v+'</svg>'
 }
 
-const names33=loc312('Gdańsk · Motława|F1 · Nocny tor|Lechia Gdańsk|Real Madrid|Miami · GTA VI|Avengers · Sojusz|Hulk · Energia gamma|Spider-Man · Sieć|Rihanna · Koncert|Grinch · Zielone święta|Święta · Pierwszy śnieg|Święta · Złote lampki','Gdańsk · Motława|F1 · Night race|Lechia Gdańsk|Real Madrid|Miami · GTA VI|Avengers · Alliance|Hulk · Gamma energy|Spider-Man · Web|Rihanna · Concert|Grinch · Green Christmas|Christmas · First snow|Christmas · Golden lights','Гданськ · Мотлава|F1 · Нічна траса|Лехія Гданськ|Реал Мадрид|Маямі · GTA VI|Месники · Альянс|Халк · Гамма-енергія|Людина-павук · Павутина|Ріанна · Концерт|Грінч · Зелене Різдво|Різдво · Перший сніг|Різдво · Золоті вогні').split('|');
+const names33=loc312('Gdańsk · Motława|Crimson Circuit|Emerald Arena|Royal Arena|Sunset Boulevard|Celestial Pact|Verdant Pulse|Prism Network|Velvet Stage|Winter Grove|Święta · Pierwszy śnieg|Święta · Złote lampki','Gdańsk · Motława|Crimson Circuit|Emerald Arena|Royal Arena|Sunset Boulevard|Celestial Pact|Verdant Pulse|Prism Network|Velvet Stage|Winter Grove|Christmas · First snow|Christmas · Golden lights','Гданськ · Мотлава|Crimson Circuit|Emerald Arena|Royal Arena|Sunset Boulevard|Celestial Pact|Verdant Pulse|Prism Network|Velvet Stage|Winter Grove|Різдво · Перший сніг|Різдво · Золоті вогні').split('|');
 fresh.forEach((v,i)=>{v[0]=names33[i];themes.push(v)});
 const default32={theme:-1,size32:100,dim:34,glass:82,blur:0,motion:'1',paper:'auto',ending:'full',seconds:'5'};
 let classicDraft=false,classic=true,marks={},theme=0,photoURL='',timer32,cap=26,kind=1,raf32;
@@ -366,3 +367,6 @@ function finish32(sample){
 $('finish').onclick=()=>$('finish').close();
 $('finish').onclose=()=>{clearTimeout(timer32);cancelAnimationFrame(raf32)};
 $('try32').onclick=()=>finish32(true);
+
+const freshFiles152={13:'art152-crimson.webp',14:'art152-emerald-arena.webp',15:'art152-royal-arena.webp',16:'art152-sunset.webp',17:'art152-celestial.webp',18:'art152-verdant.webp',19:'art152-prism.webp',20:'art152-velvet.webp',21:'art152-winter.webp'};
+function scene152(i,format){const kinds=['speed','beam','beam','neon','stars','firefly','electric','sparkle','snow'],kind=kinds[i-13];const fx=format==='thumb'?'':'<div class="air31 '+kind+'">'+Array.from({length:6},(_,j)=>'<i style="left:'+(j*37%100)+'%;top:'+(j*53%92)+'%;--lag:-'+j*.7+'s;--d:5s;--sz31:3px"></i>').join('')+'</div>';return '<div class="scene still31" style="background:center / cover no-repeat url('+freshFiles152[i]+')">'+fx+'</div>'}

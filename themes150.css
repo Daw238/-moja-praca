@@ -45,3 +45,16 @@ body[data-motion="0"] .localSpark150,body[data-power41="eco"] .localSpark150,bod
 #localTheme150 .localPreview150[data-wall151=true]{height:min(38vh,260px);max-width:180px;margin-inline:auto;aspect-ratio:9/16}
 #localTheme150 .cropControls151{margin:8px 0}
 #localTheme150 .localActions150 button[aria-pressed=true]{background:var(--a);color:var(--on)}
+/* Intelligent local fit: use contain for zooming out, not a cropped zoomed-in source. */
+.localLayer150[data-fit152=contain]{background:radial-gradient(ellipse at center,var(--localPanel150),var(--localBase150))}
+.localLayer150[data-fit152=contain] .localPic150{object-fit:contain}
+.localSwatches152{position:absolute;z-index:3;bottom:9px;right:9px;display:flex;gap:4px;padding:4px;border-radius:20px;background:#0007;pointer-events:none}
+.localSwatches152 i{width:17px;height:17px;border-radius:50%;border:1px solid #fff9}
+body[data-local-theme150].light{--panel:color-mix(in srgb,var(--localAccent150) 13%,#fff)!important;--bg:color-mix(in srgb,var(--localAccent150) 8%,#fff)!important;--a:color-mix(in srgb,var(--localAccent150) 54%,#263148)!important}
+.localLayer150[data-effect=snow] .localSpark150{width:4px;height:4px;background:#fff;box-shadow:none;animation:localSnow152 7s var(--lag) infinite linear}
+.localLayer150[data-effect=pollen] .localSpark150{background:#ffdf91;box-shadow:0 0 5px var(--localAccent150);animation:localPollen152 7s var(--lag) infinite ease-in-out}
+.localLayer150[data-effect=glow] .localSpark150{width:22px;height:3px;border-radius:50%;background:var(--localAccent150);box-shadow:0 0 9px var(--localAccent150);animation:localStars150 5s var(--lag) infinite ease-in-out}
+@keyframes localSnow152{0%{transform:translate(0,-35px);opacity:0}25%{opacity:.7}100%{transform:translate(16px,85px);opacity:0}}
+@keyframes localPollen152{0%,100%{transform:translate(-9px,12px);opacity:.2}50%{transform:translate(13px,-23px);opacity:.8}}
+body[data-motion="0"] .localLayer150 .localSpark150,body[data-power41="eco"] .localLayer150 .localSpark150,body[data-power41="0"] .localLayer150 .localSpark150,body.hidden41 .localLayer150 .localSpark150{animation:none!important;opacity:.25}
+@media(prefers-reduced-motion:reduce){.localLayer150 .localSpark150{animation:none!important;opacity:.25}}
