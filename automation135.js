@@ -35,6 +35,24 @@ function queue(raw,today,identity){
  }
  return out.map((x,i)=>({x,i})).sort((a,b)=>priority(a.x)-priority(b.x)||focus(a.x).localeCompare(focus(b.x))||a.i-b.i).map(x=>x.x)
 }
+// Workflow reads the already filtered queue. Keep notification ordering independent.
+function workflow(items){
+ const actionable=items.filter(x=>group(x)==='review'||x.kind==='active');
+ // A live shift and work-data conflicts come first. Review actual missing records
+ // before future reminders; leave/L4, finances and backup retain their established order.
+ const next=actionable[0]||items.find(x=>group(x)!=='info')||items[0]||null;
+ return {next,actionable:!!actionable.length};
+}
+// Only promote a generic existing shortcut when it matches the current browsing context.
+// Precise reviews, financial discrepancies and pending transfers use Lumi's exact route.
+function shortcut(x,selected,today){
+ if(!x||!selected||!today)return '';
+ const month=selected.slice(0,7);
+ if(['active','upcoming','tomorrow'].includes(x.kind)&&x.plan?.day?.slice(0,7)===month)return 'plan';
+ if(x.kind==='report'&&!x.issue&&month===today.slice(0,7))return 'report';
+ if(x.kind==='payday'&&month===today.slice(0,7))return 'history';
+ return '';
+}
 function counts(items){const c={review:0,upcoming:0,info:0};for(const x of items)c[group(x)]++;return c}
 function popup(items,mode='all',plannerVisible=false){
  if(mode==='inbox')return [];
@@ -47,5 +65,5 @@ function receipt(m,today,payday){
  return {kind:'report',issue:'receipt135',focus:m.k+'-01'}
 }
 function tomorrow(now){const d=new Date(now);d.setDate(d.getDate()+1);d.setHours(9,0,0,0);return +d}
-return {group,priority,queue,counts,popup,receipt,tomorrow}
+return {group,priority,queue,workflow,shortcut,counts,popup,receipt,tomorrow}
 });

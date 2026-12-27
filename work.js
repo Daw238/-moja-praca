@@ -355,7 +355,10 @@ function quick(){
  const grid=el('div','quickTiles127');
  const paths={shift:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2',absence:'M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16 M9 13l6 5 M15 13l-6 5',plan:workIcons63.plan,bonus:'M12 3v18 M3 12h18 M5 5l14 14 M19 5L5 19',minus:'M4 12h16',advance:'M3 7h18v13H3z M16 11h5v5h-5z M3 7l12-4',paid:'M3 5h18v14H3z M3 9h18 M7 15h4',driver:'M3 6h12v10H3z M15 9h4l2 4v3h-6 M6 18a2 2 0 1 0 0 .1 M18 18a2 2 0 1 0 0 .1',correct:'M4 16L16 4l4 4L8 20H4z',piece:'M4 4h16v16H4z M4 9h16 M9 4v16',sales:'M4 20L20 4 M7 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M17 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6',report:workIcons63.report,history:workIcons63.history,tax:workIcons63.tax,pdf:'M5 3h10l4 4v14H5z M12 10v7 M9 14l3 3 3-3',config:workIcons63.jobs};
  const tile=(k,cb)=>{const b=btn('',()=>{window.Interface146?.noteAction(k);cb()},'go30'+k,'quickTile127');b.dataset.kind=k;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[k]||workIcons63.features);svg.append(path);b.append(svg,el('span','',name(k)));grid.append(b)};
- const available=quickOptions146(),entries=window.Interface146?.orderActions(available)||available;
+ const available=quickOptions146(),entries=window.Interface146?.orderActions(available,()=>{
+  if(masked||smartBlocked116()||typeof Automation135==='undefined'||ui3().smart654===false||smartPersonal117()?.context===false)return '';
+  const m=smartModel654(new Date(),{all:true});return m?Automation135.shortcut(m.workflow?.next,selected,m.today):''
+ })||available;
  for(const {k,cb} of entries)tile(k,cb);
  const search=el('input','quickSearch146');search.id='quickSearch146';search.type='search';search.placeholder=T('Szukaj akcji…|Find an action…|Знайти дію…');search.setAttribute('aria-label',search.placeholder);
  const empty=el('p','quickEmpty146',T('Brak pasujących akcji.|No matching actions.|Немає відповідних дій.'));empty.hidden=true;
@@ -1265,7 +1268,7 @@ function smartModel654(now,options={}){
  let nextMinute=shift.nextMinute;
  if(typeof SmartNotice127!=='undefined'){const rows=noticeRows127(+now);suggestions=suggestions.filter(x=>!SmartNotice127.hidden(rows,x,today,+now));for(const r of rows)if(r.status==='snooze'&&r.until>+now)nextMinute=Math.min(nextMinute,Math.min(1440,minute+Math.max(1,Math.ceil((r.until-+now)/60000))))}
  const popup=unified?Automation135.popup(suggestions,typeof smartPersonal117==='function'?smartPersonal117()?.noticeMode:'all',plannerVisible):(all?(plannerVisible?suggestions.filter(x=>!x.plan):suggestions):suggestions);
- return {today,minute,nextMinute,suggestion:suggestions[0],suggestions,popup};
+ return {today,minute,nextMinute,suggestion:suggestions[0],suggestions,popup,workflow:unified?Automation135.workflow(suggestions):null};
 }
 const smartSignature654=m=>m?.suggestion?JSON.stringify([smartStorage654(),m.today,m.suggestion]):'';
 const smartCopy116=x=>({
@@ -1502,7 +1505,7 @@ function smartContext117(res,q,forcedMonth){
  }
  if(id==='compareValue'){const d=date(k+'-01');d.setMonth(d.getMonth()-1);const prev=summary(iso(d).slice(0,7));c.prior=money(prev.net)+(prev.estimated?T(' (szacunek)| (estimate)| (оцінка)'):'');c.delta=money(z.net-prev.net)}
  if(id==='rateValue'){const d=k===today.slice(0,7)?today:k+'-01',t=P.term(w,d);c.rate=t?money(t.rate)+' · '+(modes[t.mode]||'')+' · '+(t.gross?'brutto':'netto'):state.rate?money(state.rate)+' / h · netto':T('Brak stawki|No rate|Немає ставки')}
- if(id==='agendaValue'&&typeof Automation135!=='undefined'){const m=smartModel654(now,{all:true}),items=m?.suggestions||[];c.agendaEnabled=ui3().smart654!==false;c.agendaText=agendaText135(items);c.agendaCount=items.length}
+ if(id==='agendaValue'&&typeof Automation135!=='undefined'){const m=smartModel654(now,{all:true}),items=m?.suggestions||[];c.agendaEnabled=ui3().smart654!==false;c.agendaText=agendaText135(items);c.agendaCount=items.length;c.agendaNext=m?.workflow?.next?workflowLabel157(m.workflow.next):'';c.agendaActionable=!!m?.workflow?.actionable}
  if(id==='todayValue'){const m=smartModel654(now,{all:true});if(m?.suggestions?.length)c.todayText=m.suggestions.map(x=>'• '+T(smartCopy116(x)[0])).join('\n')}
  if(id==='syncValue')c.sync=$('syncLabel')?.textContent||T('Brak informacji|No information|Немає інформації');
  if(id==='memoryValue'){const p=smartPersonal117(),top=e.preferred(p,day());c.memoryText=T('Najczęstszy temat: |Preferred topic: |Найчастіша тема: ')+(top==='auto'?T('jeszcze brak|not yet|ще немає'):smartTitle117(top))+'. '+T('Liczba rozpoznanych interakcji: |Recognized interactions: |Розпізнані взаємодії: ')+Object.values(p.counts).reduce((a,b)=>a+b,0)+'. '+T('Uczenie: |Learning: |Навчання: ')+T(p.learning?'włączone|on|увімкнено':'wyłączone|off|вимкнено')+'. '+T('Dopasowanie do bieżących spraw: |Current-item adaptation: |Адаптація до поточних справ: ')+T(p.context?'włączone|on|увімкнено':'wyłączone|off|вимкнено')+'.'}
@@ -1510,7 +1513,7 @@ function smartContext117(res,q,forcedMonth){
 }
 function smartRoute117(key,period,scope=smartScope117()){
  if(smartBlocked116()||masked||scope!==smartScope117())return;
- if(key==='nextIssue'&&typeof Automation135!=='undefined'){const model=smartModel654(new Date(),{all:true});if(model?.suggestion)smartAction116(model.suggestion,model.today);else{smartView116='inbox';smartViewSig116='';drawSmartCentre116()}return}
+ if(key==='nextIssue'&&typeof Automation135!=='undefined'){const model=smartModel654(new Date(),{all:true});if(model?.workflow?.next)smartAction116(model.workflow.next,model.today);else{smartView116='inbox';smartViewSig116='';drawSmartCentre116()}return}
  const stay=['knowledge','memory','settings','inbox','scenario'];
  if(stay.includes(key)){
   if(key==='scenario'){smartScenario117=0;smartScenarioMonth117=period||day().slice(0,7)}
@@ -1554,6 +1557,10 @@ const smartLabels153={"localArt":"Otwórz Smart Art Studio|Open Smart Art Studio
 function smartActionLabel153(key){return T(smartLabels153[key]||"Otwórz powiązaną funkcję|Open related feature|Відкрити пов’язану функцію")+" ›"}
 function smartRouteButton117(label,key,period){const scope=smartScope117();return btn(label,()=>smartRoute117(key,period,scope),undefined,'smartLink117')}
 const agendaGroups135={review:'Do sprawdzenia|Needs review|Потребує перевірки',upcoming:'Nadchodzące i bieżące|Upcoming and current|Майбутні й поточні',info:'Informacje|Information|Інформація'};
+function workflowLabel157(x){
+ const when=x.plan?.day||x.focus||x.due;
+ return T(smartCopy116(x)[0])+(when?' · '+(['finance132','receipt135','audit133','l4Older135','engineLimit','engineQuota'].includes(x.issue)||x.settle?monthLabel(when.slice(0,7)):dateLabel(when)):'')
+}
 function agendaText135(items){
  if(!items.length)return T('Brak aktywnych spraw Smart.|No active Smart items.|Немає активних справ Smart.');
  const groups=Automation135.counts(items);
@@ -1563,7 +1570,7 @@ function smartContextRank134(items=[]){
  const boost={};if(masked||smartBlocked116())return boost;
  const add=(id,w)=>boost[id]=Math.max(boost[id]||0,w);
  for(const x of items){if(x.kind==='l4')add('l4Value',85);else if(x.kind==='leave')add('leaveValue',85);else if(['finance132','receipt135'].includes(x.issue)||x.kind==='payday')add('financeValue',80);else if(x.issue==='audit133'||['engineL4','engineLeave','engineComp'].includes(x.issue))add('auditValue',85);else if(x.kind==='review')add(x.issue==='scan126'?'scanValue':'centreValue',85);else if(['active','upcoming','tomorrow'].includes(x.kind))add('nextShift',75);else if(x.kind==='report')add('financeValue',60);else if(['hours','pay','forecast'].includes(x.kind))add('goalValue',65)}
- if(items.length)add('agendaValue',60);
+ if(items.length)add('agendaValue',typeof Automation135!=='undefined'&&Automation135.workflow(items).actionable?100:60);
  const w=work(),k=day().slice(0,7),g=state.look.goals?.[k];
  if(active3('goals')&&(g?.pay||g?.n))add('goalValue',18);
  if(on('plan')&&w.plans.length)add('nextShift',24);
@@ -1721,7 +1728,8 @@ function drawSmartCentre116(model=undefined){
   note(ui3().smart654===false?'Asystent jest wyłączony. Włącz go w Automatyzacjach.|Assistant is off. Enable it in Automation.|Асистент вимкнено. Увімкніть його в Автоматизації.':items.length?'Aktualne sprawy. Rozliczenia wymagają Twojego potwierdzenia.|Current items. Settlements require your confirmation.|Поточні справи. Розрахунки потребують вашого підтвердження.':'Brak spraw do uwagi.|Nothing needs attention.|Немає справ, що потребують уваги.');
   if(typeof Automation135!=='undefined'&&items.length){
    const counts=Automation135.counts(items);
-   body.append(btn(T('Przejdź do najważniejszej sprawy|Open the most important item|Відкрити найважливішу справу'),()=>smartRoute117('nextIssue'),'smartNextIssue135','primary'));
+   const next=m.workflow?.next;
+   if(next){const scope=smartScope116();body.append(btn(T(m.workflow.actionable?'Najpierw: |First: |Спочатку: ':'Zobacz: |View: |Перегляньте: ')+workflowLabel157(next),()=>smartAction116(next,m.today,scope),'smartNextIssue135','primary'))}
    for(const key of Object.keys(counts))if(counts[key]){group(agendaGroups135[key]+'');for(const x of items.filter(x=>Automation135.group(x)===key)){const row=el('article','smartNotice116');row.dataset.smartGroup=key;row.append(el('span','smartIcon116','✦'),smartContent116(x,m.today,true));body.append(row)}}
   }else for(const x of items){const row=el('article','smartNotice116');row.append(el('span','smartIcon116','✦'),smartContent116(x,m.today,true));body.append(row)}
   noticeHistory127()
