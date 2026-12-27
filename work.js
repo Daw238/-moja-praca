@@ -1016,6 +1016,7 @@ function report(parent=null){
  if(m.progress!==null){const bar=el('progress');bar.max=1;bar.value=m.progress;bar.setAttribute('aria-label',T('Otrzymana część przelewu|Share of transfer received|Отримана частина переказу'));pay.append(bar)}
  if(z.advance||z.separate||z.l4?.external){for(const x of pr.slice(0,2))if(x.value)pair(x.name,reportFmt670(x),'',pay)}
  if(on('paid'))pay.append(btn(T('＋ Zapisz otrzymaną wypłatę|＋ Log pay received|＋ Записати отриману виплату'),()=>item('paid',-1,back),'go30paid','soft30'));body.append(pay);
+ if(typeof Finance132!=='undefined'){const m=financeMonth132(z.k,day());if(m.data)pair(T('Smart · stan rozliczenia|Smart · settlement status|Smart · стан розрахунку'),automationLabel173(m.automation173))}
  settlementPanel168(z,back);
  // Expensive detail lists are mounted only when opened; retain the legacy entry editor.
  if(z.l4){const group=m.sections.find(g=>g.title===T('Zwolnienie L4|Sick leave|Лікарняний'));const l4card=el('div','reportPay670');l4card.append(el('b','',T('Zwolnienie L4|Sick leave|Лікарняний')));for(const x of [group.rows[1],group.rows[4],group.rows[5],group.rows[6]])pair(x.name,reportFmt670(x),'',l4card);body.append(l4card);reportDetails670(group.title,target=>{for(const x of group.rows)pair(x.name,reportFmt670(x),'',target);target.append(btn(T('Otwórz L4|Open sick leave|Відкрити лікарняні'),()=>{dlg.close();window.L4105.showHistory()},'reportL4106','soft30'))});if(z.l4.pending||z.l4.blocked)note('L4 wymaga uzupełnienia kwot lub weryfikacji pomniejszenia. Podsumowanie może być niepełne.|Sick leave needs amounts or reduction review. Summary may be incomplete.|Лікарняний потребує сум або перевірки. Підсумок може бути неповним.')}
@@ -1069,12 +1070,17 @@ function absenceRows172(a){
  if(a.autoConflict||a.mixedDeduction)rows.push([T('Łączenie potrąceń|Combined reductions|Поєднання відрахувань'),T('Sprawdź podstawę i zapisane kwoty|Review basis and recorded amounts|Перевірте базу та записані суми')]);
  return rows
 }
+function automationLabel173(a){
+ const labels={empty:'Brak zapisów|No records|Немає записів',incomplete:'Uzupełnij rozliczenie|Complete settlement|Доповніть розрахунок',allocation:'Sprawdź przypisanie wypłat|Review allocation|Перевірте прив’язку виплат',deadline:'Sprawdź miniony termin|Review past deadline|Перевірте минулу дату',review:'Porównaj zapisane kwoty|Compare recorded amounts|Порівняйте записані суми',estimate:'Kwoty szacunkowe lub nieustalone|Estimated or unknown amounts|Орієнтовні або невідомі суми',matched:'Zgodność zapisanych kwot|Recorded amounts match|Записані суми збігаються',open:'Rozliczenie otwarte|Settlement open|Розрахунок відкритий'};
+ return T(labels[a.status]||labels.open)
+}
 function financeRows132(m){
  const f=(v,estimate=false)=>(estimate?'≈ ':'')+money(v);
  return [
  [T('Netto bez napiwków|Net excluding tips|Нетто без чайових'),f(m.net,m.estimated||m.incomplete)],
  [T('Napiwki|Tips|Чайові'),f(m.tips)],
  ...absenceRows172(m.absence172),
+ ...(m.automation173&&m.data?[[T('Smart · stan rozliczenia|Smart · settlement status|Smart · стан розрахунку'),automationLabel173(m.automation173)],...(m.automation173.matches?[[T('Proponowane przypisania|Suggested allocations|Пропоновані прив’язки'),String(m.automation173.matches)]]:[]),...(m.automation173.overdue.length?[[T('Minione terminy do sprawdzenia|Past deadlines to review|Минулі дати для перевірки'),m.automation173.overdue.map(dateLabel).join(', ')]]:[])]:[]),
  ...(m.rules170?[[T('Obrót do reguł (nie zarobek)|Sales for rules (not earnings)|Оборот для правил (не заробіток)'),f(m.rules170.sales)],[T(m.rules170.gross?'Prowizja i premie automatyczne brutto|Automatic gross commission and bonuses|Автоматичні комісії та премії брутто':'Prowizja i premie automatyczne netto|Automatic net commission and bonuses|Автоматичні комісії та премії нетто'),f(m.rules170.commission+m.rules170.bonuses.reduce((n,b)=>n+b.value,0))]]:[]),
  ...(m.deductions?[[T('Zapisane potrącenia netto|Logged net deductions|Записані відрахування нетто'),f(m.deductions)]]:[]),
  [T('Łącznie z napiwkami|Total with tips|Разом із чайовими'),f(m.total,m.estimated||m.incomplete)],
@@ -1088,6 +1094,20 @@ function target169(due,parent){
  const amount=field('target169','Planowana kwota netto (zł)|Expected net amount (PLN)|Планова сума нетто (зл)',current===undefined?'':current/100,'cash');
  note('Termin: '+dateLabel(due)+'. '+T('Puste pole usuwa kwotę ręczną. Nie zapisuje przelewu.|An empty field removes the manual amount. Does not log a transfer.|Порожнє поле видаляє ручну суму. Переказ не записується.'));
  action('Zapisz kwotę planowaną|Save expected amount|Зберегти планову суму',()=>{const targets={...w.payTargets169},month={...targets[k]};if(!amount.value.trim())delete month[due];else month[due]=num(amount);if(Object.keys(month).length)targets[k]=month;else delete targets[k];check(P.validTargets169(targets));persist({...w,payTargets169:targets},{},selected)});
+}
+function matchPanel173(z,parent,m){
+ const w=work(),snapshot=state,k=z.k,scope=P.scope167(w),today=day(),matches=Finance132.matches173(z,today,m.incomplete);
+ if(!matches.length||!on('paid'))return;
+ group('Proponowane przypisanie wypłat|Suggested payment allocation|Пропонована прив’язка виплат');
+ note('Sprawdzono zgodność daty i kwoty zapisanej wypłaty. Wybierz wpisy do przypisania; kwoty i daty przelewów nie zmienią się.|The recorded payment date and amount match. Select entries to allocate; transfer amounts and dates will not change.|Дата й сума записаної виплати збігаються. Виберіть записи для прив’язки; суми й дати переказів не зміняться.');
+ const chosen=matches.map((x,i)=>({x,cb:toggle(dateLabel(x.due)+' · '+money(x.entry.amount),true,()=>{},'match173_'+i)}));
+ action('Zatwierdź wybrane przypisania|Confirm selected allocations|Підтвердити вибрані прив’язки',()=>{
+  if(snapshot!==state||rev!==state.rev||M()!==k||scope!==P.scope167(work())||masked)return parent();
+  const picks=chosen.filter(x=>x.cb.checked).map(x=>x.x);check(picks.length);
+  const updated=Finance132.applyMatches173(work(),summary(k),day(),picks,financeMonth132(k,day()).incomplete);check(updated&&P.valid(updated));
+  if(!confirm(T('Przypisać wyłącznie istniejące zapisane wypłaty do wybranych terminów? Można to zmienić w edycji wpisu.|Link only existing recorded payments to the selected deadlines? You can change this in the entry editor.|Прив’язати лише наявні записані виплати до вибраних дат? Це можна змінити в редакторі запису.')))return;
+  persist(updated,{},selected)
+ },'confirmMatches173','soft30')
 }
 function settlementPanel168(z,parent){
  const m=z.settlement168;
@@ -1106,7 +1126,9 @@ function settlementPanel168(z,parent){
  if(m.unassigned)pair(T('Wypłaty bez przypisanego terminu|Payments without assigned deadline|Виплати без дати'),money(m.unassigned));
  if(q?.unallocated!=null&&q.unallocated!==0)pair(T('Różnica planu i kwoty miesięcznej|Plan vs monthly amount|Різниця плану й місячної суми'),money(q.unallocated));
  for(const p of q?.orphanTargets||[])bullet('finance',T('Kwota dla starego terminu|Amount for old deadline|Сума для старої дати')+' · '+dateLabel(p.due),()=>target169(p.due,parent),money(p.amount));
- for(const x of (q?.suggestions||[]).slice(0,5))bullet('paid',T('Dopasuj wpis do terminu|Match entry to deadline|Прив’язати запис')+' · '+dateLabel(x.due),()=>{if(snapshot!==state)return parent();const i=work().items.indexOf(x.entry);if(i>=0)item('paid',i,parent,x.due)},money(x.entry.amount));
+ const matches=q&&on('paid')?Finance132.matches173(z,day(),financeMonth132(z.k,day()).incomplete):[];
+ for(const x of (q?.suggestions||[]).filter(x=>!matches.some(y=>y.entry===x.entry&&y.due===x.due)).slice(0,5))bullet('paid',T('Dopasuj wpis do terminu|Match entry to deadline|Прив’язати запис')+' · '+dateLabel(x.due),()=>{if(snapshot!==state)return parent();const i=work().items.indexOf(x.entry);if(i>=0)item('paid',i,parent,x.due)},money(x.entry.amount));
+ if(q)matchPanel173(z,parent,financeMonth132(z.k,day()));
  if(!m.complete)note('Nie można jednoznacznie rozdzielić części wynagrodzenia. Sprawdź saldo miesięczne i przypisz faktyczne wypłaty; kwoty nie są zgadywane.|Pay cannot be allocated unambiguously. Review the monthly balance and assign actual payments; amounts are not guessed.|Неможливо однозначно розподілити оплату. Перевірте місячний залишок і призначте фактичні виплати; суми не вгадуються.');
  note('Saldo miesięczne pozostaje nadrzędne. Niezapisana wypłata nie oznacza braku przelewu.|Monthly balance remains authoritative. Missing records do not mean missing payments.|Місячний залишок є основним. Відсутність запису не означає відсутність виплати.');
 }
@@ -1429,7 +1451,8 @@ function smartModel654(now,options={}){
  if(typeof SmartScan126!=='undefined'&&enabled('review')&&(collect||!suggestions.length)){const pending=SmartScan126.relevant(w,state.rows,state.look.marks32,today).slice().sort((a,b)=>a.day.localeCompare(b.day)).find(p=>p.kind!=='start'||p.day<today);if(pending)suggestions.push({kind:'review',issue:'scan126',focus:pending.day})}
  if(typeof WorkCentre130!=='undefined'&&enabled('review')&&on('plan')&&(collect||!suggestions.length)&&(unified||!suggestions.some(x=>x.kind==='review'))){const old=centreReview130(k,today,minute);if(old)suggestions.push({kind:'review',issue:'centre130',focus:old.day,stamp:String(old.plans.reduce((h,x)=>Math.imul(h^x.p.a^Math.imul(x.p.b,31),16777619)>>>0,2166136261))})}
  if(typeof DataAudit133!=='undefined'&&enabled('review')&&(collect||!suggestions.length)){const previous=Finance132.previous(k),notice=DataAudit133.notice(auditModel133(k,now))||(previous&&DataAudit133.notice(auditModel133(previous,now)));if(notice)suggestions.push(notice)}
- const pay=enabled('payday')&&(state.rows.length||w.plans.length||w.items.length||w.terms.length||state.look.driver15?.on)&&(on('report')||on('history'))?P.nextPay168(w,today,u.day,cfg.lead):null;
+ const skipPay173=x=>{if(typeof Finance132==='undefined')return false;const m=financeMonth132(x.focus.slice(0,7),today),q=m.reconciliation169,p=q?.rows.find(r=>r.due===x.due);return !!(p&&p.expected>0&&p.balance===0&&!m.incomplete&&!q.unassigned&&!q.unassignedCount&&(p.source169==='manual'||p.source169==='derived'&&m.closed&&!m.estimated))};
+ const pay=enabled('payday')&&(state.rows.length||w.plans.length||w.items.length||w.terms.length||state.look.driver15?.on)&&(on('report')||on('history'))?P.nextPay168(w,today,u.day,cfg.lead,skipPay173):null;
  if(pay){if(!suggestions.length)suggestions.push(pay);else if(suggestions[0].kind==='tomorrow'&&pay.days===0)suggestions.unshift(pay);else if(collect)suggestions.push(pay)}
  if(collect||!suggestions.length){
   const z=summary(k),g=active3('goals')?state.look.goals?.[k]:null;
@@ -1443,7 +1466,7 @@ function smartModel654(now,options={}){
    if(typeof SmartNotice127!=='undefined'){const partialOK=(d,ps)=>typeof Leave121!=='undefined'&&!!Leave121.partial?.(w,d)&&!ps.some(p=>Leave121.overlaps(w,p));for(const x of SmartNotice127.engineIssues(z.pieces||[],state.look.marks32,partialOK,comp))add(x)}
    else if(t.collision||comp.some(e=>!e.validLink))add({kind:'report',issue:'engine',focus:k+'-01'})
   }
-  if(typeof Finance132!=='undefined'&&enabled('report')&&on('report')&&(unified||!suggestions.some(x=>['report','leave','l4'].includes(x.kind)))){const previous=Finance132.previous(k),current=financeMonth132(k,today),notice=current.reconciliation169?.review?Finance132.notice(current):previous&&Finance132.notice(financeMonth132(previous,today));if(notice)add(notice)}
+  if(typeof Finance132!=='undefined'&&enabled('report')&&on('report')&&!unified&&!suggestions.some(x=>['report','leave','l4'].includes(x.kind))){const previous=Finance132.previous(k),current=financeMonth132(k,today),notice=current.reconciliation169?.review?Finance132.notice(current):previous&&Finance132.notice(financeMonth132(previous,today));if(notice)add(notice)}
   if(!suggestions.some(x=>x.kind==='report'&&!x.issue)&&enabled('report')&&on('report')&&z.minutes>0&&move(today,3).slice(0,7)!==k)add({kind:'report'});
   if(enabled('goal')&&g?.n>0&&z.minutes>=g.n)add({kind:'hours'});
   if(enabled('goal')&&g?.pay>0&&!z.payrollIncomplete167&&z.net>=g.pay)add({kind:'pay',estimated:z.estimated});
@@ -1469,7 +1492,13 @@ function smartModel654(now,options={}){
     if(old&&!suggestions.some(x=>x.issue==='centre130'&&x.focus===old.day))suggestions.push({kind:'review',issue:'centre130',focus:old.day,stamp:String(old.planned)+'-'+String(old.actual)})
    }
    if(enabled('l4')&&typeof window!=='undefined'&&!suggestions.some(x=>x.kind==='l4')&&window.L4105?.smartNotice115?.(previous))suggestions.push({kind:'l4',issue:'l4Older135',focus:previous+'-01'});
-   if(enabled('report')&&enabled('payday')&&on('report')){const notice=Automation135.receipt(financeMonth132(previous,today),today,u.day,summary(previous).settlement168);if(notice)suggestions.push(notice)}
+  }
+  if(enabled('report')&&on('report')&&typeof Finance132!=='undefined')for(const period of [k,previous].filter(Boolean)){
+   const m=financeMonth132(period,today),absencePrompt=!!(m.absence172?.review&&suggestions.some(x=>['leave','l4'].includes(x.kind)&&!x.due&&(x.focus?.slice(0,7)||k)===period));
+   let receiptReminder=null;
+   if(enabled('report')&&enabled('payday')&&period===previous)receiptReminder=Automation135.receipt(m,today,u.day,summary(period).settlement168);
+   const auto=Automation135.payroll173(m,today,{receiptReminder:null,absencePrompt,deadlineEnabled:enabled('payday')}),notice=auto||Finance132.notice(m)||receiptReminder;
+   if(notice)suggestions.push(notice)
   }
   suggestions=Automation135.queue(suggestions,today,typeof SmartNotice127!=='undefined'?SmartNotice127.identity:undefined);
  }
@@ -1489,7 +1518,7 @@ const smartCopy116=x=>({
   backup:['Sprawdź kopię zapasową danych|Check your data backup|Перевірте резервну копію даних','Kopie i odzyskiwanie|Backups & recovery|Копії та відновлення'],
   leave:[x.issue==='engineQuota'?'Sprawdź aktualną propozycję puli urlopowej|Review updated leave quota suggestion|Перевірте оновлену пропозицію квоти':x.issue==='engineLimit'?'Sprawdź limit siły wyższej lub opieki|Review force majeure or childcare limit|Перевірте ліміт форс-мажору або догляду':x.issue==='deduction'?'Sprawdź potrącenia urlopowe|Review leave deductions|Перевірте утримання відпустки':x.issue==='difference'?'Porównaj zapisany przelew z rozliczeniem urlopu|Compare recorded transfer with leave settlement|Порівняйте переказ з розрахунком відпустки':x.settle?'Urlop czeka na rozliczenie|Leave awaits settlement|Відпустка очікує розрахунку':x.issue==='hours'?'Brakuje godzin do salda urlopu|Leave balance is missing hours|Бракує годин для балансу':x.issue==='carry'?'Sprawdź zaległy urlop i termin z kadrami|Review carryover leave and deadline with HR|Перевірте залишок і термін з кадрами':x.issue==='demand'?'Sprawdź liczbę dni na żądanie|Review on-demand leave days|Перевірте дні на вимогу':x.issue==='care'?'Sprawdź liczbę dni urlopu opiekuńczego|Review carer’s leave days|Перевірте дні догляду':x.due?'Jutro zaczyna się oznaczony urlop|Marked leave starts tomorrow|Позначена відпустка починається завтра':'Przekroczona ustawiona pula urlopu|Configured leave quota exceeded|Перевищено встановлений ліміт відпустки','Sprawdź urlop|Review leave|Перевірити відпустку'],
   l4:[x.issue==='l4Older135'?'L4 z poprzedniego miesiąca do sprawdzenia|Previous month’s sick leave needs review|Лікарняний за минулий місяць до перевірки':'L4 czeka na rozliczenie|Sick leave is awaiting review|Лікарняний очікує розрахунку','Sprawdź L4|Review sick leave|Перевірити лікарняний'],
-  report:[x.issue==='receipt135'?'Brak zapisu przelewu za poprzedni miesiąc|No logged transfer for previous month|Немає запису переказу за минулий місяць':x.issue==='finance132'?(x.reason==='reconcile169'?'Sprawdź przypisanie wypłat i kwot|Review payment allocations|Перевірте прив’язку виплат':'Różnica kwot w zapisach poprzedniego miesiąca|Amounts differ in last month’s records|Різниця сум у записах минулого місяця'):x.issue==='engineL4'?'Zapisana praca pokrywa się z L4|Logged work overlaps sick leave|Записана робота збігається з лікарняним':x.issue==='engineLeave'?'Zapisana praca pokrywa się z urlopem|Logged work overlaps leave|Записана робота збігається з відпусткою':x.issue==='engineComp'?(x.reason==='sunday'?'Praca w niedzielę · sprawdź dzień wolny|Sunday work · review rest day|Робота в неділю · перевірте вихідний':x.reason==='w5'?'Praca w oznaczonym dniu W5 · sprawdź|Work on marked W5 rest day · review|Робота у позначений день W5 · перевірте':'Praca w święto · sprawdź dzień wolny|Holiday work · review rest day|Робота у свято · перевірте вихідний'):x.issue==='engine'?'Sprawdź pracę w święto lub kolizję nieobecności|Review holiday work or absence overlap|Перевірте святкову роботу або перетин відсутності':'Koniec miesiąca coraz bliżej|Month end is approaching|Наближається кінець місяця',['finance132','receipt135'].includes(x.issue)?'Otwórz Finanse Pro|Open Finance Pro|Відкрити Фінанси Pro':['engineL4','engineLeave'].includes(x.issue)?'Otwórz dzień|Open day|Відкрити день':x.issue==='engineComp'?'Sprawdź dzień wolny|Review rest day|Перевірити вихідний':x.issue==='engine'?'Czas pracy i urlopy|Working time & leave|Робочий час і відпустки':'Sprawdź rozliczenie|Review pay statement|Перевірити розрахунок'],
+  report:[x.issue==='receipt135'?'Brak zapisu przelewu za poprzedni miesiąc|No logged transfer for previous month|Немає запису переказу за минулий місяць':x.issue==='finance132'?(x.reason==='incomplete173'?'Uzupełnij dane rozliczenia|Complete payroll records|Доповніть записи розрахунку':x.reason==='deadline173'?'Sprawdź zapis wypłaty po terminie|Review payment record after deadline|Перевірте запис виплати після дати':x.reason==='reconcile169'?'Sprawdź przypisanie wypłat i kwot|Review payment allocations|Перевірте прив’язку виплат':'Różnica kwot w zapisach poprzedniego miesiąca|Amounts differ in last month’s records|Різниця сум у записах минулого місяця'):x.issue==='engineL4'?'Zapisana praca pokrywa się z L4|Logged work overlaps sick leave|Записана робота збігається з лікарняним':x.issue==='engineLeave'?'Zapisana praca pokrywa się z urlopem|Logged work overlaps leave|Записана робота збігається з відпусткою':x.issue==='engineComp'?(x.reason==='sunday'?'Praca w niedzielę · sprawdź dzień wolny|Sunday work · review rest day|Робота в неділю · перевірте вихідний':x.reason==='w5'?'Praca w oznaczonym dniu W5 · sprawdź|Work on marked W5 rest day · review|Робота у позначений день W5 · перевірте':'Praca w święto · sprawdź dzień wolny|Holiday work · review rest day|Робота у свято · перевірте вихідний'):x.issue==='engine'?'Sprawdź pracę w święto lub kolizję nieobecności|Review holiday work or absence overlap|Перевірте святкову роботу або перетин відсутності':'Koniec miesiąca coraz bliżej|Month end is approaching|Наближається кінець місяця',['finance132','receipt135'].includes(x.issue)?'Otwórz Finanse Pro|Open Finance Pro|Відкрити Фінанси Pro':['engineL4','engineLeave'].includes(x.issue)?'Otwórz dzień|Open day|Відкрити день':x.issue==='engineComp'?'Sprawdź dzień wolny|Review rest day|Перевірити вихідний':x.issue==='engine'?'Czas pracy i urlopy|Working time & leave|Робочий час і відпустки':'Sprawdź rozliczenie|Review pay statement|Перевірити розрахунок'],
   hours:['Cel godzinowy osiągnięty|Hours goal reached|Ціль у годинах досягнуто','Zobacz cele|View goals|Переглянути цілі'],
   pay:[x.estimated?'Szacunkowo cel finansowy osiągnięty|Estimated pay goal reached|Орієнтовно фінансової цілі досягнуто':'Cel finansowy osiągnięty|Pay goal reached|Фінансової цілі досягнуто','Zobacz cele|View goals|Переглянути цілі']
  })[x.kind];
@@ -2151,7 +2180,7 @@ function payModel655(u=ui3(),w=work(),override166=null){
  if(goal&&!keys.includes('goal'))details.push({label:cardNames655.goal,value:Math.floor(z.net/goal*100)+'%',progress:Math.max(0,Math.min(100,z.net/goal*100))})
  }
  if(c.pay&&k<current&&typeof Finance132!=='undefined'&&typeof financeMonth132==='function'){
-  const f=financeMonth132(k,day()),review=Finance132.notice(f),receipt=typeof Automation135!=='undefined'?Automation135.receipt(f,day(),u.day):null;
+  const f=financeMonth132(k,day()),review=Finance132.notice(f),receipt=typeof Automation135!=='undefined'?Automation135.payroll173(f,day(),{receiptReminder:Automation135.receipt(f,day(),u.day,z.settlement168)}):null;
   if(review||receipt)details.push({key:'finance166',label:T('Smart · sprawdź rozliczenie|Smart · review settlement|Smart · перевірте розрахунок'),value:T('Otwórz Finanse Pro|Open Finance Pro|Відкрити Фінанси Pro')});
  }
  if(c.pay&&z.settlement168)details.push({key:'finance166',label:T('Terminy wypłat|Payment deadlines|Дати виплат'),value:T('Otwórz Finanse Pro|Open Finance Pro|Відкрити Фінанси Pro')});

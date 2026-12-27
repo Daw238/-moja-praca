@@ -22,7 +22,44 @@ function reconcile169(z,today,incomplete=false){
  const review=!!(unassignedItems.length||schedule.unassigned||schedule.orphanTargets169?.length)||(!incomplete&&closed&&!schedule.estimated&&rows.some(p=>['over','partial','unrecorded'].includes(p.status)))||(!incomplete&&closed&&schedule.complete===false&&schedule.unallocated!==null&&rows.every(p=>p.expected!==null));
  return {rows,review,suggestions,unassignedCount:unassignedItems.length,unassigned:schedule.unassigned,unallocated:schedule.unallocated,orphanTargets:schedule.orphanTargets169||[],matched:rows.filter(p=>p.status==='matched').length,total:rows.length};
 }
-function month(z,today,{missingL4=false,missingLeave=false}={}){
+// Only unassigned existing payment records, with a unique matching date and amount.
+ // Manual plans or exact closed-period derived amounts qualify; split estimates do not.
+ function matches173(z,today,incomplete=false){
+  if(incomplete||!z.settlement168)return [];
+  const entries=(z.items||[]).filter(x=>x.kind==='paid'&&x.month===z.k),out=[];
+  for(const p of z.settlement168.rows){
+   if(p.due>today||p.paid!==0||!(p.expected>0)||z.settlement168.rows.filter(q=>q.due===p.due).length!==1)continue;
+   if(p.source169!=='manual'&&(p.source169!=='derived'||z.estimated||z.k>=today.slice(0,7)))continue;
+   const same=entries.filter(x=>x.day===p.due);
+   if(same.length!==1)continue;const x=same[0];
+   if(x.due168||x.repeat||x.amount!==p.expected)continue;
+   out.push({entry:x,due:p.due})
+  }
+  return out
+ }
+ // No amounts or transfer records are produced. The caller must confirm the proposed links.
+ function applyMatches173(w,z,today,chosen,incomplete=false){
+  const available=matches173(z,today,incomplete);
+  if(!Array.isArray(chosen)||!chosen.length||new Set(chosen.map(x=>x.entry)).size!==chosen.length||chosen.some(x=>!available.some(a=>a.entry===x.entry&&a.due===x.due)||!w.items.includes(x.entry)))return null;
+  const links=new Map(chosen.map(x=>[x.entry,x.due]));
+  return {...w,items:w.items.map(x=>links.has(x)?{...x,due168:links.get(x)}:x)}
+ }
+ function automation173(m,today){
+  const q=m.reconciliation169;
+  const overdue=(q?.rows||[]).filter(p=>p.due<today&&p.expected>0&&p.balance>0&&(p.source169==='manual'||p.source169==='derived'&&!m.estimated)&&!q.unassigned&&!q.unassignedCount);
+  let status='empty';
+  if(m.data){
+   if(m.incomplete)status='incomplete';
+   else if(q?.unassignedCount||q?.unassigned||q?.orphanTargets.length)status='allocation';
+   else if(overdue.length)status='deadline';
+   else if(m.review||q?.review)status='review';
+   else if(m.estimated||q?.rows.some(p=>p.expected===null||p.status==='estimate'))status='estimate';
+   else if(m.transferStatus==='matched'&&(!m.external||m.externalBalance===0))status='matched';
+   else status='open'
+  }
+  return {status,overdue:overdue.map(p=>p.due),matches:0}
+ }
+ function month(z,today,{missingL4=false,missingLeave=false}={}){
  const l=z.l4||{},v=z.vacation||{},net=val(z.net),tips=val(z.tips),paid=val(z.paid),external=val(l.external),received=val(l.received),due=val(z.due),balance=due-paid,externalBalance=external-received;
  const incomplete=!!(z.absence172?.review||z.payrollIncomplete167||missingL4||missingLeave||l.pending||l.blocked||v.pending||v.blocked),estimated=!!z.estimated,closed=z.k<today.slice(0,7);
  const data=!!(z.minutes||z.pieces?.length||z.items?.length||net||tips||paid||due||z.advance||z.separate||external||received||l.days||v.days||incomplete);
@@ -32,7 +69,8 @@ function month(z,today,{missingL4=false,missingLeave=false}={}){
  // A difference is a prompt to compare records, never proof of underpayment.
  const reconciliation169=reconcile169(z,today,incomplete);
  const review=closed&&!incomplete&&!estimated&&((!waiting168&&paid>0&&balance!==0)||(received>0&&externalBalance!==0));
- return {k:z.k,net,tips,total:net+tips,minutes:val(z.minutes),deductions:val(z.minus),paid,due,balance,advance:val(z.advance),separate:val(z.separate),external,received,externalBalance,transferStatus,externalStatus,estimated,incomplete,closed,data,review,l4Net:val(l.net),leaveNet:val(v.net),l4Days:val(l.days),leaveDays:val(v.days),...(reconciliation169?{reconciliation169}:{}),...(z.rules170?{rules170:z.rules170}:{}),...(z.absence172?{absence172:z.absence172}:{})}
+ const m={k:z.k,net,tips,total:net+tips,minutes:val(z.minutes),deductions:val(z.minus),paid,due,balance,advance:val(z.advance),separate:val(z.separate),external,received,externalBalance,transferStatus,externalStatus,estimated,incomplete,closed,data,review,l4Net:val(l.net),leaveNet:val(v.net),l4Days:val(l.days),leaveDays:val(v.days),...(reconciliation169?{reconciliation169}:{}),...(z.rules170?{rules170:z.rules170}:{}),...(z.absence172?{absence172:z.absence172}:{})};
+ m.automation173=automation173(m,today);m.automation173.matches=matches173(z,today,incomplete).length;return m
 }
 function history(rows){
  const used=rows.filter(m=>m.closed&&m.data),sum=k=>used.reduce((n,m)=>n+m[k],0),count=used.length;
@@ -66,5 +104,5 @@ function notice(m){if(!m?.review&&!m?.reconciliation169?.review)return null;let 
  const q=m.reconciliation169;if(q?.review){for(const c of JSON.stringify([q.unassigned,q.unallocated,q.rows.map(p=>[p.due,p.expected,p.paid,p.status]),q.orphanTargets]))hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0}
  return {kind:'report',issue:'finance132',focus:m.k+'-01',stamp:String(hash),...(q?.review?{reason:'reconcile169'}:{})}}
 
-return {reconcile169,month,previous,history,notice,combined159,trend159,trendRows159};
+return {matches173,applyMatches173,automation173,reconcile169,month,previous,history,notice,combined159,trend159,trendRows159};
 });

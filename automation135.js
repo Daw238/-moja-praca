@@ -16,6 +16,7 @@ function priority(x){
  if(x.kind==='review')return 20;
  if(x.kind==='l4'||x.kind==='leave'&&!x.due)return 25;
  if(x.issue==='engineComp')return 26;
+ if(x.issue==='finance132'&&['deadline173','incomplete173'].includes(x.reason))return 24;
  if(x.issue==='finance132'||x.issue==='receipt135')return 32;
  if(x.kind==='report')return 35;
  if(x.kind==='payday')return 40;
@@ -65,6 +66,21 @@ function receipt(m,today,payday,schedule=null){
  if(d<=Math.min(payday,last))return null;
  return {kind:'report',issue:'receipt135',focus:m.k+'-01'}
 }
+// Consolidate payroll prompts per period, preserving the legacy receipt / reconciliation routes.
+function payroll173(m,today,{receiptReminder=null,absencePrompt=false,deadlineEnabled=true}={}){
+ if(!m?.data)return null;
+ const a=m.automation173;
+ if(a?.status==='incomplete'&&!absencePrompt&&(m.closed||m.reconciliation169?.rows.some(p=>p.due<=today))){
+  const fingerprint=JSON.stringify([m.incomplete,m.absence172,m.reconciliation169?.rows.map(p=>[p.due,p.expected,p.paid]),m.due,m.paid]);
+  return {kind:'report',issue:'finance132',reason:'incomplete173',focus:m.k+'-01',stamp:stamp173(fingerprint)}
+ }
+ if(deadlineEnabled&&a?.status==='deadline'){
+  const rows=m.reconciliation169.rows.filter(p=>a.overdue.includes(p.due));
+  return {kind:'report',issue:'finance132',reason:'deadline173',focus:m.k+'-01',stamp:stamp173(JSON.stringify(rows.map(p=>[p.due,p.expected,p.paid])))}
+ }
+ return receiptReminder
+}
+function stamp173(s){let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;return String(h)}
 function tomorrow(now){const d=new Date(now);d.setDate(d.getDate()+1);d.setHours(9,0,0,0);return +d}
-return {group,priority,queue,workflow,shortcut,counts,popup,receipt,tomorrow}
+return {group,priority,queue,workflow,shortcut,counts,popup,receipt,payroll173,tomorrow}
 });

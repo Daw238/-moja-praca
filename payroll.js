@@ -79,13 +79,13 @@ function settlement168(z,c,targets={}){
  const paid=(z.items||[]).filter(x=>x.kind==='paid'&&x.due168===p.due).reduce((n,x)=>n+x.amount,0);assigned+=paid;return {...p,expected,paid,balance:expected===null?null:expected-paid,source169:manual?'manual':base===null?'unknown':split?'split':'derived'}});
  return {mode:c.mode,rows,estimated:split||!!z.estimated,unassigned:z.paid-assigned,unallocated:total===null?null:total-allocated,complete:total!==null&&rows.every(p=>p.expected!==null)&&allocated===total,orphanTargets169:Object.entries(targets).filter(([d])=>!periods.some(p=>p.due===d)).map(([due,amount])=>({due,amount}))}
 }
-function nextPay168(w,today,legacyDay,lead=3){
+function nextPay168(w,today,legacyDay,lead=3,skip=null){
  if(!w.payPlans168?.length)return smartPayday661(today,legacyDay,lead);
  const k=mo(today),candidates=[];
  for(let n=-2;n<=1;n++){const m=addMonth168(k,n),c=config168(w,m);
  if(!c||c.mode==='legacy'){if(integer(legacyDay,31)&&legacyDay>0)candidates.push({due:atDay168(addMonth168(m,1),legacyDay),focus:m+'-01'});continue}
  for(const p of periods168(m,c))candidates.push({due:p.due,focus:m+'-01',advanced:true})}
- const next=candidates.filter(x=>x.due>=today).sort((a,b)=>a.due.localeCompare(b.due)||a.focus.localeCompare(b.focus))[0];if(!next)return null;
+ const next=candidates.filter(x=>x.due>=today&&delta168(today,x.due)<=lead).sort((a,b)=>a.due.localeCompare(b.due)||a.focus.localeCompare(b.focus)).find(x=>!(x.advanced&&skip?.(x)));if(!next)return null;
  const days=delta168(today,next.due);return days<=lead?{kind:'payday',due:next.due,days,...(next.advanced?{focus:next.focus,issue:'payPlan168'}:{})}:null
 }
 const taxKey167=t=>JSON.stringify([t.contract,t.student,t.young,t.ppk,t.sick,t.pit]);
