@@ -21,7 +21,7 @@ function checks({k,today,z,daily,missingL4=false,missingLeave=false,comp=[],fina
  for(const ps of byDay.values())ps.sort((a,b)=>a.a-b.a);
  for(const p of z.pieces)if(!p.r?.only50&&byDay.get(p.d)?.some(q=>q.a<p.b&&q.b>p.a))add('cross',p.d);
  for(const c of comp)if(c.day.startsWith(k))add('comp',c.day);
- if(finance?.review)add('transfer',k+'-01');
+ if(finance?.review||finance?.reconciliation169?.review)add('transfer',k+'-01',{reason:finance?.reconciliation169?.review?'reconcile169':undefined});
  issues.sort((a,b)=>priority[a.kind]-priority[b.kind]||a.day.localeCompare(b.day)||(a.index??0)-(b.index??0));
  const counts={};for(const x of issues)counts[x.kind]=(counts[x.kind]||0)+1;
  const data=!!(z.minutes||z.items.length||daily.days.length||daily.scan.length||finance?.data||issues.length);

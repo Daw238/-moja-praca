@@ -3,6 +3,25 @@
 'use strict';
 const val=n=>Number.isSafeInteger(n)?n:0;
 function previous(k,n=1){const y=Number(k.slice(0,4)),m=Number(k.slice(5)),i=y*12+m-1-n;return i<1900*12?null:String(Math.floor(i/12)).padStart(4,'0')+'-'+String(i%12+1).padStart(2,'0')}
+// Read-only reconciliation. A date match is a suggestion, never a bank confirmation.
+function reconcile169(z,today,incomplete=false){
+ const schedule=z.settlement168;if(!schedule)return null;
+ const closed=z.k<today.slice(0,7),items=z.items||[],dates=new Set(schedule.rows.map(p=>p.due)),unassignedItems=items.filter(x=>x.kind==='paid'&&!dates.has(x.due168));
+ const suggestions=unassignedItems.flatMap(x=>{const p=schedule.rows.find(p=>p.due===x.day);return p?[{entry:x,due:p.due}]:[]});
+ const rows=schedule.rows.map(p=>{let status;
+  if(p.expected===null)status='unknown';
+  else if(incomplete||z.estimated||p.source169==='split')status='estimate';
+  else if(p.balance===0)status='matched';
+  else if(p.due>=today)status=p.due===today?'today':'future';
+  else if(unassignedItems.length||schedule.unassigned)status='unassigned';
+  else if(p.balance<0)status='over';
+  else if(p.paid>0)status='partial';
+  else status='unrecorded';
+  return {...p,status}
+ });
+ const review=!!(unassignedItems.length||schedule.unassigned||schedule.orphanTargets169?.length)||(!incomplete&&closed&&!schedule.estimated&&rows.some(p=>['over','partial','unrecorded'].includes(p.status)))||(!incomplete&&closed&&schedule.complete===false&&schedule.unallocated!==null&&rows.every(p=>p.expected!==null));
+ return {rows,review,suggestions,unassignedCount:unassignedItems.length,unassigned:schedule.unassigned,unallocated:schedule.unallocated,orphanTargets:schedule.orphanTargets169||[],matched:rows.filter(p=>p.status==='matched').length,total:rows.length};
+}
 function month(z,today,{missingL4=false,missingLeave=false}={}){
  const l=z.l4||{},v=z.vacation||{},net=val(z.net),tips=val(z.tips),paid=val(z.paid),external=val(l.external),received=val(l.received),due=val(z.due),balance=due-paid,externalBalance=external-received;
  const incomplete=!!(z.payrollIncomplete167||missingL4||missingLeave||l.pending||l.blocked||v.pending||v.blocked),estimated=!!z.estimated,closed=z.k<today.slice(0,7);
@@ -11,8 +30,9 @@ function month(z,today,{missingL4=false,missingLeave=false}={}){
  const transferStatus=!data?'empty':incomplete?'incomplete':(!closed||waiting168)?'open':!paid&&due>0?'unrecorded':balance?'difference':'matched';
  const externalStatus=!external&&!received?'empty':incomplete?'incomplete':!closed?'open':!received&&external>0?'unrecorded':externalBalance?'difference':'matched';
  // A difference is a prompt to compare records, never proof of underpayment.
+ const reconciliation169=reconcile169(z,today,incomplete);
  const review=closed&&!incomplete&&!estimated&&((!waiting168&&paid>0&&balance!==0)||(received>0&&externalBalance!==0));
- return {k:z.k,net,tips,total:net+tips,minutes:val(z.minutes),deductions:val(z.minus),paid,due,balance,advance:val(z.advance),separate:val(z.separate),external,received,externalBalance,transferStatus,externalStatus,estimated,incomplete,closed,data,review,l4Net:val(l.net),leaveNet:val(v.net),l4Days:val(l.days),leaveDays:val(v.days)}
+ return {k:z.k,net,tips,total:net+tips,minutes:val(z.minutes),deductions:val(z.minus),paid,due,balance,advance:val(z.advance),separate:val(z.separate),external,received,externalBalance,transferStatus,externalStatus,estimated,incomplete,closed,data,review,l4Net:val(l.net),leaveNet:val(v.net),l4Days:val(l.days),leaveDays:val(v.days),...(reconciliation169?{reconciliation169}:{})}
 }
 function history(rows){
  const used=rows.filter(m=>m.closed&&m.data),sum=k=>used.reduce((n,m)=>n+m[k],0),count=used.length;
@@ -42,6 +62,9 @@ function trendRows159(t,T,monthLabel,money,duration,pctFormat=v=>String(v)){
  if(t.estimated)rows.push([T('Jakość danych|Data quality|Якість даних'),T('Netto szacunkowe — nie jest potwierdzeniem wypłaty.|Estimated net pay — not confirmation of payment.|Орієнтовне нетто — не підтвердження виплати.')]);
  return rows
 }
-function notice(m){if(!m?.review)return null;let hash=2166136261;for(const x of [m.due,m.paid,m.external,m.received])hash=Math.imul(hash^x,16777619)>>>0;return {kind:'report',issue:'finance132',focus:m.k+'-01',stamp:String(hash)}}
-return {month,previous,history,notice,combined159,trend159,trendRows159};
+function notice(m){if(!m?.review&&!m?.reconciliation169?.review)return null;let hash=2166136261;for(const x of [m.due,m.paid,m.external,m.received])hash=Math.imul(hash^x,16777619)>>>0;
+ const q=m.reconciliation169;if(q?.review){for(const c of JSON.stringify([q.unassigned,q.unallocated,q.rows.map(p=>[p.due,p.expected,p.paid,p.status]),q.orphanTargets]))hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0}
+ return {kind:'report',issue:'finance132',focus:m.k+'-01',stamp:String(hash),...(q?.review?{reason:'reconcile169'}:{})}}
+
+return {reconcile169,month,previous,history,notice,combined159,trend159,trendRows159};
 });
