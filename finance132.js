@@ -5,7 +5,7 @@ const val=n=>Number.isSafeInteger(n)?n:0;
 function previous(k,n=1){const y=Number(k.slice(0,4)),m=Number(k.slice(5)),i=y*12+m-1-n;return i<1900*12?null:String(Math.floor(i/12)).padStart(4,'0')+'-'+String(i%12+1).padStart(2,'0')}
 function month(z,today,{missingL4=false,missingLeave=false}={}){
  const l=z.l4||{},v=z.vacation||{},net=val(z.net),tips=val(z.tips),paid=val(z.paid),external=val(l.external),received=val(l.received),due=val(z.due),balance=due-paid,externalBalance=external-received;
- const incomplete=!!(missingL4||missingLeave||l.pending||l.blocked||v.pending||v.blocked),estimated=!!z.estimated,closed=z.k<today.slice(0,7);
+ const incomplete=!!(z.payrollIncomplete167||missingL4||missingLeave||l.pending||l.blocked||v.pending||v.blocked),estimated=!!z.estimated,closed=z.k<today.slice(0,7);
  const data=!!(z.minutes||z.pieces?.length||z.items?.length||net||tips||paid||due||z.advance||z.separate||external||received||l.days||v.days||incomplete);
  const transferStatus=!data?'empty':incomplete?'incomplete':!closed?'open':!paid&&due>0?'unrecorded':balance?'difference':'matched';
  const externalStatus=!external&&!received?'empty':incomplete?'incomplete':!closed?'open':!received&&external>0?'unrecorded':externalBalance?'difference':'matched';

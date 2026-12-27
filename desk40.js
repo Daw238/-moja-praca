@@ -49,6 +49,7 @@ function plannerVisible658(u=ui3()){
 const stamp=()=>JSON.stringify([ownerId,state.look.ui,state.look.driver15,state.look.work30,state.rate]);
 function start(u){
  const w=structuredClone(W.work());let t=Payroll.term(w,selected)||{...Payroll.defaults,rate:state.rate};
+ if(t.expired167){t={...t};delete t.expired167;delete t.end167}
  if(Driver15.fixedDay(selected))t={...t,mode:'fixed',gross:false,rate:Driver15.salary(state.look.driver15,selected)};
  const v=u.desk40?plannerLayout658(u.desk40):initial(u);u.desk40=v;
  const a={u,v,w,rev:stamp(),driver:!!state.look.driver15?.on,timer:Timer21.visible(),profile:5,terms:{...t,day:period3()+'-01'},dirty:false,tab:'home',layout612:5};a.layoutSaved612=layoutSnapshot612(a);return a
@@ -81,6 +82,8 @@ function patch(a,l){
  sync(a);
  if(a.dirty){
  const x=a.terms;
+ if(x.end167&&x.end167<x.day){alert(T('Sprawdź datę końca warunków.|Check the terms end date.|Перевірте дату завершення умов.'));return false}
+ if(x.mode==='day'&&!x.dayBasis167)x.dayBasis167=Payroll.term(a.w,x.day)?.mode==='day'?'calendar':'start';x.modern167=true;
  if(!validDate(x.day)||!x.day.endsWith('-01')||!integer(x.rate,x.mode==='hour'?9999999:999999999)||!integer(x.pct,10000)){alert(T('Sprawdź miesiąc i stawkę.|Check month and rate.|Перевірте місяць і ставку.'));return false}
  if((state.look.driver15?.on&&Driver15.salary(state.look.driver15,x.day)||a.w.terms.some(t=>t.day===x.day)||state.rows.some(r=>r.day>=x.day))&&!confirm(T('Zmienić zasady od |Change terms from |Змінити умови з ')+x.day+'?'))return false;
  a.w.terms=a.w.terms.filter(t=>t.day!==x.day).concat(x).sort((a,b)=>a.day.localeCompare(b.day))
