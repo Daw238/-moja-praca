@@ -720,3 +720,11 @@ body[data-fx] :is(#hero,.payPreview655)[data-composition156="atmosphere"]::befor
 body[data-fx] :is(#hero,.payPreview655)[data-composition156="atmosphere"][data-fit-kind155="atlas"]::before{
  background-size:100% 404%;background-position:center var(--pos);height:var(--fit155h);top:var(--fit155h);bottom:auto;transform:scaleY(-1);
 }
+
+/* Adaptive Pay Card: preserve the scene and existing card geometry. */
+:is(#hero,.payPreview655)[data-paylen166="1"] .payScene109>strong{font-size:clamp(23px,6.8vw,40px);letter-spacing:-.04em}
+:is(#hero,.payPreview655)[data-paylen166="2"] .payScene109>strong{font-size:clamp(19px,5vw,32px);letter-spacing:-.045em;overflow-wrap:anywhere}
+[data-switch166="1"]{cursor:pointer}
+[data-switch166="1"]::after{content:" ↔";opacity:.8}
+.payMetric655[data-link166="1"]{cursor:pointer}
+[data-switch166="1"]:focus-visible,.payMetric655[data-link166="1"]:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}

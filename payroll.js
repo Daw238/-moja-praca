@@ -6,9 +6,10 @@ const blank=name=>({name,terms:[],items:[],plans:[],hidden:[],others:[]});
 const term=(w,d)=>w.terms.filter(t=>t.day<=d).sort((a,b)=>b.day.localeCompare(a.day))[0];
 const color649=c=>['accent','violet','blue','green'].includes(c);
 const validTemplate649=t=>!!t&&typeof t.name==='string'&&t.name.trim().length>0&&t.name.length<=40&&integer(t.a,1439)&&integer(t.b,1439)&&t.a!==t.b&&color649(t.color);
-const cardMetrics655=['minutes','count','tips','hourly','daily','dailyTips','premium','total','base','ot','paid','forecast','goal','l4days','l4net','leaveDays','leaveNet','balance','due','workNet'];
+const cardMetrics655=['minutes','count','tips','hourly','daily','dailyTips','premium','total','base','ot','paid','forecast','goal','l4days','l4net','leaveDays','leaveNet','balance','due','workNet','commission','payday'];
+const cardAmounts166=['auto','net','gross','both','forecast','total','paid','balance','time'];
 function validCard655(c){
- return c===undefined||!!(c&&['minimal','standard','extended'].includes(c.style)&&typeof c.auto==='boolean'&&typeof c.pay==='boolean'&&(c.l4===undefined||typeof c.l4==='boolean')&&Array.isArray(c.metrics)&&c.metrics.length<=12&&new Set(c.metrics).size===c.metrics.length&&c.metrics.every(k=>cardMetrics655.includes(k))&&(c.pay||c.auto||c.metrics.length>0))
+ return c===undefined||!!(c&&['minimal','standard','extended'].includes(c.style)&&typeof c.auto==='boolean'&&typeof c.pay==='boolean'&&(c.amount166===undefined||cardAmounts166.includes(c.amount166))&&(c.switch166===undefined||typeof c.switch166==='boolean')&&(c.l4===undefined||typeof c.l4==='boolean')&&Array.isArray(c.metrics)&&c.metrics.length<=12&&new Set(c.metrics).size===c.metrics.length&&c.metrics.every(k=>cardMetrics655.includes(k))&&(c.pay||c.auto||c.metrics.length>0))
 }
 function cardConfig655(w,u){
  if(w.card655)return {...w.card655,metrics:[...w.card655.metrics]};
@@ -20,6 +21,14 @@ function cardSelection655(c,fixed,tipped,hasPremium=false,hasPaid=false){
  if(!c.auto)return [...c.metrics];
  const keys=fixed?['base','count',hasPremium?'premium':hasPaid?'paid':'minutes']:tipped?['minutes','count','dailyTips']:['minutes','count','hourly'];
  return keys.slice(0,c.style==='minimal'?2:3)
+}
+// Display-only adaptation; never create or change payroll entries.
+function adaptiveCard166(c,x){
+ const mode=c.amount166&&c.amount166!=='auto'?c.amount166:!x.financial?'time':x.gross!=null?'gross':'net';
+ if(!c.auto)return {mode,keys:[...c.metrics]};
+ const first=x.financial?(x.closed&&x.paid?['paid','balance','minutes']:x.fixed?['base','count',x.commission?'commission':x.premium?'premium':x.paid?'paid':'minutes']:['minutes','count',x.commission?'commission':x.tipped?'dailyTips':x.goal?'goal':x.ot?'ot':x.forecast&&!x.closed?'forecast':'hourly']):['minutes','count'];
+ const more=[...(x.goal?['goal']:[]),...(x.commission?['commission']:[]),...(x.premium?['premium']:[]),...(x.ot?['ot']:[]),...(x.forecast?['forecast']:[]),...(x.paid?['paid','balance']:[]),...(x.payday?['payday']:[]),...(x.financial?['hourly','daily','base','due']:[])];
+ return {mode,keys:[...new Set([...first.slice(0,c.style==='minimal'?2:3),...more])].slice(0,12)}
 }
 const planMetrics658=['remaining','hours','confirmed','pending'];
 const validPlanCard658=c=>c===undefined||Array.isArray(c)&&c.length<=2&&new Set(c).size===c.length&&c.every(k=>planMetrics658.includes(k));
@@ -87,7 +96,8 @@ function calc(k,w,list,driver,prior={},leave,marks){
  const z={k,prior:{...prior},minutes:0,tips:0,ot:0,night:0,days:new Set(),base:0,overtimePay:0,nightPay:0,extra:0,premium:0,commission:0,minus:0,advance:0,paid:0,correct:0,separate:0,items:entries(w,k),pieces:[],fixed,byDay:{}};
  const t=term(w,k+'-31')||defaults,first=term(w,k+'-01')||defaults;
  const sums={base:[0,0],overtimePay:[0,0],nightPay:[0,0],premium:[0,0],commission:[0,0]};
- const add=(key,value,gross=false)=>{sums[key][gross?1:0]+=value};
+ let netBasis166=false,grossBasis166=false;
+ const add=(key,value,gross=false)=>{sums[key][gross?1:0]+=value;if(value){if(gross)grossBasis166=true;else netBasis166=true}};
  if(fixed)add('base',fixed);
  else if(['fixed','sales'].includes(first.mode))add('base',first.rate,first.gross);
  let last='',worked=0;
@@ -130,6 +140,10 @@ function calc(k,w,list,driver,prior={},leave,marks){
   sums.base[1]-=vacation.appliedGross;sums.base[0]-=vacation.appliedNet;
   sums.vacationPay=[vacation.net,vacation.gross];z.vacation=vacation
  }
+ // Gross work amount excludes vacation benefits; unknown/mixed basis or net-only
+ // corrections cannot be represented as a complete gross work amount.
+ z.workGross166=grossBasis166&&!netBasis166&&!z.correct&&!z.minus&&!z.l4?.netDeduction&&!vacation?.appliedNet?Object.entries(sums).filter(([key])=>key!=='vacationPay').reduce((n,[,v])=>n+v[1],0):null;
+ z.financial166=!!(grossBasis166||netBasis166||fixed||first.rate||t.rate||z.items.length||z.tips);
  const gross=Object.values(sums).reduce((n,v)=>n+v[1],0),netBase=sums.base[0];
  const anchor=gross&&netBase?inverse(netBase,t,prior).gross:0;
  let g=anchor,prev=tax(g,t,prior);
@@ -286,5 +300,5 @@ function goalGuide652(w,k,goal,actual,projected,baseRate,today){
  }
  return {pay,hours,extra,past,estimated:!!projected.estimated,actualEstimated:!!actual.estimated}
 }
-return {smartKinds661,validSmart661,smartPayday661,plannerDashboard658,planMetrics658,validPlanCard658,cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+return {cardAmounts166,adaptiveCard166,smartKinds661,validSmart661,smartPayday661,plannerDashboard658,planMetrics658,validPlanCard658,cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
 })();

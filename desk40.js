@@ -310,7 +310,12 @@ function payEditor655(a,box,update,standalone=false){
  const styleBox=E('div','payStyles655'),modeBox=E('div','payModes655'),options=E('div','payOptions655'),choice=E('p','hint40'),own=E('div','payCustom655');
  let c=Payroll.cardConfig655(a.w,a.u);if(!c.pay&&!c.auto&&!c.metrics.length)c.pay=true;
  const commit=()=>{a.w.card655={...c,metrics:[...c.metrics]};draw();update()};
- const payCheck=check(root,T('Pokaż główną kwotę netto|Show net amount|Показати суму нетто'),c.pay,v=>{if(!v&&!c.auto&&!c.metrics.length){payCheck.checked=true;return}c.pay=v;commit()},'payAmount655');
+ const payCheck=check(root,T('Pokaż główną kwotę lub czas|Show main amount or time|Показати головну суму або час'),c.pay,v=>{if(!v&&!c.auto&&!c.metrics.length){payCheck.checked=true;return}c.pay=v;commit()},'payAmount655');
+ const amountRow=E('label','field30',T('Główna wartość na karcie|Main card value|Головне значення картки')),amountChoice=E('select');amountChoice.id='payAmount166';
+ const amountNames={auto:'Automatycznie|Automatic|Автоматично',net:'Netto z pracy|Work net|Нетто за роботу',gross:'Brutto z pracy|Work gross|Брутто за роботу',both:'Netto i brutto|Net and gross|Нетто та брутто',forecast:'Prognoza netto|Projected net|Прогноз нетто',total:'Łącznie z napiwkami|Total incl. tips|Разом з чайовими',paid:'Zapisana wypłata|Recorded pay received|Записана виплата',balance:'Saldo wypłaty|Pay balance|Залишок виплати',time:'Czas pracy|Hours worked|Відпрацьовано'};
+ for(const k of Payroll.cardAmounts166){const o=E('option','',T(amountNames[k]));o.value=k;amountChoice.append(o)}
+ amountChoice.value=c.amount166||'auto';amountChoice.onchange=()=>{c.amount166=amountChoice.value;commit()};amountRow.append(amountChoice);root.append(amountRow);
+ const switchCheck=check(root,T('Przełącz widok dotknięciem nagłówka|Tap header to switch view|Торкніться заголовка для перемикання'),!!c.switch166,v=>{c.switch166=v;commit()},'paySwitch166');
  check(root,T('Pokaż skrót L4 na karcie wypłaty|Show sick leave on pay card|Показати лікарняні на картці зарплати'),c.l4!==false,v=>{c.l4=v;commit()},'payL4108');
  root.prepend(title,E('p','hint40',T('Ustawienia dotyczą: |Workplace: |Місце роботи: ')+a.w.name),preview,styleBox,modeBox);
  if(artSource?.querySelector('.localLayer150'))root.insertBefore(B(T('Edytuj zdjęcie · Smart Art Studio|Edit photo · Smart Art Studio|Редагувати фото · Smart Art Studio'),()=>window.LocalThemes150?.openEditor162({active:true})),styleBox);
@@ -325,7 +330,7 @@ function payEditor655(a,box,update,standalone=false){
   own.hidden=c.auto;choice.textContent=T('Wybierz do 12 statystyk · pierwsze 3 widoczne od razu|Choose up to 12 metrics · first 3 immediately visible|Оберіть до 12 показників · перші 3 відразу')+' · '+c.metrics.length+'/12';
   for(const b of options.children){const has=c.metrics.includes(b.dataset.metric);b.setAttribute('aria-pressed',String(has));b.lastChild.textContent=has?'✓':'＋';b.disabled=!has&&c.metrics.length>=12}
   order120.replaceChildren();for(const [i,k] of c.metrics.entries()){const row=E('div','payOrderRow120');row.append(E('span','',W.cardNames655[k]));for(const delta of [-1,1]){const b=B(delta<0?'↑':'↓',()=>{const j=i+delta;if(j<0||j>=c.metrics.length)return;[c.metrics[i],c.metrics[j]]=[c.metrics[j],c.metrics[i]];commit()});b.disabled=i+delta<0||i+delta>=c.metrics.length;b.setAttribute('aria-label',W.cardNames655[k]+' '+(delta<0?T('Wyżej|Up|Вище'):T('Niżej|Down|Нижче')));row.append(b)}order120.append(row)}
-  payCheck.checked=c.pay;payCheck.disabled=!c.auto&&!c.metrics.length;
+  amountChoice.disabled=switchCheck.disabled=!c.pay;payCheck.checked=c.pay;payCheck.disabled=!c.auto&&!c.metrics.length;
   return model
  }
  for(const [k,v] of Object.entries(styles655)){
