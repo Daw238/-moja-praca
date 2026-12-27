@@ -12,10 +12,10 @@ function crop(src,q,top=0,bottom=1,max=500){
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){const u=(x+.5)/width,v=top+(bottom-top)*(y+.5)/height,z=1+g*u+h*v;const xx=clamp(Math.round((a[0]+(b[0]*(1+g)-a[0])*u+(e[0]*(1+h)-a[0])*v)/z),0,W-1),yy=clamp(Math.round((a[1]+(b[1]*(1+g)-a[1])*u+(e[1]*(1+h)-a[1])*v)/z),0,H-1);const k=(yy*W+xx)*4,i=(y*width+x)*4;data.set(src.data.subarray(k,k+4),i)}
  return {width,height,data}
 }
-function ink(src){const {width:w,height:h,data}=src,n=w*h,gray=new Float32Array(n),sum=new Float64Array((w+1)*(h+1)),mask=new Uint8Array(n),stride=w+1;
+function ink(src,options={}){const {width:w,height:h,data}=src,n=w*h,gray=new Float32Array(n),sum=new Float64Array((w+1)*(h+1)),mask=new Uint8Array(n),stride=w+1;
  for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){let i=y*w+x;gray[i]=(data[i*4]+data[i*4+1]+data[i*4+2])/3;s+=gray[i];sum[(y+1)*stride+x+1]=sum[y*stride+x+1]+s}}
- const r=clamp(Math.round(Math.min(w,h)*.07),4,16);
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,l=Math.max(0,x-r),t=Math.max(0,y-r),rr=Math.min(w,x+r+1),bb=Math.min(h,y+r+1),mean=(sum[bb*stride+rr]-sum[t*stride+rr]-sum[bb*stride+l]+sum[t*stride+l])/((rr-l)*(bb-t)),delta=mean-gray[i],blue=data[i*4+2]-Math.min(data[i*4],data[i*4+1]);mask[i]=+(delta>11&&(blue>1||delta>25))}
+ const r=clamp(Math.round(options.radius||Math.min(w,h)*.07),4,24),deltaMin=options.delta??11;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,l=Math.max(0,x-r),t=Math.max(0,y-r),rr=Math.min(w,x+r+1),bb=Math.min(h,y+r+1),mean=(sum[bb*stride+rr]-sum[t*stride+rr]-sum[bb*stride+l]+sum[t*stride+l])/((rr-l)*(bb-t)),delta=mean-gray[i],blue=data[i*4+2]-Math.min(data[i*4],data[i*4+1]);mask[i]=+(delta>deltaMin&&(blue>1||delta>(options.dark??25)))}
  return {width:w,height:h,mask}
 }
 function components(m,min=4){const {width:w,height:h,mask}=m,seen=new Uint8Array(mask.length),out=[];for(let i=0;i<mask.length;i++){if(!mask[i]||seen[i])continue;let q=[i],l=w,t=h,r=0,b=0;seen[i]=1;for(let j=0;j<q.length;j++){let k=q[j],x=k%w,y=Math.floor(k/w);l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let X=x+dx,Y=y+dy,v=Y*w+X;if(X>=0&&X<w&&Y>=0&&Y<h&&mask[v]&&!seen[v]){seen[v]=1;q.push(v)}}}if(q.length>=min)out.push({l,t,r,b,w:r-l+1,h:b-t+1,n:q.length,points:q,cx:(l+r)/2,cy:(t+b)/2})}return out}
