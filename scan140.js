@@ -43,10 +43,10 @@ function shape(m,c){
  }
  return {linear,centralLoop}
 }
-function probabilities(m,c,learned=[],shapeMode=true,extra=null){
+function probabilities(m,c,learned=[],shapeMode=true,extra=null,weight=.5){
  let a=U.auxPredict(m,c,learned),b=N.predict(m,c,learned);if(!a||!b)return null;
  let p=Array.from({length:11},(_,d)=>.65*(a.find(x=>x.d===d)?.p||0)+.35*(b.find(x=>x.d===d)?.p||0));
- if(extra){const g=extra(m,c);if(g?.length===11)p=p.map((v,d)=>.5*v+.5*g[d])}
+ if(extra){const g=extra(m,c);if(g?.length===11)p=p.map((v,d)=>(1-weight)*v+weight*g[d])}
  if(shapeMode){
   const g=shape(m,c);
   if(g.linear&&p[1]>.075)p[1]*=3.0;
@@ -55,7 +55,7 @@ function probabilities(m,c,learned=[],shapeMode=true,extra=null){
  }
  return p
 }
-function componentParts(z,learned=[],shapeMode=true,extra=null){
+function componentParts(z,learned=[],shapeMode=true,extra=null,weight=.5){
  const {m,bb}=z,H=bb.h;let cs=S.components(m,3).filter(c=>c.h>=Math.max(3,H*.17)&&c.n>=4).sort((a,b)=>a.cx-b.cx);
  if(cs.length!==3&&cs.length!==4)return [];
  let variants=[{a:cs,penalty:0}];
@@ -80,7 +80,7 @@ function componentParts(z,learned=[],shapeMode=true,extra=null){
   if(ratio<.20||ratio>1.45||avg(mc,'cy')>avg(hc,'cy')+hh*.5||hc.length===2&&Math.min(...hc.map(c=>c.h))/Math.max(...hc.map(c=>c.h))<.55||Math.min(...mc.map(c=>c.h))/Math.max(...mc.map(c=>c.h))<.55)continue;
   if(z.ambiguousSplit&&(ratio>.80||avg(mc,'cy')>avg(hc,'cy')-hh*.20))continue;
   if(a.some((c,i)=>i&&c.cx-a[i-1].cx>hh*1.6))continue;
-  const p=a.map(c=>probabilities(m,c,learned,shapeMode,extra));if(p.some(x=>!x))continue;
+  const p=a.map(c=>probabilities(m,c,learned,shapeMode,extra,weight));if(p.some(x=>!x))continue;
   function walk(i,d,score,ps){
    if(i===n){let t=d.join(''),h=+t.slice(0,-2),mi=+t.slice(-2);if(h>=24||mi>=60)return;out.push({minute:h*60+mi,score:score/n-variant.penalty,confidence:Math.min(...ps),split:variant.penalty>0});return}
    for(let v of top(p[i],4))if(v.d<10&&v.p>.025)walk(i+1,[...d,v.d],score+Math.log(v.p),[...ps,v.p]);
@@ -98,12 +98,12 @@ function masks(raw){
  }
  return a
 }
-function candidates(raw,learned=[],base=C.read(raw,learned),shapeMode=true,extra=null,prepared=null){
+function candidates(raw,learned=[],base=C.read(raw,learned),shapeMode=true,extra=null,prepared=null,weight=.5){
  if(!raw?.data||raw.width*raw.height>250000||base.value.annotation||base.value.blank||base.value.kind==='off'||base.value.kind==='work'||base.ml?.annotation||base.ml?.kind==='work'||base.options?.length>1)return [];
  const votes=new Map();
  for(const [vi,z] of (prepared||masks(raw).map(groups)).entries()){
   if(!z)continue;
-  let rank=componentParts(z,learned,shapeMode,extra);
+  let rank=componentParts(z,learned,shapeMode,extra,weight);
   for(let i=0;i<rank.length;i++){
    let a=rank[i];if(a.score< -1.25)continue;
    let v=votes.get(a.minute)||{minute:a.minute,support:0,top:0,score:0,confidence:0,topConfidence:0,splitOnly:true,views:[]};v.support++;v.top+=+(i===0);v.score+=Math.exp(a.score)/(1+i*.7);v.confidence=Math.max(v.confidence,a.confidence);if(i===0)v.topConfidence=Math.max(v.topConfidence,a.confidence);v.splitOnly&&=a.split;v.views.push(vi);votes.set(a.minute,v)

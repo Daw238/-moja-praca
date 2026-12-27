@@ -41,5 +41,5 @@ function read(raw,learned=[],base=C.read(raw,learned)){
  const newRanks=F.candidates(raw,learned,base,true,glyph,prepared);
  return fuse(previous,oldRanks,newRanks)
 }
-return {load,glyph,fuse,read};
+return {load,glyph,fuse,read,ready:()=>!!layers};
 });
