@@ -108,6 +108,7 @@ function open26(){
  $('calendarBtn').setAttribute('aria-pressed','false');$('statsBtn').setAttribute('aria-pressed','true');draw26();
 }
 function home26(){
+ if(typeof closeWrapped160==='function')closeWrapped160();
  $('calendar26').hidden=false;$('stats26').hidden=true;
  $('calendarBtn').setAttribute('aria-pressed','true');$('statsBtn').setAttribute('aria-pressed','false');
  // Drop detached payroll indexes when leaving this tab.
@@ -116,6 +117,7 @@ function home26(){
 const el665=(tag,text='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
 function b665(text,fn,cls=''){const b=el665('button',text,cls);b.type='button';b.onclick=fn;return b}
 function draw26(){
+ if(typeof closeWrapped160==='function')closeWrapped160();
  if($('stats26').hidden)return;
  source665();if(!tiles665)tiles665=getTiles665();
  const root=$('stats26'),seg=el665('div','','seg26'),view=el665('div');view.id='view26';view.dataset.mode665=mode665;
@@ -269,6 +271,86 @@ function insightsCard671(m){
  }
  update();return card
 }
+// Wrapped: read-only presentation of the existing scoped statistics and Passport dates.
+function wrappedPeriod160(k,kind,today){
+ const now=today.slice(0,7);if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(k)||(kind==='month'?k>now:k.slice(0,4)>now.slice(0,4)))return null;
+ if(kind==='month'){const key=k===now?Finance132.previous(now):k;return key?{kind,key,start:key,end:key,keys:[key],partial:false}:null}
+ let year=k.slice(0,4);if(year===now.slice(0,4)&&now.endsWith('-01'))year=String(+year-1);if(+year<1900)return null;const keys=Array.from({length:12},(_,i)=>year+'-'+String(i+1).padStart(2,'0')).filter(v=>v<now);
+ return keys.length?{kind:'year',key:year,start:keys[0],end:keys.at(-1),keys,partial:keys.length<12}:null
+}
+function wrappedModel160(period,get,profiles,won={},today){
+ const months=period.keys.map(k=>({k,m:get(k)})).filter(({m})=>m?.exists||m?.finance159?.data||m?.leaveDays119),days=new Set(),sick=new Set(),leave=new Set(),daily=new Map();
+ let pay=0,n=0,tips=0,estimated=false,incomplete=false,dailyPay=true;
+ for(const {m} of months){pay+=m.pay;n+=m.n;tips+=m.tips;estimated||=!!m.estimated;incomplete||=!!m.finance159?.incomplete;dailyPay&&=!!m.dailyPay;for(const d of m.days)days.add(d);for(const d of m.l4days)sick.add(d);for(const [d,x] of m.daily){const a=daily.get(d)||{pay:0,n:0};a.pay+=x.pay;a.n+=x.n;daily.set(d,a)}}
+ for(const p of profiles)for(const [d,v] of Object.entries(p.marks||{}))if(d.slice(0,7)>=period.start&&d.slice(0,7)<=period.end&&v===2)leave.add(d);
+ const best=(rows,value)=>{const max=Math.max(...rows.map(value));return rows.length?{value:max,keys:rows.filter(x=>value(x)===max).map(x=>x[0])}:null};
+ const bestDay=dailyPay&&!estimated&&!incomplete?best([...daily].filter(([d])=>days.has(d)),x=>x[1].pay):null;
+ const bestMonth=period.kind==='year'&&!estimated&&!incomplete?best(months.map(({k,m})=>[k,m.pay]),x=>x[1]):null;
+ const prev=period.kind==='month'?Finance132.previous(period.key):null,previous=prev?get(prev):null,comparison=previous?.exists&&!previous.estimated&&!previous.finance159?.incomplete&&!estimated&&!incomplete&&months.length?delta671(pay,previous.pay):null;
+ let goal=null;if(profiles.length===1){const p=profiles[0],targets=months.filter(({k})=>p.goals?.[k]?.pay>0);if(targets.length){let achieved=0,actual=0,target=0;for(const {k,m} of targets){const guide=Payroll.goalGuide652(p.work,k,p.goals[k],{net:m.pay,minutes:m.n,estimated:m.estimated},{net:m.pay,minutes:m.n,estimated:m.estimated},p.rate,today);if(guide.pay){actual+=guide.pay.earned;target+=guide.pay.target;if(guide.pay.reached&&!m.finance159?.incomplete&&!m.estimated)achieved++}}if(target>0)goal={actual,target,achieved,total:targets.length,pct:Math.floor(actual*100/target)}}}
+ const badges=Object.entries(won).filter(([id,d])=>id!=='38'&&typeof d==='string'&&/^\d{4}-\d{2}-\d{2}/.test(d)&&d.slice(0,7)>=period.start&&d.slice(0,7)<=period.end).length;
+ const series=period.kind==='year'?months:Array.from({length:6},(_,i)=>Finance132.previous(period.key,5-i)).filter(Boolean).map(k=>({k,m:get(k)})).filter(({m})=>m?.exists);
+ const chart=series.length>1&&series.every(({m})=>!m.estimated&&!m.finance159?.incomplete)?series.map(({k,m})=>({k,pay:m.pay,n:m.n})):[];
+ return {period,months:months.map(({k,m})=>({k,pay:m.pay,n:m.n})),chart,pay,n,tips,days:days.size,sick:sick.size,leave:leave.size,estimated,incomplete,bestDay,bestMonth,comparison,goal,badges,has:months.length>0}
+}
+function wrappedLumi160(k,kind,today){
+ const period=wrappedPeriod160(k,kind,today);if(!period)return S665('Okres jeszcze się nie zakończył.|The period has not ended yet.|Період ще не завершився.');
+ const profiles=createProfiles665(state,Work30.work(),v=>Work30.summary(v),(...a)=>Payroll.book(...a)).slice(0,1),get=v=>monthData665(profiles,v,today.slice(0,7)),m=wrappedModel160(period,get,profiles,typeof B01!=='undefined'?B01.passport().won:{},today);
+ const title=wrappedLabel160(period);if(!m.has)return title+' · '+S665('Brak zapisów w okresie.|No records in this period.|Немає записів за період.');
+ return [title,S665('Netto bez napiwków|Net excluding tips|Нетто без чайових')+': '+(m.estimated||m.incomplete?'≈ ':'')+fmt26(m.pay,0),S665('Czas pracy|Hours worked|Час роботи')+': '+fmt26(m.n,1),S665('Dni pracy|Workdays|Робочі дні')+': '+m.days,S665('Napiwki osobno|Tips separately|Чайові окремо')+': '+fmt26(m.tips,0),S665('Osiągnięcia Passport · całe konto|Passport achievements · account wide|Досягнення Passport · увесь обліковий запис')+': '+m.badges,...(m.incomplete?[S665('Niepełne rozliczenie.|Incomplete settlement.|Неповний розрахунок.')]:m.estimated?[S665('Netto szacunkowe.|Estimated net pay.|Орієнтовне нетто.')]:[]),S665('Otwórz Statystyki i wybierz Wrapped, aby zobaczyć pełne podsumowanie.|Open Statistics and choose Wrapped for the full review.|Відкрийте Статистику та виберіть Wrapped для повного огляду.')].join('\n')
+}
+function wrappedData160(period){source665();return wrappedModel160(period,getMonth665,scopeProfiles665(profiles665,scope665),typeof B01!=='undefined'?B01.passport().won:{},iso(new Date()))}
+function wrappedLabel160(p){return p.kind==='month'?monthLabel(p.key):p.key+(p.partial?' · '+S665('zakończone miesiące|completed months|завершені місяці'):'')}
+function wrappedCard160(k,kind){
+ if(typeof Finance132==='undefined')return null;
+ const p=wrappedPeriod160(k,kind,iso(new Date()));if(!p||masked||typeof document.createElement!=='function')return null;
+ // A compact entry, no extra dashboard tile and no history aggregation until opened.
+ const card=el665('section','','wrappedEntry160'),text=el665('div');text.append(el665('b','Fajranto Wrapped'),el665('small',wrappedLabel160(p)));card.append(text,b665(S665('Podsumowanie ›|Summary ›|Підсумок ›'),()=>openWrapped160(p),'wrappedPrimary160'));wrappedArt160(card);return card
+}
+function wrappedArt160(n){
+ // Reuse only the currently active illustration, no independent theme lookup or animation clone.
+ if(typeof getComputedStyle!=='function')return;
+ const local=document.body.hasAttribute('data-local-theme150')?document.querySelector('#hero .localPic150'):null;
+ if(local?.src){n.style.setProperty('--wrappedArt160','url('+JSON.stringify(local.src)+')');return}
+ const art=document.querySelector('#hero #banner .scene,#hero .art .scene,#hero .art');if(!art)return;
+ const img=getComputedStyle(art).backgroundImage;if(img&&img!=='none'&&img.startsWith('url('))n.style.setProperty('--wrappedArt160',img)
+}
+let wrappedDialog160=null;
+function closeWrapped160(){if(wrappedDialog160?.open){const d=wrappedDialog160;d.close();d.remove();wrappedDialog160=null}}
+function openWrapped160(period){
+ if(masked||document.body.classList.contains('guarded')||document.querySelector('dialog[open]'))return;
+ const source=state,scope=scope665,model=wrappedData160(period),p=model.period,d=el665('dialog','','wrapped160');d.id='wrapped160';d.setAttribute('aria-label','Fajranto Wrapped');wrappedDialog160=d;document.body.append(d);
+ let story=-1,viewKind=p.kind,swipe=null;const valid=()=>!masked&&state===source&&scope665===scope&&!document.body.classList.contains('guarded');
+ const hide=()=>{if(document.hidden||!valid())close()};const observer=new MutationObserver(hide);const cleanup=()=>{observer.disconnect();document.removeEventListener('visibilitychange',hide);if(wrappedDialog160===d)wrappedDialog160=null;d.remove()};const close=()=>{if(d.open)d.close();cleanup()};d.addEventListener('close',cleanup,{once:true});observer.observe(document.body,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',hide);
+ const title=S665('Podsumowanie|Summary|Підсумок'),quality=model.incomplete?S665('Niepełne rozliczenie — kwoty mogą się zmienić.|Incomplete settlement — figures may change.|Неповний розрахунок — суми можуть змінитися.'):model.estimated?S665('Netto szacunkowe — nie jest potwierdzeniem wypłaty.|Estimated net pay — not confirmation of payment.|Орієнтовне нетто — не підтвердження виплати.'):'';
+ const money=v=>(model.estimated||model.incomplete?'≈ ':'')+fmt26(v,0),days=v=>fmt26(v,2),percent=v=>v.toLocaleString(appLang312)+'%';
+ const row=(label,value)=>[S665(label),String(value)];
+ const cards=[{title:S665('Wynagrodzenie netto|Net earnings|Зарплата нетто'),value:money(model.pay),sub:S665('Bez napiwków · według zapisów|Excludes tips · per records|Без чайових · за записами'),rows:[row('Napiwki osobno|Tips separately|Чайові окремо',fmt26(model.tips,0)),...(model.comparison?[row('Zmiana względem poprzedniego miesiąca|Change from previous month|Зміна проти попереднього місяця',(model.comparison.diff>0?'+':model.comparison.diff<0?'−':'')+fmt26(Math.abs(model.comparison.diff),0)+(model.comparison.pct===null?'':' · '+(model.comparison.pct>0?'+':'')+percent(model.comparison.pct)))]:[])]},
+ {title:S665('Czas pracy|Time worked|Час роботи'),value:fmt26(model.n,1),rows:[row('Unikalne dni pracy|Distinct workdays|Унікальні робочі дні',days(model.days))]},
+ {title:S665('Rekordy okresu|Period records|Рекорди періоду'),value:model.bestDay?fmt26(model.bestDay.value,0):'—',sub:model.bestDay?S665('Najwyższe dzienne netto|Highest daily net|Найвище денне нетто')+' · '+model.bestDay.keys.slice(0,3).join(', ')+(model.bestDay.keys.length>3?' +'+(model.bestDay.keys.length-3):''):S665('Brak jednoznacznego dziennego rozliczenia.|No attributable daily pay.|Немає однозначного денного розрахунку.'),rows:model.bestMonth?[row('Najwyższe miesięczne netto|Highest monthly net|Найвище місячне нетто',fmt26(model.bestMonth.value,0)+' · '+model.bestMonth.keys.map(monthLabel).join(', '))]:[]},
+ {title:S665('Cele finansowe|Financial goals|Фінансові цілі'),value:model.goal?percent(model.goal.pct):'—',sub:model.goal?S665('Postęp w miesiącach z ustawionym celem|Progress in months with a set goal|Прогрес за місяці з установленою ціллю'):S665('Brak celu lub wybrano kilka miejsc pracy.|No goal or multiple workplaces selected.|Немає цілі або вибрано кілька робіт.'),rows:model.goal?[row('Netto / cel|Net / target|Нетто / ціль',money(model.goal.actual)+' / '+fmt26(model.goal.target,0)),row('Osiągnięte cele bez szacunków|Goals reached without estimates|Досягнуті цілі без оцінок',model.goal.achieved+' / '+model.goal.total)]:[]},
+ {title:S665('Urlopy i L4|Leave and sick leave|Відпустки та лікарняні'),value:days(model.leave),sub:S665('Oznaczone dni urlopu · unikalne daty|Marked leave days · distinct dates|Позначені дні відпустки · унікальні дати'),rows:[row('Oznaczone dni L4|Marked sick days|Позначені дні лікарняних',days(model.sick))]},
+ {title:'Fajranto Passport',value:days(model.badges),sub:S665('Osiągnięcia zdobyte w okresie · całe konto|Achievements earned in period · account-wide|Досягнення за період · увесь обліковий запис'),rows:[]}];
+ function switchPeriod(kind){if(!valid())return close();const k=p.kind==='month'?p.key:p.end,other=wrappedPeriod160(k,kind,iso(new Date()));close();if(other)openWrapped160(other)}
+ const render=()=>{if(!valid())return close();d.replaceChildren();d.dataset.story=String(story>=0);const header=el665('header','','wrappedHead160');const logo=document.createElement('img');logo.src='fajranto-180.png';logo.alt='';header.append(logo,el665('b','Fajranto Wrapped'),b665('×',close,'wrappedClose160'));header.lastChild.setAttribute('aria-label',S665('Zamknij|Close|Закрити'));d.append(header);
+ const body=el665('div','','wrappedBody160');body.dataset.slide=String(story);d.append(body);
+ if(story<0){const tabs=el665('div','','wrappedTabs160');for(const [kind,label] of [['month','Miesiąc|Month|Місяць'],['year','Rok|Year|Рік']]){const b=b665(S665(label),()=>{if(kind!==viewKind)switchPeriod(kind)});b.setAttribute('aria-pressed',String(kind===viewKind));tabs.append(b)}body.append(tabs)}
+ const hero=el665('section','','wrappedHero160');wrappedArt160(hero);hero.append(el665('small',wrappedLabel160(p)),el665('span',scope==='all'?S665('Wszystkie miejsca pracy|All workplaces|Усі місця роботи'):scopeProfiles665(profiles665,scope)[0].name,'wrappedScope160'));
+ if(!model.has){hero.append(el665('h2',S665('Brak zapisów w okresie|No records in this period|Немає записів за період')));body.append(hero);return}
+ const makeRows=(parent,rows)=>{for(const [label,value] of rows){const r=el665('div','','wrappedRow160');r.append(el665('span',label),el665('strong',value));parent.append(r)}};
+ if(story<0){hero.append(el665('h2',title),el665('strong',money(model.pay)),el665('p',S665('Netto bez napiwków|Net excluding tips|Нетто без чайових')),b665(S665('Odtwórz historię ›|Play story ›|Відтворити історію ›'),()=>{story=0;render()},'wrappedPrimary160'));body.append(hero);if(quality)body.append(el665('p',quality,'wrappedQuality160'));for(const c of cards){const item=el665('section','','wrappedItem160');makeRows(item,[[c.title,c.value]]);if(c.sub)item.append(el665('p',c.sub));makeRows(item,c.rows);body.append(item)}if(scope==='active'&&p.kind==='month')body.append(b665(S665('Pełny raport ›|Full statement ›|Повний звіт ›'),()=>{if(!valid())return close();close();selected=p.key+'-01';switch3('calendar');renderApp160();Work30.openReport127()},'wrappedPrimary160'));return}
+ const c=cards[story],progress=el665('div','','wrappedProgress160');for(let i=0;i<cards.length;i++){const s=el665('span');s.dataset.done=String(i<=story);progress.append(s)}progress.setAttribute('aria-label',(story+1)+' / '+cards.length);body.prepend(progress);hero.append(el665('h2',c.title),el665('strong',c.value));if(c.sub)hero.append(el665('p',c.sub));body.append(hero);if(quality)body.append(el665('p',quality,'wrappedQuality160'));makeRows(body,c.rows);
+ if(story===0&&!model.incomplete&&!model.estimated&&model.chart.length>1){body.append(el665('p',S665('Netto · miesiące z zapisami|Net pay · months with records|Нетто · місяці із записами'),'wrappedQuality160'));const chart=el665('div','','wrappedChart160'),top=Math.max(1,...model.chart.map(m=>Math.abs(m.pay)));for(const m of model.chart){const col=el665('div'),bar=el665('i');bar.style.height=100*Math.abs(m.pay)/top+'%';if(m.pay<0)bar.dataset.negative='true';bar.title=monthLabel(m.k)+' · '+fmt26(m.pay,0);col.append(bar,el665('small',abbreviations26[+m.k.slice(5)-1]));chart.append(col)}body.append(chart)}
+ const nav=el665('footer','','wrappedControls160');nav.append(b665(S665('‹ Wstecz|‹ Back|‹ Назад'),()=>{story--;render()}),b665(story===cards.length-1?S665('Podsumowanie|Summary|Підсумок'):S665('Dalej ›|Next ›|Далі ›'),()=>{story=story===cards.length-1?-1:story+1;render()},'wrappedPrimary160'),b665(S665('Pomiń|Skip|Пропустити'),()=>{story=-1;render()}));d.append(nav);body.scrollTop=0
+ };
+ // The native dialog restores focus; swipe is optional and buttons always work.
+ d.addEventListener('touchstart',e=>{if(story>=0&&e.touches.length===1)swipe=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});d.addEventListener('touchend',e=>{if(!swipe||story<0)return;const t=e.changedTouches[0],dx=t.clientX-swipe[0],dy=t.clientY-swipe[1];swipe=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){story=dx<0?(story===cards.length-1?-1:story+1):story-1;render()}},{passive:true});
+ d.addEventListener('keydown',e=>{if(story<0||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();story=e.key==='ArrowRight'?(story===cards.length-1?-1:story+1):story-1;render()});
+ d.showModal();render()
+}
+// Route through the same calendar selection and report; no data write.
+function renderApp160(){render()}
+
 function drawMonth665(){
  const view=$('view26'),m=getMonth665(month665);view.replaceChildren();
  const period=el665('div','','row period26'),prev=b665('‹',()=>go(-1)),next=b665('›',()=>go(1));prev.setAttribute('aria-label',S665('Poprzedni miesiąc|Previous month|Попередній місяць'));next.setAttribute('aria-label',S665('Następny miesiąc|Next month|Наступний місяць'));
@@ -281,6 +363,7 @@ function drawMonth665(){
   const editor=el665('section','','statEditor665');editor.append(el665('b',S665('Wybierz 1–6 kafelków|Choose 1–6 tiles|Виберіть 1–6 карток')),el665('small',S665('Układ zapisuje się na tym urządzeniu.|Layout is saved on this device.|Розклад зберігається на цьому пристрої.')));
   const options=el665('div','','statTiles665');for(const [k,icon,label] of statFields665){const on=tiles665.includes(k),b=b665((on?'✓ ':'＋ ')+S665(label),()=>{const x=on?tiles665.filter(v=>v!==k):[...tiles665,k];if(!validTiles665(x))return;if(!setTiles665(x))alert(S665('Nie udało się zapisać układu.|Could not save layout.|Не вдалося зберегти розклад.'));tiles665=x;drawMonth665()});b.setAttribute('aria-pressed',String(on));b.disabled=on?tiles665.length===1:tiles665.length===6;options.append(b)}editor.append(options,b665(S665('Gotowe|Done|Готово'),()=>{editTiles665=false;drawMonth665()}));view.append(editor)
  }
+ const wrapped=wrappedCard160(month665,'month');if(wrapped)view.append(wrapped);
  view.append(insightsCard671(m));
  if(!m.exists)return;
  const compare=b665(S665('Porównaj z poprzednim miesiącem →|Compare with previous month →|Порівняти з попереднім місяцем →'),()=>{right26=month665;left26=move(month665+'-01',-1).slice(0,7);mode665='compare';draw26()},'statCompare665');compare.disabled=month665==='1900-01';view.append(compare);
@@ -313,6 +396,7 @@ function drawAnnual(){
  const hero=loc312("<section class=\"sum26\"><small>NA RĘKĘ · BEZ NAPIWKÓW</small><strong>","<section class=\"sum26\"><small>NET PAY · EXCL. TIPS</small><strong>","<section class=\"sum26\"><small>НА РУКИ · БЕЗ ЧАЙОВИХ</small><strong>")+fmt26(sums[0],0)+'</strong>'+([...ledger26.values()].some(m=>m.estimated)?'<small>'+S665('Zawiera szacunkowe rozliczenia netto|Includes estimated net pay|Містить приблизні розрахунки нетто')+'</small>':'')+'<div class="metrics26">'+[1,2,3].map(i=>'<div>'+fields26[i]+'<b>'+fmt26(sums[i],i)+'</b></div>').join('')+'</div></section>';
  const chart=loc312("<section><div class=\"row\"><b>Miesiące</b><select aria-label=\"Co porównać\" id=\"measure\">","<section><div class=\"row\"><b>Months</b><select aria-label=\"Compare by\" id=\"measure\">","<section><div class=\"row\"><b>Місяці</b><select aria-label=\"Що порівняти\" id=\"measure\">")+fields26.map((s,i)=>'<option '+(masked&&(i===0||i===3)?'disabled ':'')+(i===metric26?'selected':'')+'>'+s+'</option>').join('')+'</select></div><div class="bars26">'+series.map((v,i)=>'<button data-idx="'+i+'" aria-pressed="'+(i===focus26)+'" aria-label="'+names26[i]+' '+fmt26(v,metric26)+'"><span style="height:'+(masked&&(metric26===0||metric26===3)?0:max?100*Math.abs(v)/max:0)+'%"></span><em>'+abbreviations26[i]+'</em></button>').join('')+'</div><div class="row focus26"><b>'+names26[focus26]+'</b><b>'+(ledger26.has(key26(yr26,focus26))?fmt26(chosen[metric26],metric26):loc312("Brak wpisów","No entries","Немає записів"))+loc312("</b></div><button id=\"pair26\">Porównaj z poprzednim miesiącem →</button></section>","</b></div><button id=\"pair26\">Compare with previous month →</button></section>","</b></div><button id=\"pair26\">Порівняти з попереднім місяцем →</button></section>");
  $('view26').innerHTML=headline+hero+chart+'<section class="details26">'+(active?loc312("<div class=\"row\"><span>Średnia wypłata</span><b>","<div class=\"row\"><span>Average pay</span><b>","<div class=\"row\"><span>Середня зарплата</span><b>")+fmt26(Math.round(sums[0]/active),0)+loc312("</b></div><p>Uwzględniono miesiące z wpisami (","</b></div><p>Months with entries (","</b></div><p>Враховано місяці із записами (")+active+loc312(" z 12).</p><div class=\"row\"><span>Średnia za godzinę</span><b>"," of 12).</p><div class=\"row\"><span>Average hourly pay</span><b>"," із 12).</p><div class=\"row\"><span>Середня погодинна ставка</span><b>")+(sums[1]?fmt26(Math.round(sums[0]*60/sums[1]),0):"—")+'</b></div>':loc312("Brak wpisów w tym roku.","No entries this year.","Немає записів за цей рік."))+'</section>';
+ if(document.createElement){const wrapped=wrappedCard160(key26(yr26,Math.min(focus26,11)),'year');if(wrapped)$('view26').prepend(wrapped);}
  $('backYear').disabled=yr26===1900;$('nextYear').disabled=yr26===2099;
  $('backYear').onclick=()=>{yr26--;renderStats665()};$('nextYear').onclick=()=>{yr26++;renderStats665()};
  $('measure').onchange=e=>{metric26=e.target.selectedIndex;drawAnnual()};
