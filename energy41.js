@@ -9,17 +9,22 @@ window.Energy41=(()=>{
  m.addEventListener('input',()=>{eco=m.value==='eco';refresh()},true);
  studio.addEventListener('close',()=>{load();refresh()});
  const scope='#hero,#wall,#sample32,.driverArt18,.wbg,#orb,#sample,.passportCard621,.seasonHero625,#daily619[data-passport625] .dailyHero619';
- const seen=new Set(),shown=new Set();
- const observer=new IntersectionObserver(list=>{for(const r of list)r.isIntersecting?shown.add(r.target):shown.delete(r.target);queue()});
- function queue(){if(!frame)frame=requestAnimationFrame(run)}
+ const seen=new Set(),shown=new Set();let dirty164=true,lastBudget164,lastSpeed164;
+ const observer=new IntersectionObserver(list=>{for(const r of list)r.isIntersecting?shown.add(r.target):shown.delete(r.target);queue(false)});
+ function queue(refreshTargets=true){if(refreshTargets)dirty164=true;if(!frame)frame=requestAnimationFrame(run)}
  function run(){
  frame=0;
  const mode=body.dataset.power41,off=mode==='0'||reduced.matches;
  const dialog=window.Modal616?.top()||[...document.querySelectorAll('dialog[open]')].pop();
  const wide=studio.open&&studio.classList.contains('wide33');
- for(const el of seen)if(!el.isConnected){observer.unobserve(el);seen.delete(el);shown.delete(el)}
- for(const el of document.querySelectorAll(scope)){
- if(!seen.has(el)){seen.add(el);observer.observe(el)}
+ const changed164=dirty164;dirty164=false;
+ if(changed164){
+  const targets=new Set(document.querySelectorAll(scope));
+  for(const el of seen)if(!targets.has(el)){observer.unobserve(el);seen.delete(el);shown.delete(el)}
+  for(const el of targets)if(!seen.has(el)){seen.add(el);observer.observe(el)}
+ }
+ const budget=mode==='eco'?12:mode==='1'?36:Infinity;
+ for(const el of seen){
  const premium=el.matches('.passportCard621,.seasonHero625,.dailyHero619');
  const blocked=dialog&&el.closest('dialog[open]')!==dialog&&(!wide||premium);
  const duplicate=el.id==='wall'&&$('paper').value==='auto'&&shown.has($('hero'));
@@ -33,18 +38,21 @@ window.Energy41=(()=>{
  }
  el.classList.toggle('premiumLive6112',!!live);
  }
- const budget=mode==='eco'?12:mode==='1'?36:Infinity;
+ if(changed164||budget!==lastBudget164){
  const sparks=el.querySelectorAll('.spark,.fall,.ember01,.rain,.ripple,.water,.neon,.air31 i,.flake01,.fire01,.eq01');
  let n=0;for(const s of sparks)s.classList.toggle('quiet41',n++>=budget);
  }
+ }
+ lastBudget164=budget;
  const needScale147=slow||mode==='eco';
- if(!document.hidden&&(needScale147||scaled147))for(const a of document.getAnimations()){
+ const speed164=slow?0.35:mode==='eco'?0.65:1;
+ if(!document.hidden&&(needScale147||scaled147)&&(changed164||speed164!==lastSpeed164))for(const a of document.getAnimations()){
  const t=a.effect?.target?.element||a.effect?.target;
  if(!t?.closest?.(scope)||t.closest('#finish')||a.effect.getTiming().iterations!==Infinity)continue;
  const speed=t.closest('.passportCard621,.seasonHero625,#daily619[data-passport625] .dailyHero619')?1:slow?.35:mode==='eco'?.65:1;
  if(a.playbackRate!==speed)a.updatePlaybackRate(speed)
  }
- if(!document.hidden)scaled147=needScale147;window.Performance69?.visibilityChanged?.();window.LocalThemes150?.wake163?.();
+ if(!document.hidden){scaled147=needScale147;lastSpeed164=speed164;}else lastSpeed164=undefined;window.Performance69?.visibilityChanged?.();window.LocalThemes150?.wake163?.();
  }
  function refresh(){
  if(m.value==='1'&&eco)m.value='eco';
@@ -57,16 +65,24 @@ window.Energy41=(()=>{
  const now=performance.now();
  if(!force&&!slow&&!idle&&now-last<1000)return;
  last=now;clearTimeout(t1);clearTimeout(t2);
- if(slow||idle||force){slow=idle=false;queue()}
+ if(slow||idle||force){slow=idle=false;queue(false)}
  if(document.hidden)return;
  const mode=window.Performance69?.effective();
- t1=setTimeout(()=>{slow=true;queue()},mode==='economy'?8000:mode==='maximum'?30000:15000);
- t2=setTimeout(()=>{idle=true;queue()},mode==='economy'?15000:mode==='maximum'?60000:30000)
+ t1=setTimeout(()=>{slow=true;queue(false)},mode==='economy'?8000:mode==='maximum'?30000:15000);
+ t2=setTimeout(()=>{idle=true;queue(false)},mode==='economy'?15000:mode==='maximum'?60000:30000)
  }
  for(const type of ['pointerdown','touchstart','keydown','scroll','wheel'])document.addEventListener(type,()=>wake(false),{capture:true,passive:true});
  document.addEventListener('visibilitychange',()=>{body.classList.toggle('hidden41',document.hidden);wake(true)});
- const changes=new MutationObserver(queue);
- changes.observe(body,{subtree:true,attributes:true,attributeFilter:['open','hidden']});
+ const changes=new MutationObserver(records=>{
+  let refreshTargets=false;
+  for(const r of records){
+   if(r.type==='childList'){
+    if(r.target.closest?.(scope)||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(scope)||n.querySelector(scope))))refreshTargets=true;
+   }else if(r.attributeName==='hidden'||r.attributeName==='open')queue(false);
+  }
+  if(refreshTargets)queue()
+ });
+ changes.observe(body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden']});
  changes.observe(studio,{attributes:true,attributeFilter:['class']});
  reduced.addEventListener('change',refresh);
  const lazy=new IntersectionObserver(entries=>{for(const r of entries)if(r.isIntersecting){

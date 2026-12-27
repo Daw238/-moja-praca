@@ -10,8 +10,11 @@ function pack(x){
  rows:x.rows.map(({id,day,a,b,rate,tip,only50})=>({id,day,a,b,rate,tip,...(only50?{only50:true}:{})}))};
 }
 function statusCloud(label,msg,ok=false){
- $('syncLabel').textContent=label;$('syncLabel').dataset.ok=String(ok);
- $('syncInfo').textContent=msg;try{window.System612?.refresh()}catch{}
+ const status=$('syncLabel'),info=$('syncInfo'),flag=String(ok);
+ if(status.textContent!==label)status.textContent=label;
+ if(status.dataset.ok!==flag)status.dataset.ok=flag;
+ if(info.textContent!==msg)info.textContent=msg;
+ try{window.System612?.refresh()}catch{}
 }
 function identityChanged(){
  stopped=true;document.body.style.visibility='hidden';location.replace(new URL('.',location.href).href);
@@ -100,9 +103,9 @@ function startSync(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(state.token!==state.base||Date.now()-last41>15000))syncNow()});
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
  document.addEventListener('close',()=>{if(again)schedule69(150)},true);
- window.Performance69?.repeat(()=>{if(!conflictRow&&Date.now()-last41>=window.Performance69.syncInterval(live41))syncNow()},30000);
+ window.Performance69?.repeat(()=>{if(!conflictRow&&!syncing&&!busy&&!stopped&&navigator.onLine&&Date.now()>=retryAt158&&Date.now()-last41>=window.Performance69.syncInterval(live41))return syncNow()},30000);
  syncNow();
- api.channel('mp25-'+ownerId).on('postgres_changes',{event:'*',schema:'public',table:'mp25',filter:'owner=eq.'+ownerId},e=>{if(e.new?.token===state.token)return;hint41=e.new;syncNow()}).subscribe(s=>{const wasLive=live41;live41=s==='SUBSCRIBED';if(live41&&!wasLive)schedule69(350)});
+ api.channel('mp25-'+ownerId).on('postgres_changes',{event:'*',schema:'public',table:'mp25',filter:'owner=eq.'+ownerId},e=>{if(e.new?.token===state.token)return;hint41=e.new;if(!hintTimer164)hintTimer164=setTimeout(()=>{hintTimer164=0;syncNow()},120)}).subscribe(s=>{const wasLive=live41;live41=s==='SUBSCRIBED';if(live41&&!wasLive)schedule69(350)});
 }
 function readGuest(){
  const req=indexedDB.open(localName,1);
@@ -201,9 +204,9 @@ function acknowledge(sent,remoteToken=sent.token,payload=pack(sent)){
  tx.onabort=()=>reject(Error('stale'));
  });
 }
-let deferred69;function schedule69(ms){clearTimeout(deferred69);deferred69=setTimeout(syncNow,ms)}
+let deferred69,hintTimer164=0;function schedule69(ms){clearTimeout(deferred69);deferred69=setTimeout(syncNow,ms)}
 async function syncNow(){
- clearTimeout(deferred69);
+ clearTimeout(deferred69);clearTimeout(hintTimer164);hintTimer164=0;
  if(!ownerId||stopped||typeof recovering645!=="undefined"&&recovering645)return;
  if(syncing||busy){again=true;return}
  if(!navigator.onLine){clearTimeout(retry41);retryAt158=0;statusCloud(loc312("Offline · zapisy lokalne","Offline · Saved locally","Без мережі · Збережено локально"),loc312("Zostaw aplikację otwartą po odzyskaniu połączenia.","Keep the app open when you reconnect.","Після відновлення мережі залиште застосунок відкритим."));return}
@@ -269,7 +272,7 @@ function remember41(x){
 }
 function patch41(sent,next){
  if(!sent.base||sent.base!==base41||!snapshot41||noPatch41)return;
- const old=snapshot41.rows,rows=next.rows,same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const old=snapshot41.rows,rows=next.rows,same=sameSync158;
  let i=0,k=0,min=Math.min(old.length,rows.length);
  while(i<min&&same(old[i],rows[i]))i++;
  while(k<min-i&&same(old.at(-1-k),rows.at(-1-k)))k++;

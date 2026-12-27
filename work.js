@@ -13,7 +13,7 @@ const dlg=el('dialog');dlg.id='work30';dlg.setAttribute('aria-labelledby','headi
 const head=el('div','wh30'),h=el('b'),body=el('div','wb30'),prev=btn('‹',()=>parentView?.(),'prev30'),exit=btn('×',()=>{if(dlg.classList.contains('smartCentre116'))closeSmart125();else dlg.close()},'exit30');
 h.id='heading30';prev.setAttribute('aria-label',T('Wstecz|Back|Назад'));exit.setAttribute('aria-label',T('Zamknij|Close|Закрити'));const lumiExpand125=btn('⤢',()=>{const full=dlg.classList.toggle('lumiFull125');lumiExpand125.textContent=full?'⤡':'⤢';lumiExpand125.setAttribute('aria-pressed',String(full))},undefined,'lumiExpand125');lumiExpand125.setAttribute('aria-label',T('Powiększ lub zmniejsz Lumi|Expand or shrink Lumi|Розгорнути або згорнути Lumi'));head.append(prev,h,lumiExpand125,exit);dlg.append(head,body);
 let parentView,rev,cache,source;
-const book=()=>{if(source!==state){source=state;cache=P.book(work(),state.rows,state.look.driver15,state.look.l4105,state.look.marks32)}return cache};
+const book=()=>{const l=state.look,inputs=[l.work30,state.rows,l.driver15,l.l4105,l.marks32];if(!source||inputs.some((v,i)=>v!==source[i])){source=inputs;cache=P.book(work(),state.rows,l.driver15,l.l4105,l.marks32)}return cache};
 let leaveSource121,leaveSchedule121,leaveBalances121;
 function balance121(w,y,today){if(leaveSource121!==state){leaveSource121=state;leaveSchedule121=Leave120.schedule(w);leaveBalances121=new Map()}const key=y+'|'+today;if(!leaveBalances121.has(key))leaveBalances121.set(key,Leave121.balance(state.look,w,y,today,leaveSchedule121));return leaveBalances121.get(key)}
 let vacationSource119,vacationCounts119;
@@ -2067,7 +2067,7 @@ function scanHome126(parent=home,focusDay=null){
  if(s.history.length){group('Historia importów|Import history|Історія імпорту');for(const x of s.history.slice(0,10))pair(new Date(x.at).toLocaleString(),String(x.changes.length)+' '+T('zmian|changes|змін'));action('Cofnij ostatni import|Undo last import|Скасувати останній імпорт',()=>{const r=SmartScan126.undo(work(),state.rows,state.look.marks32);if(!r){alert(T('Wpisy zostały zmienione. Cofnij ręcznie.|Entries have changed. Undo manually.|Записи змінено. Скасуйте вручну.'));return}if(confirm(T('Cofnąć ostatni import? |Undo last import? |Скасувати останній імпорт? ')))scanCommit126(r,selected)},'scanUndo126','soft30')}
  action('Wyczyść wyuczone wzorce|Forget learned patterns|Очистити вивчені шаблони',()=>{if(confirm(T('Usunąć lokalne wzorce? Godziny pozostaną.|Forget local patterns? Hours stay saved.|Видалити локальні шаблони? Години залишаться.'))){try{localStorage.removeItem(scanScope126())}catch{}scanHome126(parent)}},'scanForget126','soft30');
 }
-function scanPick126(camera,parent){const i=el('input');i.type='file';i.accept='image/*';if(camera)i.setAttribute('capture','environment');i.onchange=async()=>{const f=i.files?.[0];if(!f)return;const ticket=++scanSession126;const url=URL.createObjectURL(f);try{const img=new Image();img.src=url;await img.decode();if(ticket!==scanSession126||!dlg.open||h.textContent!=='Smart Scan')return;const c=el('canvas'),s=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);check(c.width&&c.height);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const o=c.height>c.width?Scan137.orient(c.getContext('2d').getImageData(0,0,c.width,c.height)):null;scanSetup126(o?.changed?scanCanvas128(o.raw):c,parent)}catch{alert(T('Nie można otworzyć zdjęcia. Spróbuj JPEG lub PNG.|Cannot open photo. Try JPEG or PNG.|Не вдалося відкрити фото. Спробуйте JPEG або PNG.'))}finally{URL.revokeObjectURL(url)}};i.click()}
+function scanPick126(camera,parent){const i=el('input');i.type='file';i.accept='image/*';if(camera)i.setAttribute('capture','environment');i.onchange=async()=>{const f=i.files?.[0];if(!f)return;const ticket=++scanSession126;const url=URL.createObjectURL(f);try{const img=new Image();img.src=url;await img.decode();if(ticket!==scanSession126||!dlg.open||h.textContent!=='Smart Scan')return;const c=el('canvas'),s=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);check(c.width&&c.height);c.getContext('2d').drawImage(img,0,0,c.width,c.height);scanSetup126(c,parent,true)}catch{alert(T('Nie można otworzyć zdjęcia. Spróbuj JPEG lub PNG.|Cannot open photo. Try JPEG or PNG.|Не вдалося відкрити фото. Спробуйте JPEG або PNG.'))}finally{URL.revokeObjectURL(url)}};i.click()}
 let scanModelScript129=null;
 async function scanLoad129(){if(window.Scan129Model)return Scan129.load(window.Scan129Model);if(!scanModelScript129)scanModelScript129=new Promise((resolve,reject)=>{const a=el('script');a.src=new URL('scan129-model.js',document.baseURI).href;const timer=setTimeout(()=>{a.remove();reject(Error('Local model timeout'))},12000);a.onload=()=>{clearTimeout(timer);resolve()};a.onerror=()=>{clearTimeout(timer);a.remove();reject(Error('Local model unavailable'))};document.head.append(a)});try{await scanModelScript129;return Scan129.load(window.Scan129Model)}catch{scanModelScript129=null;return false}}
 let scanModelScript137=null;
@@ -2078,7 +2078,35 @@ let scanModelScript142=null;
 async function scanLoad142(){if(window.Scan142Model)return Scan142.load(window.Scan142Model);if(!scanModelScript142)scanModelScript142=new Promise((resolve,reject)=>{const a=el('script');a.src=new URL('scan142-model.js',document.baseURI).href;const timer=setTimeout(()=>{a.remove();reject(Error('Verify model timeout'))},12000);a.onload=()=>{clearTimeout(timer);resolve()};a.onerror=()=>{clearTimeout(timer);a.remove();reject(Error('Verify model unavailable'))};document.head.append(a)});try{await scanModelScript142;return Scan142.load(window.Scan142Model)}catch{scanModelScript142=null;return false}}
 let scanModelScript143=null;
 async function scanLoad143(){if(window.Scan143Model)return Scan143.load(window.Scan143Model);if(!scanModelScript143)scanModelScript143=new Promise((resolve,reject)=>{const a=el('script');a.src=new URL('scan143-model.js',document.baseURI).href;const timer=setTimeout(()=>{a.remove();reject(Error('Recovery model timeout'))},12000);a.onload=()=>{clearTimeout(timer);resolve()};a.onerror=()=>{clearTimeout(timer);a.remove();reject(Error('Recovery model unavailable'))};document.head.append(a)});try{await scanModelScript143;return Scan143.load(window.Scan143Model)}catch{scanModelScript143=null;return false}}
-function scanSetup126(image,parent){
+// ScanCore itself is unchanged: only load its existing engines on entering the scanner editor.
+ let scanEngines164=null;
+ function loadScan164(){
+  if(!scanEngines164)scanEngines164=(async()=>{
+   const modules=[128,129,136,137,138,139,140,141,142,143];
+   for(const n of modules){
+    if(window['Scan'+n])continue;
+    await new Promise((resolve,reject)=>{
+     const script=el('script');script.src=new URL('scan'+n+'.js',document.baseURI).href;
+     const fail=()=>{clearTimeout(timer);script.remove();reject(Error('ScanCore unavailable'))};
+     const timer=setTimeout(fail,15000);
+     script.onerror=fail;script.onload=()=>{clearTimeout(timer);if(window['Scan'+n])resolve();else fail()};document.head.append(script)
+    })
+   }
+  })().catch(e=>{scanEngines164=null;throw e});
+  return scanEngines164
+ }
+ function scanSetup126(image,parent,orient164=false){
+  if(window.Scan143){scanSetupReady164(image,parent,orient164);return}
+  screen('scan',()=>scanHome126(parent));
+  const ticket=++scanSession126,scope=scanScope126(),loading=el('p','',T('Wczytuję lokalny ScanCore…|Loading local ScanCore…|Завантажую локальний ScanCore…'));body.append(loading);
+  const active=()=>ticket===scanSession126&&dlg.open&&loading.isConnected&&scope===scanScope126();
+  loadScan164().then(()=>{if(active())scanSetupReady164(image,parent,orient164)}).catch(()=>{if(active()){
+   loading.textContent=T('Nie udało się wczytać ScanCore. Spróbuj ponownie.|Could not load ScanCore. Try again.|Не вдалося завантажити ScanCore. Спробуйте ще раз.');
+   action('Ponów|Retry|Повторити',()=>scanSetup126(image,parent,orient164),'scanRetry164')
+  }});
+ }
+ function scanSetupReady164(image,parent,orient164=false){
+ if(image&&orient164&&image.height>image.width){try{const o=Scan137.orient(image.getContext('2d').getImageData(0,0,image.width,image.height));if(o?.changed)image=scanCanvas128(o.raw)}catch{alert(T('Nie można otworzyć zdjęcia. Spróbuj JPEG lub PNG.|Cannot open photo. Try JPEG or PNG.|Не вдалося відкрити фото. Спробуйте JPEG або PNG.'));scanHome126(parent);return}}
  screen('scan',()=>scanHome126(parent));let src=image,quad=[],view,ctx,bounds=[],redrawBounds=()=>{},centerMode=false,centers=[],sourcePixels=null,dayTap=0,previewCuts=null,nameMode=true,header129=null,anchor129=null,tryHeader129=null;const mem=scanMemory126();
  const first=field('scanDate','Data pierwszego wiersza|First row date|Дата першого рядка',move(selected,-((date(selected).getDay()+6)%7)),'date');
  const count=field('scanCount','Liczba kolejnych dni|Number of consecutive days|Кількість днів','7',{'7':'7','14':'14','21':'21','28':'28'});

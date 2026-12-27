@@ -28,13 +28,33 @@ window.Performance69=(()=>{
  const active=()=>mode==='auto'?label(mode)+' · '+label(effective()):label(mode);
  function apply(){document.body.dataset.performance69=effective();window.Energy41?.refresh();window.Energy41?.wake()}
  function choose(v){if(!modes.includes(v))return;mode=v;adaptive=false;slowSamples=goodSamples=0;visible();try{if(localStorage.getItem(key)!==mode)localStorage.setItem(key,mode)}catch{}apply()}
- // One visible-only timer per task; no catch-up burst, no overlapping callback.
+ // One visible scheduler for recurring work; no overlap or hidden-tab catch-up.
+ const tasks164=new Set();let timer164=0;
+ function arm164(){
+  clearTimeout(timer164);timer164=0;
+  if(document.hidden)return;
+  let due=Infinity;for(const t of tasks164)if(!t.running)due=Math.min(due,t.due);
+  if(Number.isFinite(due))timer164=setTimeout(tick164,Math.max(0,due-performance.now()))
+ }
+ function tick164(){
+  timer164=0;if(document.hidden)return;
+  const now=performance.now();
+  for(const t of [...tasks164]){
+   if(!tasks164.has(t)||t.running||t.due>now)continue;
+   t.running=true;
+   Promise.resolve().then(()=>{if(tasks164.has(t)&&!document.hidden)return t.fn()}).catch(()=>{}).finally(()=>{
+    t.running=false;t.due=performance.now()+t.ms;arm164()
+   })
+  }
+  arm164()
+ }
+ document.addEventListener('visibilitychange',()=>{
+  const now=performance.now();for(const t of tasks164)t.due=now+t.ms;arm164()
+ });
  function repeat(fn,ms){
-  let timer=0,running=false,disposed=false;
-  function schedule(){clearTimeout(timer);if(!document.hidden&&!disposed)timer=setTimeout(tick,ms)}
-  async function tick(){if(document.hidden||disposed)return;if(running)return schedule();running=true;try{await fn()}catch{}finally{running=false;schedule()}}
-  document.addEventListener('visibilitychange',schedule);schedule();
-  return ()=>{disposed=true;clearTimeout(timer);document.removeEventListener('visibilitychange',schedule)}
+  const t={fn,ms:Math.max(1,ms),due:performance.now()+Math.max(1,ms),running:false};
+  tasks164.add(t);arm164();
+  return ()=>{tasks164.delete(t);arm164()}
  }
  const count=()=>document.hidden?0:document.getAnimations().filter(a=>a.playState==='running'&&a.effect?.target?.isConnected).length+(window.LocalThemes150?.active163?.()||0);
  const ms=v=>v===null?'—':Math.round(v)+' ms';

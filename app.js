@@ -75,18 +75,18 @@ function render(){
  const summary69=Work30.summary(),mins=summary69.minutes,pay=summary69.net,tips=summary69.tips;
  days={};
  for(const p of summary69.pieces)(days[p.d]??=[]).push(p);
- const g=$('grid'),signature69=JSON.stringify([selected,now,Object.keys(days)]);
+ const g=$('grid'),signature69=base+appLang312;
  if(grid69!==signature69){grid69=signature69;g.innerHTML=loc312("Pn Wt Śr Cz Pt So Nd","Mo Tu We Th Fr Sa Su","Пн Вт Ср Чт Пт Сб Нд").split(' ').map(t=>'<span>'+t+'</span>').join('');
  for(let i=1;i<=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();i++){
  const s=base+pad(i),b=document.createElement('button');b.textContent=i;
  if(i===1)b.style.gridColumnStart=(first.getDay()+6)%7+1;
- if(s===selected)b.classList.add('selected');
- if(s===now)b.classList.add('now');
- if(days[s])b.classList.add('worked');
- b.setAttribute('aria-label',s+(days[s]?loc312(" — praca"," — work"," — робота"):''));
- b.setAttribute('aria-pressed',s===selected);
  b.onclick=()=>{selected=s;render();Work30.dayMenu()};g.append(b);
  }
+ }
+ for(const b of g.querySelectorAll('button')){
+  const s=base+pad(b.textContent);
+  b.classList.toggle('selected',s===selected);b.classList.toggle('now',s===now);b.classList.toggle('worked',!!days[s]);
+  b.setAttribute('aria-pressed',String(s===selected))
  }
  dashboard(mins,pay,tips);decorate();window.L4105?.refreshReminder();B01.home();Driver15.home();R19.layout();const entries=(days[selected]||[]).sort((a,b)=>a.a-b.a);
  $('day').textContent=date(selected).toLocaleDateString(loc312("pl-PL","en-GB","uk-UA"),{day:'numeric',month:'long'});
@@ -227,7 +227,7 @@ function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=nu
  validate(next);
  const earned01=mode==="remote"?[]:B01.award(next,dialog,mode);
  if(ownerId){
- next.token=mode==='remote'?syncBase:!syncBase&&mode===''&&JSON.stringify(pack(next))===JSON.stringify(pack(state))?(state.token??null):crypto.randomUUID();
+ next.token=mode==='remote'?syncBase:!syncBase&&mode===''&&sameSync158(pack(next),pack(state))?(state.token??null):crypto.randomUUID();
  next.base=syncBase||state.base||null;
  }
  const tx=db.transaction('data','readwrite'),store=tx.objectStore('data'),req=store.get('all');
