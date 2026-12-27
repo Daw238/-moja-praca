@@ -79,6 +79,67 @@ window.LocalThemes150=(()=>{
  const titles=[T('Bez animacji','No animation','Без анімації'),T('Iskry i świetliki','Sparks and fireflies','Іскри та світлячки'),T('Gwiazdy','Stars','Зірки'),T('Deszcz','Rain','Дощ'),T('Mgła','Mist','Туман'),T('Śnieg','Snow','Сніг'),T('Pyłek i płatki','Pollen and petals','Пилок і пелюстки'),T('Świetlne refleksy','Light shimmer','Світлові відблиски')];
  const empty=()=>({items:[],active:null});
  let dbPromise,model=empty(),key=null,generation=0,liveURL='',liveID='',draft=null,draftURL='',busy150=false,uiIdentity=null;
+ // One bounded renderer for the visible local artwork and gallery, integrated with Energy41.
+ const motionNodes163=new Map();let motionTimer163=0,tiltListening163=false,tiltOrigin163=null;
+ const tiltSupported163=typeof window.DeviceOrientationEvent==='function';
+ let tiltGranted163=tiltSupported163&&typeof window.DeviceOrientationEvent.requestPermission!=='function';
+ function tiltEvent163(e){
+  if(!Number.isFinite(e.gamma)||!Number.isFinite(e.beta))return;
+  if(!tiltOrigin163)tiltOrigin163={x:e.gamma,y:e.beta};
+  const angle=(a,b)=>((a-b+540)%360)-180;
+  const x=Math.max(-1,Math.min(1,angle(e.gamma,tiltOrigin163.x)/28)),y=Math.max(-1,Math.min(1,angle(e.beta,tiltOrigin163.y)/28));
+  for(const v of motionNodes163.values())if(!v.mini&&v.last&&v.config.tilt){v.pointer.x=x;v.pointer.y=y}
+ }
+ function toggleTilt163(on){on=!!on&&tiltGranted163;if(on===tiltListening163)return;tiltListening163=on;tiltOrigin163=null;if(on)window.addEventListener('deviceorientation',tiltEvent163,{passive:true});else window.removeEventListener('deviceorientation',tiltEvent163)}
+
+ const reduced163=matchMedia('(prefers-reduced-motion: reduce)');
+ const io163=new IntersectionObserver(entries=>{for(const r of entries){const v=motionNodes163.get(r.target);if(v)v.visible=r.isIntersecting}wake163()});
+ const ro163=new ResizeObserver(entries=>{for(const r of entries){const v=motionNodes163.get(r.target);if(v){v.width=r.contentRect.width;v.height=r.contentRect.height;v.dirty=true}}wake163()});
+ function remove163(c){io163.unobserve(c);ro163.unobserve(c);motionNodes163.delete(c)}
+ function attach163(c,config,accent,mini=false){
+  const v={config,accent,mini,visible:false,width:0,height:0,dirty:true,last:0,time:0,pointer:{x:0,y:0,ripple:0}};
+  motionNodes163.set(c,v);io163.observe(c);ro163.observe(c);return v
+ }
+ function wake163(){
+  clearTimeout(motionTimer163);motionTimer163=0;if(!motionNodes163.size){toggleTilt163(false);return;}
+  const now=performance.now(),power=document.body.dataset.power41||'1',off=document.hidden||document.body.dataset.motion==='0'||document.body.classList.contains('guarded')||reduced163.matches;
+  const top=window.Modal616?.top()||[...document.querySelectorAll('dialog[open]')].pop();
+  let next=Infinity,wantsTilt=false;
+  for(const [c,v] of motionNodes163){
+   if(!c.isConnected){remove163(c);continue}
+   const policy=SmartArt151.budget163(power,off,false,v.mini),blocked=!v.visible||!v.width||!v.height||c.closest('.pause41')||top&&c.closest('dialog[open]')!==top;
+   if(!policy.fps||blocked||!v.config.ids.length){
+    if(!policy.fps&&v.mini&&!blocked&&!document.hidden&&v.config.ids.length){if(v.dirty||!v.cleared){c.width=112;c.height=64;SmartArt151.drawMotion163(c.getContext('2d'),112,64,v.config.ids,.16,v.accent,v.config.intensity,4,{});v.dirty=false;v.cleared=true}}
+    else if(!policy.fps||!v.config.ids.length){if(!v.cleared)c.getContext('2d')?.clearRect(0,0,c.width,c.height);v.cleared=true}v.last=0;continue
+   }
+   if(!v.mini&&v.config.tilt)wantsTilt=true;const delay=1000/policy.fps;
+   if(v.dirty||v.cleared||!v.last||now-v.last>=delay-1){
+    const scale=Math.min(1,policy.size/Math.max(v.width,v.height)),w=Math.max(1,Math.round(v.width*scale)),h=Math.max(1,Math.round(v.height*scale));
+    if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;
+    v.time+=v.last?Math.min(.1,(now-v.last)/1000)*v.config.speed/100:0;v.last=now;v.dirty=v.cleared=false;v.pointer.ripple=Math.max(0,v.pointer.ripple-.065);
+    const ctx=c.getContext('2d');if(ctx)SmartArt151.drawMotion163(ctx,w,h,v.config.ids,v.time,v.accent,v.config.intensity,policy.detail,v.config.interactive||v.config.tilt?v.pointer:{});
+   }
+   next=Math.min(next,Math.max(4,delay-(now-v.last)));
+  }
+  toggleTilt163(wantsTilt);if(Number.isFinite(next))motionTimer163=setTimeout(wake163,next)
+ }
+ function addMotion163(parent,config,accent,mini=false){
+  if(!config?.ids.length)return;const c=E('canvas');c.className=mini?'motionThumb163':'motionCanvas163';c.setAttribute('aria-hidden','true');parent.append(c);attach163(c,config,accent,mini);return c
+ }
+ function refreshMotion163(parent,item,wall){
+  const old=parent.querySelector('.motionCanvas163'),conf=item.motion163?.[wall?'wall':'card'];
+  if(old){remove163(old);old.remove()}parent.querySelectorAll('.localSpark150').forEach(n=>n.remove());
+  const legacy=conf&&effects.includes(conf.legacy)?conf.legacy:item.effect;parent.dataset.effect=legacy;
+  if(conf&&!effects.includes(conf.legacy)){addMotion163(parent,SmartArt151.motion163(conf,item.effect,item.auto152),item.accent)}
+  else if(legacy!=='none')for(let j=0;j<Math.min(14,Math.max(5,item.strength152||12));j++){const b=E('i');b.className='localSpark150';b.style.setProperty('--x',(j*37%98)+'%');b.style.setProperty('--y',(j*53%94)+'%');b.style.setProperty('--lag',-(j*.77)+'s');parent.append(b)}
+ }
+ document.addEventListener('visibilitychange',wake163);reduced163.addEventListener('change',wake163);
+ new MutationObserver(wake163).observe(document.body,{attributes:true,attributeFilter:['data-motion','data-power41','class']});
+ function point163(e,ripple=false){
+  const target=e.target.closest?.('#hero,.localPreview150');if(!target)return;const c=target.querySelector('.motionCanvas163'),v=motionNodes163.get(c);if(!v||!v.config.interactive)return;
+  const b=c.getBoundingClientRect();if(!b.width||!b.height)return;v.pointer.x=Math.max(-1,Math.min(1,(e.clientX-b.left)/b.width*2-1));v.pointer.y=Math.max(-1,Math.min(1,(e.clientY-b.top)/b.height*2-1));if(ripple)v.pointer.ripple=1;
+ }
+ document.addEventListener('pointermove',point163,{passive:true});document.addEventListener('pointerdown',e=>point163(e,true),{passive:true});
  function database(){if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
   const req=indexedDB.open('Fajranto-local-theme-150',1);
   req.onupgradeneeded=()=>req.result.createObjectStore('localThemes');
@@ -87,7 +148,7 @@ window.LocalThemes150=(()=>{
  async function read(k){const db=await database();return new Promise((ok,no)=>{const q=db.transaction('localThemes','readonly').objectStore('localThemes').get(k);q.onsuccess=()=>ok(q.result||empty());q.onerror=()=>no(q.error)})}
  async function write(k,next){const db=await database();return new Promise((ok,no)=>{const tx=db.transaction('localThemes','readwrite');tx.objectStore('localThemes').put(next,k);tx.oncomplete=ok;tx.onabort=tx.onerror=()=>no(tx.error||Error('write'))})}
  const valid=item=>item&&(!Object.hasOwn(item,'crop151')||SmartArt151.valid(item.crop151))&&(!Object.hasOwn(item,'mode151')||['smart','full','manual'].includes(item.mode151))&&['zoom151','wallZoom151'].every(k=>item[k]===undefined||Number.isFinite(item[k])&&item[k]>=35&&item[k]<=250)&&typeof item.id==='string'&&typeof item.name==='string'&&item.image instanceof ArrayBuffer&&item.image.byteLength>0&&item.image.byteLength<=2000000&&/^#[a-f0-9]{6}$/i.test(item.accent)&&/^#[a-f0-9]{6}$/i.test(item.base)&&/^#[a-f0-9]{6}$/i.test(item.panel)&&effects.includes(item.effect)&&['x','y','wallX','wallY'].every(k=>Number.isFinite(item[k])&&item[k]>=0&&item[k]<=100);
- function clear(){document.body.removeAttribute('data-local-theme150');document.querySelectorAll('#wall>.localLayer150,#hero .payScene109>.localLayer150').forEach(n=>n.remove());if(liveURL)URL.revokeObjectURL(liveURL);liveURL=liveID='';window.Fit155?.queue();}
+ function clear(){document.body.removeAttribute('data-local-theme150');document.querySelectorAll('#wall>.localLayer150,#hero .payScene109>.localLayer150').forEach(n=>n.remove());if(liveURL)URL.revokeObjectURL(liveURL);liveURL=liveID='';wake163();window.Fit155?.queue();}
  const imageURL=item=>URL.createObjectURL(new Blob([item.image],{type:'image/jpeg'}));
  function css(n,it){n.style.setProperty('--localAccent150',it.accent);n.style.setProperty('--localBase150',it.base);n.style.setProperty('--localPanel150',it.panel)}
  function frame151(n,item,wall){n.dataset.composition162=wall?'wall':['full','original'].includes(item.composition162)?item.composition162:'legacy';const zoom=(wall?item.wallZoom151:item.zoom151)||100;n.dataset.fit152=zoom<100?'contain':'cover';n.dataset.cardFit154=String(!wall);n.dataset.manual155=String(!wall&&(item.mode151==='manual'||zoom>100));n.style.setProperty('--localX150',(wall?item.wallX:item.x)+'%');n.style.setProperty('--localY150',(wall?item.wallY:item.y)+'%');n.style.setProperty('--localZoom151',((wall?item.wallZoom151:item.zoom151)||100)/100)}
@@ -104,7 +165,7 @@ window.LocalThemes150=(()=>{
    if(source)draw(source);else im.onload=()=>{if(n.isConnected)draw(im)};
   }
   if(!wall)im.addEventListener('load',()=>window.Fit155?.queue());im.src=url;
-  if(item.effect!=='none')for(let j=0;j<Math.min(14,Math.max(5,item.strength152||12));j++){const b=E('i');b.className='localSpark150';b.style.setProperty('--x',(j*37%98)+'%');b.style.setProperty('--y',(j*53%94)+'%');b.style.setProperty('--lag',-(j*0.77)+'s');n.append(b)}
+  refreshMotion163(n,item,wall);
   return n
  }
  function paint(){
@@ -135,8 +196,8 @@ window.LocalThemes150=(()=>{
  let sourceCanvas151=null,previewWall151=false,import151=0,fromStudio162=false;
  const cropHint=E('p');cropHint.className='cropHint151';cropHint.setAttribute('aria-live','polite');
  const previewSwitch=E('div');previewSwitch.className='localActions150';
- const cardPreview=btn(T('Kafelek','Card','Картка'),()=>{previewWall151=false;showDraft()});
- const wallPreview=btn(T('Tapeta','Wallpaper','Шпалери'),()=>{previewWall151=true;showDraft()});previewSwitch.append(cardPreview,wallPreview);
+ const cardPreview=btn(T('Kafelek','Card','Картка'),()=>{previewWall151=false;syncMotion163(true);showDraft()});
+ const wallPreview=btn(T('Tapeta','Wallpaper','Шпалери'),()=>{previewWall151=true;syncMotion163(true);showDraft()});previewSwitch.append(cardPreview,wallPreview);
  const cropControls=E('details');cropControls.className='cropControls151';cropControls.append(E('summary',T('Dopasuj krawędzie kadru','Adjust crop edges','Налаштувати краї кадру')));
  const cropRanges=[];
  
@@ -152,10 +213,10 @@ window.LocalThemes150=(()=>{
  const cropModesRow=field(T('Tryb kadrowania','Crop mode','Режим кадрування'),cropMode);
  function updateFrame151(){if(!draft)return;const n=preview.querySelector('.localLayer150');if(n)frame151(n,draft,previewWall151)}
  function syncCrop151(){const a=draft?.crop151||SmartArt151.full();cropRanges.forEach((r,j)=>r.value=Math.round((j<2?a[j]:1-a[j])*100));cropHint.textContent=draft?.mode151==='full'?T('Proponowany kadr ilustracji, gdy wykryto ramkę karty. Zwykłe zdjęcie pozostaje całe.','Suggested artwork crop when a card frame is detected. Ordinary photos stay whole.','Запропонований кадр за виявлення рамки картки. Звичайне фото залишається цілим.'):T('Możesz zmienić kadr bez utraty oryginalnego zdjęcia.','Adjust the crop without losing the source image.','Налаштуйте кадр без втрати оригіналу.')}
- function chooseCrop151(mode,recolor=true){if(!draft||!sourceCanvas151)return;draft.mode151=mode;const c=E('canvas'),s=Math.min(1,320/Math.max(sourceCanvas151.width,sourceCanvas151.height));c.width=Math.max(16,Math.round(sourceCanvas151.width*s));c.height=Math.max(16,Math.round(sourceCanvas151.height*s));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(sourceCanvas151,0,0,c.width,c.height);if(mode!=='manual')draft.crop151=SmartArt151.infer(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height,mode).rect;cropControls.open=mode==='manual';syncCrop151();if(recolor)recolor151(draft.auto152===true);showDraft()}
+ function chooseCrop151(mode,recolor=true){if(!draft||!sourceCanvas151)return;draft.mode151=mode;const c=E('canvas'),s=Math.min(1,320/Math.max(sourceCanvas151.width,sourceCanvas151.height));c.width=Math.max(16,Math.round(sourceCanvas151.width*s));c.height=Math.max(16,Math.round(sourceCanvas151.height*s));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(sourceCanvas151,0,0,c.width,c.height);if(mode!=='manual')draft.crop151=SmartArt151.infer(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height,mode).rect;cropControls.open=mode==='manual';syncCrop151();if(recolor){recolor151(draft.auto152===true);showDraft()}}
  function recolor151(autoEffect,autoFrame=false){if(!draft||!sourceCanvas151)return;const c=E('canvas'),[x,y,w,h]=SmartArt151.pixels(draft.crop151||SmartArt151.full(),sourceCanvas151.width,sourceCanvas151.height);const f=Math.min(1,64/Math.max(w,h));c.width=Math.max(1,Math.round(w*f));c.height=Math.max(1,Math.round(h*f));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(sourceCanvas151,x,y,w,h,0,0,c.width,c.height);const p=SmartArt151.analyze(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);
   Object.assign(draft,{accent:p.accent,base:p.base,panel:p.panel,strength152:p.strength});
-  if(autoEffect){draft.effect=p.effect;draft.auto152=true}if(autoFrame){Object.assign(draft,{x:draft.composition162==='full'?90:p.x,y:p.y,wallX:p.x,wallY:p.y,zoom151:draft.composition162==='full'?100:w/h<1.15?80:100,wallZoom151:w/h>1.3?85:100});for(const k in ranges)ranges[k].value=draft[k]}
+  if(autoEffect){draft.effect=p.effect;draft.auto152=true}draft.paletteEffect163=p.effect;if(draft.motion163){for(const k of ['card','wall']){const m=draft.motion163[k];if(m?.auto)draft.motion163[k]={...m,ids:SmartArt151.autoMotion163(p.effect)}}syncMotion163(true)}if(autoFrame){Object.assign(draft,{x:draft.composition162==='full'?90:p.x,y:p.y,wallX:p.x,wallY:p.y,zoom151:draft.composition162==='full'?100:w/h<1.15?80:100,wallZoom151:w/h>1.3?85:100});for(const k in ranges)ranges[k].value=draft[k]}
   effect.value=draft.auto152?'auto':draft.effect;
  }
   cropMode.onchange=()=>chooseCrop151(cropMode.value);
@@ -174,10 +235,65 @@ window.LocalThemes150=(()=>{
  preview.addEventListener('keydown',e=>{const step={ArrowLeft:[-12,0,1],ArrowRight:[12,0,1],ArrowUp:[0,-12,1],ArrowDown:[0,12,1],'+':[0,0,1.1],'=':[0,0,1.1],'-':[0,0,1/1.1]}[e.key];if(step&&draft?.image){e.preventDefault();adjust162(...step)}});
  const zoomRow=E('div');zoomRow.className='localActions150';zoomRow.append(btn(T('− Oddal','− Zoom out','− Зменшити'),()=>adjust162(0,0,1/1.15)),btn(T('+ Przybliż','+ Zoom in','+ Збільшити'),()=>adjust162(0,0,1.15)));
  const stage=E('div');stage.className='localStage162';stage.append(previewSwitch,preview,zoomRow);
+ // Compact motion gallery; keep the artwork preview above the controls instead of a native menu.
+ const motionPanel163=E('section');motionPanel163.className='motionPanel163';
+ const motionLabel163=E('strong',T('Animacja · Living Art','Animation · Living Art','Анімація · Living Art'));
+ const motionMode163=E('div');motionMode163.className='localActions150';
+ const autoMotionBtn163=btn(T('Automatycznie','Automatic','Автоматично'),()=>{if(!draft)return;setMotion163({...SmartArt151.motion163(currentMotion163()),auto:true,ids:SmartArt151.autoMotion163(draft.paletteEffect163||draft.effect)});syncMotion163(true)});
+ const noneMotionBtn163=btn(T('Bez animacji','No animation','Без анімації'),()=>{if(!draft)return;setMotion163({...SmartArt151.motion163(currentMotion163()),auto:false,ids:[]});syncMotion163(true)});
+ motionMode163.append(autoMotionBtn163,noneMotionBtn163);
+ const motionSummary163=E('p');motionSummary163.className='cropHint151';motionSummary163.setAttribute('aria-live','polite');
+ const motionDetails163=E('details');motionDetails163.id='motionDetails163';motionDetails163.append(E('summary',T('Wybierz efekty (maks. 3)','Choose effects (max 3)','Оберіть ефекти (до 3)')));
+ const motionCategories163=E('div'),motionGrid163=E('div');motionCategories163.className='motionCategories163';motionGrid163.className='motionGrid163';
+ const groups163=[['cosmos','Kosmos','Cosmos','Космос'],['nature','Natura','Nature','Природа'],['magic','Magia','Magic','Магія'],['dynamic','Dynamika','Dynamic','Динаміка'],['premium','Premium','Premium','Преміум'],['ambient','Atmosfera','Atmosphere','Атмосфера'],['classic','Klasyczne','Classic','Класичні']];
+ let motionCategory163='cosmos';
+ for(const [k,...lab] of groups163){const b=btn(T(...lab),()=>{motionCategory163=k;syncMotion163(true)});b.dataset.motionCategory163=k;motionCategories163.append(b)}
+ const adv163=E('details');adv163.append(E('summary',T('Intensywność i ruch','Intensity and motion','Інтенсивність і рух')));
+ const intensity163=E('input'),speed163=E('input'),react163=E('input'),tilt163=E('input');tilt163.type='checkbox';tilt163.id='motionTilt163';intensity163.type=speed163.type='range';intensity163.id='motionIntensity163';speed163.id='motionSpeed163';react163.id='motionReact163';react163.type='checkbox';intensity163.min=10;intensity163.max=100;speed163.min=40;speed163.max=160;
+ intensity163.oninput=()=>{setMotion163({...currentMotion163(),intensity:+intensity163.value});syncMotion163(false)};
+ speed163.oninput=()=>{setMotion163({...currentMotion163(),speed:+speed163.value});syncMotion163(false)};
+ react163.onchange=()=>{setMotion163({...currentMotion163(),interactive:react163.checked});syncMotion163(false)};
+ tilt163.onchange=async()=>{
+  if(!draft)return;const target=draft,wall=previewWall151,enable=tilt163.checked;
+  if(enable&&tiltSupported163&&!tiltGranted163){try{tiltGranted163=await window.DeviceOrientationEvent.requestPermission()==='granted'}catch{tiltGranted163=false}}
+  if(draft!==target||previewWall151!==wall)return;
+  if(enable&&(!tiltSupported163||!tiltGranted163)){tilt163.checked=false;say(T('Ruch telefonu niedostępny lub brak zgody. Nadal działa dotyk i kursor.','Phone motion unavailable or permission denied. Touch and pointer still work.','Рух телефону недоступний або немає дозволу. Дотик і курсор працюють.'));return}
+  setMotion163({...currentMotion163(),tilt:enable});syncMotion163(false)
+ };
+ adv163.append(field(T('Intensywność','Intensity','Інтенсивність'),intensity163),field(T('Prędkość','Speed','Швидкість'),speed163),field(T('Reakcja na dotyk i kursor','Touch and pointer response','Реакція на дотик і курсор'),react163),field(T('Ruch telefonu (jeśli obsługiwany)','Phone tilt (if supported)','Нахил телефону (за підтримки)'),tilt163));
+ motionDetails163.append(motionCategories163,motionGrid163);motionPanel163.append(motionLabel163,motionMode163,motionSummary163,motionDetails163,adv163);
+ function currentMotion163(){const raw=draft?.motion163?.[previewWall151?'wall':'card'];return raw?{...SmartArt151.motion163(raw,draft.effect,draft.auto152),...(effects.includes(raw.legacy)?{legacy:raw.legacy}:{})}: {...SmartArt151.motion163(null,draft?.effect,draft?.auto152),legacy:draft?.effect||'spark'}}
+ function setMotion163(conf){
+  if(!draft)return;draft.motion163={...draft.motion163,[previewWall151?'wall':'card']:{...conf,ids:[...conf.ids]}};
+  const n=preview.querySelector('.localLayer150');if(n){const c=n.querySelector('.motionCanvas163'),v=motionNodes163.get(c);if(v&&!effects.includes(conf.legacy)&&conf.ids.length){v.config=SmartArt151.motion163(conf,draft.effect,draft.auto152);v.dirty=true}else refreshMotion163(n,draft,previewWall151);wake163()}
+ }
+ function labelMotion163(id){const e=SmartArt151.catalog163.find(x=>x[1]===id);return e?T(...e.slice(2)):id}
+ function syncMotion163(rebuild=false){
+  if(!draft)return;
+  const m=currentMotion163(),legacy=effects.includes(m.legacy);const names=legacy?[titles[effects.indexOf(m.legacy)]]:m.ids.map(labelMotion163);
+  motionSummary163.textContent=(previewWall151?T('Tapeta','Wallpaper','Шпалери'):T('Kafelek','Card','Картка'))+' · '+(m.auto?T('Auto','Auto','Авто')+' · ':'')+(names.join(' + ')||T('Bez animacji','No animation','Без анімації'));
+  autoMotionBtn163.setAttribute('aria-pressed',String(m.auto&&!legacy));noneMotionBtn163.setAttribute('aria-pressed',String(!m.auto&&(!m.ids.length||m.legacy==='none')));
+  intensity163.value=m.intensity;speed163.value=m.speed;react163.checked=m.interactive;tilt163.checked=m.tilt&&tiltGranted163;tilt163.disabled=legacy||!tiltSupported163;intensity163.disabled=speed163.disabled=react163.disabled=legacy;
+  for(const b of motionCategories163.children)b.setAttribute('aria-pressed',String(b.dataset.motionCategory163===motionCategory163));
+  if(!motionDetails163.open){motionGrid163.replaceChildren();wake163();return}
+  if(rebuild||!motionGrid163.children.length){
+   motionGrid163.replaceChildren();
+   const entries=motionCategory163==='classic'?effects.filter(x=>x!=='none').map(id=>[id,titles[effects.indexOf(id)]]) : SmartArt151.catalog163.filter(x=>x[0]===motionCategory163).map(x=>[x[1],T(...x.slice(2))]);
+   for(const [id,title] of entries){
+    const classic=motionCategory163==='classic',b=btn('',()=>{const old=currentMotion163();if(classic){setMotion163({...SmartArt151.motion163(null,id),legacy:id,auto:false});syncMotion163(false);return}
+     const ids=old.legacy||old.auto?[]:[...old.ids];if(ids.includes(id))ids.splice(ids.indexOf(id),1);else if(ids.length<3)ids.push(id);else return;
+     const {legacy,...base}=old;setMotion163({...base,auto:false,ids});syncMotion163(false)
+    });b.dataset.motionId163=id;b.dataset.classic163=String(classic);const thumb=E('span');thumb.className='motionTile163';const cfg=classic?SmartArt151.motion163(null,id):SmartArt151.motion163({ids:[id],intensity:85});addMotion163(thumb,cfg,draft.accent,true);b.append(thumb,E('span',title));motionGrid163.append(b);
+   }
+  }
+  for(const b of motionGrid163.children){const selected=b.dataset.classic163==='true'?m.legacy===b.dataset.motionId163:!legacy&&!m.auto&&m.ids.includes(b.dataset.motionId163);b.setAttribute('aria-pressed',String(selected));b.disabled=b.dataset.classic163!=='true'&&!legacy&&!m.auto&&!selected&&m.ids.length>=3}
+  wake163()
+ }
+ motionDetails163.addEventListener('toggle',()=>syncMotion163(true));
  const saveBtn=btn(T('Zapisz i zastosuj','Save and apply','Зберегти й застосувати'),async()=>{if(!draft||!draft.image||!name.value.trim())return say(T('Dodaj zdjęcie i nazwę.','Add an image and a name.','Додайте фото й назву.'));const it={...draft,name:name.value.trim().slice(0,40),effect:draft.effect,auto152:effect.value==='auto'};if(!valid(it))return;if(model.items.length>=6&&!model.items.some(x=>x.id===it.id))return say(T('Maksymalnie 6 motywów.','Up to 6 themes.','До 6 тем.'));await commit({items:[...model.items.filter(x=>x.id!==it.id),it],active:it.id});});
  saveBtn.className='primary';const cancel=btn(T('Anuluj edycję','Cancel edit','Скасувати редагування'),()=>edit(null,false));const autoFit=btn(T('✦ Dopasuj automatycznie','✦ Auto fit','✦ Автопідбір'),()=>{if(!draft?.image||!sourceCanvas151)return;cropMode.value='full';chooseCrop151('full',false);recolor151(true,true);showDraft()});const fActions=E('div');fActions.className='localActions150';fActions.append(saveBtn,cancel);
- effect.id='localEffect150';const studioNotice=E('p',T('Zapis własnego motywu zamknie Visual Studio bez zapisywania jego innych zmian.','Applying this theme closes Visual Studio without saving its other changes.','Застосування цієї теми закриє Visual Studio без збереження інших змін.'));studioNotice.className='cropHint151';
- form.append(field(T('Grafika z urządzenia','Image from device','Зображення з пристрою'),file),stage,compositionRow,autoFit,field(T('Nazwa','Name','Назва'),name),field(T('Animacja','Animation','Анімація'),effect),cropModesRow,cropHint,cropControls,frameControls,studioNotice,fActions);
+ effect.id='localEffect150';effect.hidden=true;effect.setAttribute('aria-hidden','true');const studioNotice=E('p',T('Zapis własnego motywu zamknie Visual Studio bez zapisywania jego innych zmian.','Applying this theme closes Visual Studio without saving its other changes.','Застосування цієї теми закриє Visual Studio без збереження інших змін.'));studioNotice.className='cropHint151';
+ form.append(field(T('Grafika z urządzenia','Image from device','Зображення з пристрою'),file),stage,compositionRow,autoFit,field(T('Nazwa','Name','Назва'),name),motionPanel163,effect,cropModesRow,cropHint,cropControls,frameControls,studioNotice,fActions);
 
  d.append(head,info,list,actions,form,status);document.body.append(d);
  async function openEditor162(options={}){
@@ -192,11 +308,11 @@ window.LocalThemes150=(()=>{
   for(const it of model.items){const row=E('div');row.className='localActions150';const use=btn((it.id===model.active?'✓ ':'')+it.name,()=>commit({...model,active:it.id}));const editing=btn(T('Edytuj','Edit','Редагувати'),()=>edit(it));const del=btn(T('Usuń','Delete','Видалити'),()=>{if(confirm(T('Usunąć ten lokalny motyw?','Delete this local theme?','Видалити цю локальну тему?')))commit({items:model.items.filter(x=>x.id!==it.id),active:model.active===it.id?null:model.active})});row.append(use,editing,del);list.append(row)}off.disabled=!model.active
  }
  async function commit(next){if(busy150||uiIdentity!==scope())return;busy150=true;const k=uiIdentity;saveBtn.disabled=true;try{await write(k,next);if(scope()!==k)return;model=next;if(fromStudio162&&next.active&&$('studio').open){fromStudio162=false;$('studio').close()}clear();paint();if(!d.open)return;edit(null,false);drawList();say(T('Zapisano na tym urządzeniu.','Saved on this device.','Збережено на цьому пристрої.'))}catch{say(T('Nie zapisano. Sprawdź wolne miejsce.','Not saved. Check free space.','Не збережено. Перевірте вільне місце.'))}finally{busy150=false;saveBtn.disabled=false}}
- function edit(it,show=true){import151++;saveBtn.disabled=false;if(draftURL)URL.revokeObjectURL(draftURL);draftURL='';sourceCanvas151=null;fingers.clear();previewWall151=false;draft=show?(it?{...it,crop151:it.crop151?[...it.crop151]:SmartArt151.full(),mode151:it.mode151||'manual',zoom151:it.zoom151||100,wallZoom151:it.wallZoom151||100}:{id:crypto.randomUUID(),name:'',effect:'spark',auto152:true,accent:'#8adaff',base:'#202639',panel:'#293348',x:50,y:50,wallX:50,wallY:50,zoom151:100,wallZoom151:100,crop151:SmartArt151.full(),mode151:'full',composition162:'full'}):null;form.hidden=!show;d.dataset.edit162=String(show);if(show)d.scrollTop=0;list.hidden=show;actions.hidden=show;info.hidden=show;studioNotice.hidden=!fromStudio162;file.value='';if(!draft)return;name.value=draft.name;effect.value=draft.auto152?'auto':draft.effect;cropMode.value=draft.mode151;cropMode.disabled=true;cropControls.open=false;syncCrop151();for(const k in ranges)ranges[k].value=draft[k];if(draft.image){draftURL=imageURL(draft);const target=draft,im=new Image();im.src=draftURL;im.decode().then(()=>{if(draft!==target||!d.open)return;const c=E('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);sourceCanvas151=c;cropMode.disabled=false;showDraft()}).catch(()=>{})}showDraft()}
+ function edit(it,show=true){import151++;saveBtn.disabled=false;if(draftURL)URL.revokeObjectURL(draftURL);draftURL='';sourceCanvas151=null;fingers.clear();previewWall151=false;draft=show?(it?{...it,crop151:it.crop151?[...it.crop151]:SmartArt151.full(),mode151:it.mode151||'manual',zoom151:it.zoom151||100,wallZoom151:it.wallZoom151||100,motion163:it.motion163?JSON.parse(JSON.stringify(it.motion163)):undefined}:{id:crypto.randomUUID(),name:'',effect:'spark',auto152:true,accent:'#8adaff',base:'#202639',panel:'#293348',x:50,y:50,wallX:50,wallY:50,zoom151:100,wallZoom151:100,crop151:SmartArt151.full(),mode151:'full',composition162:'full',motion163:{card:SmartArt151.motion163(null,'spark',true),wall:SmartArt151.motion163(null,'spark',true)}}):null;form.hidden=!show;d.dataset.edit162=String(show);if(show)d.scrollTop=0;list.hidden=show;actions.hidden=show;info.hidden=show;studioNotice.hidden=!fromStudio162;file.value='';if(!draft){motionGrid163.replaceChildren();preview.replaceChildren();wake163();return;}name.value=draft.name;effect.value=draft.auto152?'auto':draft.effect;motionCategory163='cosmos';motionDetails163.open=false;syncMotion163(true);cropMode.value=draft.mode151;cropMode.disabled=true;cropControls.open=false;syncCrop151();for(const k in ranges)ranges[k].value=draft[k];if(draft.image){draftURL=imageURL(draft);const target=draft,im=new Image();im.src=draftURL;im.decode().then(()=>{if(draft!==target||!d.open)return;const c=E('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);sourceCanvas151=c;cropMode.disabled=false;showDraft()}).catch(()=>{})}showDraft()}
  function showDraft(){preview.replaceChildren();if(!draft)return;preview.dataset.wall151=String(previewWall151);cardPreview.setAttribute('aria-pressed',String(!previewWall151));full162.setAttribute('aria-pressed',String(draft.composition162==='full'));original162.setAttribute('aria-pressed',String(draft.composition162!=='full'));const hero=$('hero');if(hero?.clientWidth&&hero.clientHeight)preview.style.setProperty('--previewRatio162',String(Math.max(.5,Math.min(5,hero.clientWidth/hero.clientHeight))));wallPreview.setAttribute('aria-pressed',String(previewWall151));css(preview,draft);if(draftURL){preview.append(layer(draft,draftURL,previewWall151,sourceCanvas151));const swatch=E('div');swatch.className='localSwatches152';for(const k of ['base','panel','accent']){const chip=E('i');chip.style.background=draft[k];swatch.append(chip)}preview.append(swatch);if(previewWall151)preview.append(E('b',T('Tapeta · podgląd','Wallpaper · preview','Шпалери · перегляд')));else {
  const sample=E('div');sample.className='localSample162';sample.append(E('small',T('Wynagrodzenie z pracy · netto','Net pay','Зарплата нетто')),E('strong',money(336000)));const stats=E('div');for(const [a,b] of [[T('Czas pracy','Hours','Години'),'96 h'],[T('Dni pracy','Workdays','Робочі дні'),'12'],[T('Cel finansowy','Pay goal','Фінансова ціль'),'75%']]){const n=E('span');n.append(E('small',a),E('b',b));stats.append(n)}sample.append(stats);preview.append(sample)
  }}else preview.append(E('b',T('Wybierz grafikę','Choose an image','Виберіть зображення')))}
- effect.onchange=()=>{if(draft){draft.auto152=effect.value==='auto';if(draft.auto152)recolor151(true);else draft.effect=effect.value;showDraft()}};
+ effect.onchange=()=>{if(draft){draft.auto152=effect.value==='auto';if(draft.auto152)recolor151(true);else draft.effect=effect.value;setMotion163(SmartArt151.motion163(null,draft.effect,draft.auto152));syncMotion163(true)}};
  async function importPhoto162(input,label){
  const target=draft;if(!input||!target)return;const isFile=typeof input!=='string';if(isFile&&input.size>15000000)return say(T('Wybierz obraz do 15 MB.','Choose an image up to 15 MB.','Виберіть зображення до 15 МБ.'));
  const ticket=++import151;saveBtn.disabled=true;const temp=isFile?URL.createObjectURL(input):input;
@@ -208,5 +324,5 @@ window.LocalThemes150=(()=>{
  $('studio').addEventListener('close',()=>setTimeout(refresh,0));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
  // Storage is separate from state.look, backups, cloud, Smart events and service worker caches.
- refresh();return {refresh,deactivateBuiltIn,openEditor162}
+ refresh();return {refresh,deactivateBuiltIn,openEditor162,wake163,active163:()=>[...motionNodes163.values()].filter(v=>v.last&&!v.mini).length}
 })();

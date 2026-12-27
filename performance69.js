@@ -36,7 +36,7 @@ window.Performance69=(()=>{
   document.addEventListener('visibilitychange',schedule);schedule();
   return ()=>{disposed=true;clearTimeout(timer);document.removeEventListener('visibilitychange',schedule)}
  }
- const count=()=>document.hidden?0:document.getAnimations().filter(a=>a.playState==='running'&&a.effect?.target?.isConnected).length;
+ const count=()=>document.hidden?0:document.getAnimations().filter(a=>a.playState==='running'&&a.effect?.target?.isConnected).length+(window.LocalThemes150?.active163?.()||0);
  const ms=v=>v===null?'—':Math.round(v)+' ms';
  const responseTime=s=>ms(latencies.get(s)??null);
  const metrics=()=>[
@@ -61,7 +61,7 @@ window.Performance69=(()=>{
    }
    const out=document.createElement('div');out.id='perfMetrics69';out.setAttribute('aria-live','polite');
    const refresh=document.createElement('button');refresh.textContent=T('Odśwież pomiary','Refresh measurements','Оновити вимірювання');refresh.onclick=draw;
-   const note=document.createElement('p');note.textContent=T('Ustawienie działa na tym urządzeniu. Tryb nie zmienia zapisywania godzin, kopii ani powiadomień. Licznik obejmuje aktywne animacje CSS i Web Animations. Czas serwera pochodzi z ostatniego rzeczywistego zapytania.','Device setting. Does not change saved hours, backups or notifications. Counts CSS and Web Animations; response time comes from the last real request.','Налаштування пристрою. Не змінює записи, копії та сповіщення. Лічильник CSS і Web Animations; час останнього реального запиту.');
+   const note=document.createElement('p');note.textContent=T('Ustawienie działa na tym urządzeniu. Tryb nie zmienia zapisywania godzin, kopii ani powiadomień. Licznik obejmuje aktywne animacje CSS, Web Animations i warstwy Living Art. Czas serwera pochodzi z ostatniego rzeczywistego zapytania.','Device setting. Does not change saved hours, backups or notifications. Counts CSS, Web Animations and Living Art layers; response time comes from the last real request.','Налаштування пристрою. Не змінює записи, копії та сповіщення. Лічильник CSS, Web Animations і шарів Living Art; час останнього реального запиту.');
    d.append(options,out,refresh,note);document.body.append(d)
   }
   window.System612?.decorate(d,'performance');if(!d.open)d.showModal();draw();requestAnimationFrame(()=>requestAnimationFrame(draw))

@@ -44,7 +44,7 @@ window.Energy41=(()=>{
  const speed=t.closest('.passportCard621,.seasonHero625,#daily619[data-passport625] .dailyHero619')?1:slow?.35:mode==='eco'?.65:1;
  if(a.playbackRate!==speed)a.updatePlaybackRate(speed)
  }
- if(!document.hidden)scaled147=needScale147;window.Performance69?.visibilityChanged?.();
+ if(!document.hidden)scaled147=needScale147;window.Performance69?.visibilityChanged?.();window.LocalThemes150?.wake163?.();
  }
  function refresh(){
  if(m.value==='1'&&eco)m.value='eco';

@@ -101,3 +101,28 @@ body[data-local-theme150] #hero:has(>.payScene109>.localLayer150:is([data-compos
 
 .localLayer150[data-composition162=original]{background:var(--localBase150)}
 .localLayer150[data-composition162=original]::after{background:linear-gradient(90deg,color-mix(in srgb,var(--localBase150) 82%,transparent),transparent 75%),linear-gradient(0deg,color-mix(in srgb,var(--localBase150) 77%,transparent),transparent 38%)}
+
+/* Living Art overlays never alter the source image, layout or hit targets. */
+.motionCanvas163{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.85}
+.localLayer150:has(.motionCanvas163){isolation:isolate}
+.localLayer150:has(.motionCanvas163):after{z-index:2}
+body[data-motion="0"] .motionCanvas163,body[data-power41="eco"] .motionCanvas163,body[data-power41="0"] .motionCanvas163,body.hidden41 .motionCanvas163{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.motionCanvas163{visibility:hidden}}
+#localTheme150 .motionPanel163{padding:10px 0;background:none;border:0;box-shadow:none}
+#localTheme150 .motionPanel163>strong{display:block;font-size:.95rem}
+#localTheme150 .motionPanel163 .localActions150{margin-top:7px}
+#localTheme150 .motionPanel163 .localActions150 button[aria-pressed=true],#localTheme150 .motionCategories163 button[aria-pressed=true]{background:var(--a);color:var(--on)}
+#localTheme150 .motionCategories163{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+#localTheme150 .motionCategories163 button{font-size:.77rem;padding:6px 9px;min-height:34px}
+#localTheme150 .motionGrid163{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#localTheme150 .motionGrid163 button{position:relative;padding:0 0 7px;min-width:0;overflow:hidden;font-size:.76rem;line-height:1.15;display:grid;gap:6px;border:1px solid #ffffff20}
+#localTheme150 .motionGrid163 button[aria-pressed=true]{outline:2px solid var(--a);outline-offset:-2px;background:color-mix(in srgb,var(--a) 18%,var(--panel))}
+#localTheme150 .motionGrid163 button[aria-pressed=true]::after{content:"✓";position:absolute;top:3px;right:4px;padding:2px 5px;background:var(--a);color:var(--on);border-radius:8px}
+#localTheme150 .motionGrid163 button:disabled{opacity:.48}
+.motionTile163{position:relative;height:48px;display:block;background:radial-gradient(ellipse at 70% 30%,var(--localPanel150,#353c58),#121522);overflow:hidden}
+.motionThumb163{display:block;width:100%;height:100%;pointer-events:none}
+#localTheme150 .motionPanel163 details{margin:9px 0}
+#localTheme150 .motionPanel163 label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
+#localTheme150 .motionPanel163 input[type=checkbox]{width:auto;margin:0}
+
+#localTheme150 .localSample162{z-index:2}
