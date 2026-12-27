@@ -101,7 +101,7 @@ const Fit032=(()=>{
  copy.className='copy032';copy.style.backgroundImage=css.backgroundImage;copy.style.backgroundPosition=css.backgroundPosition;copy.style.backgroundSize=css.backgroundSize;
  old.prepend(copy);old.classList.add('cut032');apply(copy,id)
  }
- apply($('banner').firstElementChild,id);cardFit154($('banner').firstElementChild,id);
+ apply($('banner').firstElementChild,id);cardFit154($('banner').firstElementChild,id);Fit155.queue();
  const w=$('wall'),key=wallpaperId($('paper').value,id);
  w.querySelector('.print032')?.remove();
  if(key){
@@ -143,3 +143,69 @@ const Fit032=(()=>{
  }
  return {pattern,canonical,idOf,valid,start,apply,controls,main,mount,preview,load:l=>active=l.frames032||{},draft:()=>draft}
 })();
+
+
+// Smart Theme Fit 2.0: render-only, one coalesced resize observer; no saved preferences.
+const Fit155=(()=>{
+ const ratios={"art152-astral.webp":1.788961,"art152-celestial.webp":1.7980456,"art152-crimson.webp":1.788961,"art152-emerald-arena.webp":1.7922078,"art152-emerald-touring.webp":1.7980456,"art152-midnight.webp":1.7947883,"art152-neon-circuit.webp":1.7947883,"art152-prism.webp":1.788961,"art152-royal-arena.webp":1.788961,"art152-sentinel.webp":1.788961,"art152-solar.webp":1.788961,"art152-stellar.webp":1.7922078,"art152-storm.webp":1.7922078,"art152-strawberry.webp":1.788961,"art152-sunset.webp":1.7947883,"art152-tokyo.webp":4.0714286,"art152-velvet.webp":1.788961,"art152-verdant.webp":1.7947883,"art152-winter.webp":1.7922078,"g100.webp":1.5135135,"g101.webp":1.5135135,"g102.webp":1.5135135,"g103.webp":1.5135135,"g104.webp":1.5135135,"g105.webp":1.5135135,"g106.webp":1.5135135,"g109.webp":1.5135135,"g111.webp":1.5135135,"g76.webp":1.5135135,"g77.webp":1.5135135,"g78.webp":1.5135135,"g79.webp":1.5135135,"g80.webp":1.5135135,"g81.webp":1.5135135,"g82.webp":1.5135135,"g83.webp":1.5135135,"g84.webp":1.5135135,"g85.webp":1.5135135,"g86.webp":1.5135135,"g87.webp":1.5135135,"g88.webp":1.5135135,"g89.webp":1.5135135,"g93.webp":1.5135135,"g94.webp":1.5135135,"g95.webp":1.5135135,"g96.webp":1.5135135,"g97.webp":1.5135135,"g98.webp":1.5135135,"g99.webp":1.5135135,"scene10.webp":4.2653061,"scene11.webp":4.3541667,"scene12.webp":4.0063898,"scene13.webp":3.9936306,"scene15.webp":3.9936306,"scene16.webp":4.0063898};
+ // Height budget is for the collapsed card; opening extra details never enlarges art.
+ function plan(w,h,header,ratio,dense=false,hasMetrics=true){
+  if(![w,h,header,ratio].every(Number.isFinite)||w<=0||h<=0||ratio<=0)return null;
+  const maxH=Math.min(h,w/ratio),base=Math.min(h,Math.max(header,h*.67));
+  const mode=(!hasMetrics||!dense&&w>=300&&maxH<=h*.86||ratio>=1.75&&maxH<=h*.77)?'C':'B';
+  const height=Math.min(maxH,mode==='C'?h:base);
+  return {mode,width:height*ratio,height}
+ }
+ let photoKey='',photoRatio=0,photoJob=0,frame=0,observer=null,observed=new Set();
+ function photo(){
+  const url=document.body.style.getPropertyValue('--image').trim();
+  if(!url.startsWith('url('))return 0;
+  if(url!==photoKey){photoKey=url;photoRatio=0;const g=++photoJob,img=new Image();img.onload=()=>{if(g===photoJob){photoRatio=img.naturalWidth/img.naturalHeight;queue()}};img.src=url.slice(4,-1).replace(/^["']|["']$/g,'')}
+  return photoRatio
+ }
+ function ratioFor(n,kind){
+  if(kind==='atlas')return 4.04;
+  if(kind==='photo')return photo();
+  if(kind==='local'){const pic=n.querySelector('canvas:not([hidden]),img:not([hidden])');return pic?.matches('canvas')?pic.width/pic.height:pic?.naturalWidth/pic?.naturalHeight}
+  if(kind==='pixel'){const c=n.querySelector('canvas');return c?.width/c?.height}
+  if(kind==='native')return 2;
+  if(n.matches('svg')){const b=n.viewBox.baseVal;return b.width/b.height}
+  if(n===n.closest('.payScene109')?.querySelector(':scope > .art')){
+   const id=+document.body.dataset.art;if(id>=18)return 480/140;
+   return ratios[classicFiles152[id]||'scene'+id+'.webp']
+  }
+  const file=(n.style.backgroundImage||'').match(/(?:^|[/"'(])([^/"'()]+\.webp)(?:["')]|$)/)?.[1];
+  return ratios[file]
+ }
+ function reset(root){delete root.dataset.fit155;delete root.dataset.fitKind155;root.style.removeProperty('--fit155w');root.style.removeProperty('--fit155h')}
+ function refresh(root){
+  if(!root?.isConnected)return;
+  const header=root.querySelector(':scope > .payScene109');if(!header){reset(root);return}
+  const local=header.querySelector(':scope > .localLayer150'),banner=header.querySelector(':scope > #banner,:scope > .previewBanner109'),classicArt=header.querySelector(':scope > .art');
+  const n=local||(document.body.dataset.fx==='1'?banner?.firstElementChild:classicArt);
+  const kind=local?'local':n?.dataset.fit154;
+  if(!n||!kind||!local&&document.body.dataset.fx==='0'&&document.body.dataset.art==='0'||n.dataset.manual154==='true'||n.dataset.manual155==='true'){reset(root);return}
+  const w=header.clientWidth,headerH=header.clientHeight,r=root.getBoundingClientRect(),hr=header.getBoundingClientRect();
+  const extra=root.querySelector('.payExtra655'),extraH=extra&&!extra.hidden?extra.getBoundingClientRect().height+12:0;
+  const h=Math.max(headerH,r.bottom-hr.top-extraH-2);
+  const ratio=ratioFor(n,kind),metrics=root.querySelector('#metrics,[data-pay655="metrics"]'),hasMetrics=!!metrics&&!metrics.hidden&&metrics.childElementCount>0;
+  const total=header.querySelector('strong'),dense=hasMetrics&&(!!metrics.querySelector('progress')||w<310||((total?.textContent||'').length>13));
+  const p=plan(w,h,headerH,ratio,dense,hasMetrics);if(!p){reset(root);return}
+  root.dataset.fit155=p.mode;root.dataset.fitKind155=kind;
+  const set=(k,v)=>{const s=v.toFixed(2)+'px';if(root.style.getPropertyValue(k)!==s)root.style.setProperty(k,s)};
+  set('--fit155w',p.width);set('--fit155h',p.height);
+ }
+ function run(){
+  frame=0;const roots=new Set(document.querySelectorAll('#hero,.payPreview655'));
+  if(typeof ResizeObserver!=='undefined'){
+   observer??=new ResizeObserver(queue);
+   for(const root of observed)if(!roots.has(root)){observer.unobserve(root);observed.delete(root)}
+   for(const root of roots)if(!observed.has(root)){observer.observe(root);observed.add(root)}
+  }
+  roots.forEach(refresh)
+ }
+ function queue(){if(!frame)frame=requestAnimationFrame(run)}
+ window.addEventListener('resize',queue,{passive:true});
+ return {plan,queue,refresh}
+})();
+window.Fit155=Fit155;

@@ -644,3 +644,43 @@ body[data-fx="0"][data-scene=yes] #studio #sample32:not(.paper33) .txt33{
  text-shadow:0 1px 5px #160812;
 }
 body[data-fx="0"][data-scene=yes] #studio #sample32:not(.paper33) .txt33 :is(span,strong,small){color:white}
+
+/* 0.6.155 Smart Theme Fit 2.0 — B+C artwork extends behind the first
+   statistics, never participates in layout. Manual framing uses 154 unchanged. */
+:is(#hero,.payPreview655)[data-fit155]{position:relative;isolation:isolate;overflow:hidden}
+body[data-fx] :is(#hero,.payPreview655)[data-fit155] .payScene109{
+ overflow:visible;isolation:auto;background:transparent!important;
+}
+body[data-fx] :is(#hero,.payPreview655)[data-fit155] .payScene109 > :is(.art,#banner,.previewBanner109,.localLayer150){
+ position:absolute!important;inset:0 0 auto auto!important;margin:0!important;
+ width:var(--fit155w)!important;height:var(--fit155h)!important;aspect-ratio:auto!important;
+ z-index:-1;pointer-events:none;overflow:hidden;
+ mask-image:linear-gradient(90deg,transparent 0%,#000 22%),linear-gradient(0deg,transparent 0%,#000 28%);
+ mask-composite:intersect;
+}
+body[data-fx] :is(#hero,.payPreview655)[data-fit155] .payScene109 > :is(.art,#banner,.previewBanner109,.localLayer150)::after{
+ background:linear-gradient(90deg,var(--fit155base) 0%,color-mix(in srgb,var(--fit155base) 48%,transparent) 25%,transparent 70%),
+ linear-gradient(0deg,var(--fit155base) 0%,color-mix(in srgb,var(--fit155base) 50%,transparent) 20%,transparent 54%)!important;
+}
+body[data-fx] :is(#hero,.payPreview655)[data-fit155="C"] .payScene109 > :is(.art,#banner,.previewBanner109,.localLayer150)::after{
+ background:linear-gradient(90deg,var(--fit155base) 0%,color-mix(in srgb,var(--fit155base) 46%,transparent) 28%,transparent 70%),
+ linear-gradient(0deg,var(--fit155base) 0%,color-mix(in srgb,var(--fit155base) 64%,transparent) 18%,transparent 57%)!important;
+}
+body[data-fx="0"] :is(#hero,.payPreview655)[data-fit155]{--fit155base:var(--a)}
+body[data-fx="0"][data-scene=yes] :is(#hero,.payPreview655)[data-fit155]{--fit155base:var(--night)}
+body[data-fx="1"] :is(#hero,.payPreview655)[data-fit155]{--fit155base:var(--base)}
+body[data-fx] :is(#hero,.payPreview655)[data-fit155][data-fitKind155="local"]{--fit155base:var(--localBase150);background:var(--fit155base)!important;color:white}
+body[data-fx] :is(#hero,.payPreview655)[data-fit155] :is(#metrics,[data-pay655="metrics"]){position:relative;background:transparent!important}
+body[data-fx] :is(#hero,.payPreview655)[data-fit155] .payActions656{position:relative}
+body[data-fx] :is(#hero,.payPreview655)[data-fit155] .payScene109 > .art[data-fit154="atlas"]{background-size:100% 404%!important;background-position:center var(--pos)!important}
+body[data-fx] :is(#hero,.payPreview655)[data-fit155] .payScene109 > .art[data-fit154="photo"]::before{background-size:contain;background-position:right top}
+body[data-fx] :is(#hero,.payPreview655)[data-fit155] .payScene109 > :is(#banner,.previewBanner109) > .scene{
+ width:100%;height:100%;
+}
+body[data-fx] :is(#hero,.payPreview655)[data-fit155] .payScene109 > :is(#banner,.previewBanner109) > .still31{
+ background-size:contain!important;background-position:right top!important;
+}
+/* Match the smaller gallery preview without affecting the wallpaper or manual controls. */
+#studio #sample32:not(.paper33) > :is(.pic33,.still31)[data-fit154="image"][data-manual154="false"]{
+ mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(0deg,transparent,#000 19%);mask-composite:intersect;
+}

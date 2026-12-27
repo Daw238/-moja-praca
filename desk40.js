@@ -305,7 +305,7 @@ function payEditor655(a,box,update,standalone=false){
  if(scene){
   scene.querySelectorAll(':scope > small,:scope > strong').forEach(n=>n.remove());
   scene.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));const banner=scene.querySelector('.scene')?.parentElement;if(banner)banner.classList.add('previewBanner109');
-  scene.querySelectorAll('.air31,.fx01').forEach(n=>n.remove());scene.append(label,amount);preview.append(scene,met)
+  scene.querySelectorAll('.air31,.fx01').forEach(n=>n.remove());const originals=artSource.querySelectorAll('canvas'),copies=scene.querySelectorAll('canvas');copies.forEach((canvas,i)=>{const src=originals[i];if(src?.width&&src?.height)canvas.getContext('2d')?.drawImage(src,0,0)});scene.querySelectorAll('.localPic150:not([hidden])').forEach(n=>{if(n.matches('img')&&!n.complete)n.addEventListener('load',()=>globalThis.Fit155?.queue(),{once:true})});scene.append(label,amount);preview.append(scene,met)
  }else preview.append(label,amount,met);
  const styleBox=E('div','payStyles655'),modeBox=E('div','payModes655'),options=E('div','payOptions655'),choice=E('p','hint40'),own=E('div','payCustom655');
  let c=Payroll.cardConfig655(a.w,a.u);if(!c.pay&&!c.auto&&!c.metrics.length)c.pay=true;
@@ -316,7 +316,7 @@ function payEditor655(a,box,update,standalone=false){
  root.append(own);own.append(choice,options);const order120=E('div','payOrder120');own.append(order120);
  box.append(root);
  function draw(){
-  const draft={...a.w,card655:c},model=W.payCard655(preview,a.u,draft);
+  const draft={...a.w,card655:c},model=W.payCard655(preview,a.u,draft);globalThis.Fit155?.queue();
   // Keep the preview in the normal scroll flow. Buttons retain focus on refresh.
   for(const b of styleBox.children)b.setAttribute('aria-pressed',String(b.dataset.style===c.style));
   for(const b of modeBox.children)b.setAttribute('aria-pressed',String((b.dataset.mode==='auto')===c.auto));
