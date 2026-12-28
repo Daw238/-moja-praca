@@ -233,9 +233,9 @@ async function init(){
  })
  }
 
- const req=indexedDB.open(localName+accountSuffix(),1);
- req.onupgradeneeded=()=>req.result.createObjectStore('data');
- req.onsuccess=()=>{db=req.result;db.onversionchange=()=>{db.close();document.body.classList.add('guarded');location.reload()};read()};
+ const req=window.Local186.request(localName+accountSuffix());
+ req.onblocked=()=>warning(loc312('Zamknij pozostałe karty Fajranto i odśwież.','Close other Fajranto tabs and reload.','Закрийте інші вкладки Fajranto та оновіть сторінку.'));
+ req.onsuccess=()=>{db=Local186.bind(req.result);Local186.mount(db);db.onversionchange=()=>{db.close();document.body.classList.add('guarded');location.reload()};read()};
  req.onerror=()=>warning(loc312("Brak dostępu do pamięci. Otwórz aplikację w zwykłej karcie Safari.","Storage unavailable. Open in a regular Safari tab.","Сховище недоступне. Відкрийте у звичайній вкладці Safari."));
 }
 

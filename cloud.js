@@ -123,11 +123,11 @@ function startSync(){
  api.channel('mp25-'+ownerId).on('postgres_changes',{event:'*',schema:'public',table:'mp25',filter:'owner=eq.'+ownerId},e=>{if(e.new?.token===state.token)return;hint41=e.new;if(!hintTimer164)hintTimer164=setTimeout(()=>{hintTimer164=0;syncNow()},120)}).subscribe(s=>{const wasLive=live41;live41=s==='SUBSCRIBED';if(live41&&!wasLive)schedule69(350)});
 }
 function readGuest(){
- const req=indexedDB.open(localName,1);
- req.onupgradeneeded=()=>req.result.createObjectStore('data');
+ const req=Local186.request(localName);
  req.onsuccess=()=>{
- const g=req.result,read=g.transaction('data').objectStore('data').get('all');
- read.onsuccess=()=>{g.close();if(read.result?.rows.length||read.result?.look?.driver15||read.result?.look?.work30||Object.keys(read.result?.look?.marks32||{}).length||Object.keys(read.result?.look?.leave119||{}).length){guestData=read.result;showImport()}};
+ const g=Local186.bind(req.result),read=g.transaction('data').objectStore('data').get('all');
+ read.onerror=()=>g.close();
+ read.onsuccess=()=>{g.close();if(read.result?.unreadable186)return;if(read.result?.rows?.length||read.result?.look?.driver15||read.result?.look?.work30||Object.keys(read.result?.look?.marks32||{}).length||Object.keys(read.result?.look?.leave119||{}).length){guestData=read.result;showImport()}};
  };
 }
 function showImport(){
