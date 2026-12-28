@@ -105,6 +105,11 @@ function workRoutes165(back=home){
  add('payPlan',()=>payPlan168(back));add('payRules',()=>payRules170(back));add('payScenario',()=>scenario171(back));add('list',()=>entries(back));
  return out
 }
+function featureContext178(w=work(),d=selected,driver=!!state.look.driver15?.on){
+ if(masked)return P.features178(P.blank(''),d);
+ const k=d.slice(0,7),marks=Object.entries(state.look.marks32||{}).filter(([date])=>date.startsWith(k)).map(([,v])=>v),goal=state.look.goals?.[k];
+ return P.features178(w,d,{driver,leave:marks.includes(2),sick:marks.includes(3),goals:!!(goal?.pay||goal?.n)})
+}
 function payContext176(target=body){
  const ctx=P.experience176(work(),selected),line=el('div','payContext176');
  line.dataset.model=ctx.mode;
@@ -130,7 +135,7 @@ function home(parent=null){
  row('list',()=>entries(home),T('Wpisy i dodatki dopasowane do pracy|Entries and extras matched to work|Записи й доплати за роботою'));
  section('Warunki i narzędzia|Terms and tools|Умови й інструменти');
  const tools=[['payPlan',T('Terminy wypłaty|Payment deadlines|Дати виплат')],['payRules',T('Premie i prowizje|Bonuses and commissions|Премії й комісії')],['payScenario',T('Porównaj warianty bez zapisu|Compare scenarios without saving|Порівняйте варіанти без запису')]];
- if(ctx.mode==='sales'||ctx.salesRule)tools.splice(0,0,tools.splice(1,1)[0]);
+ const priority178=featureContext178().tools;tools.sort((a,b)=>priority178.indexOf(a[0])-priority178.indexOf(b[0]));
  for(const [k,desc] of tools)row(k,routes.get(k),desc);
  if(on('history'))row('history',history,T('Wypłaty z kolejnych miesięcy|Pay by month|Виплати за місяцями'));
  if(on('tax'))row('tax',()=>calculator(home),T('Kalkulator wynagrodzenia|Pay calculator|Калькулятор зарплати'));
@@ -142,7 +147,7 @@ function home(parent=null){
  if(on('plan')){row('plan',()=>plan(home),T('Zaplanowane zmiany|Planned shifts|Заплановані зміни'));if(routes.has('smartplan'))box.append(choose('smartplan',routes.get('smartplan'),T('Propozycje przyszłych zmian|Suggested future shifts|Пропозиції майбутніх змін')))}
  if(routes.has('scan'))box.append(choose('scan',routes.get('scan'),T('Grafik ze zdjęcia|Schedule from photo|Графік з фото')));
  section('Ustawienia|Settings|Налаштування');
- row('features',()=>{dlg.close();Desk40.edit('quick')},T('Wybierz opcje w menu Fajrant!|Choose quick menu items|Виберіть пункти швидкого меню'));
+ row('features',()=>{dlg.close();Desk40.edit('quick')},T('Polecane i własne skróty, bez zmiany danych|Recommended and custom shortcuts, without changing records|Рекомендовані й власні ярлики, без зміни даних'));
  const smart=btn(T('Fajranto Smart: '+(ui3().smart654===false?'wyłączone|Fajranto Smart: off|Fajranto Smart: вимкнено':'włączone|Fajranto Smart: on|Fajranto Smart: увімкнено'))+' ›',()=>smartSettings661(home),'smartSetting654');
  box.append(smart)
 }
@@ -380,7 +385,8 @@ function quick(query=''){
  const tile=(k,cb,extra=false)=>{const b=btn('',()=>{if(b.hidden||b.disabled||busy||exiting||masked||document.body.classList.contains('guarded'))return;window.Interface146?.noteAction(k);cb()},'go30'+k,'quickTile127');b.dataset.kind=k;if(extra){b.dataset.searchOnly165='true';b.hidden=true}const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[k]||workIcons63[k]||workIcons63.features);svg.append(path);b.append(svg,el('span','',k==='smart'?'Fajranto Lumi':name(k)));grid.append(b)};
  const back=()=>quick(search.value),available=quickOptions146(back),entries=window.Interface146?.orderActions(available,()=>{
   if(masked||smartBlocked116()||typeof Automation135==='undefined'||ui3().smart654===false||smartPersonal117()?.context===false)return '';
-  const m=smartModel654(new Date(),{all:true});return m?Automation135.shortcut(m.workflow?.next,selected,m.today):''
+  const m=smartModel654(new Date(),{all:true}),next=m?Automation135.shortcut(m.workflow?.next,selected,m.today):'';
+  return available.some(e=>e.k===next)?next:featureContext178().focus.find(k=>available.some(e=>e.k===k))||''
  })||available;
  for(const {k,cb} of entries)tile(k,cb);
  for(const {k,cb} of workRoutes165(back))if(!entries.some(e=>e.k===k))tile(k,cb,true);
@@ -2589,5 +2595,5 @@ function scanReview126(entries,mode,back,memory){
  preview()
 }
 
-return {quickKeys146:()=>quickOptions146().map(x=>x.k),quickOpen146,learnVisit134:smartVisit134,openCentre130:()=>guard(centre130),openReport127:()=>guard(()=>report()),openScan:()=>guard(()=>scanHome126()),vacationReview120,openSmart661:()=>{if(document.querySelector('dialog[open]')){smartSettings661();return}openSmartCentre116()},eraseSmart116,calendarDays660,paintPlanner660,plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+return {featureContext178,quickKeys146:()=>quickOptions146().map(x=>x.k),quickOpen146,learnVisit134:smartVisit134,openCentre130:()=>guard(centre130),openReport127:()=>guard(()=>report()),openScan:()=>guard(()=>scanHome126()),vacationReview120,openSmart661:()=>{if(document.querySelector('dialog[open]')){smartSettings661();return}openSmartCentre116()},eraseSmart116,calendarDays660,paintPlanner660,plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();

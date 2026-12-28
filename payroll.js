@@ -180,6 +180,22 @@ function experience176(w,d){
  ];
  return {mode,active,configured:!!t,salesRule,primary,other:all.filter(x=>!primary.includes(x)),gross:!!t?.gross};
 }
+// One read-only feature recommendation model for existing UI surfaces.
+function features178(w,d,options={}){
+ const x=experience176(w,d),t=term(w,d),k=mo(d),records=new Set(entries(w,k).map(e=>e.kind));
+ const active=x.configured&&x.active,mode=active?x.mode:null;
+ const piece=x.primary.includes('piece'),sales=x.primary.includes('sales'),driver=options.driver===true,delivery=w.delivery50?.on===true;
+ const paid=records.has('paid')||mode==='fixed'||mode==='day'||!!config168(w,k);
+ const leave=(active&&t.contract==='job')||options.leave===true;
+ const sick=options.sick===true,plan=w.plans.some(p=>p.day.startsWith(k)),goals=options.goals===true;
+ const uniq=a=>[...new Set(a)];
+ // A dormant module is never enabled, and recorded item types remain relevant even after terms change.
+ const focus=uniq([...(piece?['piece']:[]),...(sales?['sales']:[]),...(driver?['driver']:[]),...(paid?['paid']:[]),...(plan?['plan']:[]),...(mode==='hour'||mode==='day'?['shift']:[])]);
+ const quick=uniq([...focus,'shift','absence','plan','report','bonus','minus','advance',...(records.has('correct')?['correct']:[]),...(active&&x.gross?['tax']:[]),...(paid?['history']:[])]);
+ const cards=uniq(['summary','cal',...(delivery?['food']:[]),...(driver?['driver','km','jobs']:[]),...(piece?['piece']:[]),...(sales?['sales']:[]),...(paid?['payday','balance','paid']:[]),...(active&&x.gross?['gross']:[]),...(active&&(['hour','day'].includes(mode))?['hours','hourly']:[]),...(plan?['plan','next','forecast']:[]),...(leave?['leave']:[]),...(sick?['sick']:[]),...(goals?['goal','hours']:[]),...(['bonus','minus','advance','correct'].filter(q=>records.has(q))),'latest']);
+ const tools=uniq([...(sales?['payRules']:[]),...(paid?['payPlan']:[]),...(!active?['rules']:[]),'payPlan','payRules','payScenario']);
+ return {mode,configured:x.configured,active,quick,cards,focus,tools,driver,delivery};
+}
 function entries(w,k){return w.items.filter(x=>x.month===k||x.repeat&&x.month<k&&(!x.until||x.until>=k))}
 const overlap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
 function prep(rows,w){
@@ -496,5 +512,5 @@ function goalGuide652(w,k,goal,actual,projected,baseRate,today){
  }
  return {pay,hours,extra,past,incomplete,actualIncomplete,estimated:!!projected.estimated||incomplete,actualEstimated:!!actual.estimated||actualIncomplete}
 }
-return {experience176,scenario171,forecastRows171,forecastMarks174,validRule170,validRules170,config170,commission170,validSale170,validTargets169,validParts169,salaryAdvanced168,validPlan168,config168,periods168,settlement168,nextPay168,qtyAmount168,scope167,dayBases167,units167,cardAmounts166,adaptiveCard166,smartKinds661,validSmart661,smartPayday661,plannerDashboard658,planMetrics658,validPlanCard658,cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+return {features178,experience176,scenario171,forecastRows171,forecastMarks174,validRule170,validRules170,config170,commission170,validSale170,validTargets169,validParts169,salaryAdvanced168,validPlan168,config168,periods168,settlement168,nextPay168,qtyAmount168,scope167,dayBases167,units167,cardAmounts166,adaptiveCard166,smartKinds661,validSmart661,smartPayday661,plannerDashboard658,planMetrics658,validPlanCard658,cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
 })();

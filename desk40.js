@@ -297,10 +297,20 @@ function section(box,s,open=false){
 }
 function quick(a,box,update){
  box.append(E('p','hint40',T('Wybierz skróty pod przyciskiem Fajrant! Godziny są zawsze dostępne.|Choose Fajrant! shortcuts. Hours always stay available.|Виберіть дії Fajrant! Години завжди доступні.')));
- for(const [title,ks] of [[groups[2][0],['plan','absence','driver']],[groups[1][0],['bonus','minus','advance','paid','piece','sales','correct']],[groups[3][0],['report','history','tax','pdf']]]){
- const row=section(box,title,true);
- for(const k of ks)if(k!=='driver'||a.driver)check(row,W.name(k),!a.w.hidden.includes(k),v=>{set(a.w.hidden,k,!v);update()},'fast40_'+k)
+ const categories=[[groups[2][0],['plan','absence','driver']],[groups[1][0],['bonus','minus','advance','paid','piece','sales','correct']],[groups[3][0],['report','history','tax','pdf']]];
+ const visible=k=>k!=='driver'||a.driver;
+ const allowed=categories.flatMap(x=>x[1]).filter(visible);
+ // Keep onboarding's existing workflow. In the actual editor, show recommendations without changing any checkbox.
+ const suggested=box.closest('#desk40')?W.featureContext178(a.w,selected,a.driver).quick.filter(k=>allowed.includes(k)):[];
+ function choices(title,ks,open=true){
+  if(!ks.length)return;const row=section(box,title,open);
+  for(const k of ks)check(row,W.name(k),!a.w.hidden.includes(k),v=>{set(a.w.hidden,k,!v);update()},'fast40_'+k)
  }
+ if(suggested.length){
+  choices(T('Polecane dla tej pracy|Recommended for this job|Рекомендовані для цієї роботи'),suggested);
+  box.append(E('p','hint40',T('Pozostałe skróty nadal możesz włączyć poniżej. Polecenia nie zmieniają zapisanych ustawień.|You can still enable other shortcuts below. Recommendations do not change saved preferences.|Інші ярлики можна ввімкнути нижче. Рекомендації не змінюють збережені налаштування.')))
+ }
+ for(const [title,ks] of categories)choices(title,ks.filter(k=>visible(k)&&!suggested.includes(k)),!suggested.length)
 }
 const styles655={minimal:'Kompaktowy|Compact|Компактний',standard:'Standardowy|Standard|Стандартний',extended:'Kinowy|Cinematic|Кінематографічний'};
 function payEditor655(a,box,update,standalone=false){
@@ -497,6 +507,8 @@ function gallery61(a,box,update){
  const title={...names,plan:T('Planner w kalendarzu|Planner in calendar|Планер у календарі'),food:Delivery50.title,mood:Mood51.title};
  const cats=groups.map(([name,keys],i)=>[name,i===6?[...keys,'mood']:[...keys]]);
  cats.splice(1,0,[T('Dowozy|Food|Доставка'),['food']]);
+ const all= cats.flatMap(c=>c[1]),recommended=box.closest('#desk40')?W.featureContext178(a.w,selected,a.driver).cards.filter(k=>all.includes(k)):[];
+ if(recommended.length)cats.unshift([T('Polecane|Recommended|Рекомендовані'),recommended]);
  const active=k=>k==='plan'?a.v.on.includes('cal')&&a.v.on.includes('plan')&&!a.w.hidden?.includes('plan'):k==='food'?!!a.w.delivery50?.on:k==='mood'?!!a.w.mood51?.on:k==='timer'?a.timer:a.v.on.includes(k)&&(!isDriver(k)||a.driver);
  const toggle=k=>{
  const on=!active(k);
@@ -513,7 +525,7 @@ function gallery61(a,box,update){
  function draw(index){
  grid.replaceChildren();
  Array.from(tabs.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
- for(const k of (index?cats[index-1][1]:cats.flatMap(c=>c[1]))){
+ for(const k of (index?cats[index-1][1]:[...new Set([...recommended,...all])])){
  const b=B('',()=>toggle(k));b.className='widget61';b.dataset.widget=k;b.setAttribute('aria-label',title[k]);
  const m=E('span','model61');m.setAttribute('aria-hidden','true');
  m.append(E('small','',title[k]));
