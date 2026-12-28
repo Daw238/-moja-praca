@@ -166,6 +166,20 @@ function inverse(n,t,prior){
  for(let i=-6;i<=6;i++){const r=tax(Math.max(0,b+i),t,prior);if(Math.abs(r.net-n)<Math.abs(best.net-n))best=r}
  return best
 }
+// Read-only context for navigation; payment calculations and visibility preferences are untouched.
+function experience176(w,d){
+ const t=term(w,d),k=mo(d),r=config170(w,k),mode=t?.mode||'hour';
+ const recorded=new Set(entries(w,k).map(x=>x.kind));
+ const active=!t?.expired167;
+ const salesRule=!!(r?.enabled&&(r.commission!=='none'||r.bonuses?.some(x=>x.metric==='sales')));
+ const all=['bonus','minus','advance','piece','sales','paid','correct'];
+ const primary=[
+  ...(active&&mode==='piece'&&!['time','manual'].includes(t?.payKind167)||recorded.has('piece')?['piece']:[]),
+  ...(active&&mode==='sales'||salesRule||recorded.has('sales')?['sales']:[]),
+  'bonus','paid','advance','minus',...(recorded.has('correct')?['correct']:[])
+ ];
+ return {mode,active,configured:!!t,salesRule,primary,other:all.filter(x=>!primary.includes(x)),gross:!!t?.gross};
+}
 function entries(w,k){return w.items.filter(x=>x.month===k||x.repeat&&x.month<k&&(!x.until||x.until>=k))}
 const overlap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
 function prep(rows,w){
@@ -482,5 +496,5 @@ function goalGuide652(w,k,goal,actual,projected,baseRate,today){
  }
  return {pay,hours,extra,past,incomplete,actualIncomplete,estimated:!!projected.estimated||incomplete,actualEstimated:!!actual.estimated||actualIncomplete}
 }
-return {scenario171,forecastRows171,forecastMarks174,validRule170,validRules170,config170,commission170,validSale170,validTargets169,validParts169,salaryAdvanced168,validPlan168,config168,periods168,settlement168,nextPay168,qtyAmount168,scope167,dayBases167,units167,cardAmounts166,adaptiveCard166,smartKinds661,validSmart661,smartPayday661,plannerDashboard658,planMetrics658,validPlanCard658,cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+return {experience176,scenario171,forecastRows171,forecastMarks174,validRule170,validRules170,config170,commission170,validSale170,validTargets169,validParts169,salaryAdvanced168,validPlan168,config168,periods168,settlement168,nextPay168,qtyAmount168,scope167,dayBases167,units167,cardAmounts166,adaptiveCard166,smartKinds661,validSmart661,smartPayday661,plannerDashboard658,planMetrics658,validPlanCard658,cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
 })();
