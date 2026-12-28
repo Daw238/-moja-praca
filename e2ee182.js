@@ -106,9 +106,15 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  const expired193=T('Dane się zmieniły. Pobierz i sprawdź nową szyfrowaną kopię.|Your data changed. Download and check a new encrypted backup.|Дані змінилися. Завантажте й перевірте нову зашифровану копію.');
  const backToSetup193=T('Wróć do zabezpieczania danych|Back to setup|Назад до захисту даних');
  const pendingText193=T('Zachowaj klucz. Po odzyskaniu połączenia automatycznie sprawdzimy, czy szyfrowanie jest włączone.|Keep your key. We will automatically check whether encryption is on when you reconnect.|Збережіть ключ. Після відновлення зв’язку ми автоматично перевіримо, чи ввімкнено шифрування.');
+ const pause194=T('Włączanie szyfrowania zostało wstrzymane. Twoje dane pozostają bez zmian.|Activation is paused. Your data is unchanged.|Увімкнення шифрування призупинено. Ваші дані без змін.');
+ function stopSetup194(){
+  const keyShown=!!($('key182')||$('recovery182')||$('pending193'));
+  dismiss();
+  if(unlocked())alert(pause194+(keyShown?' '+T('Klucz z tej próby nie jest aktywny.|The key from this attempt is not active.|Ключ цієї спроби не активний.'):''))
+ }
  function backupChecked(){
   refresh190();
-  if(!backupReturn193||!files.open||!verified193())return;
+  if(mode!=='pilot'||!backupReturn193||!files.open||!verified193())return;
   guide.textContent=T('Kopia jest zgodna. Możesz wrócić i zapisać klucz odzyskiwania.|Backup verified. You can go back and save your recovery key.|Копію перевірено. Поверніться та збережіть ключ відновлення.');
   back.classList.add('primary');back.scrollIntoView({block:'nearest'})
  }
@@ -266,7 +272,19 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    const previous=mode;mode=r.mode;
    pending193=false;
    renderStatus();
-   if(!running&&d.open&&($('pending193')||previous==='pilot'&&mode!=='pilot')){
+   // Explain withdrawal only after the server confirms the old, unencrypted mode.
+   // A network error or a completed activation must not invalidate a saved key.
+   const paused=previous==='pilot'&&mode==='legacy';
+   if(previous==='pilot'&&mode!=='pilot'){
+    requested190=awaiting190=false;
+    if(backupReturn193&&files.open){
+     backupReturn193=null;
+     guide.textContent=paused?pause194:T('Szyfrowanie jest już włączone.|Encryption is already on.|Шифрування вже ввімкнено.');
+     back.classList.remove('primary');back.textContent=closeLabel
+    }
+   }
+   if(paused&&!running&&d.open)stopSetup194();
+   else if(!running&&d.open&&($('pending193')||previous==='pilot'&&mode!=='pilot')){
     dismiss();
     if(mode==='active'&&!device&&unlocked())show()
    }
@@ -787,9 +805,8 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
        add('p',pendingText193,'pending193').setAttribute('role','status');
        action(closeLabel,()=>dismiss(),'close193');return
       }
-      if(mode!=='pilot'){
-       dismiss();alert(T('Włączanie szyfrowania jest wstrzymane. Twoje dane pozostają bez zmian.|Activation is paused. Your data is unchanged.|Увімкнення шифрування призупинено. Дані не змінилися.'));return
-      }
+      if(mode==='legacy'){stopSetup194();return}
+      if(mode!=='pilot'){dismiss();return}
       if(!verified193()&&!busy){openBackup193();return}
      }
      if(!missing&&!rotating&&e.message==='changed'){
@@ -821,8 +838,19 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   const plain=pack(snapshot);validate(plain);
   if(data&&!sameSync158(plain,data.payload))throw Error('different');
   const key=await Vault182.create(scope,secret),box=await Vault182.seal(scope,next,plain,key);
-  check();await rpc('stage193',base,next,box);
-  check();const row=await rpc('verify193',base,next);
+  let row;
+  try{
+   check();await rpc('stage193',base,next,box);
+   check();row=await rpc('verify193',base,next)
+  }catch(error){
+   // A pause can happen before the final commit. Refresh without retrying a write.
+   guard();
+   if(mode==='pilot'&&navigator.onLine&&error.message!=='pending'){
+    try{await status()}catch{}
+    guard()
+   }
+   throw error
+  }
   check();const recovered=await Vault182.unlock(scope,secret,row.box);
   if(row.token!==next||!sameSync158((await decode(row,await trial(recovered))).payload,plain))throw Error('verification');
   check();
