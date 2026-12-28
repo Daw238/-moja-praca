@@ -110,6 +110,15 @@ function featureContext178(w=work(),d=selected,driver=!!state.look.driver15?.on)
  const k=d.slice(0,7),marks=Object.entries(state.look.marks32||{}).filter(([date])=>date.startsWith(k)).map(([,v])=>v),goal=state.look.goals?.[k];
  return P.features178(w,d,{driver,leave:marks.includes(2),sick:marks.includes(3),goals:!!(goal?.pay||goal?.n)})
 }
+// Settings uses the same guarded work routes, with the original settings dialog underneath.
+function openSettings180(k){
+ if(!['rules','payPlan','payRules','engine','features','smart'].includes(k))return;
+ if(k==='smart'){smartSettings661(()=>dlg.close());return}
+ guard(()=>{
+  if(k==='features'){Desk40.edit('quick');return}
+  workRoutes165(()=>dlg.close()).find(x=>x.k===k)?.cb()
+ })
+}
 function payContext176(target=body){
  const ctx=P.experience176(work(),selected),line=el('div','payContext176');
  line.dataset.model=ctx.mode;
@@ -2595,5 +2604,5 @@ function scanReview126(entries,mode,back,memory){
  preview()
 }
 
-return {featureContext178,quickKeys146:()=>quickOptions146().map(x=>x.k),quickOpen146,learnVisit134:smartVisit134,openCentre130:()=>guard(centre130),openReport127:()=>guard(()=>report()),openScan:()=>guard(()=>scanHome126()),vacationReview120,openSmart661:()=>{if(document.querySelector('dialog[open]')){smartSettings661();return}openSmartCentre116()},eraseSmart116,calendarDays660,paintPlanner660,plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
+return {openSettings180,featureContext178,quickKeys146:()=>quickOptions146().map(x=>x.k),quickOpen146,learnVisit134:smartVisit134,openCentre130:()=>guard(centre130),openReport127:()=>guard(()=>report()),openScan:()=>guard(()=>scanHome126()),vacationReview120,openSmart661:()=>{if(document.querySelector('dialog[open]')){smartSettings661();return}openSmartCentre116()},eraseSmart116,calendarDays660,paintPlanner660,plannerAdd659,plannerCard658,plannerTile658,plannerMetricNames658,refreshPlanner658,cardNames655,payModel655,payCard655,refreshSmart654,goalCard652,goalHint652,plannerEnabled:()=>on('plan'),openPlanner:()=>guard(()=>plan()),monthPlan,card40,name,modes,dayMenu,summary,forecast,dayValue,refresh,stats,math,adjust,calcLabel,setRate,work,home}
 })();

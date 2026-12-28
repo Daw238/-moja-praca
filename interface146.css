@@ -39,3 +39,15 @@ body[data-power41="eco"] #cards .lift60{transition:none!important;scale:1;box-sh
 
 /* Search-only visibility does not override feature visibility or saved preferences. */
 #prefs .searchHidden165{display:none!important}
+
+/* Smart Settings 2.0: existing menu, compact view switch and work route grouping. */
+#prefs .settingsTabs180{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--tile614);min-width:0}
+#prefs .settingsTabs180 button{min-width:0;min-height:44px;background:transparent;color:var(--muted614);padding:6px 3px;font-size:clamp(11px,3.4vw,14px);white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+#prefs .settingsTabs180 button[aria-pressed=true]{background:var(--well614);color:var(--txt614);box-shadow:inset 0 0 0 1px var(--a)}
+#prefs .settingsCluster180,#prefs .settingsMore180{min-width:0;border:1px solid var(--line);border-radius:12px;padding:9px}
+#prefs .settingsTitle180{font-size:calc(12px * var(--sz,1));color:var(--muted614);font-weight:600;margin:0 0 7px}
+#prefs .settingsRoutes180{display:grid;gap:6px;min-width:0}
+#prefs .settingsRoutes180 button{width:100%;margin:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;font-size:calc(14px * var(--sz,1))}
+#prefs .settingsMore180 summary{cursor:pointer;min-height:38px;padding:7px 0;font-weight:600;font-size:calc(14px * var(--sz,1));line-height:1.4}
+#prefs .settingsMore180[open] .settingsRoutes180{margin-top:5px}
+#prefs .settingsTabs180[hidden],#prefs .settingsRoutes180 [hidden]{display:none!important}
