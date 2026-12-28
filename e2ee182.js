@@ -50,6 +50,12 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  const T=s=>loc312(...s.split('|')),storeKey='cloud-device-key-v1';
  let invalidDevice=false,mode='unknown',device=null,scope='',running=false,session=0,timer,held,holdStart,checking=null;
  const valid=()=>ownerId&&scope===ownerId&&!exiting&&!stopped;
+ // The same account can sign in again while an old request is still in flight.
+ let epoch189=0;
+ function session189(){
+  const epoch=epoch189,owner=scope,handle=db;
+  return ()=>{if(epoch!==epoch189||owner!==scope||handle!==db||!valid())throw Error('session')}
+ }
  const unlocked=()=>valid()&&!document.hidden&&!document.body.classList.contains('guarded');
  const reminder=()=>localName+accountSuffix()+':security:cloud-v1';
  function due(){try{return Number(localStorage.getItem(reminder())||0)<=Date.now()}catch{return true}}
@@ -71,9 +77,9 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  }
  async function rpc(op,base_id=null,next_id=null,box=null){
   if(!valid())throw Error('session');
-  const account=scope;
+  const ensure=session189();
   const r=await api.rpc('secure182',{op,base_id,next_id,box});
-  if(scope!==account)throw Error('session');
+  ensure();
   if(!valid()||r.error||!r.data)throw Error('sync');
   return r.data
  }
@@ -134,12 +140,14 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  }
  async function status(){
   if(checking)return checking;
+  const ensure=session189(),epoch=epoch189;
   checking=(async()=>{
    const r=await rpc('status');
    if(!['active','legacy','pilot'].includes(r.mode))throw Error('mode');
-   if(!device&&!invalidDevice)device=await stored();
+   ensure();
+   if(!device&&!invalidDevice){const local=await stored();ensure();device=local}
    if(r.mode==='active'&&device&&device.checked!==r.token){
-    const local=await stored();
+    const local=await stored();ensure();
     if(local&&local.wrap!==device.wrap)device=local
    }
    if(!valid())throw Error('session');
@@ -147,7 +155,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    const previous=mode;mode=r.mode;renderStatus();
    if(previous!==mode&&mode==='pilot')schedule();
    return r
-  })().finally(()=>{checking=null});
+  })().finally(()=>{if(epoch===epoch189)checking=null});
   return checking
  }
  async function decode(row,key=device){
@@ -155,24 +163,27 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   return {token:row.token,payload}
  }
  async function read(sent,full=false){
-  const r=await status();
+  const ensure=session189(),r=await status();ensure();
   if(mode!=='active')return null;
   if(!device){offer();throw Error('locked')}
   if(!full&&r.token&&r.token===device.checked&&(sent.token===r.token||sent.base===r.token))return {data:{token:r.token}};
-  const row=await rpc('read');
-  let data;
-  try{data=await decode(row)}catch(e){
-   if(row?.box?.wrap&&row.box.wrap!==device.wrap){
+  const row=await rpc('read');ensure();
+  const key=device;let data;
+  try{data=await decode(row,key)}catch(e){
+   ensure();
+   // An unusable local key must not block re-entry of the saved recovery code.
+   if(row?.box?.wrap&&device===key){
     invalidDevice=true;device=null;renderStatus();offer()
    }
    throw e
   }
+  ensure();if(!device||device!==key)throw Error('stale');
   device.checked=data.token;
   return {data}
  }
  async function write(body,sent){
   if(mode!=='active'||!device||!sent.base||device.checked!==sent.base)throw Error('locked');
-  const box=await Vault182.seal(scope,body.token,body.payload,device);
+  const ensure=session189(),box=await Vault182.seal(scope,body.token,body.payload,device);ensure();
   if(!valid()||running||!device||device.wrap!==box.wrap)throw Error('session');
   const data=await rpc('write',sent.base,body.token,box);
   return {data}
@@ -242,7 +253,16 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  function keyField(){
   const field=add('input','','recovery182');field.type='password';field.autocomplete='off';field.maxLength=100;field.placeholder=T('Klucz odzyskiwania|Recovery key|Ключ відновлення');field.setAttribute('aria-label',field.placeholder);return field
  }
+ // Only use a device key after successfully reading the persisted copy.
+ async function keep189(row,key,ensure){
+  ensure();await stored(key);ensure();
+  const local=await stored();ensure();
+  if(!local)throw Error('storage');
+  await decode(row,local);ensure();
+  device=local;invalidDevice=false
+ }
  async function rotate(secret,guard){
+  const ensure=session189();
   const snapshot=state,base=state.base,next=crypto.randomUUID();
   const check=()=>{guard();if(!base||!known||busy||syncing||conflictRow||state!==snapshot||state.token!==base||state.base!==base||!device)throw Error('pending')};
   check();
@@ -254,11 +274,10 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   check();
   // Never resend an uncertain rotation. A fresh authenticated read resolves lost responses.
   try{await api.rpc('rotate183',{base_id:base,next_id:next,box})}catch{}
-  const remote=await rpc('read');
+  ensure();const remote=await rpc('read');
   if(remote.token!==next||!sameSync158((await decode(remote,recovered)).payload,plain))throw Error('unconfirmed');
   if(!valid())throw Error('session');
-  await stored(recovered);device=recovered;invalidDevice=false;
-  await decode(remote,await stored());
+  await keep189(remote,recovered,ensure);ensure();
   if(state===snapshot&&!busy)await acknowledge({...snapshot},next,plain)
  }
  function show(step=false){
@@ -288,12 +307,16 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
     const value=field.value;field.value='';
     if(!missing&&value.replace(/[\s-]/g,'').toUpperCase()!==secret.replaceAll('-','')){msg.textContent=T('Klucz nie pasuje.|Key does not match.|Ключ не збігається.');return}
     running=true;go.disabled=true;msg.textContent=T('Weryfikacja…|Verifying…|Перевірка…');
-    const guard=()=>{if(sid!==session||!unlocked())throw Error('cancel')};
+    const ensure=session189();
+    const guard=()=>{ensure();if(sid!==session||!unlocked())throw Error('cancel')};
     try{
-     if(syncing||busy||recovering645||conflictRow)throw Error('pending');
+     if(syncing||busy||recovering645||(!missing&&conflictRow))throw Error('pending');
      if(missing){
       const row=await rpc('read'),key=await Vault182.unlock(scope,value,row.box);
-      await decode(row,await trial(key));guard();await stored(key);guard();device=key;invalidDevice=false
+      guard();const verified=await decode(row,await trial(key));guard();
+      await keep189(row,key,ensure);ensure();
+      // Recovery only unlocks the remote version. Never decide which side wins here.
+      if(conflictRow)showConflict158(verified)
      }else if(rotating)await rotate(value,guard);else await migrate(value,guard);
      guard();secret='';renderStatus();dismiss();
      if(rotating)alert(T('Klucz wymieniony. Na pozostałych urządzeniach wpisz nowy kod.|Key replaced. Enter the new code on your other devices.|Ключ замінено. Введіть новий код на інших пристроях.'));try{localStorage.removeItem(reminder())}catch{}
@@ -304,6 +327,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   if(!d.open)d.showModal();d.scrollTop=0
  }
  async function migrate(secret,guard){
+  const ensure=session189();
   const snapshot=state,base=state.base??null,next=crypto.randomUUID();
   const check=()=>{guard();if(state!==snapshot||busy||syncing||conflictRow||!known||(state.base??null)!==base||(state.token??null)!==base)throw Error('pending')};
   check();
@@ -315,10 +339,19 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   check();await rpc('stage',base,next,box);
   const row=await rpc('verify',base,next),recovered=await Vault182.unlock(scope,secret,row.box);
   if(row.token!==next||!sameSync158((await decode(row,await trial(recovered))).payload,plain))throw Error('verification');
-  check();await rpc('commit',base,next);mode='active';device=recovered;renderStatus();
-  await stored(recovered);
-  const remote=await rpc('read');
-  if(remote.token!==next||!sameSync158((await decode(remote,await stored())).payload,plain))throw Error('readback');
+  check();
+  // A dropped reply is ambiguous. Never retry commit or accept another revision.
+  let confirmed=false;
+  try{confirmed=(await rpc('commit',base,next)).token===next}catch{}
+  ensure();
+  if(!confirmed){
+   const observed=await rpc('status');ensure();
+   if(observed.mode!=='active'||observed.token!==next)throw Error('unconfirmed')
+  }
+  mode='active';invalidDevice=true;device=null;renderStatus();
+  const remote=await rpc('read');ensure();
+  if(remote.token!==next||!sameSync158((await decode(remote,recovered)).payload,plain))throw Error('readback');
+  await keep189(remote,recovered,ensure);ensure();renderStatus();
   if(state===snapshot&&!busy&&snapshot.token)await acknowledge({...snapshot},next,plain)
  }
  d.oncancel=e=>e.preventDefault();button.onclick=()=>show();
@@ -328,12 +361,17 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  new MutationObserver(()=>{if(d.open&&!unlocked())hide()}).observe(document.body,{attributes:true,attributeFilter:['class']});
  async function start(){
   if(!ownerId)return;
-  scope=ownerId;renderStatus();
-  try{if(navigator.onLine)await status();else if(await stored()){mode='active';device=await stored();renderStatus()}}catch{}
-  await window.Intro13?.ready;offer()
+  if(scope&&scope!==ownerId)endSession();
+  scope=ownerId;button.disabled=false;const ensure=session189();renderStatus();
+  try{
+   if(navigator.onLine)await status();
+   else if(!invalidDevice){const local=await stored();ensure();if(local){mode='active';device=local;renderStatus()}}
+  }catch{}
+  await window.Intro13?.ready;
+  try{ensure();offer()}catch{}
  }
  function endSession(){
-  clear188();
+  epoch189++;checking=null;clear188();
   scope='';device=null;invalidDevice=false;mode='unknown';clearTimeout(timer);dismiss();
   button.hidden=true;button.disabled=true
  }

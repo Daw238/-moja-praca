@@ -177,7 +177,7 @@ function recover645(raw){
  if(!confirm(summary645(x)+'\n'+loc312('Przywrócić tę kopię i uruchomić ponownie?','Restore this backup and restart?','Відновити цю копію та перезапустити?')))return;
  const next={...exportState(x),rev:integer(raw?.rev,Number.MAX_SAFE_INTEGER-2)?raw.rev+1:1};
  if(ownerId){next.token=crypto.randomUUID();next.base=null}
- const tx=db.transaction('data','readwrite'),s=tx.objectStore('data'),r=s.get('all');
+ const tx=db.transaction('data','readwrite'),s=tx.objectStore('data'),prefs=s.get('settings'),r=s.get('all');
  writing=true;
  tx.onabort=()=>{writing=false;fail()};
  tx.oncomplete=()=>location.reload();
@@ -185,6 +185,13 @@ function recover645(raw){
  try{
  if(r.result===undefined||validLocal645(r.result)||JSON.stringify(r.result)!==JSON.stringify(raw)){tx.abort();return}
  s.put({at:Date.now(),data:r.result},'damaged645-'+crypto.randomUUID());
+ // An unreadable record can restart the revision counter. A past file check
+ // or confirmation must never apply to a different restored revision.
+ if(prefs.result){
+  const keep={...prefs.result};
+  for(const name of ['checkedAt188','checkedRev188','confirmedRev187','exportRev187'])delete keep[name];
+  s.put(keep,'settings')
+ }
  s.delete('undo');s.put(next,'all')
  }catch{tx.abort()}
  }

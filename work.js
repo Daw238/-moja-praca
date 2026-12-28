@@ -2080,7 +2080,8 @@ function refreshSmart654(){
  },320);
 }
 // Dialog close can reveal a pending banner, without polling or appearing above a modal.
-dlg.addEventListener('close',()=>{smartStopTyping118();smartViewSig116='';smartView116='';dlg.classList.remove('smartCentre116','lumiFull125','lumiClosing125');refreshSmart654()});
+// Ignore the queued close of an earlier screen if the user has reopened the dialog.
+dlg.addEventListener('close',()=>{if(dlg.open)return;smartStopTyping118();smartViewSig116='';smartView116='';dlg.classList.remove('smartCentre116','lumiFull125','lumiClosing125');refreshSmart654()});
 dlg.addEventListener('cancel',e=>{if(dlg.classList.contains('smartCentre116')){e.preventDefault();closeSmart125()}});
 window.addEventListener('resize',()=>{if(dlg.open&&dlg.classList.contains('smartCentre116'))lumiAnchor125()});
 document.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))refreshSmart654()},true);

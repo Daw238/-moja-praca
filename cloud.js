@@ -202,16 +202,18 @@ async function choose158(useCloud){
 }
 function acknowledge(sent,remoteToken=sent.token,payload=pack(sent)){
  return new Promise((resolve,reject)=>{
- const tx=db.transaction('data','readwrite'),s=tx.objectStore('data'),req=s.get('all');let written;
+ const account=ownerId,handle=db;
+ const stale=()=>stopped||exiting||ownerId!==account||db!==handle;
+ const tx=handle.transaction('data','readwrite'),s=tx.objectStore('data'),req=s.get('all');let written;
  req.onsuccess=()=>{
  const x=req.result;
- if(stopped||!x||x.rev!==state.rev||x.token!==state.token||(x.base??null)!==(sent.base??null)||(state.base??null)!==(sent.base??null)){tx.abort();return}
+ if(stale()||!x||x.rev!==state.rev||x.token!==state.token||(x.base??null)!==(sent.base??null)||(state.base??null)!==(sent.base??null)){tx.abort();return}
  // A later local edit stays dirty; acknowledge only the server's confirmed base.
  x.base=remoteToken;if(x.token===sent.token)x.token=remoteToken;
  written={rev:x.rev,token:x.token,base:x.base};s.put(x,'all');
  };
  tx.oncomplete=()=>{
- if(!written||state.rev!==written.rev){reject(Error('stale'));return}
+ if(stale()||!written||state.rev!==written.rev){reject(Error('stale'));return}
  state.base=written.base;state.token=written.token;snapshot41=structuredClone(payload);base41=remoteToken;
  if(pending158?.token===remoteToken||pending158?.token===sent.token)pending158=null;
  resolve();try{window.System612?.confirmed()}catch{}
@@ -272,6 +274,7 @@ async function syncNow(){
  if(result.error||result.data?.token!==sent.token){if(result.error?.code==='23505'||(!result.error&&!result.data))again=true;throw Error()}
  await acknowledge(sent,sent.token,body.payload);
  }
+ if(stopped||exiting||ownerId!==syncOwner185)return;
  if((state.token??null)!==(state.base??null)){again=true;return}
  fail41=0;pending158=null;remember41(state);conflictRow=null;$('clash').hidden=true;B01.ready();
  window.Hub60?.synced();statusCloud(row||dirty?loc312("Zapisano w chmurze","Saved to cloud","Збережено в хмарі"):loc312("Konto aktywne · brak wpisów","Account active · No entries","Обліковий запис активний · Немає записів"),

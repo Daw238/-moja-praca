@@ -42,7 +42,8 @@ window.Setup20=(()=>{
  function remember(value){try{localStorage.setItem(key,value);if(first)localStorage.setItem(seenKey,'ok')}catch{}}
  function cancel(){if(busy)return;if(first)remember('later');d.close('cancel')}
  d.oncancel=e=>{e.preventDefault();cancel()};
- d.onclose=()=>{first=false;sample.replaceChildren();choices.replaceChildren()};
+ // A queued close event may run after the next wizard has already opened.
+ d.onclose=()=>{if(d.open)return;first=false;sample.replaceChildren();choices.replaceChildren()};
  function validTerms175(){
   if(!a40.dirty)return true;
   const x={...a40.terms};

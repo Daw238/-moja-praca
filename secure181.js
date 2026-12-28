@@ -176,7 +176,17 @@ if(typeof window!=='undefined'){
     const x=await Secure181.unseal(envelope,password);validate(x,true);return exportState(x)
    });
    if(!data||!ready())return;
-   if(busy||JSON.stringify(data)!==JSON.stringify(exportState(state))){
+   if(busy){
+    status.textContent=loc312('Trwa zapis. Po jego zakończeniu sprawdź plik ponownie.','Saving changes. Check the file again when saving finishes.','Триває збереження. Після завершення перевірте файл ще раз.');return
+   }
+   const live=exportState(state);
+   if(JSON.stringify(data)!==JSON.stringify(live)){
+    // The first download can itself earn a Passport achievement. Explain the
+    // difference, but only record a verified backup for an exact match.
+    const withoutProgress=x=>JSON.stringify({...x,look:{...x.look,beta01:undefined}});
+    if(withoutProgress(data)===withoutProgress(live)){
+     status.textContent=loc312('Różni się tylko postęp w Passport. Pierwsze pobranie kopii może dodać osiągnięcie. Pobierz i sprawdź nową kopię, aby potwierdzić pełną zgodność.','Only Passport progress differs. The first download can earn an achievement. Download and check a new backup to confirm a full match.','Відрізняється лише прогрес у Passport. Перше завантаження копії може додати досягнення. Завантажте й перевірте нову копію, щоб підтвердити повний збіг.');return
+    }
     status.textContent=loc312('Plik można odczytać. Dane różnią się od bieżących. Niczego nie przywrócono.','Readable file. Data differs from the current data. Nothing restored.','Файл читається. Дані відрізняються від поточних. Нічого не відновлено.');return
    }
    status.textContent=loc312('Plik można odczytać. Dane są zgodne. Niczego nie przywrócono.','Readable file. Data matches. Nothing restored.','Файл читається. Дані збігаються. Нічого не відновлено.');
