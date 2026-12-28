@@ -2272,10 +2272,53 @@ function payCard655(root,u=ui3(),w=work(),animate=false){
  const route=['paid','balance','due','payday'].includes(x.key)?()=>finance132(home):x.key==='goal'?()=>switch3('goals'):x.key==='forecast'&&on('plan')?()=>plan(home):['l4days','l4net'].includes(x.key)?()=>window.L4105?.openReview115?.(M()):['leaveDays','leaveNet'].includes(x.key)?()=>vacationReview120():()=>report();
  cell.setAttribute('role','button');cell.tabIndex=0;cell.dataset.link166='1';const open=e=>{e.stopPropagation();guard(route)};cell.onclick=open;cell.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();open(e)}}
  }target.append(cell)};for(const x of m.metric.slice(0,3))addMetric(x,metrics)
- for(const x of m.details){const row=el(['l4','leave','finance166','insights166'].includes(x.key)&&animate?'button':'div','payDetail655');if(x.key==='l4'){row.classList?.add('payL4108');if(animate){row.type='button';row.onclick=e=>{e.stopPropagation();guard(()=>window.L4105?.openReview115?window.L4105.openReview115(M()):window.L4105?.showHistory(M().slice(0,4)));};}}if(x.key==='leave'&&animate){row.type='button';row.onclick=e=>{e.stopPropagation();vacationReview120()}}if(animate&&['finance166','insights166'].includes(x.key)){row.type='button';row.onclick=e=>{e.stopPropagation();guard(x.key==='finance166'?()=>finance132(home):()=>switch3('stats'))}}if(x.key==='total')row.classList?.add('payTotal120');row.append(el('span','',x.label),el('b','',x.value));extra.append(row);if(x.progress!==undefined){const bar=el('progress');bar.max=100;bar.value=x.progress;bar.setAttribute('aria-label',x.label);extra.append(bar)}}
- const rest=[...m.metric.slice(3),...m.expandedMetric];if(rest.length){const grid=el('div','payMetricsPreview655');for(const x of rest)addMetric(x,grid);extra.append(grid)}
- const hasExtra=!!m.details.length||rest.length>0;
+ const addDetail177=(x,target)=>{const row=el(['l4','leave','finance166','insights166'].includes(x.key)&&animate?'button':'div','payDetail655');if(x.key==='l4'){row.classList?.add('payL4108');if(animate){row.type='button';row.onclick=e=>{e.stopPropagation();guard(()=>window.L4105?.openReview115?window.L4105.openReview115(M()):window.L4105?.showHistory(M().slice(0,4)));};}}if(x.key==='leave'&&animate){row.type='button';row.onclick=e=>{e.stopPropagation();vacationReview120()}}if(animate&&['finance166','insights166'].includes(x.key)){row.type='button';row.onclick=e=>{e.stopPropagation();guard(x.key==='finance166'?()=>finance132(home):()=>switch3('stats'))}}if(x.key==='total')row.classList?.add('payTotal120');row.append(el('span','',x.label),el('b','',x.value));target.append(row);if(x.progress!==undefined){const bar=el('progress');bar.max=100;bar.value=x.progress;bar.setAttribute('aria-label',x.label);target.append(bar)}}
+ const rest=[...m.metric.slice(3),...m.expandedMetric],hasExtra=!!m.details.length||rest.length>0;
+ // Same model, routes and user-selected metrics; only the presentation is grouped.
+ const groupDefs177=[
+  ['settlement',T('Rozliczenie wypłat|Payment settlement|Розрахунок виплат'),['paid','balance','due','payday','finance166']],
+  ['components',T('Składniki wynagrodzenia|Pay components|Складові зарплати'),['workNet','base','premium','commission','tips','total']],
+  ['absence',T('Urlop i L4|Leave and sick leave|Відпустка й лікарняний'),['l4','leave','leaveDeduct','l4days','l4net','leaveDays','leaveNet']],
+  ['work',T('Czas i zarobki|Time and earnings|Час і заробіток'),['minutes','count','hourly','daily','dailyTips','ot']],
+  ['forecast',T('Cele i prognoza|Goals and forecast|Цілі й прогноз'),['goal','forecast','insights166']]
+ ];
+ const sections=root.paySections177?.scope===expandKey?root.paySections177:{scope:expandKey,open:{}};
+ root.paySections177=sections;
+ const usedD=new Set(),usedM=new Set();
+ const createGroup177=(key,label,dd,mm)=>{
+  if(!dd.length&&!mm.length)return;
+  const section=el('details','payGroup177');section.dataset.group177=key;
+  const head=el('summary','payGroupTitle177',label),body=el('div','payGroupBody177');
+  section.open=sections.open[key]??['settlement','components','absence','review'].includes(key);
+  section.ontoggle=()=>{sections.open[key]=section.open};section.onclick=e=>e.stopPropagation();
+  section.append(head,body);extra.append(section);
+  if(key!=='components')for(const x of dd)addDetail177(x,body);
+  if(mm.length){const grid=el('div','payGrid177');for(const x of mm)addMetric(x,grid);body.append(grid)}
+  if(key==='components')for(const x of dd)addDetail177(x,body);
+ };
+ // Highlight recorded balance only if the existing model has a recorded payment,
+ // never infer that a missing record means an unpaid transfer.
+ const balance=rest.find(x=>x.key==='balance'),paid=rest.find(x=>x.key==='paid');
+ if(m.c.pay&&balance&&paid){
+  const block=el('div','payBalance177'),heading=el('div','payBalanceTitle177',T('Saldo według zapisów|Balance per records|Залишок за записами'));
+  addMetric({...balance,label:T('Według zapisów|Per records|За записами')},block);
+  addMetric({...paid,label:T('Zapisane wypłaty|Recorded payments|Записані виплати')},block);
+  const due=rest.find(x=>x.key==='due');if(due){addMetric({...due,label:T('Kwota do rozliczenia|Amount to settle|Сума до розрахунку')},block);usedM.add(due)}
+  block.prepend(heading);block.append(el('small','payNote177',T('Brak wpisu nie oznacza braku przelewu.|Missing record does not mean missing transfer.|Відсутність запису не означає відсутність переказу.')));
+  extra.append(block);usedM.add(balance);usedM.add(paid);
+ }
+ for(const [key,label,keys] of groupDefs177){
+  const dd=m.details.filter(x=>keys.includes(x.key)),mm=rest.filter(x=>!usedM.has(x)&&keys.includes(x.key));
+  for(const x of dd)usedD.add(x);for(const x of mm)usedM.add(x);
+  createGroup177(key,label,dd,mm)
+ }
+ createGroup177('review',T('Pozostałe informacje|Other information|Інша інформація'),m.details.filter(x=>!usedD.has(x)),rest.filter(x=>!usedM.has(x)));
+ if(animate&&m.c.pay&&hasExtra&&!masked&&rest.some(x=>['paid','balance','due','payday'].includes(x.key))){
+  const go=el('button','payFinance177',T('Finanse Pro ›|Finance Pro ›|Фінанси Pro ›'));go.type='button';go.onclick=e=>{e.stopPropagation();guard(()=>finance132(home))};extra.append(go)
+ }
  let toggle=root.querySelector('.payToggle127');if(!toggle){toggle=el('button','payToggle127');toggle.type='button';const actions=root.querySelector('.payActions656');if(actions)actions.insertBefore(toggle,actions.lastChild);else metrics.after(toggle)}
+ const actions177=root.querySelector('.payActions656');if(actions177&&extra.previousElementSibling!==actions177)actions177.after(extra);
+ extra.onclick=e=>e.stopPropagation();
  const setOpen=(open,animateChange=false)=>{
   const from=extra.hidden?0:(extra.getBoundingClientRect?.().height||extra.scrollHeight||0);
   extra.payAnimation127?.cancel();extra.payAnimation127=null;extra.style&&(extra.style.overflow='');

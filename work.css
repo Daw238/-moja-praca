@@ -741,3 +741,33 @@ body[data-fx] :is(#hero,.payPreview655)[data-composition156="atmosphere"][data-f
 #work30 .payDetails176 .entry30{background:var(--panel)}
 #work30 .workGroup63 .soft30{margin:0;border:0;border-radius:0;background:transparent}
 #work30 .workGroup63 .soft30+.soft30{border-top:1px solid var(--line)}
+
+/* Adaptive Pay Card 2.0 — transient disclosure groups, theme palette inherited. */
+#hero .payExtra655,.payPreview655 .payExtra655{position:relative;gap:10px;padding-top:12px;--payRule177:color-mix(in srgb,currentColor 16%,transparent);--paySurface177:color-mix(in srgb,currentColor 5%,transparent)}
+.payGroup177,.payBalance177{min-width:0;border:1px solid var(--payRule177);border-radius:13px;background:var(--paySurface177);padding:10px 12px}
+.payGroupTitle177{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:1.04em;font-weight:700;list-style:none}
+.payGroupTitle177::-webkit-details-marker{display:none}
+.payGroupTitle177:after{content:'⌄';flex:none;font-size:18px}
+.payGroup177[open]>.payGroupTitle177:after{content:'⌃'}
+.payGroupBody177{display:grid;gap:7px;padding:4px 0}
+.payGroupBody177 .payDetail655{width:100%;text-align:left}
+.payGrid177{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px}
+.payGrid177 .payMetric655{padding:7px 0;border-top:1px solid var(--payRule177)}
+.payBalance177{display:grid;gap:5px;border-color:color-mix(in srgb,var(--a) 35%,transparent);background:color-mix(in srgb,var(--a) 9%,transparent)}
+.payBalanceTitle177{font-weight:700;font-size:1.08em}
+.payBalance177>.payMetric655:nth-child(2){font-size:0}
+.payBalance177>.payMetric655:nth-child(2) b{font-size:clamp(20px,5.4vw,27px);margin:2px 0}
+.payBalance177>.payMetric655:nth-child(n+3){display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px}
+.payBalance177>.payMetric655:nth-child(n+3) b{margin:0}
+.payBalance177 progress{grid-column:1/-1}
+.payNote177{font-size:.91em;line-height:1.4;opacity:.85}
+#hero .payNote177,.payPreview655 .payNote177{font-weight:400;letter-spacing:normal;text-transform:none}
+.payGrid177>.payMetric655:only-child{grid-column:1/-1}
+.payGroup177:not([open]){padding-block:3px}
+.payGroup177[data-group177="components"] .payGrid177{grid-template-columns:1fr;gap:0}
+.payGroup177[data-group177="components"] .payGrid177 .payMetric655{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.payGroup177[data-group177="components"] .payGrid177 .payMetric655 b{margin:0;text-align:right}
+#hero .payFinance177{width:100%;min-height:44px;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;font-weight:700}
+.payGroupTitle177:focus-visible,.payFinance177:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+body[data-fx] :is(#hero,.payPreview655)[data-composition156="atmosphere"]:not([data-fit-kind155="atlas"])::before{height:var(--payArtH177,100%);bottom:auto}
+body[data-local-theme150] #hero .payScene109>.localLayer150:is([data-composition162="full"],[data-composition162="original"]),.payPreview655 .payScene109>.localLayer150:is([data-composition162="full"],[data-composition162="original"]){height:var(--payArtH177,100%);bottom:auto}

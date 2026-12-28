@@ -203,14 +203,17 @@ const Fit155=(()=>{
  function refresh(root){
   if(!root?.isConnected)return;
   const header=root.querySelector(':scope > .payScene109');if(!header){reset(root);return}
+  const r=root.getBoundingClientRect(),hr=header.getBoundingClientRect(),extra=root.querySelector('.payExtra655');
+  let anchor=extra?.previousElementSibling;while(anchor?.hidden)anchor=anchor.previousElementSibling;const cs=getComputedStyle(root);
+  const end=anchor?anchor.getBoundingClientRect().bottom+parseFloat(cs.paddingBottom||0)+parseFloat(cs.borderBottomWidth||0):r.bottom;
+  const collapsedH=Math.max(header.clientHeight,end-hr.top-2);
+  root.style.setProperty('--payArtH177',Math.max(header.clientHeight,end-r.top).toFixed(2)+'px');
   const local=header.querySelector(':scope > .localLayer150'),banner=header.querySelector(':scope > #banner,:scope > .previewBanner109'),classicArt=header.querySelector(':scope > .art');
   const n=local||(document.body.dataset.fx==='1'?banner?.firstElementChild:classicArt);
   const kind=local?'local':n?.dataset.fit154;
   if(['full','original'].includes(local?.dataset.composition162)){reset(root);return}
   if(!n||!kind||!local&&document.body.dataset.fx==='0'&&document.body.dataset.art==='0'||n.dataset.manual154==='true'||n.dataset.manual155==='true'){reset(root);return}
-  const w=header.clientWidth,headerH=header.clientHeight,r=root.getBoundingClientRect(),hr=header.getBoundingClientRect();
-  const extra=root.querySelector('.payExtra655'),extraH=extra&&!extra.hidden?extra.getBoundingClientRect().height+12:0;
-  const h=Math.max(headerH,r.bottom-hr.top-extraH-2);
+  const w=header.clientWidth,headerH=header.clientHeight,h=collapsedH;
   const ratio=ratioFor(n,kind),metrics=root.querySelector('#metrics,[data-pay655="metrics"]'),hasMetrics=!!metrics&&!metrics.hidden&&metrics.childElementCount>0;
   const total=header.querySelector('strong'),dense=hasMetrics&&(!!metrics.querySelector('progress')||w<310||((total?.textContent||'').length>13));
   const comp=composition(ratio,kind,n.dataset.compose156);
