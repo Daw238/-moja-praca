@@ -269,8 +269,8 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  function add(tag,txt,id){const el=document.createElement(tag);el.textContent=txt;if(id)el.id=id;d.append(el);return el}
  function action(label,fn,id){const b=add('button',label,id);b.type='button';b.onclick=fn;return b}
  function stopHold(){clearInterval(held);held=null;const bar=$('holdBar182');if(bar)bar.value=0}
- function dismiss(preserve=false){stopHold();wipe191();if(!preserve)pending191=null;session++;if(d.open)d.close();d.replaceChildren()}
- d.addEventListener('close',()=>{if(!d.open){stopHold();wipe191();if(!pending191?.paused)pending191=null;d.replaceChildren();schedule()}});
+ function dismiss(preserve=false){stopHold();wipe191();if(!preserve)forgetPaused191();session++;if(d.open)d.close();d.replaceChildren()}
+ d.addEventListener('close',()=>{if(!d.open){stopHold();wipe191();if(!pending191?.paused)forgetPaused191();d.replaceChildren();schedule()}});
  function snooze(){
   try{const t=new Date();t.setDate(t.getDate()+1);t.setHours(0,0,0,0);localStorage.setItem(reminder(),String(+t))}catch{}
   dismiss();schedule()
@@ -335,16 +335,21 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  const replaceKey=T('Wymień klucz|Replace key|Замінити ключ');
  const offline=T('Połącz się z internetem. Lokalne zmiany czekają na synchronizację.|Connect to the internet. Local changes are waiting to sync.|Підключіться до інтернету. Локальні зміни чекають на синхронізацію.');
  const closeLabel=T('Zamknij|Close|Закрити');
- function manageKey(sid){
+ function manageKey(sid,checked=false){
   add('h2',manage,'title182');
   add('p',T('Sprawdź zapisaną kopię klucza bez zmiany historii. Logowanie i PIN nie zastępują klucza. Szyfrowanie na urządzeniu ustawiasz osobno.|Test your saved key without changing history. Sign-in and PIN cannot replace the key. Device encryption is a separate setting.|Перевірте збережений ключ без зміни історії. Вхід і PIN не замінюють ключ. Шифрування на пристрої налаштовується окремо.'));
   const field=keyField(),msg=add('p','','msg182');msg.setAttribute('role','status');
   paste191(field,msg,sid);
+  add('p',T('Możesz przejść do menedżera haseł. Wróć do tej karty w ciągu 2 minut.|You can open your password manager. Return to this tab within 2 minutes.|Можна відкрити менеджер паролів. Поверніться до цієї вкладки протягом 2 хвилин.'));
+  const verifiedText=T('Klucz otwiera bieżącą historię w chmurze.|The key opens your current cloud history.|Ключ відкриває поточну історію у хмарі.');
+  if(checked)msg.textContent=verifiedText;
+  verifiedResult191=()=>msg.textContent===verifiedText&&!field.value;
   async function verify(copy){
    if(running||!unlocked()||sid!==session)return;
    const code=field.value;field.value='';
    if(!navigator.onLine){msg.textContent=offline;return}
    running=true;check.disabled=saveCopy.disabled=true;
+   msg.textContent='';sealCheck191=()=>sealInput191(code);
    try{
     const row=await rpc('read'),key=await Vault182.unlock(scope,code,row.box);
     await decode(row,key);
@@ -354,9 +359,12 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
      saveScreen191(++session,false,normalize191(code).match(/.{8}/g).join('-'));
      d.scrollTop=0;$('title182').focus({preventScroll:true});return
     }
-    msg.textContent=T('Klucz otwiera bieżącą historię w chmurze.|The key opens your current cloud history.|Ключ відкриває поточну історію у хмарі.')
+    msg.textContent=verifiedText
    }catch{msg.textContent=T('Nie potwierdzono klucza. Sprawdź kod i połączenie.|Key unconfirmed. Check the code and connection.|Ключ не підтверджено. Перевірте код і з’єднання.')}
-   finally{running=false;check.disabled=saveCopy.disabled=false;if(valid())schedule69(100)}
+   finally{
+    sealCheck191=null;running=false;check.disabled=saveCopy.disabled=false;
+    if(valid()){if(pending191?.existingView)schedule();schedule69(100)}
+   }
   }
   const check=action(T('Sprawdź klucz|Check key|Перевірити ключ'),()=>verify(false),'check183');
   const saveCopy=action(T('Sprawdź i zapisz kopię klucza|Verify and save a copy of the key|Перевірити й зберегти копію ключа'),()=>verify(true),'saveCopy191');
@@ -401,22 +409,80 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   await keep189(remote,recovered,ensure);ensure();
   if(state===snapshot&&!busy)await acknowledge({...snapshot},next,plain)
  }
- // Only a short-lived verifier may survive a switch to the password manager.
- // It is bound to this session and never goes into storage, analytics or a URL.
+ // New keys use only a verifier after handoff. Existing keys can resume briefly
+ // in the same live tab. No saved draft, automatic paste or server operation.
  let pending191=null,clearSecret191=null,showLocal191=false,fetching191=false;
  const normalize191=s=>s.replace(/[\s-]/g,'').toUpperCase();
  async function proof191(code){
   const bytes=new TextEncoder().encode(normalize191(code));
   try{return new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))}finally{bytes.fill(0)}
  }
+ let sealCopy191=null,sealCheck191=null,verifiedResult191=null;
+ // Use a fresh, memory-only Web Crypto key for each switch. The small buffer
+ // and the CryptoKey are discarded together. This does not protect against
+ // a compromised browser or script running inside this page.
+ async function sealInput191(value){
+  if(!value)return null;
+  const bytes=new TextEncoder().encode(value);value='';
+  try{
+   const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+   const params={name:'AES-GCM',iv:crypto.getRandomValues(new Uint8Array(12))};
+   return {key,params,box:await crypto.subtle.encrypt(params,key,bytes)}
+  }catch{return null}finally{bytes.fill(0)}
+ }
+ function pauseActive191(){
+  const input=$('recovery182');
+  if(mode!=='active'||!valid()||pending191||(running&&!sealCheck191)||(!input&&!sealCopy191))return;
+  const epoch=epoch189,connection=db,account=scope,wrap=device?.wrap,privacyOpen=privacy.open;
+  const started=Date.now(),scroll=d.scrollTop;
+  const copy=!!sealCopy191,guide=copy&&!$('guide191').hidden;
+  const platform=copy?d.querySelector('.mode.active')?.dataset.platform:null;
+  const paused={paused:true,existingView:true,copy,guide,platform,scroll,
+   live:()=>valid()&&epoch189===epoch&&db===connection&&scope===account&&
+    mode==='active'&&device?.wrap===wrap&&(!privacyOpen||privacy.open),
+   fresh:()=>Date.now()>=started&&Date.now()-started<120000,
+   checked:!!verifiedResult191?.(),
+   sealed:copy?sealCopy191():sealCheck191?sealCheck191():sealInput191(input.value)};
+  paused.expire=setTimeout(()=>{paused.sealed=null},120000);
+  pending191=paused
+ }
+ function forgetPaused191(){
+  if(pending191?.existingView){
+   clearTimeout(pending191.expire);pending191.sealed=null
+  }
+  pending191=null
+ }
+ async function restoreActive191(p){
+  if(p.resuming)return;
+  p.resuming=true;
+  const sid=session;
+  const current=()=>pending191===p&&sid===session&&p.live()&&unlocked()&&!running&&!d.open&&
+    !document.querySelector('dialog[open]:not(#privacy26)');
+  let raw;
+  try{
+   if(p.fresh()&&p.sealed){
+    const sealed=await p.sealed;
+    if(current()&&sealed&&p.fresh())raw=new Uint8Array(await crypto.subtle.decrypt(sealed.params,sealed.key,sealed.box))
+   }
+  }catch{}finally{p.resuming=false}
+  try{
+   if(!current())return;
+   const fresh=p.fresh()&&!!p.sealed;
+   const value=fresh&&raw?new TextDecoder().decode(raw):'';
+   forgetPaused191();
+   show(false,null,{...p,value,expired:!fresh||p.copy&&!value})
+  }finally{raw?.fill(0)}
+ }
  function wipe191(){
+  sealCopy191=sealCheck191=verifiedResult191=null;
   if(clearSecret191)clearSecret191();clearSecret191=null;
   const entry=$('recovery182');if(entry)entry.value='';
  }
  function resume191(){
   const p=pending191;
   if(!p||!p.paused||!unlocked()||running||d.open||document.querySelector('dialog[open]:not(#privacy26)'))return false;
-  if(!p.live()){pending191=null;return false}
+  if(!p.live()){forgetPaused191();return false}
+  if(p.existingView){restoreActive191(p);return true}
   if(!p.rotate&&!ready190())return true;
   show(p.rotate?'rotate':true,p);return true
  }
@@ -482,10 +548,10 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   b.className='paste191';field.after(b);
   field.addEventListener('input',()=>{if(!running)msg.textContent=''})
  }
- function saveScreen191(sid,rotating,verified=''){
+ function saveScreen191(sid,rotating,verified='',resume=null){
   const existing=!!verified;
   let secret=verified||Vault182.code();verified='';
-  const proof=proof191(secret).catch(()=>null),expires=Date.now()+600000,epoch=epoch189;
+  const proof=existing?null:proof191(secret).catch(()=>null),expires=Date.now()+600000,epoch=epoch189;
   const draft={proof,rotate:rotating,paused:false,live:()=>epoch===epoch189&&valid()&&Date.now()<expires&&
     (rotating?mode==='active'&&!!device:mode==='pilot')};
   pending191=existing?null:draft;
@@ -514,6 +580,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    reveal.replaceChildren(icon191('eye'),hide?T('Pokaż|Show|Показати'):T('Ukryj|Hide|Сховати'));
    reveal.setAttribute('aria-pressed',String(!hide))
   }
+  if(existing)sealCopy191=()=>sealInput191(secret);
   mask(true);clearSecret191=()=>{secret='';output.textContent='';output.hidden=true};
   function switchPage(open){
    mask(true);status.textContent='';start.hidden=open;guide.hidden=!open;
@@ -578,7 +645,8 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    }
    if(focus)holder.querySelector('.active').focus()
   }
-  select(platform,false);
+  select(resume?.platform||platform,false);
+  if(resume?.guide)switchPage(true);
   // Only an explicit user action can hand the key to a browser password manager.
   // A separate unique account label avoids updating a login or an older recovery key.
   if(window.top===window&&typeof window.PasswordCredential==='function'&&typeof navigator.credentials?.store==='function'){
@@ -597,15 +665,17 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   btn191(guide,T('Wróć do klucza|Back to key|Назад до ключа'),'managerBack191','go',()=>switchPage(false)).prepend(icon191('back'));
   action(existing?closeLabel:T('Anuluj|Cancel|Скасувати'),()=>{if(!running){if(rotating||existing)dismiss();else show(false)}},'back182')
  }
- function show(step=false,draft=null){
+ function show(step=false,draft=null,resume=null){
   if(!unlocked()||running||button.hidden)return;
   if(mode==='pilot'&&!ready190())return waitForSync190();
   requested190=false;clearTimeout(timer);
   const sid=++session,missing=mode==='active'&&!device,rotating=step==='rotate'&&!missing;
   stopHold();wipe191();d.replaceChildren();d.classList.remove('save191');d.setAttribute('aria-labelledby','title182');
+  if(pending191?.existingView)forgetPaused191();
   pending191=draft;if(draft)draft.paused=false;
   if(mode==='active'&&device&&!rotating){
-   manageKey(sid)
+   if(resume?.copy&&resume.value)saveScreen191(sid,false,resume.value,resume);
+   else manageKey(sid,!!resume?.checked&&!resume.expired)
   }else if(!step&&!missing){
    add('strong',T('Ważne · Bezpieczeństwo|Important · Security|Важливо · Безпека'));
    add('h2',T('Zabezpiecz historię pracy|Protect your work history|Захистіть історію роботи'),'title182');
@@ -659,7 +729,13 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    },'confirm182');go.className='primary';
    if(!missing)action(T('Wstecz|Back|Назад'),()=>{if(!running){if(mode==='active')dismiss();else show(false)}},'back182');else{deferButton();action(T('Centrum synchronizacji|Sync center|Центр синхронізації'),()=>{if(!running){dismiss();window.System612?.sync?.()}},'syncLink191')}
   }
-  if(!d.open)d.showModal();d.scrollTop=0
+  if(resume){
+   const input=$('recovery182');
+   if(input&&!resume.copy)input.value=resume.value;
+   resume.value='';
+   if(resume.expired)$('msg182').textContent=T('Po dłuższej przerwie pole zostało wyczyszczone. Wklej klucz ponownie.|The field was cleared after a pause. Paste your key again.|Після перерви поле очищено. Вставте ключ знову.')
+  }
+  if(!d.open)d.showModal();d.scrollTop=resume&&!resume.expired?resume.scroll:0
  }
  async function migrate(secret,guard){
   const ensure=session189();
@@ -690,9 +766,15 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   if(state===snapshot&&!busy&&snapshot.token)await acknowledge({...snapshot},next,plain)
  }
  d.oncancel=e=>e.preventDefault();button.onclick=()=>show();
- function hide(){if(d.open){const preserve=!!(!running&&pending191?.live());if(preserve)pending191.paused=true;dismiss(preserve);schedule()}}
+ function hide(){
+  if(!d.open)return;
+  pauseActive191();
+  const preserve=!!((!running||pending191?.existingView)&&pending191?.live());
+  if(preserve)pending191.paused=true;
+  dismiss(preserve);schedule()
+ }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();else offer()});
- window.addEventListener('pagehide',()=>{pending191=null;hide()});
+ window.addEventListener('pagehide',e=>{hide();if(!e.persisted)forgetPaused191()});
  window.addEventListener('pageshow',schedule);
  let guarded190=document.body.classList.contains('guarded');
  new MutationObserver(()=>{
