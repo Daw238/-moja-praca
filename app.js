@@ -369,7 +369,7 @@ $('prefs').onclose=()=>appearance(state.look);
 $('apply').onclick=()=>{if(look().art===9&&!photo)return alert(loc312("Najpierw wybierz zdjęcie.","Choose a photo first.","Спочатку виберіть фото."));save({look:look()},$('prefs'))};
 $('backup').onclick=()=>{
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(exportState(state))],{type:'application/json'}));
- link.download='Fajranto-'+iso(new Date())+'.json';document.body.append(link);link.click();link.remove();meta({exported:Date.now()});B01.event("copy");setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+ link.download='Fajranto-'+iso(new Date())+'.json';document.body.append(link);link.click();link.remove();meta({exported:Date.now(),exportRev187:state.rev,snooze187:0});B01.event("copy");setTimeout(()=>URL.revokeObjectURL(link.href),60000);
 };
 $('restore').onclick=()=>$('file').click();
 $('file').onchange=async e=>{

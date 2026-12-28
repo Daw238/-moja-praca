@@ -106,7 +106,7 @@ if(typeof window!=='undefined'){
   return new Promise(resolve=>{
    active={mode,operation,resolve,owner:ownerId,running:false};
    p.value=r.value='';p.autocomplete=mode==='export'?'new-password':'off';r.autocomplete='new-password';rLabel.hidden=mode!=='export';r.disabled=mode!=='export';
-   help.textContent=t(mode==='export'?'exportHelp':'importHelp');submit.textContent=t(mode==='export'?'create':'decrypt');error.textContent='';
+   help.textContent=mode==='check'?loc312('Sprawdzimy plik bez przywracania danych.','We will check the file without restoring data.','Перевіримо файл без відновлення даних.'):t(mode==='export'?'exportHelp':'importHelp');submit.textContent=t(mode==='export'?'create':'decrypt');error.textContent='';
    d.showModal();p.focus()
   })
  }
@@ -143,12 +143,45 @@ if(typeof window!=='undefined'){
  restoreButton.onclick=()=>{if(canUse()&&toolsReady)$('file').click()};
  exportButton.onclick=async()=>{
   if(!canUse()||!toolsReady||busy)return;
-  const scope=ownerId;
-  const result=await request('export',password=>{const snapshot=exportState(state);validate(snapshot);return Secure181.seal(snapshot,password)});
+  const scope=ownerId;let revision;
+  const result=await request('export',password=>{revision=state.rev;const snapshot=exportState(state);validate(snapshot);return Secure181.seal(snapshot,password)});
   if(!result||!canUse()||ownerId!==scope)return;
   const a=make('a');a.download='Fajranto-'+iso(new Date())+'.secure.json';
   a.href=URL.createObjectURL(new Blob([JSON.stringify(result)],{type:'application/json'}));
   document.body.append(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),60000);meta({exported:Date.now()});B01.event('copy')
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);meta({exported:Date.now(),exportRev187:revision,snooze187:0});B01.event('copy')
  };
+
+ const hint=make('p'),later=make('button'),check=make('button'),picker187=make('input'),status=make('p');
+ hint.id='hint187';later.id='later187';check.id='check187';status.id='status187';status.setAttribute('role','status');
+ later.type=check.type='button';later.hidden=true;
+ later.textContent=loc312('Przypomnij za 24 godziny','Remind me in 24 hours','Нагадати через 24 години');
+ later.onclick=()=>{if(canUse()&&toolsReady)meta({snooze187:Date.now()+86400000})};
+ check.textContent=loc312('Sprawdź szyfrowaną kopię bez przywracania','Check encrypted backup without restoring','Перевірити зашифровану копію без відновлення');
+ picker187.type='file';picker187.hidden=true;picker187.id='checkFile187';picker187.accept='.json,application/json';
+ check.disabled=!Secure181.available();
+ exportButton.before(hint);exportButton.after(check,picker187,status,later);
+ check.onclick=()=>{if(canUse()&&toolsReady&&!busy){status.textContent='';picker187.click()}};
+ $('backup617').addEventListener('close',()=>status.textContent='');
+ picker187.onchange=async()=>{
+  const file=picker187.files[0],scope=ownerId;picker187.value='';
+  const ready=()=>canUse()&&ownerId===scope&&$('backup617').open;
+  if(!file||!ready()||busy||check.disabled)return;
+  check.disabled=true;
+  try{
+   if(file.size>Secure181.MAX_FILE)throw Error();
+   const envelope=JSON.parse(await file.text());Secure181.inspect(envelope);
+   if(!ready())return;
+   const data=await request('check',async password=>{
+    const x=await Secure181.unseal(envelope,password);validate(x,true);return exportState(x)
+   });
+   if(!data||!ready())return;
+   if(busy||JSON.stringify(data)!==JSON.stringify(exportState(state))){
+    status.textContent=loc312('Plik można odczytać. Dane różnią się od bieżących. Niczego nie przywrócono.','Readable file. Data differs from the current data. Nothing restored.','Файл читається. Дані відрізняються від поточних. Нічого не відновлено.');return
+   }
+   status.textContent=loc312('Plik można odczytać. Dane są zgodne. Niczego nie przywrócono.','Readable file. Data matches. Nothing restored.','Файл читається. Дані збігаються. Нічого не відновлено.');
+   meta({confirmed:Date.now(),confirmedRev187:state.rev,snooze187:0})
+  }catch{if(ready())status.textContent=loc312('Wybierz prawidłowy plik szyfrowanej kopii Fajranto.','Select a valid encrypted Fajranto backup.','Виберіть дійсну зашифровану копію Fajranto.')}
+  finally{check.disabled=false}
+ }
 }

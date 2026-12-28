@@ -1,5 +1,11 @@
 let settings={interval:7},undoRow,toolsReady=false,pending=0;
 const localTime=n=>n?new Date(n).toLocaleString(loc312("pl-PL","en-GB","uk-UA"),{dateStyle:'short',timeStyle:'short'}):loc312("brak","none","немає");
+// A download request alone does not establish that the file was saved.
+function backupDue187(now=Date.now()){
+ if(!settings.interval||settings.snooze187>now||(!state.rows.length&&!settings.confirmed&&!settings.exported&&!state.look.work30?.plans?.length))return false;
+ if(settings.exported>(settings.confirmed||0))return true;
+ return settings.confirmedRev187!==state.rev && now-(settings.confirmed||0)>=settings.interval*86400000
+}
 function setupTools(){
  const tx=db.transaction('data','readwrite'),s=tx.objectStore('data');
  const m=s.get('settings'),old=s.get('start25'),live=s.get('all');
@@ -14,7 +20,7 @@ function setupTools(){
  $('interval').onchange=()=>meta({interval:Number($('interval').value)});
  $('verified').onclick=()=>{
  if(!settings.exported)return alert(loc312("Najpierw pobierz kopię.","Download a backup first.","Спочатку завантажте копію."));
- if(confirm(loc312("Czy plik z ","Is the file from ","Чи файл від ")+localTime(settings.exported)+loc312(" jest już zapisany w Plikach lub iCloud Drive?"," already saved to Files or iCloud Drive?"," вже збережено у «Файлах» або на iCloud Drive?")))meta({confirmed:settings.exported});
+ if(confirm(loc312("Czy plik z ","Is the file from ","Чи файл від ")+localTime(settings.exported)+loc312(" jest już zapisany poza przeglądarką?"," saved outside the browser?"," вже збережено поза браузером?")))meta({confirmed:settings.exported,confirmedRev187:settings.exportRev187??null,snooze187:0});
  };
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)notices()});
  window.Performance69?.repeat(()=>notices(),60000);
@@ -79,10 +85,17 @@ function notices(){
  undo.hidden=!undoRow;
  undo.textContent=undoRow?loc312("Cofnij usunięcie · ","Undo deletion · ","Скасувати видалення · ")+undoRow.day+' · '+clock(undoRow.a):'';
  undo.onclick=()=>{if(undoRow)save({rows:[...state.rows,undoRow]},$('backup617'),undoRow.day,'undo')};
- copy.hidden=!(state.rows.length&&settings.interval&&Date.now()-(settings.confirmed||0)>=settings.interval*86400000);
+ const u=ui3(),due=backupDue187()&&u.smart654!==false&&!u.smart661?.off?.includes('backup')&&!masked;
+ copy.hidden=!due;
+ const later=$('later187');
+ if(later)later.hidden=!due;
+ const hint=$('hint187');
+ if(hint)hint.textContent=!due?'':settings.exported>(settings.confirmed||0)?
+ loc312('Sprawdź, czy plik jest w folderze pobierania. Potwierdź zapis lub sprawdź plik poniżej.','Check your downloads. Confirm the save or check the file below.','Перевірте завантаження. Підтвердьте збереження або перевірте файл нижче.'):
+ loc312('Zapisz aktualną kopię poza przeglądarką.','Save a current copy outside the browser.','Збережіть актуальну копію за межами браузера.');
  copy.onclick=()=>{
  $('safe').open=true;
- $('safe').scrollIntoView({block:'start'});$('export2').focus({preventScroll:true});
+ $('safe').scrollIntoView({block:'start'});$('secureExport181').focus({preventScroll:true});
  };
  const pendingActions=!undo.hidden||!copy.hidden;
  bell.classList.remove('hasActions');
