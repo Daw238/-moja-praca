@@ -5,11 +5,12 @@ window.Setup20=(()=>{
  const d=el('dialog'),openBtn=button33('✨ '+T('Kreator konfiguracji|Setup wizard|Майстер налаштування'),()=>{open(false)},'setupBtn20');
  $('studioBtn').before(openBtn);
  d.id='wizard20';d.setAttribute('aria-labelledby','title20');document.body.append(d);
- let a40,selected032,frames,step,first,art,initial,u,driver,original,alerts,confirmed;
+ let a40,selected032,frames,step,first,art,initial,u,driver,original,alerts,confirmed,fresh,uiBaseline,appearanceBaseline,payment175;
+ const last175=7,notify175=4,home175=5,theme175=6;
  const bar=el('div','wbar'),title=el('h2'),skip=button33('',cancel,'later20'),counter=el('b'),progress=el('div','wprogress'),sample=el('div','wsample'),choices=el('div','wchoices'),nav=el('div','wnav');
  title.id='title20';title.tabIndex=-1;bar.append(counter,skip);
  const back=button33(T('Wstecz|Back|Назад'),()=>{step--;draw()},'back20');
- const next=button33('',()=>{if(step<5){step++;draw()}else commit()},'next20');
+ const next=button33('',()=>{if(step===1&&!validTerms175()||step===2&&!validPayment175())return;if(step<last175){step++;draw()}else commit()},'next20');
  nav.append(back,next);d.append(bar,progress,title,sample,choices,nav);
  const names={cal:T('Kalendarz|Calendar|Календар'),leave:T('Licznik urlopu|Vacation balance|Лічильник відпустки'),driver:T('Tryb kierowcy|Driver mode|Режим водія'),...labels};
  const active=k=>k==='cal'?u.showCalendar19!==false:k==='leave'?u.showLeave19!==false:k==='driver'?driver:u.on.includes(k);
@@ -24,33 +25,79 @@ window.Setup20=(()=>{
  first=true;
  Promise.resolve(window.Intro13?.ready).then(()=>open(true));return true
  }
+ const appearanceStamp175=()=>JSON.stringify([state.look.art,state.look.fx32,state.look.frames032,state.look.pattern,state.look.color]);
+ const layoutStamp175=u=>{const x={...u};delete x.day;return JSON.stringify(x)};
  function open(auto){
  selected032=false;frames=structuredClone(state.look.frames032||{});first=auto;step=0;alerts=null;confirmed=null;driver=!!state.look.driver15?.on;original=JSON.stringify(ui3());u=JSON.parse(original);
- a40=Desk40.start(u);if(first&&!state.look.ui&&!state.rows.length&&!state.look.work30){a40.profile=1;a40.layout612=1;a40.timer=false;a40.v.on=["summary","cal","plan","latest","goal","driver"];a40.w.hidden=["piece","sales","correct","tax","pdf","history","paid"]}const f=state.look.fx32||default32;initial=art=f.theme<0?(state.look.art||0):f.theme+26;
+ a40=Desk40.start(u);Desk40.sync(a40);uiBaseline=layoutStamp175(u);appearanceBaseline=appearanceStamp175();
+ fresh=first&&!state.look.ui&&!state.rows.length&&!state.look.work30&&!state.look.driver15;
+ if(fresh){a40.profile=1;a40.layout612=1;a40.timer=false;a40.v.on=['summary','cal','plan','latest','goal'];a40.u.on=a40.u.on.filter(k=>k!=='tips');a40.w.hidden=['piece','sales','correct','tax','pdf','history','paid'];Desk40.sync(a40)}
+ a40.tips175=u.on.includes('tips')||!!a40.w.delivery50?.on||!!a40.w.card655?.metrics.includes('tips');
+ const k=period3(),old=Payroll.config168(a40.w,k);
+ payment175={mode:'keep',from:k,day:u.day,first:old?.first??15,second:old?.second??10,share:old?.share??50,next:old?.next??true,anchor:old?.anchor??move(k+'-01',-((date(k+'-01').getDay()+6)%7)),delay:old?.delay??0,count:old?.parts169?.length??3,parts:structuredClone(old?.parts169||[])};
+ const f=state.look.fx32||default32;initial=art=f.theme<0?(state.look.art||0):f.theme+26;
  skip.textContent=first?T('Skonfiguruj później|Set up later|Налаштувати пізніше'):T('Anuluj|Cancel|Скасувати');
  d.returnValue='';draw();d.showModal();title.focus()
  }
  function remember(value){try{localStorage.setItem(key,value);if(first)localStorage.setItem(seenKey,'ok')}catch{}}
  function cancel(){if(busy)return;if(first)remember('later');d.close('cancel')}
  d.oncancel=e=>{e.preventDefault();cancel()};
- d.onclose=()=>{if(d.returnValue!=='cancel'){if(state.look.ui===a40.u){Desk40.rememberLayout612(a40);Hub60.commitNav(a40)}remember('done');if(confirmed){Timer21.apply(a40.timer);finish22(confirmed)}}first=false;sample.replaceChildren();choices.replaceChildren()};
+ d.onclose=()=>{first=false;sample.replaceChildren();choices.replaceChildren()};
+ function validTerms175(){
+  if(!a40.dirty)return true;
+  const x={...a40.terms};
+  if(!Payroll.valid({...Payroll.blank('draft'),terms:[x]})||x.night&&x.start===x.end){
+   alert(T('Sprawdź stawkę, miesiąc i warunki wynagrodzenia. Przy zmianie modelu wpisz nową stawkę (także 0, jeśli dotyczy).|Check rate, month and pay terms. Enter the new rate after changing models (including 0 if applicable).|Перевірте ставку, місяць та умови. Після зміни моделі введіть нову ставку (також 0, якщо потрібно).'));return false
+  }
+  return true
+ }
+ function planConfig175(p){
+  if(p.mode==='keep')return null;
+  const c={from:p.from,mode:p.mode==='custom'?'split':p.mode};
+  if(p.mode==='custom')return {...c,first:15,second:10,share:50,next:true,parts169:p.parts.slice(0,p.count).map(x=>({...x}))};
+  if(p.mode==='split')Object.assign(c,{first:p.first,second:p.second,share:p.share,next:p.next});
+  if(['weekly','fortnight'].includes(p.mode))Object.assign(c,{anchor:p.anchor,delay:p.delay});
+  return c
+ }
+ function paymentValid175(p){
+  if(p.mode==='keep')return true;
+  const c=planConfig175(p);
+  return Payroll.validPlan168([c])&&(p.mode!=='legacy'||integer(p.day,31)&&p.day>0)
+ }
+ function validPayment175(){
+  if(paymentValid175(payment175))return true;
+  alert(T('Sprawdź miesiąc, daty, termin i udziały rat (łącznie 100%).|Check month, dates, deadlines and instalment shares (100% total).|Перевірте місяць, дати й частки (разом 100%).'));return false
+ }
  function commit(){
- if(busy)return;
- if(original!==JSON.stringify(ui3())){alert(T('Układ zmienił się na innym urządzeniu. Otwórz kreator ponownie.|Layout changed on another device. Reopen setup.|Макет змінився на іншому пристрої. Відкрийте майстер знову.'));return}
- const l={...state.look,ui:u,frames032:frames};
+ if(busy||!validTerms175()||!validPayment175())return;
+ if(original!==JSON.stringify(ui3())||appearanceBaseline!==appearanceStamp175()){alert(T('Ustawienia zmieniły się w trakcie edycji. Otwórz kreator ponownie.|Settings changed while editing. Reopen setup.|Налаштування змінилися. Відкрийте майстер знову.'));return}
+ const p=planConfig175(payment175);
+ if(p&&(!fresh||a40.w.payPlans168?.length)&&!confirm(T('Zapisać harmonogram od wybranego miesiąca? Dotychczasowe wypłaty i ich przypisania pozostaną bez zmian, ale sprawdź terminy.|Save schedule from the selected month? Existing payments and allocations stay unchanged; review deadlines.|Зберегти графік з вибраного місяця? Виплати та прив’язки залишаються; перевірте дати.')))return;
+ const layoutChanged=fresh||layoutStamp175(u)!==uiBaseline;
+ if(p?.mode==='legacy')u.day=payment175.day;
+ if(p)a40.w.payPlans168=[...(a40.w.payPlans168||[]).filter(x=>x.from!==p.from),p].sort((a,b)=>a.from.localeCompare(b.from));
+ const l={...state.look,ui:u};
+ if(JSON.stringify(frames)!==JSON.stringify(state.look.frames032||{}))l.frames032=frames;
  if(!Desk40.patch(a40,l))return;
+ if(!Payroll.valid(a40.w)){alert(T('Nieprawidłowa konfiguracja pracy. Sprawdź warunki.|Invalid work configuration. Review terms.|Некоректна конфігурація роботи. Перевірте умови.'));return}
+ if(!layoutChanged){if(u.day===JSON.parse(original).day){if(state.look.ui)l.ui=state.look.ui;else delete l.ui}else l.ui={...JSON.parse(original),day:u.day}}
  if(driver!==!!l.driver15?.on){
  const id='v'+Date.now();
  l.driver15=l.driver15?{...l.driver15,on:driver}:{on:true,active:id,logs:{},cars:[{id,name:T('Mój pojazd|My vehicle|Мій автомобіль'),rates:{km:0,job:0,base:0,pct:0}}]}
  }
  Desk40.driverPay(a40,l);
- if(selected032||art!==initial||first&&!l.fx32){
+ if(selected032||art!==initial){
  l.pattern=Fit032.pattern(art);
  l.fx32={...default32,...l.fx32,paper:"auto",theme:art<26?-1:art-26};
  if(art<26)l.art=art;else l.color=themes[art-26][1]
  }
+ // Do not create a default work object for an unchanged, manually opened wizard.
+ if(!state.look.work30&&JSON.stringify(a40.w)!==JSON.stringify(Work30.work()))l.work30=a40.w;
  confirmed=selection22();if(!confirmed)return;
- save({look:l},d)
+ const chosen=confirmed,themeChosen=selected032,wasFirst=first;
+ const finish=()=>{try{localStorage.setItem(key,'done');if(wasFirst)localStorage.setItem(seenKey,'ok')}catch{}if(layoutChanged)Desk40.rememberLayout612(a40);Hub60.commitNav(a40);Timer21.apply(a40.timer);if(themeChosen)window.LocalThemes150?.deactivateBuiltIn();finish22(chosen)};
+ if(JSON.stringify(l)===JSON.stringify(state.look)){finish();d.close('saved');return}
+ save({look:l},d,selected,'',null,null,finish,()=>{confirmed=null})
  }
  const driverKeys=['drvStart','drvEnd','drvMissing'];
  const topicKeys=Object.keys(fields31).filter(k=>k!=='missing');
@@ -85,7 +132,7 @@ window.Setup20=(()=>{
  a.schedules={};
  for(const [i,k] of driverKeys.entries())a.schedules[k]={on:!!p.driver?.[k],days:[1,2,3,4,5],time:['07:00','18:00','21:00'][i],...p.driver?.[k]};
  a.loading=false;
- if(a===alerts&&step===3&&d.open){choices.replaceChildren();show22(a);next.disabled=false}
+ if(a===alerts&&step===notify175&&d.open){choices.replaceChildren();show22(a);next.disabled=false}
  }
  function show22(a){
  const p=a.p;
@@ -141,7 +188,7 @@ window.Setup20=(()=>{
  if(!p.time||p.daily&&!p.days.length||Object.values(p.driver).some(v=>!v.time||!v.days.length)){
  alert(T('Wybierz godzinę i przynajmniej jeden dzień dla każdego przypomnienia.|Choose a time and at least one day for each reminder.|Виберіть час і хоча б один день для кожного нагадування.'));return null
  }
- const changed=a.dirty||!!a.pending||(!driver&&state.look.driver15?.on&&!!Object.keys(a.p.driver||{}).length);
+ const changed=a.dirty||(!driver&&state.look.driver15?.on&&!!Object.keys(a.p.driver||{}).length);
  const permission=changed&&any22(p)&&a.remote&&Notification.permission==='default'?Notification.requestPermission().catch(()=>'denied'):null;
  return {a,p,permission,changed}
  }
@@ -180,30 +227,104 @@ window.Setup20=(()=>{
  sample.append(hero,list)
  }
  function group(s){choices.append(el('h3','',T(s)))}
+ const frequency175={keep:'Zachowaj obecny harmonogram|Keep existing schedule|Зберегти поточний графік',legacy:'Raz w miesiącu|Once a month|Раз на місяць',split:'Dwie części|Two instalments|Дві частини',weekly:'Co tydzień|Weekly|Щотижня',fortnight:'Co dwa tygodnie|Every two weeks|Кожні два тижні',custom:'Własne raty (2–6)|Custom instalments (2–6)|Власні частини (2–6)'};
+ function paymentStep175(){
+  const p=payment175;
+  const fields=el('div'),detail=el('div'),output=el('div','review175');output.setAttribute('aria-live','polite');
+  const field=(id,label,value,type,fn,opts=null,parent=fields)=>{
+   const l=el('label','field40',T(label)),f=el(opts?'select':'input');f.id='setup175_'+id;if(opts){for(const [v,s] of Object.entries(opts))f.add(new Option(T(s),v))}else f.type=type;
+   if(type==='checkbox')f.checked=!!value;else f.value=value;
+   const update=()=>{fn(type==='checkbox'?f.checked:type==='number'?Number(f.value):f.value);previewPlan()};
+   f.addEventListener('change',update);if(type==='number')f.addEventListener('input',update);l.append(f);parent.append(l);if(['month','date'].includes(type))window.DateRoll667?.attach(f);return f
+  };
+  function previewPlan(){
+   output.replaceChildren();
+   if(p.mode==='keep'){const active=Payroll.config168(a40.w,period3());output.textContent=T('Obecnie: |Current: |Зараз: ')+T(frequency175[active?.parts169?'custom':active?.mode||'legacy'])+(active&&active.mode!=='legacy'?'':' · '+u.day);return}
+   if(!paymentValid175(p)){output.textContent=T('Uzupełnij poprawne daty i udziały.|Enter valid dates and shares.|Введіть коректні дати й частки.');return}
+   const c=planConfig175(p);if(p.mode==='legacy'){output.textContent=T('Dzień wypłaty (następny miesiąc): |Payday (next month): |День виплати (наступний місяць): ')+p.day;return}
+   for(const r of Payroll.periods168(p.from,c))output.append(el('div','',dateLabel(r.due)+(r.share?' · '+r.share+'%':'')))
+  }
+  field('frequency','Jak często otrzymujesz wypłatę?|How often are you paid?|Як часто отримуєте виплату?',p.mode,'',v=>{p.mode=v;drawDetails()},frequency175);
+  choices.append(fields,detail,output);
+  function drawDetails(){
+   detail.replaceChildren();if(p.mode==='keep'){previewPlan();return}
+   const add=(...args)=>field(...args.slice(0,5),args[5]||null,detail);
+   add('from','Od miesiąca|Effective month|Від місяця',p.from,'month',v=>p.from=v);
+   if(p.mode==='legacy'){add('payday','Dzień wypłaty (1–31)|Payday (1–31)|День виплати (1–31)',p.day,'number',v=>p.day=v);detail.append(el('p','',T('Dzień miesięcznej wypłaty jest wspólnym ustawieniem domyślnym.|Monthly payday is a shared default setting.|День виплати — спільне типове налаштування.')))}
+   else if(p.mode==='split'){
+    add('first','Pierwsza część · dzień|First instalment · day|Перша частина · день',p.first,'number',v=>p.first=v);
+    add('share','Udział pierwszej części (%)|First share (%)|Частка першої (%)',p.share,'number',v=>p.share=v);
+    add('second','Druga część · dzień|Second instalment · day|Друга частина · день',p.second,'number',v=>p.second=v);
+    add('next','Druga część w następnym miesiącu|Second instalment next month|Друга частина наступного місяця',p.next,'checkbox',v=>p.next=v)
+   }else if(['weekly','fortnight'].includes(p.mode)){
+    add('anchor','Początek cyklu|Cycle start|Початок циклу',p.anchor,'date',v=>p.anchor=v);
+    add('delay','Dni po zakończeniu cyklu|Days after cycle end|Днів після кінця циклу',p.delay,'number',v=>p.delay=v)
+   }else{
+    add('count','Liczba rat|Number of instalments|Кількість частин',p.count,'',v=>{p.count=+v;drawDetails()},Object.fromEntries([2,3,4,5,6].map(n=>[n,String(n)])));
+    if(!p.parts.length)p.parts=Array.from({length:p.count},(_,i)=>({day:[5,15,25,5,15,25][i],next:i>=3?1:0,share:Math.floor(100/p.count)+(i===p.count-1?100%p.count:0)}));
+    while(p.parts.length<p.count){const i=p.parts.length;p.parts.push({day:[5,15,25,5,15,25][i],next:i>=3?1:0,share:1})}
+    for(const [i,r] of p.parts.slice(0,p.count).entries()){const line=el('h3','',T('Rata|Instalment|Частина')+' '+(i+1));detail.append(line);
+     add('day'+i,'Dzień|Day|День',r.day,'number',v=>r.day=v);add('month'+i,'Miesiąc|Month|Місяць',r.next,'',v=>r.next=+v,{0:'Rozliczany|Settlement|Розрахунковий',1:'Następny|Next|Наступний'});add('pct'+i,'Udział (%)|Share (%)|Частка (%)',r.share,'number',v=>r.share=v)
+    }
+   }
+   previewPlan()
+  }
+  drawDetails();choices.append(el('p','',T('To plan terminów, nie potwierdzenie przelewu. Wpisy wypłat oraz ręczne kwoty pozostają bez zmian.|This plans deadlines, not confirmed transfers. Recorded payments and manual amounts stay unchanged.|Це план дат, не підтвердження переказу. Записи виплат і ручні суми залишаються.')))
+ }
+ function recommendations175(kind,update){
+  const r=Desk40.recommend175(a40.terms.mode,a40.terms.contract,a40.terms.gross,a40.driver,a40.w.delivery50?.on,a40.tips175);
+  const box=el('div','review175'),keys=kind==='quick'?r.quick:r.home;
+  box.append(el('b','',T('Polecane dla Ciebie|Recommended for you|Рекомендовано для вас')),el('p','',keys.map(k=>kind==='quick'?Work30.name(k):Desk40.names[k]).join(' · ')));
+  const b=button33(T('Dodaj polecane|Add recommended|Додати рекомендовані'),()=>{Desk40.apply175(a40,kind);draw()},'suggest175_'+kind);
+  b.disabled=kind==='quick'?!keys.some(k=>a40.w.hidden.includes(k)):!keys.some(k=>!a40.v.on.includes(k))&&!a40.w.hidden.includes('plan')&&(!r.tips||a40.w.card655||u.on.includes('tips'));
+  box.append(b);choices.append(box)
+ }
+ function review175(){
+  const row=(name,value,i)=>{const box=el('div','review175'),b=button33(T('Zmień|Edit|Змінити'),()=>{step=i;draw()});box.append(el('b','',T(name)),el('p','',value),b);choices.append(box)};
+  row('Miejsce pracy|Workplace|Місце роботи',a40.w.name,0);
+  const x=a40.terms,contract=T(({job:'Umowa o pracę|Employment|Трудовий договір',civil:'Umowa zlecenie|Mandate|Доручення',task:'Umowa o dzieło|Specific work|Підряд'})[x.contract]);
+  const amount=masked||x.mode==='piece'?'':(' · '+money(x.rate)+(x.mode==='sales'?' + '+x.pct/100+'%':''));
+  row('Wynagrodzenie|Pay|Оплата',Work30.modes[x.mode]+' · '+contract+' · '+(x.gross?'Brutto':'Netto')+amount+(a40.dirty?T(' · zmiana od | · change from | · зміна з ')+x.day:T(' · bez zmiany warunków| · terms unchanged| · умови без змін')),1);
+  row('Harmonogram wypłat|Payment schedule|Графік виплат',T(frequency175[payment175.mode])+(payment175.mode==='keep'?'':' · '+payment175.from),2);
+  row('Menu Fajrant!|Fajrant! menu|Меню Fajrant!',T('Sprawdź wybrane skróty|Review selected shortcuts|Перевірте вибрані ярлики'),3);
+  row('Ekran główny|Home screen|Головний екран',T('Wybrane kafelki: |Selected cards: |Вибрані картки: ')+a40.v.on.length,5);
+  row('Powiadomienia|Notifications|Сповіщення',alerts?.dirty?T('Zmienione|Edited|Змінено'):T('Bez zmian|Unchanged|Без змін'),notify175);
+  row('Motyw|Theme|Тема',selected032?titles33[art]:T('Zachowaj obecny|Keep current|Зберегти поточний'),theme175);
+  choices.append(el('p','',T('Zapis zmieni tylko wybrane ustawienia. Godziny, wpisy, wypłaty, pozostałe miejsca pracy i własne motywy nie są usuwane.|Saving changes selected preferences only. Hours, records, payments, other workplaces and custom themes are not deleted.|Зміняться лише вибрані налаштування. Години, записи, виплати, інші місця роботи та власні теми не видаляються.')))
+ }
  function draw(){
- counter.textContent='FAJRANTO   /   '+(step+1)+' '+T('z|of|з')+' 6';
- progress.replaceChildren(...[0,1,2,3,4,5].map(i=>el('i',i<=step?'won':'')));
- title.textContent=T(['Profil pracy|Work profile|Профіль роботи','Wynagrodzenie|Pay|Зарплата','Menu Fajrant!|Fajrant! menu|Меню Fajrant!','Powiadomienia|Notifications|Сповіщення','Ekran główny|Home screen|Головний екран','Wybierz motyw|Choose theme|Виберіть тему'][step]);
- sample.hidden=step===3||step===1||step===2;next.disabled=false;choices.replaceChildren();
- const update=()=>{driver=a40.driver;Desk40.sync(a40);if(step===5)preview();else{const row=el('div','preview40');Desk40.summary(a40,row);sample.replaceChildren(row)}};
+ counter.textContent='FAJRANTO   /   '+(step+1)+' '+T('z|of|з')+' '+(last175+1);
+ progress.replaceChildren(...Array.from({length:last175+1},(_,i)=>i).map(i=>el('i',i<=step?'won':'')));
+ title.textContent=T(['Profil pracy|Work profile|Профіль роботи','Wynagrodzenie|Pay|Зарплата','Harmonogram wypłat|Payment schedule|Графік виплат','Menu Fajrant!|Fajrant! menu|Меню Fajrant!','Powiadomienia|Notifications|Сповіщення','Ekran główny|Home screen|Головний екран','Wybierz motyw|Choose theme|Виберіть тему','Podsumowanie|Review|Підсумок'][step]);
+ sample.hidden=![0,home175,theme175].includes(step);next.disabled=false;choices.replaceChildren();
+ const update=()=>{driver=a40.driver;Desk40.sync(a40);if(step===theme175)preview();else if(!sample.hidden){const row=el('div','preview40');Desk40.summary(a40,row);sample.replaceChildren(row)}};
  update();
  if(!step){
  const langs=el('div','nav40');for(const b of languageGroup312.querySelectorAll('button')){
  const x=button33(b.textContent,()=>{if(b.lang!==appLang312){try{sessionStorage.setItem('return40:'+location.pathname,'1')}catch{}}b.click()});x.prepend(b.querySelector('svg').cloneNode(true));x.setAttribute('aria-pressed',b.getAttribute('aria-pressed'));langs.append(x)
  }
  choices.append(langs);
- Desk40.presets40(a40,choices,()=>{if(driver!==a40.driver)alerts=null;draw()});
+ choices.append(el('p','',T('Profil pomaga dobrać podpowiedzi. Nie zmienia dotychczasowych stawek ani zapisów.|Profile helps choose recommendations without changing saved rates or records.|Профіль допомагає підібрати підказки, не змінюючи ставки чи записи.')));
+ Desk40.presets40(a40,choices,draw,(a,i)=>{a.profile=i});
  const line=el('label','check40',names.driver),box=el('input');box.type='checkbox';box.checked=driver;
- box.onchange=()=>{a40.driver=box.checked;if(a40.driver&&!a40.v.on.includes('driver'))a40.v.on.push('driver');if(alerts)alerts=null;update()};line.append(box);choices.append(line);
- }else if(step===1){Desk40.terms(a40,choices)}
- else if(step===2){Desk40.quick(a40,choices,update)}
- else if(step===3){notifications22()}
- else if(step===4){
+ box.onchange=()=>{a40.driver=box.checked;if(a40.driver&&!a40.v.on.includes('driver'))a40.v.on.push('driver');update()};line.append(box);choices.append(line);
+ if(a40.profile===3&&!a40.driver)choices.append(el('p','',T('Polecane: tryb kierowcy.|Recommended: driver mode.|Рекомендовано: режим водія.')));
+ const food=el('label','check40',Delivery50.title),foodBox=el('input');foodBox.type='checkbox';foodBox.id='food175';foodBox.checked=!!a40.w.delivery50?.on;foodBox.onchange=()=>{a40.w.delivery50={...Delivery50.defaults(),...a40.w.delivery50,on:foodBox.checked};update()};food.append(foodBox);choices.append(food);if(a40.profile===6&&!foodBox.checked)choices.append(el('p','',T('Polecane: moduł dostaw.|Recommended: food delivery.|Рекомендовано: доставка.')));
+ const tip=el('label','check40',T('Otrzymuję napiwki|I receive tips|Отримую чайові')),tipBox=el('input');tipBox.type='checkbox';tipBox.id='tips175';tipBox.checked=a40.tips175;tipBox.onchange=()=>{a40.tips175=tipBox.checked;if(!a40.w.card655){u.on=u.on.filter(k=>k!=='tips');if(tipBox.checked)u.on.push('tips')}update()};tip.append(tipBox);choices.append(tip);
+ }else if(step===1){
+ const suggested={0:'hour',1:'hour',2:'fixed',3:'fixed',4:'sales',6:'hour'}[a40.profile];
+ if(!masked&&suggested&&suggested!==a40.terms.mode)choices.append(button33(T('Wybierz polecany model: |Use recommended model: |Вибрати рекомендовану модель: ')+Work30.modes[suggested],()=>{const f=$('setup40_mode');if(f){f.value=suggested;f.dispatchEvent(new Event('change'));draw()}},'model175'));
+ Desk40.terms(a40,choices)
+ }else if(step===2){paymentStep175()}
+ else if(step===3){recommendations175('quick',update);Desk40.quick(a40,choices,update)}
+ else if(step===notify175){notifications22()}
+ else if(step===home175){
+ recommendations175('home',update);
  Desk40.layoutsUI612(a40,choices,draw);
  Desk40.home(a40,choices,update);
  const sort=el('details','group40');sort.append(el('summary','','↕ '+T('Kolejność i rozmiar|Order and size|Порядок і розмір')));
  const content=el('div');sort.append(content);sort.ontoggle=()=>{if(sort.open){content.replaceChildren();Desk40.reorder(a40,content,update)}};choices.append(sort)
- }else{
+ }else if(step===theme175){
  const grid=el('div','wgrid');
  const pick=el('select');pick.id='pick032';pick.setAttribute('aria-label',T('Motyw|Theme|Тема'));
  const fit=Fit032.controls('wiz032',()=>Fit032.canonical(art),()=>frames,preview);
@@ -234,9 +355,9 @@ window.Setup20=(()=>{
  }
  choices.append(grid);
  choices.append(el('p','',T('Więcej motywów i kreator znajdziesz w „Wygląd i dane”.|More themes and this wizard are in Appearance and data.|Інші теми й майстер доступні в розділі «Вигляд і дані».')))
- }
- back.hidden=!step;next.textContent=step===5?T('Zapisz ustawienia|Save settings|Зберегти налаштування'):T('Dalej  →|Next  →|Далі  →');
+ }else review175();
+ back.hidden=!step;next.textContent=step===last175?T('Zapisz ustawienia|Save settings|Зберегти налаштування'):T('Dalej  →|Next  →|Далі  →');
  choices.scrollTop=0;if(d.open)title.focus()
  }
- return {boot,get starting(){return first===true}}
+ return {boot,planConfig175,paymentValid175,get starting(){return first===true}}
 })();

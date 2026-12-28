@@ -242,10 +242,10 @@ function summary(a,parent){
 
  if(!parent.children.length)parent.textContent=T('Wybierz kafelki|Pick cards|Виберіть картки')
 }
-function presets40(a,box,update){
+function presets40(a,box,update,apply=preset){
  const list=E('div','profiles40');
  profiles.forEach(([s,v],i)=>{
- const b=B('',()=>{preset(a,i);update()},'profile40_'+i);
+ const b=B('',()=>{apply(a,i);update()},'profile40_'+i);
  b.append(E('b','',T(s)),E('small','',i===6?T('Wyjazdy · zamówienia · napiwki|Trips · orders · tips|Виїзди · замовлення · чайові'):v?v.split(' ').slice(1,4).map(k=>W.name(k)).join(' · '):T('Wybierz samodzielnie|Choose yourself|Виберіть самі')));
  b.setAttribute('aria-pressed',a.profile===i);list.append(b)
  });box.append(list)
@@ -376,7 +376,7 @@ function home(a,box,update){
  parts.hidden=!x.checked;row.append(parts);
  payEditor655(a,parts,update)
  }
- if(k==='payday'){
+ if(k==='payday'&&!box.closest('#wizard20')){
  const n=E('input');n.type='number';n.min=1;n.max=31;n.value=a.u.day;n.oninput=()=>a.u.day=+n.value;
  day.append(T('Dzień miesiąca|Day of month|День місяця'),n);day.hidden=!x.checked;row.append(day)
  }
@@ -422,28 +422,69 @@ function reorder(a,box,update){
  }
  draw()
 }
+// Onboarding recommendations are additive, and only applied after a deliberate choice.
+function recommend175(mode,contract,gross,driver,food,tips){
+ const model={
+  hour:{quick:['bonus','minus','advance'],home:['goal','hours','forecast']},
+  day:{quick:['bonus','minus','advance'],home:['goal','forecast']},
+  fixed:{quick:['bonus','minus','advance'],home:['payday','balance']},
+  piece:{quick:['piece','bonus','minus'],home:['piece','balance']},
+  sales:{quick:['sales','bonus','advance'],home:['sales','balance']}
+ }[mode]||{quick:[],home:[]};
+ const quick=[...new Set(['plan','absence','paid','report',...model.quick,...(gross?['tax']:[]),...(driver?['driver']:[])])];
+ const home=[...new Set(['summary','cal','plan','latest',...model.home,...(contract==='job'?['leave']:[]),...(driver?['driver']:[])])];
+ return {quick,home,tips:!!(tips||food)}
+}
+function apply175(a,kind){
+ const r=recommend175(a.terms.mode,a.terms.contract,a.terms.gross,a.driver,a.w.delivery50?.on,a.tips175);
+ if(kind==='quick')a.w.hidden=a.w.hidden.filter(k=>!r.quick.includes(k));
+ else if(kind==='home'){for(const k of r.home)set(a.v.on,k,true);set(a.w.hidden,'plan',false);if(r.tips&&!a.w.card655)set(a.u.on,'tips',true);sync(a)}
+ return r
+}
 function terms(a,box){
- if(a.w.delivery50?.on)Delivery50.options(box,a.w.delivery50);
+ if(a.w.delivery50?.on){const detail=section(box,T('Stawki dostaw|Delivery rates|Тарифи доставки'));Delivery50.options(detail,a.w.delivery50)}
  if(masked){box.append(E('p','hint40',T('Kwoty są ukryte. Aby zmienić stawkę, pokaż kwoty ikoną oka i wróć do kreatora.|Amounts are hidden. Use the eye icon before editing pay.|Суми приховані. Відкрийте їх значком ока.')));return}
-
- const x=a.terms;
- const line=(s,el)=>{const label=E('label','field40',T(s));label.append(el);box.append(label);return label};
- const select=(k,s,options,change)=>{
- const el=E('select');el.id='setup40_'+k;
- for(const [id,title] of Object.entries(options))el.add(new Option(title,id));
- el.value=String(x[k]);el.onchange=()=>{change(el.value);a.edited=a.dirty=true};line(s,el)
+ const x=a.terms,edit=()=>{a.edited=a.dirty=true};
+ const line=(s,f,parent=box)=>{const label=E('label','field40',T(s));label.append(f);parent.append(label);return label};
+ const select=(k,s,options,change,parent=box)=>{
+  const f=E('select');f.id='setup40_'+k;
+  for(const [id,title] of Object.entries(options))f.add(new Option(title,id));
+  f.value=String(x[k]??'');f.onchange=()=>{change(f.value);edit()};line(s,f,parent);return f
  };
- select('mode','Rozliczenie|Pay model|Вид оплати',W.modes,v=>{x.mode=v;pct.hidden=v!=='sales'});
- const cash=(k,s,max)=>{
- const f=E('input');f.type='number';f.inputMode='decimal';f.min=0;f.max=max;f.step='.01';f.value=x[k]/100;f.id='setup40_'+k;
- f.oninput=()=>{x[k]=f.value===''?0:Math.round(+f.value*100);a.edited=a.dirty=true};return line(s,f)
+ const cash=(k,s,max,parent=box)=>{
+  const f=E('input');f.type='number';f.inputMode='decimal';f.min=0;f.max=max;f.step='.01';f.value=Number.isFinite(x[k])?x[k]/100:'';f.id='setup40_'+k;
+  f.oninput=()=>{x[k]=f.value===''?NaN:Math.round(+f.value*100);edit()};return line(s,f,parent)
  };
- cash('rate','Stawka lub podstawa (zł)|Rate or base (PLN)|Ставка або оклад (зл)',9999999);
- if(Payroll.salaryAdvanced168(x))box.append(E('p','hint40',T('Podstawa okresowa lub proporcja kalendarzowa: szczegóły zmień w Moja praca → Stawki i umowa.|Periodic base or calendar proportion: edit details in My work → Rates and contract.|Періодична база або календарна пропорція: змініть умови в Моя робота → Ставки й договір.')));
- select('gross','Rodzaj kwoty|Amount type|Тип суми',{false:'Netto',true:'Brutto'},v=>x.gross=v==='true');
- const pct=cash('pct','Prowizja (%)|Commission (%)|Комісія (%)',100);pct.hidden=x.mode!=='sales';
- const m=E('input');m.type='month';m.value=x.day.slice(0,7);m.oninput=()=>{x.day=m.value+'-01';a.edited=a.dirty=true};line('Od miesiąca|Effective month|Від місяця',m);window.DateRoll667?.attach(m);
- box.append(E('p','hint40',T('Zmiany obowiązują od pierwszego dnia miesiąca. Warunki umowy i dodatki ustawisz w sekcji „Moja praca”.|Changes apply from the first of the month. See My work for contract settings.|Зміни з першого дня місяця. Умови договору в розділі «Моя робота».')))
+ const mode=select('mode','Rozliczenie|Pay model|Вид оплати',W.modes,v=>{
+  if(x.mode!==v){x.mode=v;x.rate=v==='piece'?0:NaN;rate.lastChild.value=v==='piece'?'0':'';if(v!=='sales'){x.pct=0;pct.lastChild.value='0'}if(!['fixed','sales'].includes(v)){delete x.salaryCycle168;delete x.partial168;delete x.salaryFrom168}if(v==='piece'){x.ot=0;x.night=0}refresh()}
+ });
+ const contract=select('contract','Rodzaj umowy|Contract type|Тип договору',{job:T('Umowa o pracę|Employment|Трудовий договір'),civil:T('Umowa zlecenie|Mandate|Доручення'),task:T('Umowa o dzieło|Specific work|Підряд')},v=>{x.contract=v;if(v!=='civil'){x.student=false;x.sick=false}if(v==='task'){x.ppk=false;x.young=false}refresh()});
+ const gross=select('gross','Rodzaj kwoty|Amount type|Тип суми',{false:'Netto',true:'Brutto'},v=>{x.gross=v==='true';refresh()});
+ const rate=cash('rate','Stawka lub podstawa (zł)|Rate or base (PLN)|Ставка або оклад (зл)',9999999);
+ const pct=cash('pct','Prowizja od sprzedaży (%)|Sales commission (%)|Комісія (%)',100);
+ const note=E('p','hint40');box.append(note);
+ const m=E('input');m.type='month';m.id='setup40_month';m.value=x.day.slice(0,7);m.oninput=()=>{x.day=m.value+'-01';edit()};line('Od miesiąca|Effective month|Від місяця',m);window.DateRoll667?.attach(m);
+ const extra=section(box,T('Zaawansowane warunki|Advanced terms|Розширені умови'));
+ const tax=E('div'),flags={};extra.append(tax);
+ const pit=select('pit','PIT-2 (zł / mies.)|PIT-2 (PLN / month)|PIT-2 (зл / міс.)',{0:'0',100:'100',150:'150',300:'300'},v=>x.pit=+v,tax);
+ for(const [k,s] of Object.entries({young:'Ulga do 26 lat|Under-26 relief|Пільга до 26 років',student:'Uczeń lub student do 26 lat|Student under 26|Студент до 26 років',sick:'Dobrowolne chorobowe|Optional sickness insurance|Добровільне страхування',ppk:'PPK|PPK|PPK'}))flags[k]=check(tax,T(s),!!x[k],v=>{x[k]=v;if(k==='student'&&v){x.sick=false;x.ppk=false}edit();refresh()},'setup40_'+k);
+ const cycle=select('cycle175','Podstawa pensji|Salary period|Період окладу',{month:T('Miesięcznie|Monthly|Щомісяця'),week:T('Co 7 dni|Every 7 days|Кожні 7 днів'),fortnight:T('Co 14 dni|Every 14 days|Кожні 14 днів')},v=>{if(v==='month')delete x.salaryCycle168;else{x.salaryCycle168=v;delete x.partial168}if(!Payroll.salaryAdvanced168(x))delete x.salaryFrom168;refresh()},extra);
+ const partial=select('partial175','Niepełny miesiąc|Partial month|Неповний місяць',{manual:T('Rozliczenie ręczne|Manual review|Ручна перевірка'),calendar:T('Proporcja dni kalendarzowych|Calendar-day proportion|Пропорція календарних днів')},v=>{if(v==='manual')delete x.partial168;else x.partial168=v;if(!Payroll.salaryAdvanced168(x))delete x.salaryFrom168;refresh()},extra);
+ const from=E('input');from.type='date';from.id='setup40_salaryFrom';from.value=x.salaryFrom168||'';from.oninput=()=>{if(from.value)x.salaryFrom168=from.value;else delete x.salaryFrom168;edit()};line('Pierwszy dzień naliczania (opcjonalnie)|First accruing day (optional)|Перший день нарахування (необов’язково)',from,extra);window.DateRoll667?.attach(from,true);
+ const basis=select('basis175','Naliczanie dniówki|Daily pay basis|Основа денної оплати',{calendar:T('Dzień kalendarzowy|Calendar day|Календарний день'),start:T('Data rozpoczęcia zmiany|Shift start date|Дата початку зміни'),shift:T('Każda zmiana|Each shift|Кожна зміна')},v=>x.dayBasis167=v,extra);
+ const unit=select('unit175','Jednostka rozliczenia|Pay unit|Одиниця оплати',{job:T('Zlecenie|Job|Замовлення'),item:T('Sztuka|Item|Штука'),order:T('Zamówienie|Order|Замовлення'),km:'km',task:T('Zadanie|Task|Завдання'),project:T('Projekt|Project|Проєкт'),stage:T('Etap|Milestone|Етап'),manual:T('Kwota ręczna|Manual amount|Ручна сума'),time:T('Tylko ewidencja czasu|Time tracking only|Лише облік часу')},v=>x.payKind167=v,extra);
+ extra.append(E('p','hint40',T('Nadgodziny, dodatki nocne, szczegółowe reguły i daty końca umowy ustawisz w Moja praca → Stawki i umowa. Kwoty brutto są szacunkowe.|Set overtime, night bonuses, advanced rules and contract end dates in My work → Rates and contract. Gross calculations are estimates.|Понаднормові, нічні доплати й детальні умови налаштуйте у Моя робота → Ставки й договір. Брутто є оцінкою.')));
+ function refresh(){
+  const fixed=['fixed','sales'].includes(x.mode),advanced=Payroll.salaryAdvanced168(x);
+  rate.hidden=x.mode==='piece';const titles={hour:'Stawka za godzinę (zł)|Hourly rate (PLN)|Ставка за годину (зл)',day:'Stawka za dzień lub zmianę (zł)|Daily or shift rate (PLN)|Денна ставка (зл)',fixed:'Podstawa pensji (zł)|Salary base (PLN)|Оклад (зл)',sales:'Podstawa pensji (zł, 0 przy samej prowizji)|Salary base (PLN, 0 for commission only)|Оклад (0 лише за комісію)'};
+  rate.firstChild.textContent=T(titles[x.mode]||titles.hour);rate.lastChild.max=x.mode==='hour'?99999.99:9999999.99;
+  pct.hidden=x.mode!=='sales';tax.hidden=!x.gross;
+  for(const [k,f] of Object.entries(flags)){f.checked=!!x[k];f.parentElement.hidden=x.contract==='task'||['student','sick'].includes(k)&&x.contract!=='civil'||['ppk','sick'].includes(k)&&x.contract==='civil'&&x.student}
+  cycle.parentElement.hidden=!fixed;cycle.value=x.salaryCycle168||'month';partial.parentElement.hidden=!fixed||cycle.value!=='month';partial.value=x.partial168||'manual';from.parentElement.hidden=!advanced;from.value=x.salaryFrom168||'';
+  basis.parentElement.hidden=x.mode!=='day';basis.value=x.dayBasis167||(Payroll.term(a.w,x.day)?.mode==='day'?'calendar':'start');unit.parentElement.hidden=x.mode!=='piece';unit.value=x.payKind167||'job';
+  note.textContent=T(({hour:'Stawki zapisanych zmian pozostają bez zmian.|Saved shift rates remain unchanged.|Ставки записаних змін не змінюються.',day:'Zasady dniówki wybierz w warunkach zaawansowanych.|Choose the daily basis in advanced terms.|Оберіть основу денної оплати в розширених умовах.',piece:'Kwoty za sztuki, zadania i projekty zapisujesz jako wpisy. Sam wybór modelu nie tworzy wypłat.|Record units, tasks and projects as entries. Choosing the model creates no payments.|Записуйте одиниці й завдання окремо. Вибір моделі не створює виплат.',sales:'Prowizję od wyników zapisujesz osobno. Progi i premie ustawisz w regułach wynagrodzenia.|Record commissions separately. Set tiers and bonuses in pay rules.|Комісії записуйте окремо. Пороги та премії налаштуйте у правилах.',fixed:'Ustaw podstawę za wybrany okres; wypłaty i nieobecności rozliczane są osobno.|Set the base for the selected period; payments and absences are tracked separately.|Установіть оклад за період; виплати й відсутність обліковуються окремо.'})[x.mode]);
+ }
+ refresh()
 }
 const dialog=E('dialog','desk40');dialog.id='desk40';document.body.append(dialog);
 const saveBtn=B(T('Zapisz układ|Save layout|Зберегти'),()=>{},'save40');saveBtn.className='primary';
@@ -639,5 +680,5 @@ const unified144={
  }
 };
 $('personal').onclick=()=>edit();
-return {unified144,plannerVisible658,plannerLayout658,arrange62,names,layoutsUI612,layoutPreset612,restoreLayout612,layoutSnapshot612,rememberLayout612,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
+return {unified144,plannerVisible658,plannerLayout658,arrange62,names,layoutsUI612,layoutPreset612,restoreLayout612,layoutSnapshot612,rememberLayout612,recommend175,apply175,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
 })();
