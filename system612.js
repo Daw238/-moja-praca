@@ -22,7 +22,52 @@ window.System612=(()=>{
   if(state.token!==state.base)return ['warning',T('Oczekuje na zapis|Waiting to sync|Очікує збереження')];
   return ['ok',T('Dane zsynchronizowane|Data synchronized|Дані синхронізовано')];
  }
- function refresh(){const d=$('sync612');if(!d?.open)return;const [kind,title]=stateSync();const hero=$('syncHero612');hero.dataset.status=kind;hero.lastElementChild.textContent=title;
+ const here191=T('To urządzenie|This device|Цей пристрій'),cloud191=T('Chmura|Cloud|Хмара');
+ const diff191=E('div',''),clash=$('clash'),accountDialog=$('account');
+ diff191.id='diff191';$('counts').before(diff191);
+ $('useHere').textContent=T('Zachowaj wersję z tego urządzenia|Keep this device’s version|Зберегти версію з цього пристрою');
+ $('downloadHere').textContent=T('Pobierz z tego urządzenia|Download from this device|Завантажити з цього пристрою');
+ const heading=clash.querySelector('h3');heading.tabIndex=-1;
+ const summary=E('details','summary191');summary.append(E('summary','',T('Podsumowanie różnic|Summary of differences|Підсумок відмінностей')));
+ $('counts').before(summary);summary.append($('counts'));
+ let shownLocal,shownCloud;
+ function preview191(){
+  const show=accountDialog.open&&!clash.hidden&&ownerId&&conflictRow?.payload&&!document.hidden&&!document.body.classList.contains('guarded')&&!window.E2EE182?.locked;
+  if(!show){shownLocal=shownCloud=null;if(diff191.hasChildNodes())diff191.replaceChildren();if(summary.open)summary.open=false;return}
+  if(masked||state.look.ui?.mask||conflictRow.payload.look.ui?.mask){
+   shownLocal=shownCloud=null;diff191.textContent=T('Szczegóły są ukryte w trybie prywatnym.|Details are hidden in privacy mode.|Подробиці приховано в режимі приватності.');summary.open=true;return
+  }
+  if(shownLocal===state&&shownCloud===conflictRow)return;
+  shownLocal=state;shownCloud=conflictRow;diff191.replaceChildren();
+  const changes=conflictHours191(state,conflictRow.payload);summary.open=!changes.length;
+  if(!changes.length)return;
+  const missing=T('Brak wpisu|No entry|Немає запису');
+  const more=B('',()=>{count+=4;draw()});
+  let count=3;
+  function draw(){
+   more.remove();
+   for(const item of changes.slice(diff191.childElementCount,count)){
+    const card=E('div','day191'),day=item.day.split('-').reverse().join('.');
+    card.append(E('b','',day+(item.profile?' · '+item.profile:'')));
+    row(card,here191,item.here||missing);row(card,cloud191,item.cloud||missing);
+    diff191.append(card)
+   }
+   if(changes.length>count){
+    more.textContent=T('Pokaż więcej dni|Show more days|Показати більше днів')+' ('+(changes.length-count)+')';diff191.append(more)
+   }
+  }
+  draw()
+ }
+ // Keep work hours out of the closed dialog and the locked or backgrounded view.
+ const guard191=new MutationObserver(preview191);
+ new MutationObserver(()=>{
+  if(accountDialog.open)guard191.observe(document.body,{attributes:true,attributeFilter:['class']});
+  else guard191.disconnect();
+  preview191()
+ }).observe(accountDialog,{attributes:true,attributeFilter:['open']});
+ document.addEventListener('visibilitychange',preview191);
+ function refresh(){preview191();const d=$('sync612');if(!d?.open)return;const [kind,title]=stateSync();const hero=$('syncHero612');hero.dataset.status=kind;hero.querySelector('strong').textContent=title;
+  $('compare191').hidden=!conflictRow;$('explain191').hidden=!conflictRow;
   const out=$('syncData612');out.replaceChildren();
   row(out,T('Konto|Account|Обліковий запис'),ownerId?T('Zalogowano|Signed in|Вхід виконано'):T('Lokalnie|Local|Локально'));
   row(out,T('Ostatni zapis lokalny|Last local save|Останнє локальне збереження'),date(read('save')));
@@ -36,6 +81,13 @@ window.System612=(()=>{
  }
  const oldAccount=$('syncLabel');function account(){ $('sync612')?.close();$('account').showModal()}
  function sync(){const d=modal('sync','sync612');if(!d)return;const hero=E('div','systemHero612');hero.id='syncHero612';hero.append(icon('sync'),E('strong'));const data=E('div','systemData612');data.id='syncData612';const go=B(T('Synchronizuj teraz|Sync now|Синхронізувати зараз'),async()=>{if($('prefs').open)$('prefs').close();await syncNow();refresh()});go.id='syncNow612';const open=B(T('Konto, logowanie i konflikty|Account, sign-in and conflicts|Обліковий запис, вхід і конфлікти'),account);
+ const explain=E('p','',T('Zapisy na tym urządzeniu i w chmurze różnią się. Wybrana wersja zastąpi drugą w całości.|The data on this device and in the cloud differs. The version you choose will fully replace the other.|Дані на цьому пристрої та у хмарі відрізняються. Вибрана версія повністю замінить іншу.'));
+ explain.id='explain191';
+ const compare=B(T('Porównaj i wybierz wersję|Compare and choose a version|Порівняти й вибрати версію'),()=>{
+  if(!conflictRow)return refresh();
+  account();heading.focus({preventScroll:true});accountDialog.scrollTop=0
+ });
+ compare.id='compare191';compare.className='primary';hero.append(explain,compare);
  d.append(hero,data,go,open,B($('safe').querySelector('summary').textContent,()=>{d.close();panel('safe')}));refresh()
  }
  // The account-specific saved state stays in IndexedDB. Only the exact version's gallery cache may be cleaned.
@@ -81,7 +133,7 @@ window.System612=(()=>{
  const shortTitles={diagnostics:T('Diagnostyka|Diagnostics|Діагностика'),performance:T('Wydajność|Performance|Продуктивність'),sync:T('Synchronizacja|Sync|Синхронізація'),memory:T('Pamięć|Storage|Пам’ять')};
  for(const [k,sub,fn] of choices){const b=B('',fn),copy=E('span','systemCopy612');copy.append(E('b','',shortTitles[k]),E('small','',sub));b.className='systemLink612';b.dataset.kind=k;b.append(icon(k),copy);section.append(b)}
  $('diag60').before(section);for(const id of ['diag60','perfBtn69'])$(id).hidden=true;
- oldAccount.onclick=sync;
+ oldAccount.onclick=()=>{if(!window.E2EE182?.openRecovery191?.())sync()};
  window.addEventListener('online',refresh);window.addEventListener('offline',refresh);
  return {sync,saved(){write('save');refresh()},confirmed(){write('confirmed');refresh()},checked(){refresh()},refresh,decorate(d,k){const head=d.firstElementChild;if(head&&!head.querySelector('.systemIcon612')){head.classList.add('systemHead612');head.prepend(icon(k));head.lastElementChild.classList.add('close')}},protectedArt,galleryName,cleanGallery};
 })();

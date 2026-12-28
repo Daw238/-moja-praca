@@ -203,6 +203,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   sample190={account,handle,ok};refresh190()
  };
  function renderStatus(){
+  locked191();
   if(!ownerId)return;
   prep.hidden=mode==='active';
   const active=mode==='active',missing=active&&!device,needs=mode==='pilot'||missing;
@@ -268,8 +269,8 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  function add(tag,txt,id){const el=document.createElement(tag);el.textContent=txt;if(id)el.id=id;d.append(el);return el}
  function action(label,fn,id){const b=add('button',label,id);b.type='button';b.onclick=fn;return b}
  function stopHold(){clearInterval(held);held=null;const bar=$('holdBar182');if(bar)bar.value=0}
- function dismiss(){stopHold();session++;if(d.open)d.close();d.replaceChildren()}
- d.addEventListener('close',()=>{if(!d.open){stopHold();d.replaceChildren();schedule()}});
+ function dismiss(preserve=false){stopHold();wipe191();if(!preserve)pending191=null;session++;if(d.open)d.close();d.replaceChildren()}
+ d.addEventListener('close',()=>{if(!d.open){stopHold();wipe191();if(!pending191?.paused)pending191=null;d.replaceChildren();schedule()}});
  function snooze(){
   try{const t=new Date();t.setDate(t.getDate()+1);t.setHours(0,0,0,0);localStorage.setItem(reminder(),String(+t))}catch{}
   dismiss();schedule()
@@ -280,6 +281,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   (state.token??null)===(state.base??null);
  function schedule(){
   clearTimeout(timer);
+  if(pending191?.paused){timer=setTimeout(offer,300);return}
   if(!valid()||d.open||!(mode==='pilot'||mode==='active'&&!device))return;
   // One wake-up for an explicit deferral. Other waits resume on sync, unlock or dialog close.
   let delay=300;
@@ -290,11 +292,14 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   timer=setTimeout(offer,Math.max(0,delay))
  }
  function afterSync(confirmed=false){
+  if(confirmed||conflictRow||retryAt158||!navigator.onLine)fetching191=false;
+  locked191();resume191();
   refresh190();
   if(!valid())return;
   if(confirmed&&mode==='pilot'){awaiting190=false;schedule()}
  }
  function offer(){
+  if(resume191())return;
   if(d.open||running||!unlocked()||button.hidden||mode==='active'&&device)return;
   if(!requested190&&!due())return schedule();
   if(document.querySelector('dialog[open]')||mode==='pilot'&&!ready190())return;
@@ -302,7 +307,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  }
  function waitForSync190(){
   requested190=true;awaiting190=true;
-  if(d.open)dismiss();
+  if(d.open)hide();
   if($('privacy26').open)$('privacy26').close();
   if(conflictRow){
    alert(T('Najpierw wybierz wersję danych w oknie „Konto i chmura”. Po synchronizacji wrócimy do zabezpieczania historii.|First choose a version in Account & cloud. We’ll return to setup after sync.|Спочатку виберіть версію в розділі «Обліковий запис і хмара». Після синхронізації повернемося до налаштування.'));
@@ -317,7 +322,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  function deferButton(){
   const b=action(T('Odłóż do jutra · przytrzymaj 3 s|Defer until tomorrow · hold 3 s|Відкласти до завтра · тримайте 3 с'),()=>{},'defer182');
   const bar=add('progress','','holdBar182');bar.max=3000;bar.value=0;bar.setAttribute('aria-label',b.textContent);
-  const start=()=>{if(held||!unlocked())return;holdStart=performance.now();held=setInterval(()=>{if(!unlocked()||!d.open)return stopHold();bar.value=performance.now()-holdStart;if(bar.value>=3000)snooze()},40)};
+  const start=()=>{if(held||running||!unlocked())return;holdStart=performance.now();held=setInterval(()=>{if(!unlocked()||!d.open)return stopHold();bar.value=performance.now()-holdStart;if(bar.value>=3000)snooze()},40)};
   b.onpointerdown=e=>{if(e.isPrimary&&e.button===0){b.setPointerCapture(e.pointerId);start()}};
   b.onpointermove=e=>{const r=b.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)stopHold()};
   b.onpointerup=b.onpointercancel=b.onlostpointercapture=b.onblur=stopHold;
@@ -334,18 +339,27 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   add('h2',manage,'title182');
   add('p',T('Sprawdź zapisaną kopię klucza bez zmiany historii. Logowanie i PIN nie zastępują klucza. Szyfrowanie na urządzeniu ustawiasz osobno.|Test your saved key without changing history. Sign-in and PIN cannot replace the key. Device encryption is a separate setting.|Перевірте збережений ключ без зміни історії. Вхід і PIN не замінюють ключ. Шифрування на пристрої налаштовується окремо.'));
   const field=keyField(),msg=add('p','','msg182');msg.setAttribute('role','status');
-  const check=action(T('Sprawdź klucz|Check key|Перевірити ключ'),async()=>{
+  paste191(field,msg,sid);
+  async function verify(copy){
    if(running||!unlocked()||sid!==session)return;
    const code=field.value;field.value='';
    if(!navigator.onLine){msg.textContent=offline;return}
-   running=true;check.disabled=true;
+   running=true;check.disabled=saveCopy.disabled=true;
    try{
     const row=await rpc('read'),key=await Vault182.unlock(scope,code,row.box);
     await decode(row,key);
-    if(unlocked()&&sid===session)msg.textContent=T('Klucz otwiera bieżącą historię w chmurze.|The key opens your current cloud history.|Ключ відкриває поточну історію у хмарі.')
+    if(!unlocked()||sid!==session)return;
+    if(copy){
+     wipe191();d.replaceChildren();
+     saveScreen191(++session,false,normalize191(code).match(/.{8}/g).join('-'));
+     d.scrollTop=0;$('title182').focus({preventScroll:true});return
+    }
+    msg.textContent=T('Klucz otwiera bieżącą historię w chmurze.|The key opens your current cloud history.|Ключ відкриває поточну історію у хмарі.')
    }catch{msg.textContent=T('Nie potwierdzono klucza. Sprawdź kod i połączenie.|Key unconfirmed. Check the code and connection.|Ключ не підтверджено. Перевірте код і з’єднання.')}
-   finally{running=false;check.disabled=false;if(valid())schedule69(100)}
-  },'check183');
+   finally{running=false;check.disabled=saveCopy.disabled=false;if(valid())schedule69(100)}
+  }
+  const check=action(T('Sprawdź klucz|Check key|Перевірити ключ'),()=>verify(false),'check183');
+  const saveCopy=action(T('Sprawdź i zapisz kopię klucza|Verify and save a copy of the key|Перевірити й зберегти копію ключа'),()=>verify(true),'saveCopy191');
   add('p',T('Zgubiony klucz? Wymiana tworzy nowy klucz danych i kod odzyskiwania. Pozostałe urządzenia poproszą o nowy kod. Starsze kopie zachowują poprzednią ochronę.|Lost your key? Replacement creates a new data key and recovery code. Other devices will need the new code. Older copies retain their previous protection.|Втратили ключ? Заміна створить новий ключ даних і код відновлення. Інші пристрої запитають новий код. Попередні копії зберігають старий захист.'));
   action(replaceKey,()=>{
    if(running||sid!==session)return;
@@ -387,35 +401,246 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   await keep189(remote,recovered,ensure);ensure();
   if(state===snapshot&&!busy)await acknowledge({...snapshot},next,plain)
  }
- function show(step=false){
+ // Only a short-lived verifier may survive a switch to the password manager.
+ // It is bound to this session and never goes into storage, analytics or a URL.
+ let pending191=null,clearSecret191=null,showLocal191=false,fetching191=false;
+ const normalize191=s=>s.replace(/[\s-]/g,'').toUpperCase();
+ async function proof191(code){
+  const bytes=new TextEncoder().encode(normalize191(code));
+  try{return new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))}finally{bytes.fill(0)}
+ }
+ function wipe191(){
+  if(clearSecret191)clearSecret191();clearSecret191=null;
+  const entry=$('recovery182');if(entry)entry.value='';
+ }
+ function resume191(){
+  const p=pending191;
+  if(!p||!p.paused||!unlocked()||running||d.open||document.querySelector('dialog[open]:not(#privacy26)'))return false;
+  if(!p.live()){pending191=null;return false}
+  if(!p.rotate&&!ready190())return true;
+  show(p.rotate?'rotate':true,p);return true
+ }
+ function node191(parent,tag,txt='',cls=''){
+  const n=document.createElement(tag);if(cls)n.className=cls;
+  if(txt)n.textContent=txt;parent.append(n);return n
+ }
+ function btn191(parent,txt,id,cls,fn){
+  const b=node191(parent,'button',txt,cls);b.type='button';if(id)b.id=id;b.onclick=fn;return b
+ }
+ function icon191(name){
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
+  const shapes={
+   shield:'M12 2.3C9.4 4.3 6.2 5.5 3.7 5.8v5c0 5 3.3 9 8.3 11 5-2 8.3-6 8.3-11v-5C17.8 5.5 14.6 4.3 12 2.3z M8.6 11.6l2.4 2.5 4.7-5',
+   key:'M14.4 14.5A6.2 6.2 0 1 0 9.5 9.6L2 17v5h5v-3h3v-2z M16.8 6.2a.9.9 0 1 0 .1 0Z',
+   lock:'M4 13q0-3 3-3h10q3 0 3 3v6q0 3-3 3H7q-3 0-3-3z M7.2 10V7a4.8 4.8 0 0 1 9.6 0v3M12 15v2',
+   eye:'M2 12s3.2-7 10-7 10 7 10 7-3.2 7-10 7S2 12 2 12Z M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0',
+   copy:'M8 11q0-3 3-3h7q3 0 3 3v7q0 3-3 3h-7q-3 0-3-3z M15.7 5V4.7A2.7 2.7 0 0 0 13 2H5.4A3.4 3.4 0 0 0 2 5.4V13a2.7 2.7 0 0 0 2.7 2.7H5',
+   down:'M12 2.5v13m-5-5 5 5 5-5M3 16v2a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-2',
+   next:'M9 6l6 6-6 6',back:'M5 12h14M11 5l-7 7 7 7',
+   ios:'M6 5q0-3 3-3h6q3 0 3 3v14q0 3-3 3H9q-3 0-3-3z M10.5 18.5h3',
+   android:'M2 18c.6-5.9 4.9-10 10-10s9.4 4.1 10 10zM7 9 4.8 5m12.2 4 2.2-4 M8 13.5h.2M16 13.5h.2',
+   desktop:'M2 5q0-2 2-2h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2z M12 17v4M7 21h10',check:'M4 12l5 5 11-11'
+  };
+  for(const [k,v] of Object.entries({width:22,height:22,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.85,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);
+  p.setAttribute('d',shapes[name]);svg.append(p);return svg
+ }
+ const secured191=node191($('syncLabel').parentNode,'section');secured191.hidden=true;secured191.id='locked191';
+ $('syncLabel').after(secured191);
+ const title191=node191(secured191,'h2'),note191=node191(secured191,'p');
+ title191.setAttribute('aria-live','polite');
+ const open191=btn191(secured191,restore,'unlock191','primary',()=>openRecovery191());
+ const local191=btn191(secured191,T('Pokaż dane lokalne|Show local data|Показати локальні дані'),'local191','',()=>{showLocal191=true;locked191()});
+ function locked191(){
+  const missing=valid()&&mode==='active'&&!device;
+  if(!missing)showLocal191=false;
+  const waiting=!!(valid()&&fetching191&&!known&&!conflictRow&&navigator.onLine);
+  const hideData=!!((missing||waiting)&&!showLocal191);
+  secured191.hidden=!hideData;document.body.classList.toggle('locked191',hideData);
+  if(!hideData)return;
+  title191.textContent=missing?T('Dane zabezpieczone|Your data is protected|Дані захищено'):T('Pobieram historię…|Loading your history…|Завантажую історію…');
+  note191.textContent=missing?T('Wpisz klucz odzyskiwania, aby zobaczyć historię z chmury. Bez klucza zmiany zostają na tym urządzeniu.|Enter your recovery key to see your cloud history. Without it, changes stay on this device.|Введіть ключ відновлення для перегляду історії з хмари. Без ключа зміни залишаться на цьому пристрої.'):'';
+  open191.hidden=!missing;local191.hidden=!missing
+ }
+ function openRecovery191(){
+  if(!unlocked()||mode!=='active'||device||button.hidden)return false;
+  if(!d.open&&!running)show();return true
+ }
+ function paste191(field,msg,sid){
+  field.spellcheck=false;field.setAttribute('autocapitalize','off');field.setAttribute('autocorrect','off');
+  const manual=T('Przytrzymaj pole i wybierz „Wklej” lub użyj skrótu wklejania.|Press and hold the field and select Paste, or use your paste shortcut.|Утримуйте поле й виберіть «Вставити» або скористайтеся клавіатурою.');
+  const b=action(T('Wklej klucz|Paste key|Вставити ключ'),async()=>{
+   if(!unlocked()||sid!==session||running)return;
+   const before=field.value;
+   try{
+    const code=await navigator.clipboard.readText();
+    if(sid!==session||!unlocked()||!field.isConnected||running||before!==field.value)return;
+    const clean=normalize191(code);
+    if(!/^[A-F0-9]{64}$/.test(clean)){msg.textContent=T('W schowku nie ma klucza Fajranto.|No Fajranto key in the clipboard.|У буфері немає ключа Fajranto.');return}
+    field.value=clean;msg.textContent=T('Klucz wklejony.|Key pasted.|Ключ вставлено.')
+   }catch{if(sid===session&&unlocked()){field.focus();msg.textContent=manual}}
+  },'paste191');
+  b.className='paste191';field.after(b);
+  field.addEventListener('input',()=>{if(!running)msg.textContent=''})
+ }
+ function saveScreen191(sid,rotating,verified=''){
+  const existing=!!verified;
+  let secret=verified||Vault182.code();verified='';
+  const proof=proof191(secret).catch(()=>null),expires=Date.now()+600000,epoch=epoch189;
+  const draft={proof,rotate:rotating,paused:false,live:()=>epoch===epoch189&&valid()&&Date.now()<expires&&
+    (rotating?mode==='active'&&!!device:mode==='pilot')};
+  pending191=existing?null:draft;
+  const live=()=>sid===session&&d.open&&unlocked()&&!running&&(existing?mode==='active'&&!!device:draft===pending191)&&!!secret;
+  d.classList.add('save191');
+  const start=add('div','','start191'),guide=add('div','','guide191');guide.hidden=true;
+  const status=add('p','','msg182');status.setAttribute('role','status');
+  function heading(parent,icon,title,sub,id){
+   const intro=node191(parent,'div','','intro');
+   node191(intro,'div','','emblem').append(icon191(icon));
+   node191(intro,'div',existing?T('Klucz sprawdzony|Key verified|Ключ перевірено'):T('Krok 1 z 2|Step 1 of 2|Крок 1 з 2'),'tag');
+   const h=node191(parent,'h2',title,'name');h.id=id;h.tabIndex=-1;
+   node191(parent,'div',sub,'lead')
+  }
+  heading(start,'shield',existing?T('Zachowaj kopię klucza|Keep a copy of your key|Збережіть копію ключа'):rotating?T('Zachowaj nowy klucz|Save your new key|Збережіть новий ключ'):T('Zabezpiecz swoje dane|Protect your data|Захистіть свої дані'),
+   existing?T('To Twój obecny klucz. Zapisanie kopii nie zmienia klucza ani historii pracy.|This is your current key. Saving a copy leaves the key and work history unchanged.|Це ваш поточний ключ. Збереження копії не змінить ключ та історію роботи.'):rotating?T('Zachowaj też poprzedni klucz do czasu potwierdzenia wymiany.|Keep your old key too until replacement is confirmed.|Збережіть і попередній ключ до підтвердження заміни.'):
+   T('Ten klucz pozwoli Ci odzyskać historię pracy na nowym urządzeniu.|Use this key to recover your work history on a new device.|Цей ключ допоможе відновити історію роботи на новому пристрої.'),'title182');
+  const box=node191(start,'div','','secret'),row=node191(box,'div','','keyrow');
+  node191(row,'b',T('Klucz odzyskiwania|Recovery key|Ключ відновлення'));
+  const reveal=btn191(row,'','reveal191','reveal',()=>{if(live())mask(!output.hidden)});
+  const dots=node191(box,'div','','mask');dots.setAttribute('aria-hidden','true');
+  for(let i=0;i<3;i++){if(i)node191(dots,'span','–');const group=node191(dots,'span','','dots');for(let j=0;j<8;j++)node191(group,'i')}
+  const output=node191(box,'code');output.id='key182';
+  function mask(hide){
+   output.textContent=hide?'':secret;output.hidden=hide;dots.hidden=!hide;
+   reveal.replaceChildren(icon191('eye'),hide?T('Pokaż|Show|Показати'):T('Ukryj|Hide|Сховати'));
+   reveal.setAttribute('aria-pressed',String(!hide))
+  }
+  mask(true);clearSecret191=()=>{secret='';output.textContent='';output.hidden=true};
+  function switchPage(open){
+   mask(true);status.textContent='';start.hidden=open;guide.hidden=!open;
+   const title=open?'guideTitle191':'title182';d.setAttribute('aria-labelledby',title);
+   d.scrollTop=0;$(title).focus({preventScroll:true})
+  }
+  function tell(txt){
+   if(!live())return;status.textContent=txt;status.scrollIntoView({block:'nearest'})
+  }
+  async function copy(){
+   if(!live())return;
+   try{
+    await navigator.clipboard.writeText(secret);
+    tell(T('Skopiowano. Wklej klucz do menedżera haseł i sprawdź zapisany wpis.|Copied. Paste into your password manager and check the saved entry.|Скопійовано. Вставте ключ у менеджер паролів і перевірте запис.'))
+   }catch{
+    if(!live())return;
+    if(start.hidden)switchPage(false);
+    tell(T('Schowek niedostępny. Wybierz „Pokaż” i skopiuj klucz ręcznie.|Clipboard unavailable. Select Show and copy the key manually.|Буфер недоступний. Виберіть «Показати» та скопіюйте ключ вручну.'))
+   }
+  }
+  function download(){
+   if(!live()||!confirm(T('Plik będzie zawierał jawny klucz. Każdy, kto go otworzy, zobaczy klucz. Zapisz plik w bezpiecznym miejscu poza tym urządzeniem. Pobrać plik?|Anyone who opens this plain text file can read the key. Keep it somewhere secure outside this device. Download it?|Кожен, хто відкриє цей текстовий файл, побачить ключ. Збережіть файл у безпечному місці поза цим пристроєм. Завантажити?'))||!live())return;
+   try{
+    const url=URL.createObjectURL(new Blob([secret+'\n'],{type:'text/plain;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download='Fajranto-'+T('klucz|key|ключ')+'-'+new Date().toISOString().slice(0,10)+'.txt';
+    try{a.click()}finally{a.removeAttribute('href');setTimeout(()=>URL.revokeObjectURL(url),30000)}
+    tell(T('Sprawdź, czy plik został zapisany i zawiera klucz.|Check that the file was saved and contains the key.|Перевірте, чи файл збережено і чи містить він ключ.'))
+   }catch{tell(T('Nie udało się pobrać pliku. Użyj kopiowania.|Download failed. Try copying the key.|Не вдалося завантажити файл. Скопіюйте ключ.'))}
+  }
+  btn191(start,T('Zapisz w menedżerze haseł|Save in password manager|Зберегти в менеджері паролів'),'manager191','orange',()=>switchPage(true)).prepend(icon191('key'));
+  const pair=node191(start,'div','','pair');
+  btn191(pair,T('Kopiuj klucz|Copy key|Копіювати ключ'),'copy191','',copy).prepend(icon191('copy'));
+  btn191(pair,T('Zapisz do pliku|Save to file|Зберегти у файл'),'download191','',download).prepend(icon191('down'));
+  const info=node191(start,'div','','info');info.append(icon191('lock'));
+  node191(info,'span',T('Tylko Ty masz ten klucz. Fajranto nie może go odzyskać za Ciebie.|Only you have this key. Fajranto cannot recover it for you.|Цей ключ є лише у вас. Fajranto не зможе його відновити.'));
+  if(!existing)btn191(start,T('Sprawdź zapisany klucz|Verify saved key|Перевірити збережений ключ'),'saved182','go',()=>{
+   if(live())show(rotating?'rotate':true,draft)
+  }).append(icon191('next'));
+  heading(guide,'key',T('Zapisz klucz|Save your key|Збережіть ключ'),
+   T('Wybierz urządzenie. Zapisz klucz osobno, bez zastępowania hasła do konta.|Choose a device. Save the key separately without replacing your sign-in password.|Виберіть пристрій. Збережіть ключ окремо, не замінюючи пароль облікового запису.'),'guideTitle191');
+  const platforms={
+   ios:[T('iPhone lub iPad|iPhone or iPad|iPhone або iPad'),T('Hasła Apple|Apple Passwords|Паролі Apple'),T('W aplikacji Hasła wybierz Wszystkie i stuknij +.|In Passwords, open All and tap +.|У програмі «Паролі» виберіть «Усі» та торкніться +.')],
+   android:['Android',T('Menedżer haseł Google|Google Password Manager|Менеджер паролів Google'),T('W Menedżerze haseł Google wybierz „Dodaj hasło”.|Choose Add password in Google Password Manager.|Виберіть «Додати пароль» у Менеджері паролів Google.')],
+   desktop:[T('Komputer|Computer|Комп’ютер'),T('Menedżer haseł w przeglądarce|Browser password manager|Менеджер паролів браузера'),T('Otwórz menedżer haseł w przeglądarce i dodaj nowy wpis.|Open the browser password manager and add a new entry.|Відкрийте менеджер паролів браузера та додайте новий запис.')]
+  };
+  const ua=navigator.userAgent||'';
+  const platform=/android/i.test(ua)?'android':(/iPad|iPhone|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':'desktop';
+  const holder=node191(guide,'div');
+  function select(kind,focus){
+   holder.replaceChildren();
+   for(const [id,[name,app,how]] of Object.entries(platforms)){
+    const selected=id===kind,outer=selected?node191(holder,'div','','guide'):holder;
+    const b=btn191(outer,'','','mode'+(selected?' active':''),()=>{if(!selected)select(id,true)});
+    b.dataset.platform=id;b.setAttribute('aria-expanded',String(selected));b.append(icon191(id));
+    const label=node191(b,'div');node191(label,'b',name);node191(label,'span',app);
+    b.append(icon191(selected?'check':'next'));
+    if(!selected)continue;
+    const list=node191(outer,'div','','steps');
+    [T('Wybierz „Skopiuj klucz”.|Select Copy key.|Виберіть «Скопіювати ключ».'),how,
+     T('Użyj adresu tej strony i nazwy „Fajranto – odzyskiwanie”. Wklej klucz jako hasło. Zapisz i wróć do tej karty.|Use this site and the name “Fajranto – recovery”. Paste the key as the password, save and return to this tab.|Вкажіть цей сайт і назву «Fajranto – відновлення». Вставте ключ як пароль, збережіть і поверніться до цієї вкладки.')
+    ].forEach((line,i)=>{const item=node191(list,'div');node191(item,'i',String(i+1));node191(item,'span',line)});
+   }
+   if(focus)holder.querySelector('.active').focus()
+  }
+  select(platform,false);
+  // Only an explicit user action can hand the key to a browser password manager.
+  // A separate unique account label avoids updating a login or an older recovery key.
+  if(window.top===window&&typeof window.PasswordCredential==='function'&&typeof navigator.credentials?.store==='function'){
+   const label='Fajranto '+T('odzyskiwanie|recovery|відновлення')+' '+crypto.randomUUID().slice(0,8);
+   const store=btn191(guide,T('Spróbuj zapisać przez przeglądarkę|Try saving with your browser|Спробувати зберегти через браузер'),'store191','',async()=>{
+    if(!live()||!confirm(T('Przekazać klucz do menedżera haseł? Może on synchronizować wpis na innych urządzeniach. Sprawdź później osobny wpis|Give the key to your password manager? It may sync the entry to other devices. Afterwards check the separate entry|Передати ключ менеджеру паролів? Він може синхронізувати запис на інших пристроях. Потім перевірте окремий запис')+' „'+label+'”.')||!live())return;
+    store.disabled=true;
+    try{
+     await navigator.credentials.store(new PasswordCredential({id:label,name:label,password:secret}));
+     tell(T('Sprawdź w menedżerze, czy klucz jest zapisany jako|Check your manager for the saved key named|Перевірте в менеджері запис')+' „'+label+'”.')
+    }catch{tell(T('Zapis niepotwierdzony. Skopiuj klucz i dodaj go ręcznie.|Save unconfirmed. Copy the key and add it manually.|Збереження не підтверджено. Скопіюйте й додайте ключ вручну.'))}
+    finally{store.disabled=false}
+   })
+  }
+  btn191(guide,T('Skopiuj klucz|Copy key|Скопіювати ключ'),'copyGuide191','orange',copy).prepend(icon191('copy'));
+  btn191(guide,T('Wróć do klucza|Back to key|Назад до ключа'),'managerBack191','go',()=>switchPage(false)).prepend(icon191('back'));
+  action(existing?closeLabel:T('Anuluj|Cancel|Скасувати'),()=>{if(!running){if(rotating||existing)dismiss();else show(false)}},'back182')
+ }
+ function show(step=false,draft=null){
   if(!unlocked()||running||button.hidden)return;
   if(mode==='pilot'&&!ready190())return waitForSync190();
   requested190=false;clearTimeout(timer);
-  const sid=++session,missing=mode==='active'&&!device,rotating=step==='rotate'&&!missing;stopHold();d.replaceChildren();
-  add('strong',T('WAŻNE · BEZPIECZEŃSTWO|IMPORTANT · SECURITY|ВАЖЛИВО · БЕЗПЕКА'));
-  if(mode==='active'&&device&&!rotating){manageKey(sid);if(!d.open)d.showModal();d.scrollTop=0;return}
-  add('h2',rotating?replaceKey:missing?restore:T('Zabezpiecz historię pracy|Protect your work history|Захистіть історію роботи'),'title182');
-  if(!rotating)add('p',missing?T('Historia w chmurze jest zaszyfrowana. Wpisz zapisany klucz. Samo logowanie Google nie wystarczy. Do tego czasu zmiany pozostają lokalne.|Cloud history is encrypted. Enter your saved key. Google sign-in alone cannot unlock it. Until then changes stay local.|Історію в хмарі зашифровано. Введіть збережений ключ. Входу Google недостатньо. Зміни поки залишаються локальними.'):T('Po włączeniu E2EE telefon lub komputer zaszyfruje historię pracy, stawki, L4 i ustawienia przed wysłaniem. Odczyt i zapis będą automatyczne na tym urządzeniu. Przed aktywacją administrator bazy może odczytać dane.|E2EE encrypts work history, rates, sick leave and settings before upload. This device will read and save automatically. Until activation the database administrator can read the data.|E2EE шифрує історію, ставки, лікарняні й налаштування перед надсиланням. Цей пристрій читатиме та зберігатиме автоматично. До активації адміністратор бази може читати дані.'));
-  add('p',T('Zapis lokalny, inne eksporty, Pets, metadane konta i powiadomienia są poza zakresem. Po utracie urządzeń i klucza odzyskanie danych może być niemożliwe. Nigdy nie wysyłaj klucza do Lumi.|Local storage, other exports, Pets, account metadata and notifications are separate. Losing all devices and the key can make recovery impossible. Never send the key to Lumi.|Локальні дані, інші експорти, Pets, метадані й сповіщення окремі. Без пристроїв і ключа відновлення може бути неможливим. Не надсилайте ключ у Lumi.'));
-  if(!step&&!missing){
-   add('p',T('Zaktualizuj aplikację i zsynchronizuj wszystkie urządzenia. Po aktywacji stare wersje nie zapiszą zmian w chmurze. Na nowym urządzeniu lub po wyczyszczeniu pamięci potrzebujesz klucza.|Update and sync every device. Older versions will no longer write to the cloud. A new device or cleared storage requires your key.|Оновіть і синхронізуйте всі пристрої. Старі версії більше не записуватимуть у хмару. На новому пристрої або після очищення потрібен ключ.'));
+  const sid=++session,missing=mode==='active'&&!device,rotating=step==='rotate'&&!missing;
+  stopHold();wipe191();d.replaceChildren();d.classList.remove('save191');d.setAttribute('aria-labelledby','title182');
+  pending191=draft;if(draft)draft.paused=false;
+  if(mode==='active'&&device&&!rotating){
+   manageKey(sid)
+  }else if(!step&&!missing){
+   add('strong',T('Ważne · Bezpieczeństwo|Important · Security|Важливо · Безпека'));
+   add('h2',T('Zabezpiecz historię pracy|Protect your work history|Захистіть історію роботи'),'title182');
+   add('p',T('Po włączeniu E2EE urządzenie zaszyfruje godziny, stawki, L4 i ustawienia przed wysłaniem. Do tego czasu administrator bazy może je odczytać.|With E2EE your device encrypts hours, rates, sick leave and settings before upload. Until then the database administrator can read them.|З E2EE пристрій шифрує години, ставки, лікарняні й налаштування до надсилання. До цього їх може читати адміністратор бази.'));
+   add('p',T('Najpierw zaktualizuj i zsynchronizuj wszystkie urządzenia. Starsze wersje przestaną zapisywać dane w chmurze.|First update and sync every device. Older versions will no longer save to the cloud.|Спочатку оновіть і синхронізуйте всі пристрої. Старі версії більше не зберігатимуть дані в хмарі.'));
+   add('p',T('Na nowym urządzeniu potrzebujesz klucza. Jeśli utracisz klucz i wszystkie urządzenia, możesz stracić dostęp do danych. Nie wysyłaj klucza do Lumi.|You need the key on a new device. Losing it and every device can mean losing access. Never send it to Lumi.|На новому пристрої потрібен ключ. Без ключа й усіх пристроїв ви можете втратити доступ. Не надсилайте ключ у Lumi.'));
+   add('p',T('To szyfrowanie nie obejmuje danych lokalnych, eksportów, Pets, metadanych konta ani powiadomień.|This encryption excludes local storage, exports, Pets, account metadata and notifications.|Це шифрування не охоплює локальні дані, експорт, Pets, метадані облікового запису та сповіщення.'));
    action(setup,()=>show(true),'begin182').className='primary';deferButton()
   }else if(!globalThis.isSecureContext||!crypto.subtle){
-   add('p',T('Wymagana bezpieczna przeglądarka z Web Crypto.|Secure browser with Web Crypto required.|Потрібен захищений браузер із Web Crypto.'));deferButton()
+   add('h2',T('Wymagana bezpieczna przeglądarka z Web Crypto.|Secure browser with Web Crypto required.|Потрібен захищений браузер із Web Crypto.'),'title182');deferButton()
+  }else if(!missing&&!draft){
+   saveScreen191(sid,rotating)
   }else{
-   let secret=missing?'':Vault182.code();
-   if(!missing){
-    add('p',T('Zapisz ten klucz w menedżerze haseł lub na papierze. Nie udostępniaj go. Potem wpisz go ponownie z zapisanej kopii.|Save this key in a password manager or on paper. Keep it private. Then enter it again from your copy.|Збережіть ключ у менеджері паролів або на папері. Не передавайте його. Потім введіть зі збереженої копії.'));
-    const output=add('code',secret,'key182');
-    action(T('Klucz zapisany · sprawdź|Key saved · verify|Ключ збережено · перевірити'),e=>{output.remove();e.currentTarget.remove();field.hidden=go.hidden=false;field.focus()},'saved182')
-   }
-   const field=keyField();
-   const msg=add('p','','msg182');msg.setAttribute('role','status');
+   add('strong',missing?T('Dane zabezpieczone|Protected data|Захищені дані'):T('Krok 2 z 2|Step 2 of 2|Крок 2 з 2'));
+   add('h2',missing?restore:T('Sprawdź zapisany klucz|Verify your saved key|Перевірте збережений ключ'),'title182');
+   add('p',missing?T('Wklej klucz odzyskiwania zapisany przy włączaniu szyfrowania lub jego ostatniej wymianie. Hasło do konta i PIN tu nie zadziałają.|Paste the recovery key saved when enabling encryption or last replacing the key. Your password and PIN cannot unlock this history.|Вставте ключ відновлення, збережений під час увімкнення шифрування або останньої заміни. Пароль облікового запису та PIN не підійдуть.'):
+    T('Otwórz zapisaną kopię i wklej klucz, aby sprawdzić, czy możesz go użyć. Jeśli nie masz kopii, wróć i zacznij od nowa.|Paste the key from your saved copy to make sure it works. If you have no copy, go back and start again.|Вставте ключ зі збереженої копії для перевірки. Якщо її немає, поверніться і почніть спочатку.'));
+   if(rotating)add('p',T('Po wymianie pozostałe urządzenia poproszą o nowy klucz.|Other devices will require the new key after replacement.|Після заміни інші пристрої вимагатимуть новий ключ.'));
+   const field=keyField(),msg=add('p','','msg182');msg.setAttribute('role','status');
+   paste191(field,msg,sid);
    const go=action(rotating?replaceKey:missing?restore:T('Sprawdź i włącz E2EE|Verify and enable E2EE|Перевірити й увімкнути E2EE'),async()=>{
-    if(running||!unlocked())return;
+    if(running||!unlocked()||sid!==session)return;
     if(!missing&&!rotating&&mode==='pilot'&&!ready190())return waitForSync190();
+    if(!navigator.onLine){msg.textContent=offline;return}
     const value=field.value;field.value='';
-    if(!missing&&value.replace(/[\s-]/g,'').toUpperCase()!==secret.replaceAll('-','')){msg.textContent=T('Klucz nie pasuje.|Key does not match.|Ключ не збігається.');return}
+    if(!missing){
+     if(!draft.live()){msg.textContent=T('Sesja wygasła. Wróć i zacznij od nowa.|Session expired. Go back and start again.|Сеанс завершено. Поверніться й почніть спочатку.');return}
+     go.disabled=true;
+     const expected=await draft.proof,provided=await proof191(value).catch(()=>null);
+     go.disabled=false;
+     if(!unlocked()||sid!==session||running)return;
+     if(!expected||!provided||!draft.live()||!expected.every((byte,i)=>byte===provided[i])){
+      msg.textContent=T('Klucz nie pasuje. Sprawdź zapisaną kopię.|Key mismatch. Check your saved copy.|Ключ не підходить. Перевірте збережену копію.');return
+     }
+    }
     running=true;go.disabled=true;msg.textContent=T('Weryfikacja…|Verifying…|Перевірка…');
     const ensure=session189();
     const guard=()=>{ensure();if(sid!==session||!unlocked())throw Error('cancel')};
@@ -428,11 +653,11 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
       // Recovery only unlocks the remote version. Never decide which side wins here.
       if(conflictRow)showConflict158(verified)
      }else if(rotating)await rotate(value,guard);else await migrate(value,guard);
-     guard();secret='';renderStatus();dismiss();
+     guard();fetching191=missing&&!known&&!conflictRow;renderStatus();dismiss();
      if(rotating)alert(T('Klucz wymieniony. Na pozostałych urządzeniach wpisz nowy kod.|Key replaced. Enter the new code on your other devices.|Ключ замінено. Введіть новий код на інших пристроях.'));try{localStorage.removeItem(reminder())}catch{}
-    }catch(e){if(sid===session){go.disabled=rotating;msg.textContent=rotating?T('Wymiana niepotwierdzona. Zachowaj oba kody, zamknij okno i sprawdź klucz po synchronizacji.|Replacement unconfirmed. Keep both codes, close and check the key after syncing.|Заміну не підтверджено. Збережіть обидва коди й перевірте ключ після синхронізації.'):missing?T('Sprawdź klucz i połączenie. Nie zastąpiono lokalnych danych.|Check key and connection. Local data was not replaced.|Перевірте ключ і з’єднання. Локальні дані не замінено.'):T('Nie potwierdzono aktywacji. Sprawdź synchronizację i połączenie. Zachowaj klucz i sprawdź stan w Prywatności.|Activation unconfirmed. Check sync and connection. Keep the key and check Privacy.|Активацію не підтверджено. Перевірте синхронізацію і зв’язок. Збережіть ключ і перевірте статус.')}}finally{running=false;if(valid())schedule69(100)}
-   },'confirm182');go.className='primary';field.hidden=go.hidden=!missing;
-   if(!missing)action(T('Wstecz|Back|Назад'),()=>{if(!running){if(mode==='active')dismiss();else show(false)}},'back182');else deferButton()
+    }catch(e){if(sid===session){go.disabled=rotating;msg.textContent=rotating?T('Wymiana niepotwierdzona. Zachowaj oba kody, zamknij okno i sprawdź klucz po synchronizacji.|Replacement unconfirmed. Keep both codes, close and check the key after syncing.|Заміну не підтверджено. Збережіть обидва коди й перевірте ключ після синхронізації.'):missing?T('Sprawdź klucz i połączenie. Nie zastąpiono lokalnych danych.|Check key and connection. Local data was not replaced.|Перевірте ключ і з’єднання. Локальні дані не замінено.'):T('Nie potwierdzono aktywacji. Sprawdź synchronizację i połączenie. Zachowaj klucz i sprawdź stan w Prywatności.|Activation unconfirmed. Check sync and connection. Keep the key and check Privacy.|Активацію не підтверджено. Перевірте синхронізацію і зв’язок. Збережіть ключ і перевірте статус.')}}finally{running=false;if(valid()){renderStatus();schedule69(100)}}
+   },'confirm182');go.className='primary';
+   if(!missing)action(T('Wstecz|Back|Назад'),()=>{if(!running){if(mode==='active')dismiss();else show(false)}},'back182');else{deferButton();action(T('Centrum synchronizacji|Sync center|Центр синхронізації'),()=>{if(!running){dismiss();window.System612?.sync?.()}},'syncLink191')}
   }
   if(!d.open)d.showModal();d.scrollTop=0
  }
@@ -465,9 +690,10 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   if(state===snapshot&&!busy&&snapshot.token)await acknowledge({...snapshot},next,plain)
  }
  d.oncancel=e=>e.preventDefault();button.onclick=()=>show();
- function hide(){if(d.open){dismiss();schedule()}}
+ function hide(){if(d.open){const preserve=!!(!running&&pending191?.live());if(preserve)pending191.paused=true;dismiss(preserve);schedule()}}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();else offer()});
- window.addEventListener('pagehide',hide);
+ window.addEventListener('pagehide',()=>{pending191=null;hide()});
+ window.addEventListener('pageshow',schedule);
  let guarded190=document.body.classList.contains('guarded');
  new MutationObserver(()=>{
   const wasGuarded=guarded190;guarded190=document.body.classList.contains('guarded');
@@ -487,9 +713,10 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   try{ensure();offer()}catch{}
  }
  function endSession(){
+  showLocal191=fetching191=false;
   requested190=awaiting190=false;epoch189++;checking=null;clear188();
-  scope='';device=null;invalidDevice=false;mode='unknown';clearTimeout(timer);dismiss();
+  scope='';device=null;invalidDevice=false;mode='unknown';clearTimeout(timer);dismiss();locked191();
   button.hidden=true;button.disabled=true
  }
- return Object.freeze({start,read,write,afterSync,endSession,get active(){return mode==='active'},get locked(){return mode==='active'&&!device},get running(){return running},get mode(){return mode}})
+ return Object.freeze({start,read,write,afterSync,endSession,openRecovery191,get active(){return mode==='active'},get locked(){return mode==='active'&&!device},get running(){return running},get mode(){return mode}})
 })();

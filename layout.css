@@ -172,3 +172,98 @@ header > b{font-family:merriweather,Georgia,serif;font-weight:700;letter-spacing
 #backup617 #copyGuide190{padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);scroll-margin-top:54px}
 #backup617 #copyBack190{width:100%;min-height:44px;font-weight:650}
 #backup617 #copyGuide190[hidden],#backup617 #copyBack190[hidden]{display:none}
+
+/* Secure Recovery UX. Keep the dialog opaque even on translucent home themes. */
+#e2ee182{
+ --surface191:color-mix(in srgb,#211a2d 72%,var(--panel));
+ --well191:color-mix(in srgb,var(--surface191) 58%,#07050e);
+ --button191:color-mix(in srgb,var(--ink) 10%,var(--surface191));
+ --muted191:color-mix(in srgb,var(--ink) 81%,var(--surface191));
+ --tint191:color-mix(in srgb,var(--a) 36%,var(--ink));
+ --edge191:color-mix(in srgb,var(--ink) 16%,var(--surface191));
+ --curve191:min(16px,var(--r));
+ width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ overscroll-behavior:contain;scroll-padding-block:15px;isolation:isolate;
+ background:var(--panel);background-color:var(--surface191);color:var(--ink);
+ border:1px solid var(--edge191);border-radius:min(26px,calc(var(--r) + 6px));padding:20px 19px 14px;
+ box-shadow:0 12px 54px #04011066,inset 0 1px #ffffff18;
+ font-size:max(14px,calc(16px * var(--sz,1)));line-height:1.43;text-align:left;letter-spacing:normal
+}
+body.light #e2ee182{
+ --surface191:color-mix(in srgb,#fffaff 72%,var(--panel));
+ --well191:color-mix(in srgb,var(--surface191) 70%,white);
+ --button191:color-mix(in srgb,var(--ink) 8%,var(--surface191));
+ --tint191:color-mix(in srgb,var(--a) 27%,var(--ink))
+}
+#e2ee182::backdrop{background:#07041099}
+#e2ee182 :is(b,strong){font-size:inherit;line-height:inherit;letter-spacing:normal}
+#e2ee182>strong{font-size:.8em;letter-spacing:.065em;margin:0 0 8px;color:var(--tint191)}
+#e2ee182 :is(h2,.name){font-size:1.55em;line-height:1.18;font-weight:700;letter-spacing:-.02em;margin:0 0 10px;text-wrap:pretty}
+#e2ee182 p{font-size:.95em;color:var(--muted191);margin:10px 0;line-height:1.45;text-wrap:pretty}
+#e2ee182 #msg182:empty{margin:0}
+#e2ee182 #msg182:not(:empty){padding:10px 12px;color:var(--ink);background:var(--well191);border-inline-start:3px solid var(--a);border-radius:8px;font-weight:600}
+#e2ee182 svg{display:block;flex:none}
+#e2ee182 button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;padding:10px 12px;line-height:1.3;font-weight:700;border-radius:var(--curve191);overflow-wrap:anywhere;text-wrap:pretty}
+#e2ee182 button:disabled{opacity:.64;cursor:wait}
+#e2ee182 button:not(.primary){background:var(--button191);color:var(--ink)}
+#e2ee182 button:is(.primary,.orange),#e2ee182 #check183{min-height:52px;background:var(--a);color:var(--on);font-size:1.025em}
+#e2ee182 button:is(.paste191,#syncLink191,#back182){font-size:.94em;margin:3px 0;background:transparent;color:var(--tint191)}
+#e2ee182 #recovery182{margin:14px 0 6px;width:100%;height:auto;min-height:49px;line-height:1.4;padding:11px 12px;color:var(--ink);background:var(--well191);border:1px solid var(--muted191);font-size:max(16px,1em)}
+#e2ee182 #recovery182::placeholder{color:var(--muted191);opacity:1}
+#e2ee182 :is(button,input,summary):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#e2ee182 #holdBar182{accent-color:var(--a);margin:5px 0}
+
+/* The illustration fades into the current surface before the heading. */
+#e2ee182.save191::before{content:"";position:absolute;inset:0 0 auto;height:148px;z-index:-1;pointer-events:none;background:linear-gradient(transparent,var(--surface191) 91%),url(fit156-meteor.webp) center 50%/cover}
+#e2ee182 .intro,#e2ee182 .keyrow,#e2ee182 .mask{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#e2ee182 .intro{margin-bottom:17px}
+#e2ee182 .emblem{display:grid;place-items:center;flex:none;width:52px;height:52px;background:var(--a);color:var(--on);border-radius:var(--curve191);box-shadow:0 4px 24px #12051d35}
+#e2ee182 .emblem svg{width:32px;height:32px}
+#e2ee182 .tag{font-size:max(11px,.7em);font-weight:700;letter-spacing:.1em;line-height:1.35;padding:6px 11px;color:white;background:#140f24df;border:1px solid #fff4;border-radius:32px}
+#e2ee182 .lead{font-size:1em;font-weight:500;line-height:1.43;color:var(--muted191);margin:0 0 16px;text-wrap:pretty}
+#e2ee182 .secret{padding:5px 15px 16px;background:var(--well191);border:1px solid var(--edge191);border-radius:var(--curve191)}
+#e2ee182 .keyrow{font-size:.95em;flex-wrap:wrap;row-gap:0}
+#e2ee182 button.reveal{width:auto;margin:0;padding:5px 2px;background:transparent;color:var(--tint191);font-size:.95em;gap:6px}
+#e2ee182 .mask{font-size:1.15em;color:var(--muted191);margin-top:5px;user-select:none;direction:ltr}
+#e2ee182 .dots{display:flex;justify-content:space-between;align-items:center;flex:1}
+#e2ee182 .dots i{display:block;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+#e2ee182 #key182{margin-top:4px;padding:0;background:transparent;font:600 max(15px,1em)/1.65 ui-monospace,monospace;text-align:center;direction:ltr}
+#e2ee182 button.orange{margin:16px 0 0;min-height:54px}
+#e2ee182 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6em),1fr));gap:9px;margin:10px 0 0}
+#e2ee182 .pair button{min-height:48px;margin:0;padding-inline:6px;gap:7px;font-size:max(14px,.9em)}
+#e2ee182 :is(.pair,.info,.go,.reveal) svg{width:19px;height:19px}
+#e2ee182 .info{display:flex;align-items:flex-start;gap:10px;font-size:max(14px,.91em);margin:17px 2px;color:var(--muted191)}
+#e2ee182 .info svg{margin-top:2px}
+#e2ee182 button.go{border-top:1px solid var(--edge191);border-radius:0;background:transparent;color:var(--tint191);margin:8px 0 0;padding:14px 4px 9px}
+#e2ee182 .orange+.go{border-top:0}
+#e2ee182 .guide{margin-top:16px;background:color-mix(in srgb,var(--a) 7%,var(--surface191));border:1px solid var(--tint191);border-radius:var(--curve191)}
+#e2ee182 button.mode{padding:11px 12px;gap:12px;justify-content:flex-start;text-align:left;margin:9px 0 0}
+#e2ee182 .mode>div{flex:1;min-width:0}
+#e2ee182 .mode span{display:block;font-size:max(13px,.84em);color:var(--muted191);font-weight:500;line-height:1.4}
+#e2ee182 .mode svg:last-child{width:18px;height:18px;margin-inline-start:auto}
+#e2ee182 button.mode.active{margin:0;color:var(--tint191);background:transparent}
+#e2ee182 .steps{padding:0 13px 15px;font-size:max(14px,.91em);margin:0}
+#e2ee182 .steps>div{display:flex;align-items:flex-start;gap:8px;margin-top:8px}
+#e2ee182 .steps i{display:grid;place-items:center;width:1.55em;height:1.55em;flex:none;border-radius:50%;font-size:.86em;line-height:1;font-weight:700;font-style:normal;background:var(--button191);color:var(--tint191)}
+#e2ee182 #store191{border:1px solid var(--tint191);font-size:.93em}
+@media(max-width:380px){
+ #e2ee182{width:calc(100vw - 22px);padding:16px 15px 9px}
+ #e2ee182 :is(h2,.name){font-size:1.43em}
+ #e2ee182 .secret{padding-inline:11px}
+ #e2ee182 .mask{gap:5px}
+ #e2ee182 .dots i{width:5px;height:5px}
+ #e2ee182 button.orange{font-size:.96em}
+}
+@media(forced-colors:active){
+ #e2ee182.save191::before{display:none}
+ #e2ee182 button{border:1px solid ButtonText}
+ #e2ee182 .dots i{background:CanvasText;forced-color-adjust:none}
+}
+
+/* A missing cloud key is not an empty month. All local data remains intact. */
+body.locked191 main > :is(#calendar26,#goals3,#math3,#stats26,#cards),body.locked191 #hero,body.locked191 #calendarCard{display:none!important}
+#locked191[hidden]{display:none!important}
+#locked191{margin:18px auto;padding:clamp(16px,5vw,28px);max-width:510px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);color:var(--ink);text-align:center;overflow-wrap:anywhere;grid-column:1/-1}
+#locked191 h2{font-size:1.28em;letter-spacing:normal;line-height:1.3;margin:0}
+#locked191 p{line-height:1.5;margin:12px 0}
+#locked191 button{width:100%;margin:4px 0;white-space:normal;height:auto}

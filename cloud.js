@@ -176,15 +176,39 @@ function conflictDetails158(local,remote){
  if(!sameSync158(rest(a),rest(b)))changed.push(loc312('Ustawienia, wygląd lub postęp','Settings, appearance or progress','Налаштування, вигляд або прогрес'));
  return changed.length?loc312('Różnice: ','Differences: ','Відмінності: ')+changed.join(' · '):loc312('Różne wersje zapisu','Different saved versions','Різні версії запису')
 }
+// Preview only. Compare the hours for each work profile and date, irrespective
+// of the active profile, row IDs, array order and differences in pay settings.
+function conflictHours191(local,remote){
+ const profiles=x=>[{w:x.look.work30,rows:x.rows},...(x.look.work30?.others||[])];
+ const left=profiles(local),right=profiles(remote),multi=left.length>1||right.length>1;
+ const days=new Map();
+ for(const [side,list] of [['here',left],['cloud',right]]){
+  for(const {w,rows} of list){
+   const scope=multi&&w?Payroll.scope167(w):'';
+   for(const r of rows){
+    const key=JSON.stringify([scope,r.day]);
+    let pair=days.get(key);
+    if(!pair){pair={day:r.day,profile:multi?w?.name||'':'',here:[],cloud:[]};days.set(key,pair)}
+    pair[side].push(r.only50?duration(r.b):clock(r.a)+'–'+clock(r.b)+(r.b<r.a?' (+1)':''))
+   }
+  }
+ }
+ const changed=[];
+ for(const pair of days.values()){
+  pair.here=pair.here.sort().join(', ');pair.cloud=pair.cloud.sort().join(', ');
+  if(pair.here!==pair.cloud)changed.push(pair)
+ }
+ return changed.sort((a,b)=>b.day.localeCompare(a.day))
+}
 function showConflict158(row){
  conflictRow=row;$('clash').hidden=false;showImport();
- $('counts').textContent=loc312('Urządzenie','Device','Пристрій')+' — '+summary645(state)+' / '+loc312('Chmura','Cloud','Хмара')+' — '+summary645(row.payload)+' · '+conflictDetails158(state,row.payload);
- statusCloud(loc312("Wybierz wersję danych","Choose data version","Виберіть версію даних"),loc312("Wstrzymano zapis, bo zmiany są na dwóch urządzeniach.","Sync paused because two devices have changes.","Синхронізацію призупинено через зміни на двох пристроях."));
+ $('counts').textContent=loc312('To urządzenie','This device','Цей пристрій')+' — '+summary645(state)+' / '+loc312('Chmura','Cloud','Хмара')+' — '+summary645(row.payload)+' · '+conflictDetails158(state,row.payload);
+ statusCloud(loc312("Wybierz wersję danych","Choose data version","Виберіть версію даних"),loc312("Zapisy różnią się. Synchronizacja poczeka na Twój wybór.","The versions differ. Sync is paused until you choose.","Версії відрізняються. Синхронізацію призупинено до вашого вибору."));
 }
 async function choose158(useCloud){
  if(!conflictRow||syncing||busy||window.E2EE182?.running||stopped||exiting||!ownerId)return;
  const row=conflictRow,local=state,scope=ownerId;
- if(!confirm(compare645(useCloud?local:row.payload,useCloud?row.payload:local)+'\n'+(useCloud?loc312("Zastąpić dane na telefonie wersją z chmury?","Replace phone data with the cloud version?","Замінити дані на телефоні версією з хмари?"):loc312("Zastąpić dane w chmurze wersją z telefonu?","Replace cloud data with the phone version?","Замінити дані в хмарі версією з телефона?"))))return;
+ if(!confirm(compare645(useCloud?local:row.payload,useCloud?row.payload:local)+'\n'+(useCloud?loc312("Zastąpić cały zapis na tym urządzeniu wersją z chmury?","Replace all data on this device with the cloud version?","Замінити всі дані на цьому пристрої версією з хмари?"):loc312("Zastąpić cały zapis w chmurze wersją z tego urządzenia?","Replace all cloud data with the version on this device?","Замінити всі дані в хмарі версією з цього пристрою?"))))return;
  syncing=true;clearTimeout(retry41);retryAt158=0;
  try{
   const {data:latest,error}=await window.E2EE182?.read(local,true)||await api.from('mp25').select('token,payload').eq('owner',scope).maybeSingle();

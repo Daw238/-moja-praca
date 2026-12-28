@@ -165,3 +165,27 @@ body.light :is(#about617,#backup617) .badge614{color:color-mix(in srgb,var(--ton
 #arcadeGames683 .petsTime678{background:var(--well615);color:inherit;font-size:16px;box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:4px}
 #arcadeGames683 .petsButton675{width:100%;min-height:44px;white-space:normal;margin:4px 0}
 #arcadeGames683 .petsStatus675:empty,#tools #arcadeGames683 [hidden]{display:none!important}
+
+/* 0.6.191 — compact status, direct comparison and readable numbers at large text sizes. */
+#sync612 .systemHead612 strong,#sync612 .systemHero612 strong{min-width:0;margin:0;letter-spacing:normal;overflow-wrap:anywhere;line-height:1.3}
+#sync612 .systemHead612 strong{font-size:calc(17px * var(--sz,1));font-weight:700}
+#sync612 .systemHead612{gap:9px}
+#sync612 .systemHead612 .systemIcon612{width:36px;height:36px}
+#sync612 .systemHero612{padding:14px;gap:8px;grid-template-columns:minmax(0,1fr)}
+#sync612 .systemHero612 strong{font-size:calc(21px * var(--sz,1))}
+#sync612 .systemHero612 .systemIcon612{display:none}
+#sync612 #explain191,#account #clash p{color:inherit;font-size:calc(14px * var(--sz,1));line-height:1.45;margin:4px 0 8px}
+#sync612 button:not(.close),#account #clash button{white-space:normal;line-height:1.3;letter-spacing:normal;overflow-wrap:anywhere;min-height:44px;width:100%;margin:4px 0;font-size:calc(15px * var(--sz,1))}
+#sync612 .systemPair612,#account #clash .systemPair612{font-size:calc(14px * var(--sz,1));line-height:1.4;letter-spacing:normal;gap:10px;padding:10px 0}
+#sync612 .systemPair612 b,#account #clash .systemPair612 b{font-size:inherit;letter-spacing:inherit;font-variant-numeric:tabular-nums}
+#account #clash{padding:12px;border-color:var(--line)}
+#account #clash h3{margin:0 0 10px;letter-spacing:normal;font-size:calc(18px * var(--sz,1));overflow-wrap:anywhere;}
+#account #clash .day191{padding:12px 12px 4px;border-radius:13px;background:var(--line);margin:7px 0;overflow-wrap:anywhere;font-size:calc(15px * var(--sz,1))}
+#account #clash .summary191{border:0;background:transparent;padding:0;margin:0}
+#account #clash .summary191 summary{font-size:calc(14px * var(--sz,1));padding:12px 0;line-height:1.4;min-height:44px}
+#account #clash :is(#useHere,#useThere){border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);font-weight:700}
+@media(max-width:370px){
+ #sync612 .systemHead612 .systemIcon612{display:none}
+ #sync612 .systemPair612{flex-direction:column;align-items:flex-start;gap:2px}
+ #sync612 .systemPair612 b{text-align:left;max-width:100%}
+}
