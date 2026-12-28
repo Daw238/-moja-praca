@@ -157,3 +157,18 @@ header > b{font-family:merriweather,Georgia,serif;font-weight:700;letter-spacing
 #e2ee182 button,#openSecure182{width:100%;height:auto;min-height:44px;margin:5px 0;white-space:normal}
 #defer182{touch-action:none;user-select:none;-webkit-touch-callout:none}
 #holdBar182{display:block;width:100%;height:7px;accent-color:var(--accent)}
+/* Readiness uses the current theme and a text label for every status. */
+#privacy26 #prep188{overflow-wrap:anywhere;min-width:0}
+#privacy26 #prep188 p,#backup617 #copyGuide190{line-height:1.42;font-size:calc(13px * var(--sz,1));color:var(--ink)}
+#privacy26 #summary190{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
+#privacy26 #summary190 strong{display:block;letter-spacing:normal;margin:0;color:var(--ink);font-size:calc(15px * var(--sz,1));line-height:1.3}
+#privacy26 #summary190 p{margin:4px 0 0}
+#privacy26 #summary190[data-state="ok"]{background:color-mix(in srgb,#18aa70 10%,var(--bg));border-color:color-mix(in srgb,#18aa70 46%,var(--line))}
+#privacy26 #result188 p{display:flex;align-items:center;gap:9px;min-height:26px;margin:6px 1px;font-weight:600}
+#privacy26 #result188 p>span:first-child{display:grid;place-items:center;flex:none;width:21px;height:21px;font:700 14px/1 system-ui;border-radius:50%;background:var(--line);color:var(--ink)}
+#privacy26 #result188 p[data-state=ok]>span:first-child{background:#08774d;color:white}
+#privacy26 #result188 p[data-state=error]>span:first-child{background:#ad331e;color:white}
+#privacy26 #prep188 :is(#backup188,#syncAction190){background:var(--a);color:var(--on);font-weight:700}
+#backup617 #copyGuide190{padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);scroll-margin-top:54px}
+#backup617 #copyBack190{width:100%;min-height:44px;font-weight:650}
+#backup617 #copyGuide190[hidden],#backup617 #copyBack190[hidden]{display:none}

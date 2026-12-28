@@ -139,6 +139,7 @@ function afterLocal(mode){
  if(mode==='remote')statusCloud(loc312("Zapisano w chmurze","Saved to cloud","Збережено в хмарі"),loc312("Pobrano historię konta.","Account history downloaded.","Історію облікового запису завантажено."),true);
  else statusCloud(loc312("Oczekuje na zapis","Waiting to sync","Очікуємо синхронізації"),loc312("Zmiany są na urządzeniu. Zaczekaj na potwierdzenie chmury.","Changes are on this device. Wait for cloud confirmation.","Зміни збережено на пристрої. Зачекайте на підтвердження з хмари."));
  if(mode!=='remote'||again)syncNow();else B01.ready();
+ window.E2EE182?.afterSync?.(mode==='remote')
 }
 function receive(row,dialog){
  const x=pack(row.payload);
@@ -198,7 +199,7 @@ async function choose158(useCloud){
    save({look:{...state.look,beta01}},$('account'),selected,'restore',latest.token,latest.payload);
   }
  }catch{statusCloud(loc312('Nie potwierdzono aktualnej wersji','Current version not confirmed','Поточну версію не підтверджено'),loc312('Nic nie zastąpiono. Sprawdź połączenie i spróbuj ponownie.','Nothing was replaced. Check the connection and try again.','Нічого не замінено. Перевірте з’єднання та повторіть спробу.'))}
- finally{syncing=false;try{window.System612?.refresh()}catch{}if(again&&!stopped)schedule69(700)}
+ finally{syncing=false;try{window.System612?.refresh();window.E2EE182?.afterSync?.()}catch{}if(again&&!stopped)schedule69(700)}
 }
 function acknowledge(sent,remoteToken=sent.token,payload=pack(sent)){
  return new Promise((resolve,reject)=>{
@@ -279,12 +280,13 @@ async function syncNow(){
  fail41=0;pending158=null;remember41(state);conflictRow=null;$('clash').hidden=true;B01.ready();
  window.Hub60?.synced();statusCloud(row||dirty?loc312("Zapisano w chmurze","Saved to cloud","Збережено в хмарі"):loc312("Konto aktywne · brak wpisów","Account active · No entries","Обліковий запис активний · Немає записів"),
  row||dirty?loc312("Ostatnie sprawdzenie · ","Last checked · ","Остання перевірка · ")+localTime(Date.now()):loc312("Dodaj zmianę lub przenieś dane lokalne. Możesz też wczytać kopię JSON w ustawieniach.","Add a shift, copy local data or restore a JSON backup in settings.","Додайте зміну, скопіюйте локальні дані або відновіть копію JSON у налаштуваннях."),!!row||dirty);
+ window.E2EE182?.afterSync?.(true);
  }catch(e){
  if(stopped||exiting)return;
  if(window.E2EE182?.locked){known=false;statusCloud(loc312('Odzyskaj dostęp','Recover access','Відновити доступ'),loc312('Prywatność → Odzyskaj dostęp. Zmiany pozostają lokalne.','Privacy → Recover access. Changes stay local.','Приватність → Відновити доступ. Зміни залишаються локальними.'));return}
  window.Hub60?.log('FJR-104');if(!again&&e.message!=='stale'){const delay=Math.min(300000,5000*2**Math.min(fail41++,6));retryAt158=Date.now()+delay;retry41=setTimeout(()=>{retryAt158=0;if(!document.hidden)syncNow()},delay)}
  statusCloud(loc312("Brak potwierdzenia zapisu","Save unconfirmed","Збереження не підтверджено"),e.message==='stale'?loc312("Odśwież aplikację.","Refresh the app.","Оновіть застосунок."):loc312("Sprawdź połączenie i konto. Zachowaj kopię JSON. Aplikacja ponowi próbę.","Check your connection and account. Keep a JSON backup. The app will retry.","Перевірте з’єднання й обліковий запис. Збережіть копію JSON. Застосунок повторить спробу."));
- }finally{syncing=false;try{window.System612?.refresh()}catch{}if(again&&!document.querySelector('dialog[open]:not(#account):not(#sync612)'))schedule69(700)}
+ }finally{syncing=false;try{window.System612?.refresh();window.E2EE182?.afterSync?.()}catch{}if(again&&!document.querySelector('dialog[open]:not(#account):not(#sync612)'))schedule69(700)}
 }
 
 let live41=false,last41=0,base41=null,snapshot41=null,noPatch41=false,retry41,fail41=0,hint41;

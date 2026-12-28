@@ -86,26 +86,110 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  const statusNode=document.querySelector('[data-privacy179=cloudProtectionState]'),note=document.querySelector('[data-privacy179=cloudProtectionNote]');
  const disclosure=$('privacyInfo179').querySelector('p'),original=disclosure.textContent,backupNote=$('secureBackupNote181');
  const button=document.createElement('button');button.type='button';button.id='openSecure182';button.hidden=true;note.parentNode.after(button);
+ const help190=document.createElement('p');
+ help190.textContent=T('Próba szyfrowania używa tylko danych testowych. Zachowaj plik kopii poza przeglądarką. Hasło kopii i klucz odzyskiwania chmury to dwie różne rzeczy.|The encryption test uses sample data only. Keep the backup file outside the browser. The backup password and the cloud recovery key are separate.|Для тесту шифрування використовуються лише пробні дані. Збережіть файл копії поза браузером. Пароль копії та ключ відновлення хмари різні.');
+ $('privacyInfo179').append(help190);
  const setup=T('Zabezpiecz moje dane|Protect my data|Захистити мої дані'),restore=T('Odzyskaj dostęp|Recover access|Відновити доступ');
  // A local rehearsal only. Never call the activation RPC or use a real recovery code.
- const prep=document.createElement('details'),title188=document.createElement('summary'),explain=document.createElement('p'),test=document.createElement('button'),result=document.createElement('div'),backup=document.createElement('button');
+ const node190=tag=>document.createElement(tag),prep=node190('details'),title188=node190('summary'),explain=node190('p'),test=node190('button'),result=node190('div'),backup=node190('button');
+ const summary=node190('div'),headline=node190('strong'),hint=node190('p'),nextStep190=node190('button'),updates=node190('div');
+ const privacy=$('privacy26'),files=$('backup617');
+ const guide=node190('p'),back=node190('button');
  prep.id='prep188';prep.className='privacyDisclosure179';
  title188.textContent=T('Przygotowanie do szyfrowania chmury|Prepare for cloud encryption|Підготовка до шифрування хмари');
- explain.textContent=T('Sprawdzimy urządzenie na próbnych danych. Test nie włącza szyfrowania chmury. Zachowaj kopię poza przeglądarką. Hasło pliku i przyszły klucz odzyskiwania to dwie różne rzeczy.|We test the device with sample data. This does not enable cloud encryption. Keep a backup outside the browser. The file password and a future recovery key are separate.|Перевіримо пристрій на тестових даних. Тест не вмикає шифрування хмари. Збережіть копію поза браузером. Пароль файлу і майбутній ключ відновлення різні.');
- test.id='check188';test.type=backup.type='button';test.textContent=T('Sprawdź gotowość|Check readiness|Перевірити готовність');
- result.id='result188';result.setAttribute('role','status');
+ const startLabel=T('Sprawdź gotowość|Check readiness|Перевірити готовність');
+ const retryLabel=T('Sprawdź ponownie|Check again|Перевірити ще раз');
+ explain.textContent=T('Sprawdzimy urządzenie, synchronizację i kopię. Test nie włącza szyfrowania chmury.|Check your device, sync and backup. This test does not turn on cloud encryption.|Перевіримо пристрій, синхронізацію та копію. Тест не вмикає шифрування хмари.');
+ test.id='check188';test.type=backup.type=nextStep190.type=back.type='button';test.textContent=startLabel;
+ result.id='result188';summary.id='summary190';summary.append(headline,hint);
+ updates.setAttribute('role','status');updates.setAttribute('aria-atomic','true');updates.append(summary,result);
  backup.id='backup188';backup.textContent=T('Przejdź do kopii zapasowej|Go to backups|Перейти до резервних копій');
- backup.onclick=()=>{if(toolsReady&&!exiting){clear188();$('privacyBackup179').click()}};
- prep.append(title188,explain,test,result,backup);$('privacyBackup179').before(prep);
- let checkId=0;
- function clear188(){checkId++;result.replaceChildren();test.disabled=false}
- $('privacy26').addEventListener('close',clear188);
- prep.addEventListener('toggle',()=>{if(!prep.open)clear188()});
+ nextStep190.id='syncAction190';guide.id='copyGuide190';back.id='copyBack190';
+ back.textContent=T('Wróć do wyniku|Back to results|Повернутися до результатів');
+ back.onclick=()=>files.close();
+ $('secureExport181').before(guide);
+ files.addEventListener('close',()=>{
+  if(files.open)return;
+  guide.hidden=back.hidden=true;
+  const previous=return190;return190=null;
+  if(!previous||!visible190(previous))return;
+  // A file picker can temporarily hide the page. Repeat the device check if needed.
+  if(!sample190)test.click();else refresh190();
+  title188.focus({preventScroll:true});prep.scrollIntoView({block:'nearest'})
+ });
+ let checkId=0,sample190=null,return190=null;
+ function visible190(x){
+  return x.handle===db&&x.account===ownerId&&privacy.open&&prep.open&&!prep.hidden&&mode!=='active'&&
+   !document.hidden&&!exiting&&!stopped&&!document.body.classList.contains('guarded')
+ }
+ backup.onclick=()=>{
+  if(!toolsReady||!sample190||!visible190(sample190))return;
+  return190=sample190;
+  guide.textContent=T('Masz już plik? Wybierz „Sprawdź szyfrowaną kopię bez przywracania”. Jeśli go nie masz, najpierw pobierz kopię i zachowaj hasło osobno.|Already have a file? Choose “Check encrypted backup without restoring”. Otherwise download a copy first and keep its password separately.|Файл уже є? Виберіть «Перевірити зашифровану копію без відновлення». Якщо ні, спершу завантажте копію та збережіть пароль окремо.');
+  guide.hidden=false;
+  $('status187').after(back);back.hidden=false;
+  $('privacyBackup179').click();guide.scrollIntoView({block:'nearest'})
+ };
+ nextStep190.onclick=()=>{if(sample190&&visible190(sample190))$('privacyAccount179').click()};
+ prep.append(title188,explain,updates,nextStep190,backup,test);$('privacyBackup179').before(prep);
+ guide.hidden=back.hidden=true;
+ function clear188(){
+  checkId++;sample190=null;summary.hidden=backup.hidden=nextStep190.hidden=true;
+  result.replaceChildren();test.disabled=false;test.textContent=startLabel;explain.hidden=false
+ }
+ clear188();
+ privacy.addEventListener('close',()=>{if(!privacy.open){return190=null;clear188()}});
+ prep.addEventListener('toggle',()=>{if(!prep.open){return190=null;clear188()}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear188()});
+ window.addEventListener('online',refresh190);window.addEventListener('offline',refresh190);
+ function line190(state,text){
+  const p=node190('p'),icon=node190('span'),label=node190('span');
+  p.dataset.state=state;icon.setAttribute('aria-hidden','true');
+  icon.textContent=state==='ok'?'✓':state==='error'?'!':'–';
+  label.textContent=text;p.append(icon,label);return p
+ }
+ function refresh190(){
+  const x=sample190;if(!x)return;
+  if(!visible190(x))return clear188();
+  const local=!ownerId,offline=!navigator.onLine,conflict=!!conflictRow;
+  const waiting=!known||syncing||busy||recovering645||again||retryAt158>0||(state.base??null)!==(state.token??null);
+  const synced=!(local||offline||conflict||waiting);
+  const checked=!!(!busy&&!recovering645&&Number.isInteger(state.rev)&&settings.checkedRev188===state.rev&&settings.checkedAt188);
+  const complete=x.ok&&synced&&checked;
+  const count=Number(x.ok)+Number(synced)+Number(checked);
+  const stateKey=[x.ok,local,offline,conflict,waiting,checked,!!busy,!!again].join('/');
+  if(x.key===stateKey)return;
+  x.key=stateKey;
+  summary.hidden=false;explain.hidden=true;
+  summary.dataset.state=complete?'ok':x.ok?'wait':'error';
+  headline.textContent=complete?T('Wszystko gotowe|All checks passed|Усе готово'):
+    !x.ok?T('Sprawdź urządzenie|Check your device|Перевірте пристрій'):
+    T('Gotowe kroki · '+count+' z 3|'+count+' of 3 ready|Готово '+count+' з 3');
+  hint.textContent=!x.ok?T('Nie udało się odczytać próbnych danych. Sprawdź dostęp do pamięci przeglądarki i spróbuj ponownie.|Could not read the sample. Check browser storage access and try again.|Не вдалося прочитати пробні дані. Перевірте доступ до пам’яті браузера та повторіть спробу.'):
+    local?T('Korzystasz z trybu lokalnego. Do synchronizacji potrzebujesz konta.|You’re using local mode. Sign in if you want to sync.|Ви в локальному режимі. Для синхронізації увійдіть в обліковий запис.'):
+    offline?T('Połącz się z internetem i zaczekaj na zapis w chmurze.|Connect to the internet and wait for sync.|Підключіться до інтернету й дочекайтеся синхронізації.'):
+    conflict?T('W „Konto i chmura” porównaj oba zapisy przed wyborem wersji.|Compare both copies in Account & cloud before choosing one.|Порівняйте обидві версії даних у розділі облікового запису перед вибором.'):
+    waiting?T('Zamknij to okno, poczekaj na zapis w chmurze i sprawdź ponownie.|Close this window, wait for sync, then check again.|Закрийте це вікно, дочекайтеся синхронізації та перевірте ще раз.'):
+    !checked?T('Sprawdź plik kopii. Twoje wpisy pozostaną bez zmian.|Check your backup file. Your entries will stay unchanged.|Перевірте файл копії. Ваші записи залишаться без змін.'):
+    T('Nic więcej nie musisz robić. Szyfrowanie chmury jest nadal wyłączone.|Nothing else to do. Cloud encryption is still off.|Більше нічого робити не потрібно. Шифрування хмари все ще вимкнено.');
+  const syncText=local?T('Tryb lokalny|Local mode|Локальний режим'):
+    offline?T('Brak internetu|Offline|Немає інтернету'):
+    conflict?T('Dwie wersje danych|Two versions of your data|Дві версії даних'):
+    waiting?T('Zapis niepotwierdzony|Sync not confirmed|Збереження не підтверджено'):
+    T('Dane zsynchronizowane|Data synced|Дані синхронізовано');
+  result.replaceChildren(
+   line190(x.ok?'ok':'error',x.ok?T('Urządzenie gotowe|Device ready|Пристрій готовий'):T('Nieudana próba odczytu|Device check failed|Помилка читання')),
+   line190(synced?'ok':'wait',syncText),
+   line190(checked?'ok':'wait',checked?T('Kopia sprawdzona|Backup verified|Копію перевірено'):T('Kopia do sprawdzenia|Check your backup|Копія потребує перевірки')));
+  nextStep190.textContent=local?T('Przejdź do konta|Go to account|До облікового запису'):T('Porównaj zapisy|Compare versions|Порівняти версії');
+  nextStep190.hidden=!x.ok||(!local&&(offline||!conflict));
+  backup.hidden=checked||!x.ok||busy||recovering645;
+  test.textContent=retryLabel
+ }
  test.onclick=async()=>{
   if(!db||!toolsReady||running||exiting||stopped||test.disabled||document.body.classList.contains('guarded'))return;
-  const id=++checkId,account=ownerId,handle=db;
-  test.disabled=true;result.textContent=T('Sprawdzam…|Checking…|Перевірка…');
+  clear188();const id=checkId,account=ownerId,handle=db;
+  test.disabled=true;test.textContent=T('Sprawdzam…|Checking…|Перевірка…');
   let ok=false;
   try{
    const tag=crypto.randomUUID(),code=Vault182.code(),token=crypto.randomUUID();
@@ -116,16 +200,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   }catch{}finally{if(id===checkId)test.disabled=false}
   if(id!==checkId)return;
   if(account!==ownerId||handle!==db||document.hidden||exiting||stopped||document.body.classList.contains('guarded'))return clear188();
-  const lines=[ok?T('Urządzenie odczytało próbne dane.|The device read the sample data.|Пристрій прочитав тестові дані.'):T('Próba nie powiodła się. Sprawdź dostęp do pamięci przeglądarki.|Test failed. Check browser storage access.|Перевірка не вдалася. Перевірте доступ до пам’яті браузера.')];
-  lines.push(!account?T('Tryb lokalny. Szyfrowanie chmury dotyczy konta.|Local mode. Cloud encryption requires an account.|Локальний режим. Для шифрування хмари потрібен обліковий запис.'):
-   !navigator.onLine?T('Brak internetu. Powtórz po połączeniu.|Offline. Recheck when online.|Немає мережі. Повторіть після підключення.'):
-   conflictRow?T('Najpierw rozwiąż konflikt zapisów.|Resolve the sync conflict first.|Спочатку вирішіть конфлікт записів.'):
-   !known||syncing||busy||recovering645||state.base!==state.token?T('Poczekaj na zakończenie synchronizacji i sprawdź ponownie.|Wait for sync and recheck.|Дочекайтеся синхронізації і повторіть.'):
-   T('Brak oczekujących zmian w aplikacji.|No pending changes in the app.|У застосунку немає змін, що очікують запису.'));
-  lines.push(!busy&&settings.checkedRev188===state.rev&&settings.checkedAt188?
-   T('Sprawdzono zgodną szyfrowaną kopię. Zachowaj plik i hasło.|A matching encrypted backup was checked. Keep the file and password.|Перевірено відповідну зашифровану копію. Збережіть файл і пароль.'):
-   T('Sprawdź aktualną szyfrowaną kopię bez przywracania danych.|Check a current encrypted backup without restoring it.|Перевірте актуальну зашифровану копію без відновлення.'));
-  result.replaceChildren(...lines.map(text=>{const p=document.createElement('p');p.textContent=text;return p}))
+  sample190={account,handle,ok};refresh190()
  };
  function renderStatus(){
   if(!ownerId)return;
@@ -164,6 +239,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  }
  async function read(sent,full=false){
   const ensure=session189(),r=await status();ensure();
+  if(mode==='pilot'&&syncing&&!full)awaiting190=true;
   if(mode!=='active')return null;
   if(!device){offer();throw Error('locked')}
   if(!full&&r.token&&r.token===device.checked&&(sent.token===r.token||sent.base===r.token))return {data:{token:r.token}};
@@ -198,15 +274,46 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   try{const t=new Date();t.setDate(t.getDate()+1);t.setHours(0,0,0,0);localStorage.setItem(reminder(),String(+t))}catch{}
   dismiss();schedule()
  }
+ // Wait for the existing sync pipeline. The key prompt must never hold up a download.
+ let requested190=false,awaiting190=false;
+ const ready190=()=>navigator.onLine&&known&&!awaiting190&&!syncing&&!busy&&!again&&!conflictRow&&!recovering645&&!retryAt158&&
+  (state.token??null)===(state.base??null);
  function schedule(){
   clearTimeout(timer);
-  if(valid()&&(mode==='pilot'||mode==='active'&&!device))timer=setTimeout(offer,60000)
+  if(!valid()||d.open||!(mode==='pilot'||mode==='active'&&!device))return;
+  // One wake-up for an explicit deferral. Other waits resume on sync, unlock or dialog close.
+  let delay=300;
+  if(!requested190&&!due()){
+   try{delay=Number(localStorage.getItem(reminder()))-Date.now()}catch{return}
+   if(!Number.isFinite(delay)||delay>2147483647)return
+  }
+  timer=setTimeout(offer,Math.max(0,delay))
+ }
+ function afterSync(confirmed=false){
+  refresh190();
+  if(!valid())return;
+  if(confirmed&&mode==='pilot'){awaiting190=false;schedule()}
  }
  function offer(){
-  if(d.open||running||!valid()||button.hidden||mode==='active'&&device)return;
-  if(!unlocked()||!due()||document.querySelector('dialog[open]'))return schedule();
+  if(d.open||running||!unlocked()||button.hidden||mode==='active'&&device)return;
+  if(!requested190&&!due())return schedule();
+  if(document.querySelector('dialog[open]')||mode==='pilot'&&!ready190())return;
   show()
  }
+ function waitForSync190(){
+  requested190=true;awaiting190=true;
+  if(d.open)dismiss();
+  if($('privacy26').open)$('privacy26').close();
+  if(conflictRow){
+   alert(T('Najpierw wybierz wersję danych w oknie „Konto i chmura”. Po synchronizacji wrócimy do zabezpieczania historii.|First choose a version in Account & cloud. We’ll return to setup after sync.|Спочатку виберіть версію в розділі «Обліковий запис і хмара». Після синхронізації повернемося до налаштування.'));
+   if(unlocked()&&conflictRow)$('privacyAccount179').click();
+   return
+  }
+  if(!navigator.onLine)return alert(T('Brak internetu. Po ponownym połączeniu i synchronizacji wrócimy do zabezpieczania historii.|You’re offline. Setup will resume after you reconnect and sync.|Немає мережі. Після підключення й синхронізації повернемося до налаштування.'));
+  if(!syncing&&!busy&&!recovering645)schedule69(150);
+  alert(T('Najpierw dokończymy synchronizację historii. Gdy będzie gotowa, zaproszenie pojawi się ponownie.|We’ll finish syncing your history first. The invitation will return when it’s ready.|Спочатку завершимо синхронізацію історії. Після цього запрошення з’явиться знову.'))
+ }
+ document.addEventListener('close',e=>{if(e.target!==d&&e.target instanceof HTMLDialogElement)schedule()},true);
  function deferButton(){
   const b=action(T('Odłóż do jutra · przytrzymaj 3 s|Defer until tomorrow · hold 3 s|Відкласти до завтра · тримайте 3 с'),()=>{},'defer182');
   const bar=add('progress','','holdBar182');bar.max=3000;bar.value=0;bar.setAttribute('aria-label',b.textContent);
@@ -282,6 +389,8 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  }
  function show(step=false){
   if(!unlocked()||running||button.hidden)return;
+  if(mode==='pilot'&&!ready190())return waitForSync190();
+  requested190=false;clearTimeout(timer);
   const sid=++session,missing=mode==='active'&&!device,rotating=step==='rotate'&&!missing;stopHold();d.replaceChildren();
   add('strong',T('WAŻNE · BEZPIECZEŃSTWO|IMPORTANT · SECURITY|ВАЖЛИВО · БЕЗПЕКА'));
   if(mode==='active'&&device&&!rotating){manageKey(sid);if(!d.open)d.showModal();d.scrollTop=0;return}
@@ -304,6 +413,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    const msg=add('p','','msg182');msg.setAttribute('role','status');
    const go=action(rotating?replaceKey:missing?restore:T('Sprawdź i włącz E2EE|Verify and enable E2EE|Перевірити й увімкнути E2EE'),async()=>{
     if(running||!unlocked())return;
+    if(!missing&&!rotating&&mode==='pilot'&&!ready190())return waitForSync190();
     const value=field.value;field.value='';
     if(!missing&&value.replace(/[\s-]/g,'').toUpperCase()!==secret.replaceAll('-','')){msg.textContent=T('Klucz nie pasuje.|Key does not match.|Ключ не збігається.');return}
     running=true;go.disabled=true;msg.textContent=T('Weryfikacja…|Verifying…|Перевірка…');
@@ -358,10 +468,16 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  function hide(){if(d.open){dismiss();schedule()}}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();else offer()});
  window.addEventListener('pagehide',hide);
- new MutationObserver(()=>{if(d.open&&!unlocked())hide()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ let guarded190=document.body.classList.contains('guarded');
+ new MutationObserver(()=>{
+  const wasGuarded=guarded190;guarded190=document.body.classList.contains('guarded');
+  if(d.open&&!unlocked())hide();
+  else if(wasGuarded&&!guarded190)schedule()
+ }).observe(document.body,{attributes:true,attributeFilter:['class']});
  async function start(){
   if(!ownerId)return;
   if(scope&&scope!==ownerId)endSession();
+  if(!scope)awaiting190=!known;
   scope=ownerId;button.disabled=false;const ensure=session189();renderStatus();
   try{
    if(navigator.onLine)await status();
@@ -371,9 +487,9 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   try{ensure();offer()}catch{}
  }
  function endSession(){
-  epoch189++;checking=null;clear188();
+  requested190=awaiting190=false;epoch189++;checking=null;clear188();
   scope='';device=null;invalidDevice=false;mode='unknown';clearTimeout(timer);dismiss();
   button.hidden=true;button.disabled=true
  }
- return Object.freeze({start,read,write,endSession,get active(){return mode==='active'},get locked(){return mode==='active'&&!device},get running(){return running},get mode(){return mode}})
+ return Object.freeze({start,read,write,afterSync,endSession,get active(){return mode==='active'},get locked(){return mode==='active'&&!device},get running(){return running},get mode(){return mode}})
 })();
