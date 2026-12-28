@@ -188,7 +188,9 @@ function recover645(raw){
 }
 function read(){
  const req=db.transaction('data').objectStore('data').get('all');
- req.onsuccess=()=>{if(req.result!==undefined){if(!validLocal645(req.result))return recover645(req.result);state={...req.result,rev:req.result.rev??0}}masked=!!state.look.ui?.mask;setupTools();startSync();render();window.Performance69?.rendered();if(!window.Setup20?.boot(!!req.result))showNews();B01.start();$('add').disabled=$('options').disabled=false;window.LocalThemes150?.refresh()};
+ req.onsuccess=()=>{if(req.result!==undefined){if(!validLocal645(req.result))return recover645(req.result);state={...req.result,rev:req.result.rev??0}}masked=!!state.look.ui?.mask;setupTools();const ready182=ownerId?window.E2EE182.start():null;startSync();render();window.Performance69?.rendered();
+ const continue182=()=>{if(!window.Setup20?.boot(!!req.result))showNews();B01.start()};
+ if(ready182)Promise.race([ready182,new Promise(ok=>setTimeout(ok,4000))]).then(continue182);else continue182();$('add').disabled=$('options').disabled=false;window.LocalThemes150?.refresh()};
  req.onerror=()=>warning(loc312("Nie udało się odczytać danych. Odśwież stronę.","Could not read data. Refresh the page.","Не вдалося прочитати дані. Оновіть сторінку."));
 }
 $('add').disabled=$('options').disabled=true;

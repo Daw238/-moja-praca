@@ -148,3 +148,12 @@ header > b{font-family:merriweather,Georgia,serif;font-weight:700;letter-spacing
 #privacy26 .privacyDanger179{border-color:color-mix(in srgb,#ff7676 40%,var(--line))}
 @media(min-width:650px){#privacy26 .privacyGrid179{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:365px){#privacy26{padding:12px}#privacy26 .privacyHead179{top:-12px}#privacy26 .privacyGroup179{padding:10px}}
+
+#privacyBtn.required182{position:relative}
+#privacyBtn.required182::after{content:'';position:absolute;top:2px;right:2px;background:#ed414c;border:2px solid var(--bg);border-radius:50%;width:9px;height:9px}
+#e2ee182{max-width:min(94vw,480px);max-height:88dvh;overflow:auto;overflow-wrap:anywhere;line-height:1.45}
+#e2ee182 [hidden]{display:none!important}
+#e2ee182 code{display:block;user-select:text;-webkit-user-select:text;background:var(--bg);padding:12px;border-radius:12px;line-height:1.7}
+#e2ee182 button,#openSecure182{width:100%;height:auto;min-height:44px;margin:5px 0;white-space:normal}
+#defer182{touch-action:none;user-select:none;-webkit-touch-callout:none}
+#holdBar182{display:block;width:100%;height:7px;accent-color:var(--accent)}

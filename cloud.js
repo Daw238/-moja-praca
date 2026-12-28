@@ -171,7 +171,7 @@ async function choose158(useCloud){
  if(!confirm(compare645(useCloud?local:row.payload,useCloud?row.payload:local)+'\n'+(useCloud?loc312("Zastąpić dane na telefonie wersją z chmury?","Replace phone data with the cloud version?","Замінити дані на телефоні версією з хмари?"):loc312("Zastąpić dane w chmurze wersją z telefonu?","Replace cloud data with the phone version?","Замінити дані в хмарі версією з телефона?"))))return;
  syncing=true;clearTimeout(retry41);retryAt158=0;
  try{
-  const {data:latest,error}=await api.from('mp25').select('token,payload').eq('owner',scope).maybeSingle();
+  const {data:latest,error}=await window.E2EE182?.read(local,true)||await api.from('mp25').select('token,payload').eq('owner',scope).maybeSingle();
   if(stopped||exiting||scope!==ownerId)return;
   if(error)throw Error('read');
   if(busy||state!==local||state.rev!==local.rev||state.token!==local.token||state.base!==local.base||conflictRow!==row){again=true;return}
@@ -208,7 +208,7 @@ let deferred69,hintTimer164=0;function schedule69(ms){clearTimeout(deferred69);d
 async function syncNow(){
  clearTimeout(deferred69);clearTimeout(hintTimer164);hintTimer164=0;
  if(!ownerId||stopped||typeof recovering645!=="undefined"&&recovering645)return;
- if(syncing||busy){again=true;return}
+ if(syncing||busy||window.E2EE182?.running){again=true;return}
  if(!navigator.onLine){clearTimeout(retry41);retryAt158=0;statusCloud(loc312("Offline · zapisy lokalne","Offline · Saved locally","Без мережі · Збережено локально"),loc312("Zostaw aplikację otwartą po odzyskaniu połączenia.","Keep the app open when you reconnect.","Після відновлення мережі залиште застосунок відкритим."));return}
  clearTimeout(retry41);retryAt158=0;last41=Date.now();syncing=true;again=false;
  const sent={...state},dirty=(sent.token??null)!==(sent.base??null);
@@ -259,6 +259,7 @@ async function syncNow(){
  row||dirty?loc312("Ostatnie sprawdzenie · ","Last checked · ","Остання перевірка · ")+localTime(Date.now()):loc312("Dodaj zmianę lub przenieś dane lokalne. Możesz też wczytać kopię JSON w ustawieniach.","Add a shift, copy local data or restore a JSON backup in settings.","Додайте зміну, скопіюйте локальні дані або відновіть копію JSON у налаштуваннях."),!!row||dirty);
  }catch(e){
  if(stopped||exiting)return;
+ if(window.E2EE182?.locked){known=false;statusCloud(loc312('Odzyskaj dostęp','Recover access','Відновити доступ'),loc312('Prywatność → Odzyskaj dostęp. Zmiany pozostają lokalne.','Privacy → Recover access. Changes stay local.','Приватність → Відновити доступ. Зміни залишаються локальними.'));return}
  window.Hub60?.log('FJR-104');if(!again&&e.message!=='stale'){const delay=Math.min(300000,5000*2**Math.min(fail41++,6));retryAt158=Date.now()+delay;retry41=setTimeout(()=>{retryAt158=0;if(!document.hidden)syncNow()},delay)}
  statusCloud(loc312("Brak potwierdzenia zapisu","Save unconfirmed","Збереження не підтверджено"),e.message==='stale'?loc312("Odśwież aplikację.","Refresh the app.","Оновіть застосунок."):loc312("Sprawdź połączenie i konto. Zachowaj kopię JSON. Aplikacja ponowi próbę.","Check your connection and account. Keep a JSON backup. The app will retry.","Перевірте з’єднання й обліковий запис. Збережіть копію JSON. Застосунок повторить спробу."));
  }finally{syncing=false;try{window.System612?.refresh()}catch{}if(again&&!document.querySelector('dialog[open]:not(#account):not(#sync612)'))schedule69(700)}
@@ -282,6 +283,8 @@ function patch41(sent,next){
  if(JSON.stringify(args).length<JSON.stringify(next).length*.85)return args
 }
 async function send41(table,row,body,sent){
+ if(window.E2EE182?.active)return window.E2EE182.write(body,sent);
+ if(!['legacy','pilot'].includes(window.E2EE182?.mode))throw Error('unknown');
  const patch=row&&patch41(sent,body.payload);
  if(patch){
  const r=await api.rpc('f41_patch',patch);
@@ -294,6 +297,7 @@ async function send41(table,row,body,sent){
  return q.select('token').maybeSingle()
 }
 async function read41(table,sent){
+ const secure=await window.E2EE182.read(sent);if(secure)return secure;
  const get=fields=>table().select(fields).eq('owner',ownerId).maybeSingle();
  const r=await get('token');
  if(r.error||!r.data||r.data.token===sent.token||r.data.token===sent.base)return r;
