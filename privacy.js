@@ -16,7 +16,10 @@ const privacyWords179={
  storage:['Tryb zapisu','Storage mode','Режим збереження'],
  account:['Konto i chmura','Account & cloud','Обліковий запис і хмара'],
  backup:['Kopie i odzyskiwanie danych','Backups & recovery','Копії та відновлення даних'],
- backupNote:['Plik kopii JSON zawiera jawne dane. Przechowuj go w bezpiecznym miejscu.','A JSON backup contains readable data. Keep it somewhere secure.','Резервна копія JSON містить відкриті дані. Зберігайте її у безпечному місці.'],
+ cloudProtection:['Szyfrowanie danych','Data encryption','Шифрування даних'],
+ cloudProtectionState:['Brak E2EE dla bieżącego zapisu','No E2EE for live data','Немає E2EE для поточних даних'],
+ cloudProtectionNote:['Administrator z uprawnieniami do bazy może odczytać synchronizowane dane. Możesz już zabezpieczyć osobno pobraną kopię hasłem.','An administrator with database access can read synced data. You can now protect a separately downloaded backup with a passphrase.','Адміністратор із доступом до бази може прочитати синхронізовані дані. Окремо завантажену копію вже можна захистити паролем.'],
+ backupNote:['Wybierz szyfrowaną kopię lub dotychczasowy jawny JSON. Hasła kopii nie odzyskasz w aplikacji.','Choose an encrypted backup or the existing readable JSON. Backup passphrases cannot be recovered in the app.','Виберіть зашифровану копію або звичайний відкритий JSON. Пароль копії не можна відновити в застосунку.'],
  danger:['Usuwanie konta i danych','Account & data deletion','Видалення облікового запису й даних'],
  dangerNote:['Trwałe usunięcie konta i historii z chmury. Najpierw pobierz kopię danych. Oddzielne kopie i dane na innych urządzeniach wymagają osobnego usunięcia.','Permanently delete your account and cloud history. Download a backup first. Separate backups and data on other devices require separate deletion.','Назавжди видалити обліковий запис та історію з хмари. Спершу завантажте копію. Окремі копії та дані на інших пристроях потрібно видаляти окремо.']
 };

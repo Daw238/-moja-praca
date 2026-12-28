@@ -130,8 +130,12 @@ function confirm645(x){
 }
 function usable645(x){try{validate(x);return true}catch{return false}}
 async function file645(f){
- if(!f||f.size>20000000)throw Error();
- const x=JSON.parse(await f.text());validate(x);return exportState(x)
+ const secure=window.Secure181;
+ if(!f||f.size>(secure?.MAX_FILE??20000000))throw Error();
+ const x=JSON.parse(await f.text());
+ if(secure?.isEnvelope(x))return window.SecureBackup181.read(x);
+ if(f.size>20000000)throw Error();
+ validate(x);return exportState(x)
 }
 function validLocal645(x){
  return usable645(x)&&integer(x.rev??0,Number.MAX_SAFE_INTEGER-1)&&[x.base,x.token].every(t=>t==null||typeof t==='string'&&t.length>0)
@@ -170,7 +174,7 @@ function recover645(raw){
  try{const a=document.createElement('a');a.download='Fajranto-recovery.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(raw)],{type:'application/json'}));d.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch{fail()}
  });
  const f=add('input','');f.type='file';f.accept='.json,application/json';f.hidden=true;
- f.onchange=async()=>{const file=f.files[0];f.value='';if(file)try{restore(await file645(file))}catch{fail()}};
+ f.onchange=async()=>{const file=f.files[0];f.value='';if(file)try{const x=await file645(file);if(x)restore(x)}catch{fail()}};
  add('button',loc312('Wybierz kopię JSON','Choose JSON backup','Вибрати копію JSON'),()=>f.click());
  add('button',loc312('Odśwież','Reload','Оновити'),()=>location.reload());
  d.oncancel=e=>e.preventDefault();document.body.append(d);d.showModal();
@@ -350,7 +354,7 @@ $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value='';
  try{
  const x=await file645(f);
- if(confirm645(x))save({rows:x.rows,look:x.look,rate:x.rate},$('backup617'),x.rows.map(r=>r.day).sort().pop()||selected,'restore');
+ if(x&&!exiting&&!stopped&&!document.body.classList.contains('guarded')&&confirm645(x))save({rows:x.rows,look:x.look,rate:x.rate},$('backup617'),x.rows.map(r=>r.day).sort().pop()||selected,'restore');
  }catch{alert(loc312("Nieprawidłowa kopia lub plik powyżej 20 MB. Dane pozostają bez zmian.","Invalid backup or file over 20 MB. Your data is unchanged.","Недійсна копія або файл понад 20 МБ. Дані залишилися без змін."))}
 };
 $('offline').textContent=loc312("Tryb offline niedostępny.","Offline mode unavailable.","Автономний режим недоступний.");
