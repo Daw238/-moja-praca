@@ -189,7 +189,7 @@ function recover645(raw){
  // or confirmation must never apply to a different restored revision.
  if(prefs.result){
   const keep={...prefs.result};
-  for(const name of ['checkedAt188','checkedRev188','confirmedRev187','exportRev187'])delete keep[name];
+  for(const name of ['checkedAt188','checkedRev188','checkedToken193','confirmedRev187','exportRev187'])delete keep[name];
   s.put(keep,'settings')
  }
  s.delete('undo');s.put(next,'all')

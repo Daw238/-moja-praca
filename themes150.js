@@ -146,7 +146,24 @@ window.LocalThemes150=(()=>{
   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('blocked'))
  }).catch(e=>{dbPromise=null;throw e});return dbPromise}
  async function read(k){const db=await database();return new Promise((ok,no)=>{const q=db.transaction('localThemes','readonly').objectStore('localThemes').get(k);q.onsuccess=()=>ok(q.result||empty());q.onerror=()=>no(q.error)})}
- async function write(k,next){const db=await database();return new Promise((ok,no)=>{const tx=db.transaction('localThemes','readwrite');tx.objectStore('localThemes').put(next,k);tx.oncomplete=ok;tx.onabort=tx.onerror=()=>no(tx.error||Error('write'))})}
+ let erasing193=null;
+ async function write(k,next){const db=await database();if(erasing193===k)throw Error('closing');return new Promise((ok,no)=>{const tx=db.transaction('localThemes','readwrite');tx.objectStore('localThemes').put(next,k);tx.oncomplete=ok;tx.onabort=tx.onerror=()=>no(tx.error||Error('write'))})}
+ // One shared database holds different accounts and the guest. Delete just this
+ // record, after any already submitted writes, and verify in the same transaction.
+ async function eraseAccount193(k){
+  if(!ownerId||!exiting||!stopped||k!==scope())return false;
+  erasing193=k;generation++;uiIdentity=null;model=empty();
+  if(d.open)d.close();
+  clear();
+  const db=await database();
+  return new Promise(resolve=>{
+   const tx=db.transaction('localThemes','readwrite'),store=tx.objectStore('localThemes');
+   store.delete(k);
+   const check=store.getKey(k);
+   tx.oncomplete=()=>resolve(check.result===undefined);
+   tx.onabort=()=>resolve(false)
+  })
+ }
  const valid=item=>item&&(!Object.hasOwn(item,'crop151')||SmartArt151.valid(item.crop151))&&(!Object.hasOwn(item,'mode151')||['smart','full','manual'].includes(item.mode151))&&['zoom151','wallZoom151'].every(k=>item[k]===undefined||Number.isFinite(item[k])&&item[k]>=35&&item[k]<=250)&&typeof item.id==='string'&&typeof item.name==='string'&&item.image instanceof ArrayBuffer&&item.image.byteLength>0&&item.image.byteLength<=2000000&&/^#[a-f0-9]{6}$/i.test(item.accent)&&/^#[a-f0-9]{6}$/i.test(item.base)&&/^#[a-f0-9]{6}$/i.test(item.panel)&&effects.includes(item.effect)&&['x','y','wallX','wallY'].every(k=>Number.isFinite(item[k])&&item[k]>=0&&item[k]<=100);
  function clear(){document.body.removeAttribute('data-local-theme150');document.querySelectorAll('#wall>.localLayer150,#hero .payScene109>.localLayer150').forEach(n=>n.remove());if(liveURL)URL.revokeObjectURL(liveURL);liveURL=liveID='';wake163();window.Fit155?.queue();}
  const imageURL=item=>URL.createObjectURL(new Blob([item.image],{type:'image/jpeg'}));
@@ -177,7 +194,7 @@ window.LocalThemes150=(()=>{
   document.body.dataset.localTheme150='1';css(document.body,item);
   for(const [parent,wall] of [[$('wall'),true],[$('hero').querySelector('.payScene109'),false]])if(parent&&!parent.querySelector(':scope > .localLayer150'))parent.prepend(layer(item,liveURL,wall));window.Fit155?.queue();
  }
- function refresh(){if($('add').disabled)return;const k=scope();if(k===key){paint();return}key=k;const g=++generation;clear();model=empty();
+ function refresh(){if($('add').disabled||erasing193)return;const k=scope();if(k===key){paint();return}key=k;const g=++generation;clear();model=empty();
   if(d.open){d.close();status.textContent=''}read(k).then(data=>{if(g!==generation||scope()!==k)return;model={items:Array.isArray(data.items)?data.items.filter(valid).slice(0,6):[],active:typeof data.active==='string'?data.active:null};paint()}).catch(()=>{})
  }
  function deactivateBuiltIn(){
@@ -297,8 +314,8 @@ window.LocalThemes150=(()=>{
 
  d.append(head,info,list,actions,form,status);document.body.append(d);
  async function openEditor162(options={}){
-  if(d.open)return;refresh();const k=scope();open.disabled=true;
-  try{const data=await read(k);if(scope()!==k)return;uiIdentity=k;model={items:(data.items||[]).filter(valid).slice(0,6),active:data.active};fromStudio162=!!options.fromStudio&&$('studio').open;studioNotice.hidden=!fromStudio162;drawList();say('');d.showModal();edit(options.active?model.items.find(it=>it.id===model.active)||null:null,!!(options.create||options.active||options.legacy));d.scrollTop=0;paint();if(options.legacy&&/^data:image\/(?:jpeg|png|webp);base64,/i.test(options.legacy))await importPhoto162(options.legacy,'Własne zdjęcie');}
+  if(d.open||erasing193)return;refresh();const k=scope();open.disabled=true;
+  try{const data=await read(k);if(erasing193||scope()!==k)return;uiIdentity=k;model={items:(data.items||[]).filter(valid).slice(0,6),active:data.active};fromStudio162=!!options.fromStudio&&$('studio').open;studioNotice.hidden=!fromStudio162;drawList();say('');d.showModal();edit(options.active?model.items.find(it=>it.id===model.active)||null:null,!!(options.create||options.active||options.legacy));d.scrollTop=0;paint();if(options.legacy&&/^data:image\/(?:jpeg|png|webp);base64,/i.test(options.legacy))await importPhoto162(options.legacy,'Własne zdjęcie');}
   catch{alert(T('Pamięć lokalna niedostępna.','Local storage unavailable.','Локальне сховище недоступне.'))}finally{open.disabled=false}
  }
  const open=btn(T('Własne animowane motywy · lokalnie','Personal animated themes · local','Власні анімовані теми · локально'),()=>openEditor162());
@@ -307,7 +324,7 @@ window.LocalThemes150=(()=>{
  function drawList(){list.replaceChildren();if(!model.items.length)list.append(E('p',T('Brak własnych motywów.','No personal themes yet.','Власних тем ще немає.')));
   for(const it of model.items){const row=E('div');row.className='localActions150';const use=btn((it.id===model.active?'✓ ':'')+it.name,()=>commit({...model,active:it.id}));const editing=btn(T('Edytuj','Edit','Редагувати'),()=>edit(it));const del=btn(T('Usuń','Delete','Видалити'),()=>{if(confirm(T('Usunąć ten lokalny motyw?','Delete this local theme?','Видалити цю локальну тему?')))commit({items:model.items.filter(x=>x.id!==it.id),active:model.active===it.id?null:model.active})});row.append(use,editing,del);list.append(row)}off.disabled=!model.active
  }
- async function commit(next){if(busy150||uiIdentity!==scope())return;busy150=true;const k=uiIdentity;saveBtn.disabled=true;try{await write(k,next);if(scope()!==k)return;model=next;if(fromStudio162&&next.active&&$('studio').open){fromStudio162=false;$('studio').close()}clear();paint();if(!d.open)return;edit(null,false);drawList();say(T('Zapisano na tym urządzeniu.','Saved on this device.','Збережено на цьому пристрої.'))}catch{say(T('Nie zapisano. Sprawdź wolne miejsce.','Not saved. Check free space.','Не збережено. Перевірте вільне місце.'))}finally{busy150=false;saveBtn.disabled=false}}
+ async function commit(next){if(busy150||uiIdentity!==scope())return;busy150=true;const k=uiIdentity;saveBtn.disabled=true;try{await write(k,next);if(erasing193||scope()!==k)return;model=next;if(fromStudio162&&next.active&&$('studio').open){fromStudio162=false;$('studio').close()}clear();paint();if(!d.open)return;edit(null,false);drawList();say(T('Zapisano na tym urządzeniu.','Saved on this device.','Збережено на цьому пристрої.'))}catch{say(T('Nie zapisano. Sprawdź wolne miejsce.','Not saved. Check free space.','Не збережено. Перевірте вільне місце.'))}finally{busy150=false;saveBtn.disabled=false}}
  function edit(it,show=true){import151++;saveBtn.disabled=false;if(draftURL)URL.revokeObjectURL(draftURL);draftURL='';sourceCanvas151=null;fingers.clear();previewWall151=false;draft=show?(it?{...it,crop151:it.crop151?[...it.crop151]:SmartArt151.full(),mode151:it.mode151||'manual',zoom151:it.zoom151||100,wallZoom151:it.wallZoom151||100,motion163:it.motion163?JSON.parse(JSON.stringify(it.motion163)):undefined}:{id:crypto.randomUUID(),name:'',effect:'spark',auto152:true,accent:'#8adaff',base:'#202639',panel:'#293348',x:50,y:50,wallX:50,wallY:50,zoom151:100,wallZoom151:100,crop151:SmartArt151.full(),mode151:'full',composition162:'full',motion163:{card:SmartArt151.motion163(null,'spark',true),wall:SmartArt151.motion163(null,'spark',true)}}):null;form.hidden=!show;d.dataset.edit162=String(show);if(show)d.scrollTop=0;list.hidden=show;actions.hidden=show;info.hidden=show;studioNotice.hidden=!fromStudio162;file.value='';if(!draft){motionGrid163.replaceChildren();preview.replaceChildren();wake163();return;}name.value=draft.name;effect.value=draft.auto152?'auto':draft.effect;motionCategory163='cosmos';motionDetails163.open=false;syncMotion163(true);cropMode.value=draft.mode151;cropMode.disabled=true;cropControls.open=false;syncCrop151();for(const k in ranges)ranges[k].value=draft[k];if(draft.image){draftURL=imageURL(draft);const target=draft,im=new Image();im.src=draftURL;im.decode().then(()=>{if(draft!==target||!d.open)return;const c=E('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);sourceCanvas151=c;cropMode.disabled=false;showDraft()}).catch(()=>{})}showDraft()}
  function showDraft(){preview.replaceChildren();if(!draft)return;preview.dataset.wall151=String(previewWall151);cardPreview.setAttribute('aria-pressed',String(!previewWall151));full162.setAttribute('aria-pressed',String(draft.composition162==='full'));original162.setAttribute('aria-pressed',String(draft.composition162!=='full'));const hero=$('hero');if(hero?.clientWidth&&hero.clientHeight)preview.style.setProperty('--previewRatio162',String(Math.max(.5,Math.min(5,hero.clientWidth/hero.clientHeight))));wallPreview.setAttribute('aria-pressed',String(previewWall151));css(preview,draft);if(draftURL){preview.append(layer(draft,draftURL,previewWall151,sourceCanvas151));const swatch=E('div');swatch.className='localSwatches152';for(const k of ['base','panel','accent']){const chip=E('i');chip.style.background=draft[k];swatch.append(chip)}preview.append(swatch);if(previewWall151)preview.append(E('b',T('Tapeta · podgląd','Wallpaper · preview','Шпалери · перегляд')));else {
  const sample=E('div');sample.className='localSample162';sample.append(E('small',T('Wynagrodzenie z pracy · netto','Net pay','Зарплата нетто')),E('strong',money(336000)));const stats=E('div');for(const [a,b] of [[T('Czas pracy','Hours','Години'),'96 h'],[T('Dni pracy','Workdays','Робочі дні'),'12'],[T('Cel finansowy','Pay goal','Фінансова ціль'),'75%']]){const n=E('span');n.append(E('small',a),E('b',b));stats.append(n)}sample.append(stats);preview.append(sample)
@@ -324,5 +341,5 @@ window.LocalThemes150=(()=>{
  $('studio').addEventListener('close',()=>setTimeout(refresh,0));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
  // Storage is separate from state.look, backups, cloud, Smart events and service worker caches.
- refresh();return {refresh,deactivateBuiltIn,openEditor162,wake163,active163:()=>[...motionNodes163.values()].filter(v=>v.last&&!v.mini).length}
+ refresh();return {refresh,deactivateBuiltIn,openEditor162,eraseAccount193,wake163,active163:()=>[...motionNodes163.values()].filter(v=>v.last&&!v.mini).length}
 })();

@@ -119,19 +119,59 @@ window.addEventListener('storage',e=>{if(e.key===lockStore&&e.newValue&&!exiting
 function start26(){
  return new Promise(resolve=>{refreshLock();if(!lockRecord)return resolve();opening=resolve;gate('unlock');queueUnlock31()});
 }
+// Account storage is namespaced by app path, backend and owner. Include the
+// delimiter so that a similarly named account cannot match. A guest has no suffix.
+function clearPreferences193(storage,scope){
+ const prefix=scope+':',keys=[];
+ for(let i=0;i<storage.length;i++){
+  const k=storage.key(i);if(k?.startsWith(prefix))keys.push(k)
+ }
+ for(const k of keys)try{storage.removeItem(k)}catch{}
+ for(let i=0;i<storage.length;i++)if(storage.key(i)?.startsWith(prefix))return false;
+ return true
+}
+function deleteMain193(handle,scope){
+ return new Promise(resolve=>{
+  handle.close();
+  const q=indexedDB.deleteDatabase(scope);
+  q.onsuccess=()=>resolve(true);
+  q.onerror=q.onblocked=()=>resolve(false)
+ })
+}
+async function wipeAccount193(handle,petScope){
+ if(!ownerId||!exiting||!stopped||petScope!==localName+accountSuffix()||handle?.name!==petScope)return false;
+ document.body.classList.add('guarded');
+ // Keep module cleanup for in-memory state, then sweep the full account
+ // namespace after IndexedDB closes so delayed preference writes are covered.
+ try{window.Work30?.eraseSmart116?.(petScope)}catch{}
+ try{window.Pets675?.erase(petScope)}catch{}
+ let timer;
+ const complete=await Promise.race([
+  Promise.allSettled([deleteMain193(handle,petScope),window.LocalThemes150?.eraseAccount193?.(petScope)])
+   .then(results=>results.every(r=>r.status==='fulfilled'&&r.value===true)),
+  new Promise(resolve=>{timer=setTimeout(()=>resolve(false),8000)})
+ ]).finally(()=>clearTimeout(timer));
+ let clean=complete;
+ for(const store of ['localStorage','sessionStorage']){
+  try{if(!clearPreferences193(window[store],petScope))clean=false}catch{clean=false}
+ }
+ return clean
+}
 async function exit26(remove=false){
- if(exiting||!ownerId||window.E2EE182?.running)return;
+ if(exiting||stopped||!ownerId||window.E2EE182?.running)return;
  if(busy||syncing)return alert(loc312("Trwa zapis. Spróbuj za chwilę.","Saving. Try again shortly.","Триває збереження. Спробуйте за мить."));
- const erase=remove||$('wipe26').checked,petScope=localName+accountSuffix();
+ const erase=remove||$('wipe26').checked,petScope=localName+accountSuffix(),handle=db;
+ if(erase&&window.E2EE182?.pending)return alert(loc312("Zanim usuniesz dane, połącz się z internetem i sprawdź stan szyfrowania w Centrum synchronizacji.","Before erasing data, go online and check the encryption status in Sync Center.","Перед видаленням даних підключіться до інтернету й перевірте стан шифрування в Центрі синхронізації."));
  if(erase&&(!known||state.token!==state.base||conflictRow||state.base&&$('syncLabel').dataset.ok!=='true'))return alert(loc312("Najpierw potwierdź synchronizację. Zachowaj kopię JSON.","Confirm sync first. Keep a JSON backup.","Спочатку перевірте синхронізацію. Збережіть копію JSON."));
  if(erase&&window.E2EE182?.active&&!confirm(loc312('Usuniesz też klucz tego urządzenia. Czy masz zapisany aktualny kod odzyskiwania?','This also removes the device key. Have you saved the current recovery code?','Ви також видалите ключ пристрою. Ви зберегли поточний код відновлення?')))return;
  if(remove){
- if(!confirm(loc312("Usuniesz konto Fajranto i jego historię ze wszystkich synchronizowanych urządzeń. Usuniesz też zapis pupila w chmurze i na tym urządzeniu. Eksportuj dane pracy przed usunięciem. Kontynuować?","This will delete your Fajranto account and history on all synced devices. Your cloud and local pet saves on this device will also be deleted. Export work data first. Continue?","Обліковий запис Fajranto та історію на всіх синхронізованих пристроях буде видалено. Збереження улюбленця у хмарі та на цьому пристрої також буде видалено. Спершу експортуйте робочі дані. Продовжити?")))return;
+ if(!confirm(loc312("Usuniesz konto Fajranto, historię pracy i zapis pupila z chmury oraz dane tego konta z tej przeglądarki, w tym zdjęcia i własne motywy. Najpierw pobierz kopię danych. Pliki i dane na innych urządzeniach usuń osobno. Kontynuować?","Delete your Fajranto account, work history and pet save from the cloud and this account’s data from this browser, including photos and personal themes? Back up your data first. Remove files and data on other devices separately.","Видалити обліковий запис Fajranto, історію роботи й збереження улюбленця з хмари та дані цього облікового запису з цього браузера, зокрема фото й власні теми? Спершу збережіть резервну копію. Файли й дані на інших пристроях видаліть окремо.")))return;
  if(prompt(loc312("Wpisz USUŃ, aby trwale usunąć konto i historię z chmury.","Type DELETE to permanently delete your account and cloud history.","Введіть ВИДАЛИТИ, щоб назавжди видалити обліковий запис та історію в хмарі."))!==loc312("USUŃ","DELETE","ВИДАЛИТИ"))return;
- }else if(erase&&!confirm(loc312("Usunąć z tego urządzenia pamięć konta, jego kopie lokalne, zdjęcie, przypomnienia i lokalny zapis pupila? Niezsynchronizowany postęp pupila zostanie utracony. Chmura i osobny tryb lokalny pozostaną.","Erase this account’s offline data, local backups, photo, reminders and local pet save from this device? Unsynced pet progress will be lost. Cloud and separate local mode stay unchanged.","Видалити з цього пристрою локальні дані облікового запису, копії, фото, нагадування й локальне збереження улюбленця? Несинхронізований прогрес улюбленця буде втрачено. Хмара та окремий локальний режим залишаться без змін.")))return;
+ }else if(erase&&!confirm(loc312("Usunąć z tej przeglądarki dane tego konta, w tym historię, kopie lokalne, zdjęcia, motywy, przypomnienia, dane Smart i ScanCore oraz zapis pupila? Niewysłany postęp pupila zniknie. Chmura, tryb lokalny, inne konta i pobrane pliki pozostaną.","Erase this account’s data from this browser, including history, local backups, photos, themes, reminders, Smart and ScanCore data and your pet save? Unsynced pet progress will be lost. Cloud data, local mode, other accounts and downloaded files will remain.","Видалити з цього браузера дані цього облікового запису, зокрема історію, локальні копії, фото, теми, нагадування, дані Smart і ScanCore та збереження улюбленця? Несинхронізований прогрес улюбленця зникне. Дані в хмарі, локальний режим, інші облікові записи й завантажені файли залишаться.")))return;
  else if(!erase&&state.token!==state.base&&!confirm(loc312("Masz niewysłane dane na tym urządzeniu. Wylogować?","Unsynced changes on this device. Sign out anyway?","На пристрої є несинхронізовані зміни. Усе одно вийти?")))return;
+ if(erase&&(handle?.name!==petScope||handle!==db||petScope!==localName+accountSuffix()))return alert(loc312("Sprawdź konto i odśwież aplikację.","Check the account and reload the app.","Перевірте обліковий запис і оновіть застосунок."));
  exiting=true;stopped=true;
- let deleted=false;
+ let deleted=false,signedOut193=false;
  try{
  if(remove){
  const {data,error}=await api.rpc('mp26_delete_self',{confirmation:'USUN_MP26'});
@@ -140,22 +180,19 @@ async function exit26(remove=false){
  }
  await stopExit31();
  const result=await api.auth.signOut({scope:'local'});
- if(result.error&&!deleted)throw result.error;
- if(erase){
- if(window.Work30?.eraseSmart116?.(petScope)===false)alert(loc312('Nie potwierdzono usunięcia lokalnej historii Smart.','Local Smart history cleanup was not confirmed.','Не підтверджено очищення локальної історії Smart.'));
- if(window.Pets675?.erase(petScope)===false)alert(loc312('Nie potwierdzono usunięcia lokalnego zapisu pupila.','Local pet save deletion was not confirmed.','Не підтверджено видалення локального збереження улюбленця.'));
- document.body.classList.add('guarded');
- db.close();
- await new Promise(resolve=>{
- const q=indexedDB.deleteDatabase(localName+accountSuffix());
- q.onsuccess=resolve;
- q.onerror=q.onblocked=()=>{alert(loc312("Nie potwierdzono usunięcia danych offline. Zamknij pozostałe karty aplikacji.","Offline cleanup unconfirmed. Close other app tabs.","Очищення локальних даних не підтверджено. Закрийте інші вкладки застосунку."));resolve()};
- });
+ if(result.error)throw result.error;
+ signedOut193=true;
+ }catch{
+ if(!deleted){alert(loc312("Nie potwierdzono wylogowania. Sprawdź połączenie.","Sign-out unconfirmed. Check connection.","Вихід не підтверджено. Перевірте з’єднання."));return}
+ // The server already deleted this account. Still finish local cleanup.
+ }finally{
+ if(!deleted&&!signedOut193){exiting=false;stopped=false}
+ }
+ if(erase&&!await wipeAccount193(handle,petScope).catch(()=>false)){
+  alert(loc312("Nie udało się potwierdzić usunięcia wszystkich danych tego konta z przeglądarki. Zamknij pozostałe karty Fajranto i sprawdź pamięć witryny.","Could not confirm removal of all account data from this browser. Close other Fajranto tabs and check site storage.","Не вдалося підтвердити видалення всіх даних цього облікового запису з браузера. Закрийте інші вкладки Fajranto й перевірте сховище сайту."))
  }
  if(deleted)alert(loc312("Usunięto konto z chmury. Usuń też osobne kopie i dane na pozostałych urządzeniach.","Cloud account deleted. Remove separate backups and data on other devices too.","Обліковий запис у хмарі видалено. Видаліть також окремі копії й дані на інших пристроях."));
  identityChanged();
- }catch{alert(deleted?loc312("Konto usunięte z chmury. Sprawdź dane lokalne.","Cloud account deleted. Check local data.","Обліковий запис у хмарі видалено. Перевірте локальні дані."):loc312("Nie potwierdzono wylogowania. Sprawdź połączenie.","Sign-out unconfirmed. Check connection.","Вихід не підтверджено. Перевірте з’єднання."));if(deleted)identityChanged()}
- finally{if(!document.body.style.visibility){exiting=false;stopped=false}}
 }
 $('delete26').onclick=()=>exit26(true);
 (async()=>{

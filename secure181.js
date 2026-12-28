@@ -164,8 +164,8 @@ if(typeof window!=='undefined'){
  check.onclick=()=>{if(canUse()&&toolsReady&&!busy){status.textContent='';picker187.click()}};
  $('backup617').addEventListener('close',()=>status.textContent='');
  picker187.onchange=async()=>{
-  const file=picker187.files[0],scope=ownerId;picker187.value='';
-  const ready=()=>canUse()&&ownerId===scope&&$('backup617').open;
+  const file=picker187.files[0],scope=ownerId,handle=db;picker187.value='';
+  const ready=()=>canUse()&&ownerId===scope&&handle===db&&$('backup617').open;
   if(!file||!ready()||busy||check.disabled)return;
   check.disabled=true;
   try{
@@ -189,8 +189,14 @@ if(typeof window!=='undefined'){
     }
     status.textContent=loc312('Plik można odczytać. Dane różnią się od bieżących. Niczego nie przywrócono.','Readable file. Data differs from the current data. Nothing restored.','Файл читається. Дані відрізняються від поточних. Нічого не відновлено.');return
    }
-   status.textContent=loc312('Plik można odczytać. Dane są zgodne. Niczego nie przywrócono.','Readable file. Data matches. Nothing restored.','Файл читається. Дані збігаються. Нічого не відновлено.');
-   meta({checkedRev188:state.rev,checkedAt188:Date.now(),confirmed:Date.now(),confirmedRev187:state.rev,snooze187:0})
+   const revision=state.rev,token=state.token??null;
+   meta({checkedRev188:revision,checkedToken193:token,checkedAt188:Date.now(),confirmed:Date.now(),confirmedRev187:revision,snooze187:0},()=>{
+    if(!ready())return;
+    if(state.rev===revision&&(state.token??null)===token&&!busy){
+     status.textContent=loc312('Plik można odczytać. Dane są zgodne. Niczego nie przywrócono.','Readable file. Data matches. Nothing restored.','Файл читається. Дані збігаються. Нічого не відновлено.');
+     window.E2EE182?.backupChecked?.()
+    }else status.textContent=loc312('Dane się zmieniły. Pobierz i sprawdź nową kopię.','Data changed. Download and check a new backup.','Дані змінилися. Завантажте й перевірте нову копію.')
+   })
   }catch{if(ready())status.textContent=loc312('Wybierz prawidłowy plik szyfrowanej kopii Fajranto.','Select a valid encrypted Fajranto backup.','Виберіть дійсну зашифровану копію Fajranto.')}
   finally{check.disabled=false}
  }

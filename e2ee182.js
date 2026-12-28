@@ -94,6 +94,32 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  const node190=tag=>document.createElement(tag),prep=node190('details'),title188=node190('summary'),explain=node190('p'),test=node190('button'),result=node190('div'),backup=node190('button');
  const summary=node190('div'),headline=node190('strong'),hint=node190('p'),nextStep190=node190('button'),updates=node190('div');
  const privacy=$('privacy26'),files=$('backup617');
+ // Verification is bound to the exact local revision and cloud version of this account.
+ // It is never required for existing device access, recovery or rotation.
+ let backupReturn193=null,pending193=false;
+ function verified193(){
+  return !!(toolsReady&&!busy&&!recovering645&&Number.isSafeInteger(state.rev)&&state.rev>=0&&
+   settings.checkedRev188===state.rev&&settings.checkedToken193===(state.token??null)&&
+   Number.isFinite(settings.checkedAt188)&&settings.checkedAt188>0)
+ }
+ const copyFirst193=T('Najpierw pobierz szyfrowaną kopię danych i sprawdź zapisany plik. Jeśli już go masz, wystarczy go sprawdzić.|First download an encrypted backup and check the saved file. If you have it, just check it.|Спочатку завантажте зашифровану копію даних і перевірте збережений файл. Якщо він уже є, просто перевірте його.');
+ const expired193=T('Dane się zmieniły. Pobierz i sprawdź nową szyfrowaną kopię.|Your data changed. Download and check a new encrypted backup.|Дані змінилися. Завантажте й перевірте нову зашифровану копію.');
+ const backToSetup193=T('Wróć do zabezpieczania danych|Back to setup|Назад до захисту даних');
+ const pendingText193=T('Zachowaj klucz. Po odzyskaniu połączenia automatycznie sprawdzimy, czy szyfrowanie jest włączone.|Keep your key. We will automatically check whether encryption is on when you reconnect.|Збережіть ключ. Після відновлення зв’язку ми автоматично перевіримо, чи ввімкнено шифрування.');
+ function backupChecked(){
+  refresh190();
+  if(!backupReturn193||!files.open||!verified193())return;
+  guide.textContent=T('Kopia jest zgodna. Możesz wrócić i zapisać klucz odzyskiwania.|Backup verified. You can go back and save your recovery key.|Копію перевірено. Поверніться та збережіть ключ відновлення.');
+  back.classList.add('primary');back.scrollIntoView({block:'nearest'})
+ }
+ function openBackup193(){
+  if(!valid()||!unlocked()||mode!=='pilot'||!toolsReady)return;
+  backupReturn193={epoch:epoch189,account:scope,handle:db};
+  return190=null;dismiss();if(privacy.open)privacy.close();
+  guide.textContent=settings.checkedAt188?expired193:copyFirst193;
+  guide.hidden=false;back.hidden=false;back.textContent=backToSetup193;
+  $('status187').after(back);panel('safe');guide.scrollIntoView({block:'nearest'})
+ }
  const guide=node190('p'),back=node190('button');
  prep.id='prep188';prep.className='privacyDisclosure179';
  title188.textContent=T('Przygotowanie do szyfrowania chmury|Prepare for cloud encryption|Підготовка до шифрування хмари');
@@ -111,6 +137,11 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  files.addEventListener('close',()=>{
   if(files.open)return;
   guide.hidden=back.hidden=true;
+  const handoff=backupReturn193;backupReturn193=null;
+  back.classList.remove('primary');back.textContent=T('Wróć do wyniku|Back to results|Повернутися до результату');
+  if(handoff&&handoff.epoch===epoch189&&handoff.account===scope&&handoff.handle===db&&valid()&&mode==='pilot'){
+   requested190=true;schedule();return
+  }
   const previous=return190;return190=null;
   if(!previous||!visible190(previous))return;
   // A file picker can temporarily hide the page. Repeat the device check if needed.
@@ -154,7 +185,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   const local=!ownerId,offline=!navigator.onLine,conflict=!!conflictRow;
   const waiting=!known||syncing||busy||recovering645||again||retryAt158>0||(state.base??null)!==(state.token??null);
   const synced=!(local||offline||conflict||waiting);
-  const checked=!!(!busy&&!recovering645&&Number.isInteger(state.rev)&&settings.checkedRev188===state.rev&&settings.checkedAt188);
+  const checked=verified193();
   const complete=x.ok&&synced&&checked;
   const count=Number(x.ok)+Number(synced)+Number(checked);
   const stateKey=[x.ok,local,offline,conflict,waiting,checked,!!busy,!!again].join('/');
@@ -170,7 +201,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
     offline?T('Połącz się z internetem i zaczekaj na zapis w chmurze.|Connect to the internet and wait for sync.|Підключіться до інтернету й дочекайтеся синхронізації.'):
     conflict?T('W „Konto i chmura” porównaj oba zapisy przed wyborem wersji.|Compare both copies in Account & cloud before choosing one.|Порівняйте обидві версії даних у розділі облікового запису перед вибором.'):
     waiting?T('Zamknij to okno, poczekaj na zapis w chmurze i sprawdź ponownie.|Close this window, wait for sync, then check again.|Закрийте це вікно, дочекайтеся синхронізації та перевірте ще раз.'):
-    !checked?T('Sprawdź plik kopii. Twoje wpisy pozostaną bez zmian.|Check your backup file. Your entries will stay unchanged.|Перевірте файл копії. Ваші записи залишаться без змін.'):
+    !checked&&settings.checkedAt188?expired193:!checked?T('Sprawdź plik kopii. Twoje wpisy pozostaną bez zmian.|Check your backup file. Your entries will stay unchanged.|Перевірте файл копії. Ваші записи залишаться без змін.'):
     T('Nic więcej nie musisz robić. Szyfrowanie chmury jest nadal wyłączone.|Nothing else to do. Cloud encryption is still off.|Більше нічого робити не потрібно. Шифрування хмари все ще вимкнено.');
   const syncText=local?T('Tryb lokalny|Local mode|Локальний режим'):
     offline?T('Brak internetu|Offline|Немає інтернету'):
@@ -205,12 +236,16 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  function renderStatus(){
   locked191();
   if(!ownerId)return;
-  prep.hidden=mode==='active';
+  prep.hidden=mode==='active'||pending193;
   const active=mode==='active',missing=active&&!device,needs=mode==='pilot'||missing;
   disclosure.textContent=active?T('E2EE obejmuje aktualną historię pracy i ustawienia synchronizowane przez to konto. Supabase obsługuje konto, e-mail i metadane. Starsze kopie mogą nadal zawierać dane jawne.|E2EE covers current work history and settings synced by this account. Supabase handles the account, email and metadata. Older backups may still contain readable data.|E2EE охоплює поточну історію роботи й налаштування цього акаунта. Supabase обробляє акаунт, пошту та метадані. Попередні копії можуть містити відкриті дані.'):original;
   if(active)backupNote.textContent=T('Hasło pliku jest niezależne od klucza odzyskiwania E2EE. Zwykła kopia JSON pozostaje jawna.|The file password is separate from the E2EE recovery key. Standard JSON remains readable.|Пароль файлу відрізняється від ключа відновлення E2EE. Звичайний JSON залишається відкритим.');
   $('privacyBtn').classList.toggle('required182',needs);
   button.hidden=!needs&&!active;button.textContent=missing?restore:active?manage:setup;
+  if(pending193){
+   button.hidden=true;statusNode.textContent=T('Sprawdzamy stan szyfrowania|Checking encryption status|Перевіряємо стан шифрування');
+   note.textContent=pendingText193;return
+  }
   statusNode.textContent=active?T('E2EE historii pracy w chmurze|Work history in the cloud uses E2EE|Історія роботи у хмарі з E2EE'):mode==='unknown'?T('Sprawdzam ochronę chmury…|Checking cloud protection…|Перевірка захисту хмари…'):T('Synchronizacja bez E2EE|Sync without E2EE|Синхронізація без E2EE');
   note.textContent=active?(missing?T('Wpisz klucz odzyskiwania na tym urządzeniu.|Enter the recovery key on this device.|Введіть ключ відновлення на цьому пристрої.'):T('To urządzenie ma klucz. Zapis lokalny, eksporty i powiadomienia mają osobne zasady ochrony.|This device has a key. Local storage, exports and notifications have separate protection.|Пристрій має ключ. Локальні дані, експорт і сповіщення захищаються окремо.')):T('Przed aktywacją administrator bazy może odczytać synchronizowane dane. Kopię pliku możesz zabezpieczyć osobnym hasłem.|Before activation a database administrator can read synced data. A file backup can use its own passphrase.|До активації адміністратор бази може прочитати синхронізовані дані. Файл копії можна захистити паролем.');
  }
@@ -228,7 +263,13 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    }
    if(!valid())throw Error('session');
    if(r.mode!=='active'&&(mode==='active'||device||invalidDevice))throw Error('downgrade');
-   const previous=mode;mode=r.mode;renderStatus();
+   const previous=mode;mode=r.mode;
+   pending193=false;
+   renderStatus();
+   if(!running&&d.open&&($('pending193')||previous==='pilot'&&mode!=='pilot')){
+    dismiss();
+    if(mode==='active'&&!device&&unlocked())show()
+   }
    if(previous!==mode&&mode==='pilot')schedule();
    return r
   })().finally(()=>{if(epoch===epoch189)checking=null});
@@ -277,7 +318,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  }
  // Wait for the existing sync pipeline. The key prompt must never hold up a download.
  let requested190=false,awaiting190=false;
- const ready190=()=>navigator.onLine&&known&&!awaiting190&&!syncing&&!busy&&!again&&!conflictRow&&!recovering645&&!retryAt158&&
+ const ready190=()=>!pending193&&navigator.onLine&&known&&!awaiting190&&!syncing&&!busy&&!again&&!conflictRow&&!recovering645&&!retryAt158&&
   (state.token??null)===(state.base??null);
  function schedule(){
   clearTimeout(timer);
@@ -668,6 +709,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  function show(step=false,draft=null,resume=null){
   if(!unlocked()||running||button.hidden)return;
   if(mode==='pilot'&&!ready190())return waitForSync190();
+  if(mode==='pilot'&&step&&!verified193())return openBackup193();
   requested190=false;clearTimeout(timer);
   const sid=++session,missing=mode==='active'&&!device,rotating=step==='rotate'&&!missing;
   stopHold();wipe191();d.replaceChildren();d.classList.remove('save191');d.setAttribute('aria-labelledby','title182');
@@ -683,7 +725,9 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    add('p',T('Najpierw zaktualizuj i zsynchronizuj wszystkie urządzenia. Starsze wersje przestaną zapisywać dane w chmurze.|First update and sync every device. Older versions will no longer save to the cloud.|Спочатку оновіть і синхронізуйте всі пристрої. Старі версії більше не зберігатимуть дані в хмарі.'));
    add('p',T('Na nowym urządzeniu potrzebujesz klucza. Jeśli utracisz klucz i wszystkie urządzenia, możesz stracić dostęp do danych. Nie wysyłaj klucza do Lumi.|You need the key on a new device. Losing it and every device can mean losing access. Never send it to Lumi.|На новому пристрої потрібен ключ. Без ключа й усіх пристроїв ви можете втратити доступ. Не надсилайте ключ у Lumi.'));
    add('p',T('To szyfrowanie nie obejmuje danych lokalnych, eksportów, Pets, metadanych konta ani powiadomień.|This encryption excludes local storage, exports, Pets, account metadata and notifications.|Це шифрування не охоплює локальні дані, експорт, Pets, метадані облікового запису та сповіщення.'));
-   action(setup,()=>show(true),'begin182').className='primary';deferButton()
+   const ready=verified193();
+   add('p',ready?T('Kopia sprawdzona. Teraz zapisz klucz odzyskiwania.|Backup verified. Now save your recovery key.|Копію перевірено. Тепер збережіть ключ відновлення.'):settings.checkedAt188?expired193:copyFirst193,'backupState193');
+   action(ready?setup:T('Sprawdź kopię danych|Check backup|Перевірити копію даних'),()=>show(true),'begin182').className='primary';deferButton()
   }else if(!globalThis.isSecureContext||!crypto.subtle){
    add('h2',T('Wymagana bezpieczna przeglądarka z Web Crypto.|Secure browser with Web Crypto required.|Потрібен захищений браузер із Web Crypto.'),'title182');deferButton()
   }else if(!missing&&!draft){
@@ -698,7 +742,11 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    paste191(field,msg,sid);
    const go=action(rotating?replaceKey:missing?restore:T('Sprawdź i włącz E2EE|Verify and enable E2EE|Перевірити й увімкнути E2EE'),async()=>{
     if(running||!unlocked()||sid!==session)return;
-    if(!missing&&!rotating&&mode==='pilot'&&!ready190())return waitForSync190();
+    if(!missing&&!rotating){
+     if(mode!=='pilot'||pending193)return;
+     if(!ready190())return waitForSync190();
+     if(!verified193())return openBackup193()
+    }
     if(!navigator.onLine){msg.textContent=offline;return}
     const value=field.value;field.value='';
     if(!missing){
@@ -725,7 +773,30 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
      }else if(rotating)await rotate(value,guard);else await migrate(value,guard);
      guard();fetching191=missing&&!known&&!conflictRow;renderStatus();dismiss();
      if(rotating)alert(T('Klucz wymieniony. Na pozostałych urządzeniach wpisz nowy kod.|Key replaced. Enter the new code on your other devices.|Ключ замінено. Введіть новий код на інших пристроях.'));try{localStorage.removeItem(reminder())}catch{}
-    }catch(e){if(sid===session){go.disabled=rotating;msg.textContent=rotating?T('Wymiana niepotwierdzona. Zachowaj oba kody, zamknij okno i sprawdź klucz po synchronizacji.|Replacement unconfirmed. Keep both codes, close and check the key after syncing.|Заміну не підтверджено. Збережіть обидва коди й перевірте ключ після синхронізації.'):missing?T('Sprawdź klucz i połączenie. Nie zastąpiono lokalnych danych.|Check key and connection. Local data was not replaced.|Перевірте ключ і з’єднання. Локальні дані не замінено.'):T('Nie potwierdzono aktywacji. Sprawdź synchronizację i połączenie. Zachowaj klucz i sprawdź stan w Prywatności.|Activation unconfirmed. Check sync and connection. Keep the key and check Privacy.|Активацію не підтверджено. Перевірте синхронізацію і зв’язок. Збережіть ключ і перевірте статус.')}}finally{running=false;if(valid()){renderStatus();schedule69(100)}}
+    }catch(e){
+     if(sid!==session)return;
+     if(!missing&&!rotating){
+      if(mode==='active'&&!device){
+       running=false;show();
+       if($('msg182'))$('msg182').textContent=T('Szyfrowanie jest włączone. Wklej zapisany klucz, aby odzyskać dostęp na tym urządzeniu.|Encryption is on. Paste the saved key to restore access on this device.|Шифрування ввімкнено. Вставте збережений ключ, щоб відновити доступ на цьому пристрої.');
+       return
+      }
+      if(pending193){
+       wipe191();forgetPaused191();d.replaceChildren();
+       add('h2',T('Czekamy na potwierdzenie|Waiting for confirmation|Чекаємо на підтвердження'),'title182');
+       add('p',pendingText193,'pending193').setAttribute('role','status');
+       action(closeLabel,()=>dismiss(),'close193');return
+      }
+      if(mode!=='pilot'){
+       dismiss();alert(T('Włączanie szyfrowania jest wstrzymane. Twoje dane pozostają bez zmian.|Activation is paused. Your data is unchanged.|Увімкнення шифрування призупинено. Дані не змінилися.'));return
+      }
+      if(!verified193()&&!busy){openBackup193();return}
+     }
+     if(!missing&&!rotating&&e.message==='changed'){
+      go.disabled=true;msg.textContent=T('Dane na tym urządzeniu zmieniły się w innej karcie. Odśwież aplikację i ponownie sprawdź kopię.|Data changed in another tab. Reload the app and check the backup again.|Дані змінилися в іншій вкладці. Оновіть застосунок і перевірте копію ще раз.');return
+     }
+     go.disabled=rotating;msg.textContent=rotating?T('Wymiana niepotwierdzona. Zachowaj oba kody, zamknij okno i sprawdź klucz po synchronizacji.|Replacement unconfirmed. Keep both codes, close and check the key after syncing.|Заміну не підтверджено. Збережіть обидва коди й перевірте ключ після синхронізації.'):missing?T('Sprawdź klucz i połączenie. Nie zastąpiono lokalnych danych.|Check key and connection. Local data was not replaced.|Перевірте ключ і з’єднання. Локальні дані не замінено.'):T('Nie potwierdzono aktywacji. Sprawdź synchronizację i połączenie. Zachowaj klucz i sprawdź stan w Prywatności.|Activation unconfirmed. Check sync and connection. Keep the key and check Privacy.|Активацію не підтверджено. Перевірте синхронізацію і зв’язок. Збережіть ключ і перевірте статус.')
+    }finally{running=false;if(valid()){renderStatus();schedule69(100)}}
    },'confirm182');go.className='primary';
    if(!missing)action(T('Wstecz|Back|Назад'),()=>{if(!running){if(mode==='active')dismiss();else show(false)}},'back182');else{deferButton();action(T('Centrum synchronizacji|Sync center|Центр синхронізації'),()=>{if(!running){dismiss();window.System612?.sync?.()}},'syncLink191')}
   }
@@ -740,26 +811,39 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  async function migrate(secret,guard){
   const ensure=session189();
   const snapshot=state,base=state.base??null,next=crypto.randomUUID();
-  const check=()=>{guard();if(state!==snapshot||busy||syncing||conflictRow||!known||(state.base??null)!==base||(state.token??null)!==base)throw Error('pending')};
+  const check=()=>{
+   guard();
+   if(mode!=='pilot'||!ready190()||state!==snapshot||!verified193()||(state.base??null)!==base||(state.token??null)!==base)throw Error('pending')
+  };
   check();
   const {data,error}=await api.from('mp25').select('token,payload').eq('owner',scope).maybeSingle();
   check();if(error||(data?.token??null)!==base)throw Error('stale');
   const plain=pack(snapshot);validate(plain);
   if(data&&!sameSync158(plain,data.payload))throw Error('different');
   const key=await Vault182.create(scope,secret),box=await Vault182.seal(scope,next,plain,key);
-  check();await rpc('stage',base,next,box);
-  const row=await rpc('verify',base,next),recovered=await Vault182.unlock(scope,secret,row.box);
+  check();await rpc('stage193',base,next,box);
+  check();const row=await rpc('verify193',base,next);
+  check();const recovered=await Vault182.unlock(scope,secret,row.box);
   if(row.token!==next||!sameSync158((await decode(row,await trial(recovered))).payload,plain))throw Error('verification');
   check();
+  // Catch edits committed by another tab while the user was saving the key.
+  const storedState=await new Promise((ok,no)=>{
+   const tx=db.transaction('data','readonly'),get=tx.objectStore('data').get('all');
+   tx.oncomplete=()=>ok(get.result);tx.onabort=()=>no(Error('storage'))
+  });
+  check();
+  if(!storedState?snapshot.rev!==0||base!==null:(storedState.rev!==snapshot.rev||(storedState.token??null)!==base||
+    (storedState.base??null)!==base||!sameSync158(exportState(storedState),exportState(snapshot))))throw Error('changed');
   // A dropped reply is ambiguous. Never retry commit or accept another revision.
+  pending193=true;
   let confirmed=false;
-  try{confirmed=(await rpc('commit',base,next)).token===next}catch{}
+  try{confirmed=(await rpc('commit193',base,next)).token===next}catch{}
   ensure();
   if(!confirmed){
-   const observed=await rpc('status');ensure();
+   const observed=await status();ensure();
    if(observed.mode!=='active'||observed.token!==next)throw Error('unconfirmed')
   }
-  mode='active';invalidDevice=true;device=null;renderStatus();
+  pending193=false;mode='active';invalidDevice=true;device=null;renderStatus();
   const remote=await rpc('read');ensure();
   if(remote.token!==next||!sameSync158((await decode(remote,recovered)).payload,plain))throw Error('readback');
   await keep189(remote,recovered,ensure);ensure();renderStatus();
@@ -795,10 +879,10 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   try{ensure();offer()}catch{}
  }
  function endSession(){
-  showLocal191=fetching191=false;
+  pending193=false;backupReturn193=null;showLocal191=fetching191=false;
   requested190=awaiting190=false;epoch189++;checking=null;clear188();
   scope='';device=null;invalidDevice=false;mode='unknown';clearTimeout(timer);dismiss();locked191();
   button.hidden=true;button.disabled=true
  }
- return Object.freeze({start,read,write,afterSync,endSession,openRecovery191,get active(){return mode==='active'},get locked(){return mode==='active'&&!device},get running(){return running},get mode(){return mode}})
+ return Object.freeze({start,read,write,afterSync,endSession,openRecovery191,backupChecked,get pending(){return pending193},get active(){return mode==='active'},get locked(){return mode==='active'&&!device},get running(){return running},get mode(){return mode}})
 })();
