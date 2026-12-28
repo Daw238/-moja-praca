@@ -71,7 +71,9 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  }
  async function rpc(op,base_id=null,next_id=null,box=null){
   if(!valid())throw Error('session');
+  const account=scope;
   const r=await api.rpc('secure182',{op,base_id,next_id,box});
+  if(scope!==account)throw Error('session');
   if(!valid()||r.error||!r.data)throw Error('sync');
   return r.data
  }
@@ -108,7 +110,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   return checking
  }
  async function decode(row,key=device){
-  const payload=await Vault182.open(scope,row,key);validate(payload);
+  const payload=await Vault182.open(scope,row,key);validate(payload,true);
   return {token:row.token,payload}
  }
  async function read(sent,full=false){
@@ -146,7 +148,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  }
  function schedule(){
   clearTimeout(timer);
-  if(mode==='pilot'||mode==='active'&&!device)timer=setTimeout(offer,60000)
+  if(valid()&&(mode==='pilot'||mode==='active'&&!device))timer=setTimeout(offer,60000)
  }
  function offer(){
   if(d.open||running||!valid()||button.hidden||mode==='active'&&device)return;
@@ -289,5 +291,9 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   try{if(navigator.onLine)await status();else if(await stored()){mode='active';device=await stored();renderStatus()}}catch{}
   await window.Intro13?.ready;offer()
  }
- return Object.freeze({start,read,write,get active(){return mode==='active'},get locked(){return mode==='active'&&!device},get running(){return running},get mode(){return mode}})
+ function endSession(){
+  scope='';device=null;invalidDevice=false;mode='unknown';clearTimeout(timer);dismiss();
+  button.hidden=true;button.disabled=true
+ }
+ return Object.freeze({start,read,write,endSession,get active(){return mode==='active'},get locked(){return mode==='active'&&!device},get running(){return running},get mode(){return mode}})
 })();

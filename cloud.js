@@ -17,17 +17,23 @@ function statusCloud(label,msg,ok=false){
  try{window.System612?.refresh()}catch{}
 }
 function identityChanged(){
- stopped=true;document.body.style.visibility='hidden';location.replace(new URL('.',location.href).href);
+ stopped=true;document.body.style.visibility='hidden';window.E2EE182?.endSession?.();location.replace(new URL('.',location.href).href);
 }
 async function bootCloud(){
  const here=new URL('.',location.href).href;
  const query=new URLSearchParams(location.search);
  const failed=query.has('error')||location.hash.includes('error=');
- if(query.has('code')||failed)history.replaceState(null,'',here+location.search);
+ // Scrub callback credentials even when the SDK or configuration is unavailable.
+ const fragment=new URLSearchParams(location.hash.slice(1));
+ const clean=new URLSearchParams(query);
+ const sensitive=['code','state','error','error_code','error_description','access_token','refresh_token','id_token','token_hash','provider_token','provider_refresh_token','expires_in','expires_at','token_type'];
+ if(sensitive.some(k=>query.has(k)||fragment.has(k))||failed){
+  for(const k of sensitive)clean.delete(k);
+  history.replaceState(null,'',here+(clean.size?'?'+clean:''))
+ }
  if(/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(cfg.url)&&/^sb_publishable_[a-zA-Z0-9_-]+$/.test(cfg.key)){
  api=MPsdk.createClient(cfg.url,cfg.key,{auth:{flowType:'pkce',detectSessionInUrl:false,storageKey:'mp25:'+localName+':'+cfg.url}});
- if(query.has('code')){
- history.replaceState(null,'',here);
+ if(!failed&&query.get('code')&&query.getAll('code').length===1){
  try{const r=await api.auth.exchangeCodeForSession(query.get('code'));if(r.error)throw r.error}
  catch{warning(loc312("Nie udało się dokończyć logowania. Użyj tej samej przeglądarki lub kodu e-mail.","Sign-in could not finish. Use the same browser or an email code.","Не вдалося завершити вхід. Скористайтеся тим самим браузером або кодом із пошти."))}
  }
@@ -178,7 +184,7 @@ async function choose158(useCloud){
   if(busy||state!==local||state.rev!==local.rev||state.token!==local.token||state.base!==local.base||conflictRow!==row){again=true;return}
   // The explicitly confirmed choice applies only to the exact versions shown.
   if(!latest||latest.token!==row.token||!sameSync158(latest.payload,row.payload)){again=true;statusCloud(loc312('Wersja danych uległa zmianie','Data version changed','Версія даних змінилася'),loc312('Sprawdzam ponownie. Wybierz na podstawie aktualnych kopii.','Checking again. Choose using the current copies.','Перевіряємо знову. Виберіть актуальні копії.'));return}
-  validate(latest.payload);
+  validate(latest.payload,true);
   if(useCloud)receive(latest,$('account'));else{
    const beta01=B01.mergeProgress618(latest.payload.look.beta01,state.look.beta01);
    save({look:{...state.look,beta01}},$('account'),selected,'restore',latest.token,latest.payload);
@@ -223,7 +229,7 @@ async function syncNow(){
  if(error||stopped||exiting)throw Error();
  if(busy||state.rev!==sent.rev){again=true;return}
  if(row&&(typeof row.token!=='string'||!row.token))throw Error('invalid');
- if(row?.payload)validate(row.payload);
+ if(row?.payload)validate(row.payload,true);
  known=true;showImport();
  if(row){
  if(row.token===sent.token){

@@ -12,7 +12,18 @@ const validDate=s=>typeof s==='string'&&/^(19|20)\d\d-\d\d-\d\d$/.test(s)&&iso(d
 const integer=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
 const offset=s=>Date.parse(s+'T00:00Z')/60000;
 const range=r=>[offset(r.day)+r.a,offset(r.day)+r.b+(r.b<r.a?1440:0)];
-function validate(x){
+// Check untrusted JSON only at import and sync boundaries, never on every keystroke.
+function checkTree184(x,depth=0){
+ if(x===null||typeof x!=='object')return;
+ if(depth>64)throw Error('Invalid document');
+ if(Array.isArray(x)){for(const item of x)checkTree184(item,depth+1);return}
+ for(const name of Object.keys(x)){
+  if(name==='__proto__'||name==='prototype'||name==='constructor')throw Error('Invalid document');
+  checkTree184(x[name],depth+1)
+ }
+}
+function validate(x,external=false){
+ if(external)checkTree184(x);
  const l=x.look;
  if(l.work30!==undefined){
  if(!Payroll.valid(l.work30))throw Error(loc312('Sprawdź dane pracy','Check work details','Перевірте дані роботи'));
@@ -135,7 +146,7 @@ async function file645(f){
  const x=JSON.parse(await f.text());
  if(secure?.isEnvelope(x))return window.SecureBackup181.read(x);
  if(f.size>20000000)throw Error();
- validate(x);return exportState(x)
+ validate(x,true);return exportState(x)
 }
 function validLocal645(x){
  return usable645(x)&&integer(x.rev??0,Number.MAX_SAFE_INTEGER-1)&&[x.base,x.token].every(t=>t==null||typeof t==='string'&&t.length>0)

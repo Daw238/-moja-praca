@@ -133,7 +133,7 @@ if(typeof window!=='undefined'){
  window.SecureBackup181=Object.freeze({
   async read(envelope){
    Secure181.inspect(envelope);
-   return request('import',async password=>{const x=await Secure181.unseal(envelope,password);validate(x);return exportState(x)})
+   return request('import',async password=>{const x=await Secure181.unseal(envelope,password);validate(x,true);return exportState(x)})
   }
  });
  const exportButton=$('secureExport181'),restoreButton=$('secureRestore181');
