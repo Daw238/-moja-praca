@@ -180,7 +180,7 @@ if(typeof window!=='undefined'){
     status.textContent=loc312('Plik można odczytać. Dane różnią się od bieżących. Niczego nie przywrócono.','Readable file. Data differs from the current data. Nothing restored.','Файл читається. Дані відрізняються від поточних. Нічого не відновлено.');return
    }
    status.textContent=loc312('Plik można odczytać. Dane są zgodne. Niczego nie przywrócono.','Readable file. Data matches. Nothing restored.','Файл читається. Дані збігаються. Нічого не відновлено.');
-   meta({confirmed:Date.now(),confirmedRev187:state.rev,snooze187:0})
+   meta({checkedRev188:state.rev,checkedAt188:Date.now(),confirmed:Date.now(),confirmedRev187:state.rev,snooze187:0})
   }catch{if(ready())status.textContent=loc312('Wybierz prawidłowy plik szyfrowanej kopii Fajranto.','Select a valid encrypted Fajranto backup.','Виберіть дійсну зашифровану копію Fajranto.')}
   finally{check.disabled=false}
  }

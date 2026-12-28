@@ -81,8 +81,49 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  const disclosure=$('privacyInfo179').querySelector('p'),original=disclosure.textContent,backupNote=$('secureBackupNote181');
  const button=document.createElement('button');button.type='button';button.id='openSecure182';button.hidden=true;note.parentNode.after(button);
  const setup=T('Zabezpiecz moje dane|Protect my data|Захистити мої дані'),restore=T('Odzyskaj dostęp|Recover access|Відновити доступ');
+ // A local rehearsal only. Never call the activation RPC or use a real recovery code.
+ const prep=document.createElement('details'),title188=document.createElement('summary'),explain=document.createElement('p'),test=document.createElement('button'),result=document.createElement('div'),backup=document.createElement('button');
+ prep.id='prep188';prep.className='privacyDisclosure179';
+ title188.textContent=T('Przygotowanie do szyfrowania chmury|Prepare for cloud encryption|Підготовка до шифрування хмари');
+ explain.textContent=T('Sprawdzimy urządzenie na próbnych danych. Test nie włącza szyfrowania chmury. Zachowaj kopię poza przeglądarką. Hasło pliku i przyszły klucz odzyskiwania to dwie różne rzeczy.|We test the device with sample data. This does not enable cloud encryption. Keep a backup outside the browser. The file password and a future recovery key are separate.|Перевіримо пристрій на тестових даних. Тест не вмикає шифрування хмари. Збережіть копію поза браузером. Пароль файлу і майбутній ключ відновлення різні.');
+ test.id='check188';test.type=backup.type='button';test.textContent=T('Sprawdź gotowość|Check readiness|Перевірити готовність');
+ result.id='result188';result.setAttribute('role','status');
+ backup.id='backup188';backup.textContent=T('Przejdź do kopii zapasowej|Go to backups|Перейти до резервних копій');
+ backup.onclick=()=>{if(toolsReady&&!exiting){clear188();$('privacyBackup179').click()}};
+ prep.append(title188,explain,test,result,backup);$('privacyBackup179').before(prep);
+ let checkId=0;
+ function clear188(){checkId++;result.replaceChildren();test.disabled=false}
+ $('privacy26').addEventListener('close',clear188);
+ prep.addEventListener('toggle',()=>{if(!prep.open)clear188()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear188()});
+ test.onclick=async()=>{
+  if(!db||!toolsReady||running||exiting||stopped||test.disabled||document.body.classList.contains('guarded'))return;
+  const id=++checkId,account=ownerId,handle=db;
+  test.disabled=true;result.textContent=T('Sprawdzam…|Checking…|Перевірка…');
+  let ok=false;
+  try{
+   const tag=crypto.randomUUID(),code=Vault182.code(),token=crypto.randomUUID();
+   const temp=await Vault182.create(tag,code),box=await Vault182.seal(tag,token,{tag},temp);
+   if(id!==checkId||handle!==db||account!==ownerId)return;
+   const recovered=await trial(await Vault182.unlock(tag,code,box));
+   ok=recovered.key.extractable===false&&(await Vault182.open(tag,{token,box},recovered)).tag===tag
+  }catch{}finally{if(id===checkId)test.disabled=false}
+  if(id!==checkId)return;
+  if(account!==ownerId||handle!==db||document.hidden||exiting||stopped||document.body.classList.contains('guarded'))return clear188();
+  const lines=[ok?T('Urządzenie odczytało próbne dane.|The device read the sample data.|Пристрій прочитав тестові дані.'):T('Próba nie powiodła się. Sprawdź dostęp do pamięci przeglądarki.|Test failed. Check browser storage access.|Перевірка не вдалася. Перевірте доступ до пам’яті браузера.')];
+  lines.push(!account?T('Tryb lokalny. Szyfrowanie chmury dotyczy konta.|Local mode. Cloud encryption requires an account.|Локальний режим. Для шифрування хмари потрібен обліковий запис.'):
+   !navigator.onLine?T('Brak internetu. Powtórz po połączeniu.|Offline. Recheck when online.|Немає мережі. Повторіть після підключення.'):
+   conflictRow?T('Najpierw rozwiąż konflikt zapisów.|Resolve the sync conflict first.|Спочатку вирішіть конфлікт записів.'):
+   !known||syncing||busy||recovering645||state.base!==state.token?T('Poczekaj na zakończenie synchronizacji i sprawdź ponownie.|Wait for sync and recheck.|Дочекайтеся синхронізації і повторіть.'):
+   T('Brak oczekujących zmian w aplikacji.|No pending changes in the app.|У застосунку немає змін, що очікують запису.'));
+  lines.push(!busy&&settings.checkedRev188===state.rev&&settings.checkedAt188?
+   T('Sprawdzono zgodną szyfrowaną kopię. Zachowaj plik i hasło.|A matching encrypted backup was checked. Keep the file and password.|Перевірено відповідну зашифровану копію. Збережіть файл і пароль.'):
+   T('Sprawdź aktualną szyfrowaną kopię bez przywracania danych.|Check a current encrypted backup without restoring it.|Перевірте актуальну зашифровану копію без відновлення.'));
+  result.replaceChildren(...lines.map(text=>{const p=document.createElement('p');p.textContent=text;return p}))
+ };
  function renderStatus(){
   if(!ownerId)return;
+  prep.hidden=mode==='active';
   const active=mode==='active',missing=active&&!device,needs=mode==='pilot'||missing;
   disclosure.textContent=active?T('E2EE obejmuje aktualną historię pracy i ustawienia synchronizowane przez to konto. Supabase obsługuje konto, e-mail i metadane. Starsze kopie mogą nadal zawierać dane jawne.|E2EE covers current work history and settings synced by this account. Supabase handles the account, email and metadata. Older backups may still contain readable data.|E2EE охоплює поточну історію роботи й налаштування цього акаунта. Supabase обробляє акаунт, пошту та метадані. Попередні копії можуть містити відкриті дані.'):original;
   if(active)backupNote.textContent=T('Hasło pliku jest niezależne od klucza odzyskiwania E2EE. Zwykła kopia JSON pozostaje jawna.|The file password is separate from the E2EE recovery key. Standard JSON remains readable.|Пароль файлу відрізняється від ключа відновлення E2EE. Звичайний JSON залишається відкритим.');
@@ -173,7 +214,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  const closeLabel=T('Zamknij|Close|Закрити');
  function manageKey(sid){
   add('h2',manage,'title182');
-  add('p',T('Sprawdź zapisaną kopię klucza bez zmiany historii. Logowanie i PIN nie zastępują klucza. Zapis na urządzeniu pozostaje jawny.|Test your saved key without changing history. Sign-in and PIN cannot replace the key. Local data remains readable.|Перевірте збережений ключ без зміни історії. Вхід і PIN не замінюють ключ. Локальні дані залишаються відкритими.'));
+  add('p',T('Sprawdź zapisaną kopię klucza bez zmiany historii. Logowanie i PIN nie zastępują klucza. Szyfrowanie na urządzeniu ustawiasz osobno.|Test your saved key without changing history. Sign-in and PIN cannot replace the key. Device encryption is a separate setting.|Перевірте збережений ключ без зміни історії. Вхід і PIN не замінюють ключ. Шифрування на пристрої налаштовується окремо.'));
   const field=keyField(),msg=add('p','','msg182');msg.setAttribute('role','status');
   const check=action(T('Sprawdź klucz|Check key|Перевірити ключ'),async()=>{
    if(running||!unlocked()||sid!==session)return;
@@ -292,6 +333,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   await window.Intro13?.ready;offer()
  }
  function endSession(){
+  clear188();
   scope='';device=null;invalidDevice=false;mode='unknown';clearTimeout(timer);dismiss();
   button.hidden=true;button.disabled=true
  }
