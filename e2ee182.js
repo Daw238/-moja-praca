@@ -85,7 +85,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   disclosure.textContent=active?T('E2EE obejmuje aktualną historię pracy i ustawienia synchronizowane przez to konto. Supabase obsługuje konto, e-mail i metadane. Starsze kopie mogą nadal zawierać dane jawne.|E2EE covers current work history and settings synced by this account. Supabase handles the account, email and metadata. Older backups may still contain readable data.|E2EE охоплює поточну історію роботи й налаштування цього акаунта. Supabase обробляє акаунт, пошту та метадані. Попередні копії можуть містити відкриті дані.'):original;
   if(active)backupNote.textContent=T('Hasło pliku jest niezależne od klucza odzyskiwania E2EE. Zwykła kopia JSON pozostaje jawna.|The file password is separate from the E2EE recovery key. Standard JSON remains readable.|Пароль файлу відрізняється від ключа відновлення E2EE. Звичайний JSON залишається відкритим.');
   $('privacyBtn').classList.toggle('required182',needs);
-  button.hidden=!needs;button.textContent=missing?restore:setup;
+  button.hidden=!needs&&!active;button.textContent=missing?restore:active?manage:setup;
   statusNode.textContent=active?T('E2EE historii pracy w chmurze|Work history in the cloud uses E2EE|Історія роботи у хмарі з E2EE'):mode==='unknown'?T('Sprawdzam ochronę chmury…|Checking cloud protection…|Перевірка захисту хмари…'):T('Synchronizacja bez E2EE|Sync without E2EE|Синхронізація без E2EE');
   note.textContent=active?(missing?T('Wpisz klucz odzyskiwania na tym urządzeniu.|Enter the recovery key on this device.|Введіть ключ відновлення на цьому пристрої.'):T('To urządzenie ma klucz. Zapis lokalny, eksporty i powiadomienia mają osobne zasady ochrony.|This device has a key. Local storage, exports and notifications have separate protection.|Пристрій має ключ. Локальні дані, експорт і сповіщення захищаються окремо.')):T('Przed aktywacją administrator bazy może odczytać synchronizowane dane. Kopię pliku możesz zabezpieczyć osobnym hasłem.|Before activation a database administrator can read synced data. A file backup can use its own passphrase.|До активації адміністратор бази може прочитати синхронізовані дані. Файл копії можна захистити паролем.');
  }
@@ -95,6 +95,10 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    const r=await rpc('status');
    if(!['active','legacy','pilot'].includes(r.mode))throw Error('mode');
    if(!device&&!invalidDevice)device=await stored();
+   if(r.mode==='active'&&device&&device.checked!==r.token){
+    const local=await stored();
+    if(local&&local.wrap!==device.wrap)device=local
+   }
    if(!valid())throw Error('session');
    if(r.mode!=='active'&&(mode==='active'||device||invalidDevice))throw Error('downgrade');
    const previous=mode;mode=r.mode;renderStatus();
@@ -114,13 +118,19 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   if(!full&&r.token&&r.token===device.checked&&(sent.token===r.token||sent.base===r.token))return {data:{token:r.token}};
   const row=await rpc('read');
   let data;
-  try{data=await decode(row)}catch(e){invalidDevice=true;device=null;renderStatus();offer();throw e}
+  try{data=await decode(row)}catch(e){
+   if(row?.box?.wrap&&row.box.wrap!==device.wrap){
+    invalidDevice=true;device=null;renderStatus();offer()
+   }
+   throw e
+  }
   device.checked=data.token;
   return {data}
  }
  async function write(body,sent){
-  if(mode!=='active'||!device||!sent.base)throw Error('locked');
+  if(mode!=='active'||!device||!sent.base||device.checked!==sent.base)throw Error('locked');
   const box=await Vault182.seal(scope,body.token,body.payload,device);
+  if(!valid()||running||!device||device.wrap!==box.wrap)throw Error('session');
   const data=await rpc('write',sent.base,body.token,box);
   return {data}
  }
@@ -139,7 +149,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   if(mode==='pilot'||mode==='active'&&!device)timer=setTimeout(offer,60000)
  }
  function offer(){
-  if(d.open||running||!valid()||button.hidden)return;
+  if(d.open||running||!valid()||button.hidden||mode==='active'&&device)return;
   if(!unlocked()||!due()||document.querySelector('dialog[open]'))return schedule();
   show()
  }
@@ -155,12 +165,66 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   // Accessible two-step alternative for switch control and screen readers.
   b.onclick=e=>{if(e.detail===0&&!held&&!e.pointerType&&confirm(T('Odłożyć zabezpieczenie danych do jutra?|Defer protection until tomorrow?|Відкласти захист до завтра?')))snooze()}
  }
+ const manage=T('Sprawdź lub wymień klucz|Check or replace key|Перевірити або замінити ключ');
+ const replaceKey=T('Wymień klucz|Replace key|Замінити ключ');
+ const offline=T('Połącz się z internetem. Lokalne zmiany czekają na synchronizację.|Connect to the internet. Local changes are waiting to sync.|Підключіться до інтернету. Локальні зміни чекають на синхронізацію.');
+ const closeLabel=T('Zamknij|Close|Закрити');
+ function manageKey(sid){
+  add('h2',manage,'title182');
+  add('p',T('Sprawdź zapisaną kopię klucza bez zmiany historii. Logowanie i PIN nie zastępują klucza. Zapis na urządzeniu pozostaje jawny.|Test your saved key without changing history. Sign-in and PIN cannot replace the key. Local data remains readable.|Перевірте збережений ключ без зміни історії. Вхід і PIN не замінюють ключ. Локальні дані залишаються відкритими.'));
+  const field=keyField(),msg=add('p','','msg182');msg.setAttribute('role','status');
+  const check=action(T('Sprawdź klucz|Check key|Перевірити ключ'),async()=>{
+   if(running||!unlocked()||sid!==session)return;
+   const code=field.value;field.value='';
+   if(!navigator.onLine){msg.textContent=offline;return}
+   running=true;check.disabled=true;
+   try{
+    const row=await rpc('read'),key=await Vault182.unlock(scope,code,row.box);
+    await decode(row,key);
+    if(unlocked()&&sid===session)msg.textContent=T('Klucz otwiera bieżącą historię w chmurze.|The key opens your current cloud history.|Ключ відкриває поточну історію у хмарі.')
+   }catch{msg.textContent=T('Nie potwierdzono klucza. Sprawdź kod i połączenie.|Key unconfirmed. Check the code and connection.|Ключ не підтверджено. Перевірте код і з’єднання.')}
+   finally{running=false;check.disabled=false;if(valid())schedule69(100)}
+  },'check183');
+  add('p',T('Zgubiony klucz? Wymiana tworzy nowy klucz danych i kod odzyskiwania. Pozostałe urządzenia poproszą o nowy kod. Starsze kopie zachowują poprzednią ochronę.|Lost your key? Replacement creates a new data key and recovery code. Other devices will need the new code. Older copies retain their previous protection.|Втратили ключ? Заміна створить новий ключ даних і код відновлення. Інші пристрої запитають новий код. Попередні копії зберігають старий захист.'));
+  action(replaceKey,()=>{
+   if(running||sid!==session)return;
+   if(!navigator.onLine){msg.textContent=offline;return}
+   if(!known||busy||syncing||conflictRow||!state.token||state.token!==state.base){
+    msg.textContent=T('Najpierw zakończ synchronizację i rozwiąż konflikty.|Finish syncing and resolve conflicts first.|Спершу завершіть синхронізацію й усуньте конфлікти.');return
+   }
+   show('rotate')
+  },'rotate183');
+  action(closeLabel,()=>{if(!running)dismiss()},'close183');
+ }
+ function keyField(){
+  const field=add('input','','recovery182');field.type='password';field.autocomplete='off';field.maxLength=100;field.placeholder=T('Klucz odzyskiwania|Recovery key|Ключ відновлення');field.setAttribute('aria-label',field.placeholder);return field
+ }
+ async function rotate(secret,guard){
+  const snapshot=state,base=state.base,next=crypto.randomUUID();
+  const check=()=>{guard();if(!base||!known||busy||syncing||conflictRow||state!==snapshot||state.token!==base||state.base!==base||!device)throw Error('pending')};
+  check();
+  const old=await rpc('read'),plain=(await decode(old)).payload;
+  if(old.token!==base||!sameSync158(pack(snapshot),plain))throw Error('stale');
+  const key=await Vault182.create(scope,secret),box=await Vault182.seal(scope,next,plain,key);
+  const recovered=await trial(await Vault182.unlock(scope,secret,box));
+  if(!sameSync158((await decode({token:next,box},recovered)).payload,plain))throw Error('verification');
+  check();
+  // Never resend an uncertain rotation. A fresh authenticated read resolves lost responses.
+  try{await api.rpc('rotate183',{base_id:base,next_id:next,box})}catch{}
+  const remote=await rpc('read');
+  if(remote.token!==next||!sameSync158((await decode(remote,recovered)).payload,plain))throw Error('unconfirmed');
+  if(!valid())throw Error('session');
+  await stored(recovered);device=recovered;invalidDevice=false;
+  await decode(remote,await stored());
+  if(state===snapshot&&!busy)await acknowledge({...snapshot},next,plain)
+ }
  function show(step=false){
   if(!unlocked()||running||button.hidden)return;
-  const sid=++session,missing=mode==='active';stopHold();d.replaceChildren();
+  const sid=++session,missing=mode==='active'&&!device,rotating=step==='rotate'&&!missing;stopHold();d.replaceChildren();
   add('strong',T('WAŻNE · BEZPIECZEŃSTWO|IMPORTANT · SECURITY|ВАЖЛИВО · БЕЗПЕКА'));
-  add('h2',missing?restore:T('Zabezpiecz historię pracy|Protect your work history|Захистіть історію роботи'),'title182');
-  add('p',missing?T('Historia w chmurze jest zaszyfrowana. Wpisz zapisany klucz. Samo logowanie Google nie wystarczy. Do tego czasu zmiany pozostają lokalne.|Cloud history is encrypted. Enter your saved key. Google sign-in alone cannot unlock it. Until then changes stay local.|Історію в хмарі зашифровано. Введіть збережений ключ. Входу Google недостатньо. Зміни поки залишаються локальними.'):T('Po włączeniu E2EE telefon lub komputer zaszyfruje historię pracy, stawki, L4 i ustawienia przed wysłaniem. Odczyt i zapis będą automatyczne na tym urządzeniu. Przed aktywacją administrator bazy może odczytać dane.|E2EE encrypts work history, rates, sick leave and settings before upload. This device will read and save automatically. Until activation the database administrator can read the data.|E2EE шифрує історію, ставки, лікарняні й налаштування перед надсиланням. Цей пристрій читатиме та зберігатиме автоматично. До активації адміністратор бази може читати дані.'));
+  if(mode==='active'&&device&&!rotating){manageKey(sid);if(!d.open)d.showModal();d.scrollTop=0;return}
+  add('h2',rotating?replaceKey:missing?restore:T('Zabezpiecz historię pracy|Protect your work history|Захистіть історію роботи'),'title182');
+  if(!rotating)add('p',missing?T('Historia w chmurze jest zaszyfrowana. Wpisz zapisany klucz. Samo logowanie Google nie wystarczy. Do tego czasu zmiany pozostają lokalne.|Cloud history is encrypted. Enter your saved key. Google sign-in alone cannot unlock it. Until then changes stay local.|Історію в хмарі зашифровано. Введіть збережений ключ. Входу Google недостатньо. Зміни поки залишаються локальними.'):T('Po włączeniu E2EE telefon lub komputer zaszyfruje historię pracy, stawki, L4 i ustawienia przed wysłaniem. Odczyt i zapis będą automatyczne na tym urządzeniu. Przed aktywacją administrator bazy może odczytać dane.|E2EE encrypts work history, rates, sick leave and settings before upload. This device will read and save automatically. Until activation the database administrator can read the data.|E2EE шифрує історію, ставки, лікарняні й налаштування перед надсиланням. Цей пристрій читатиме та зберігатиме автоматично. До активації адміністратор бази може читати дані.'));
   add('p',T('Zapis lokalny, inne eksporty, Pets, metadane konta i powiadomienia są poza zakresem. Po utracie urządzeń i klucza odzyskanie danych może być niemożliwe. Nigdy nie wysyłaj klucza do Lumi.|Local storage, other exports, Pets, account metadata and notifications are separate. Losing all devices and the key can make recovery impossible. Never send the key to Lumi.|Локальні дані, інші експорти, Pets, метадані й сповіщення окремі. Без пристроїв і ключа відновлення може бути неможливим. Не надсилайте ключ у Lumi.'));
   if(!step&&!missing){
    add('p',T('Zaktualizuj aplikację i zsynchronizuj wszystkie urządzenia. Po aktywacji stare wersje nie zapiszą zmian w chmurze. Na nowym urządzeniu lub po wyczyszczeniu pamięci potrzebujesz klucza.|Update and sync every device. Older versions will no longer write to the cloud. A new device or cleared storage requires your key.|Оновіть і синхронізуйте всі пристрої. Старі версії більше не записуватимуть у хмару. На новому пристрої або після очищення потрібен ключ.'));
@@ -174,9 +238,9 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
     const output=add('code',secret,'key182');
     action(T('Klucz zapisany · sprawdź|Key saved · verify|Ключ збережено · перевірити'),e=>{output.remove();e.currentTarget.remove();field.hidden=go.hidden=false;field.focus()},'saved182')
    }
-   const field=add('input','','recovery182');field.type='password';field.autocomplete='off';field.maxLength=100;field.placeholder=T('Klucz odzyskiwania|Recovery key|Ключ відновлення');field.setAttribute('aria-label',field.placeholder);
+   const field=keyField();
    const msg=add('p','','msg182');msg.setAttribute('role','status');
-   const go=action(missing?restore:T('Sprawdź i włącz E2EE|Verify and enable E2EE|Перевірити й увімкнути E2EE'),async()=>{
+   const go=action(rotating?replaceKey:missing?restore:T('Sprawdź i włącz E2EE|Verify and enable E2EE|Перевірити й увімкнути E2EE'),async()=>{
     if(running||!unlocked())return;
     const value=field.value;field.value='';
     if(!missing&&value.replace(/[\s-]/g,'').toUpperCase()!==secret.replaceAll('-','')){msg.textContent=T('Klucz nie pasuje.|Key does not match.|Ключ не збігається.');return}
@@ -186,10 +250,11 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
      if(syncing||busy||recovering645||conflictRow)throw Error('pending');
      if(missing){
       const row=await rpc('read'),key=await Vault182.unlock(scope,value,row.box);
-      await decode(row,key);guard();await stored(key);device=key;invalidDevice=false
-     }else await migrate(value,guard);
-     guard();secret='';renderStatus();dismiss();try{localStorage.removeItem(reminder())}catch{}
-    }catch(e){if(sid===session){go.disabled=false;msg.textContent=missing?T('Sprawdź klucz i połączenie. Nie zastąpiono lokalnych danych.|Check key and connection. Local data was not replaced.|Перевірте ключ і з’єднання. Локальні дані не замінено.'):T('Nie potwierdzono aktywacji. Sprawdź synchronizację i połączenie. Zachowaj klucz i sprawdź stan w Prywatności.|Activation unconfirmed. Check sync and connection. Keep the key and check Privacy.|Активацію не підтверджено. Перевірте синхронізацію і зв’язок. Збережіть ключ і перевірте статус.')}}finally{running=false;if(valid())schedule69(100)}
+      await decode(row,await trial(key));guard();await stored(key);guard();device=key;invalidDevice=false
+     }else if(rotating)await rotate(value,guard);else await migrate(value,guard);
+     guard();secret='';renderStatus();dismiss();
+     if(rotating)alert(T('Klucz wymieniony. Na pozostałych urządzeniach wpisz nowy kod.|Key replaced. Enter the new code on your other devices.|Ключ замінено. Введіть новий код на інших пристроях.'));try{localStorage.removeItem(reminder())}catch{}
+    }catch(e){if(sid===session){go.disabled=rotating;msg.textContent=rotating?T('Wymiana niepotwierdzona. Zachowaj oba kody, zamknij okno i sprawdź klucz po synchronizacji.|Replacement unconfirmed. Keep both codes, close and check the key after syncing.|Заміну не підтверджено. Збережіть обидва коди й перевірте ключ після синхронізації.'):missing?T('Sprawdź klucz i połączenie. Nie zastąpiono lokalnych danych.|Check key and connection. Local data was not replaced.|Перевірте ключ і з’єднання. Локальні дані не замінено.'):T('Nie potwierdzono aktywacji. Sprawdź synchronizację i połączenie. Zachowaj klucz i sprawdź stan w Prywatności.|Activation unconfirmed. Check sync and connection. Keep the key and check Privacy.|Активацію не підтверджено. Перевірте синхронізацію і зв’язок. Збережіть ключ і перевірте статус.')}}finally{running=false;if(valid())schedule69(100)}
    },'confirm182');go.className='primary';field.hidden=go.hidden=!missing;
    if(!missing)action(T('Wstecz|Back|Назад'),()=>{if(!running){if(mode==='active')dismiss();else show(false)}},'back182');else deferButton()
   }

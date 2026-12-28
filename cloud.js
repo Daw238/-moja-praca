@@ -90,9 +90,10 @@ function startSync(){
  if(confirm(loc312("Skopiować ","Copy ","Скопіювати ")+guestData.rows.length+loc312(" lokalnych wpisów do chmury konta "," local entries to the cloud account "," локальних записів у хмарний обліковий запис ")+(email||ownerId)+loc312("? Kopia lokalna zostanie na urządzeniu.","? The local copy will stay on this device.","? Локальна копія залишиться на пристрої.")))
  save({...pack(guestData),look:{...pack(guestData).look,truckPics15:guestData.look.truckPics15}},$('account'),guestData.rows.map(x=>x.day).sort().pop()||selected,'restore');
  };
- $('downloadHere').onclick=()=>$('backup').click();
+ const allowPlain183=()=>!window.E2EE182?.active||confirm(loc312('Ta kopia JSON będzie jawna. Zapiszesz ją poza szyfrowaną synchronizacją. Kontynuować?','This JSON file will be readable outside encrypted sync. Continue?','Ця копія JSON буде відкритою поза зашифрованою синхронізацією. Продовжити?'));
+ $('downloadHere').onclick=()=>{if(allowPlain183())$('backup').click()};
  $('downloadThere').onclick=()=>{
- if(!conflictRow)return;
+ if(!conflictRow||!allowPlain183())return;
  const a=document.createElement('a');a.download=loc312("Chmura-","Cloud-","Хмара-")+iso(new Date())+'.json';
  a.href=URL.createObjectURL(new Blob([JSON.stringify(conflictRow.payload)],{type:'application/json'}));document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
  };
@@ -166,7 +167,7 @@ function showConflict158(row){
  statusCloud(loc312("Wybierz wersję danych","Choose data version","Виберіть версію даних"),loc312("Wstrzymano zapis, bo zmiany są na dwóch urządzeniach.","Sync paused because two devices have changes.","Синхронізацію призупинено через зміни на двох пристроях."));
 }
 async function choose158(useCloud){
- if(!conflictRow||syncing||busy||stopped||exiting||!ownerId)return;
+ if(!conflictRow||syncing||busy||window.E2EE182?.running||stopped||exiting||!ownerId)return;
  const row=conflictRow,local=state,scope=ownerId;
  if(!confirm(compare645(useCloud?local:row.payload,useCloud?row.payload:local)+'\n'+(useCloud?loc312("Zastąpić dane na telefonie wersją z chmury?","Replace phone data with the cloud version?","Замінити дані на телефоні версією з хмари?"):loc312("Zastąpić dane w chmurze wersją z telefonu?","Replace cloud data with the phone version?","Замінити дані в хмарі версією з телефона?"))))return;
  syncing=true;clearTimeout(retry41);retryAt158=0;
@@ -209,6 +210,9 @@ async function syncNow(){
  clearTimeout(deferred69);clearTimeout(hintTimer164);hintTimer164=0;
  if(!ownerId||stopped||typeof recovering645!=="undefined"&&recovering645)return;
  if(syncing||busy||window.E2EE182?.running){again=true;return}
+ if(!navigator.onLine&&window.E2EE182?.active&&state.token!==state.base){
+  clearTimeout(retry41);retryAt158=0;statusCloud(loc312('Offline · zmiany w kolejce','Offline · changes queued','Офлайн · зміни в черзі'),loc312('Dane zapisane na urządzeniu. Po połączeniu sprawdzę wersję w chmurze przed wysłaniem.','Saved on this device. The cloud version will be checked before upload when online.','Збережено на пристрої. Після підключення перевіримо версію у хмарі перед надсиланням.'));return
+ }
  if(!navigator.onLine){clearTimeout(retry41);retryAt158=0;statusCloud(loc312("Offline · zapisy lokalne","Offline · Saved locally","Без мережі · Збережено локально"),loc312("Zostaw aplikację otwartą po odzyskaniu połączenia.","Keep the app open when you reconnect.","Після відновлення мережі залиште застосунок відкритим."));return}
  clearTimeout(retry41);retryAt158=0;last41=Date.now();syncing=true;again=false;
  const sent={...state},dirty=(sent.token??null)!==(sent.base??null);
