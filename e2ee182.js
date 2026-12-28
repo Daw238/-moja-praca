@@ -189,8 +189,8 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   const x=sample190;if(!x)return;
   if(!visible190(x))return clear188();
   const local=!ownerId,offline=!navigator.onLine,conflict=!!conflictRow;
-  const waiting=!known||syncing||busy||recovering645||again||retryAt158>0||(state.base??null)!==(state.token??null);
-  const synced=!(local||offline||conflict||waiting);
+  const waiting=!ready190();
+  const synced=!local&&!waiting;
   const checked=verified193();
   const complete=x.ok&&synced&&checked;
   const count=Number(x.ok)+Number(synced)+Number(checked);
@@ -223,17 +223,23 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   backup.hidden=checked||!x.ok||busy||recovering645;
   test.textContent=retryLabel
  }
+ // Test the same round trip for manual readiness and first activation.
+ // The scratch key and synthetic payload never leave this browser.
+ async function probeDevice195(live){
+  const tag=crypto.randomUUID(),code=Vault182.code(),token=crypto.randomUUID();
+  const temp=await Vault182.create(tag,code),box=await Vault182.seal(tag,token,{tag},temp);
+  const key=await Vault182.unlock(tag,code,box);
+  if(!live())return false;
+  const recovered=await trial(key);
+  return recovered.key.extractable===false&&(await Vault182.open(tag,{token,box},recovered)).tag===tag
+ }
  test.onclick=async()=>{
   if(!db||!toolsReady||running||exiting||stopped||test.disabled||document.body.classList.contains('guarded'))return;
   clear188();const id=checkId,account=ownerId,handle=db;
   test.disabled=true;test.textContent=T('Sprawdzam…|Checking…|Перевірка…');
   let ok=false;
   try{
-   const tag=crypto.randomUUID(),code=Vault182.code(),token=crypto.randomUUID();
-   const temp=await Vault182.create(tag,code),box=await Vault182.seal(tag,token,{tag},temp);
-   if(id!==checkId||handle!==db||account!==ownerId)return;
-   const recovered=await trial(await Vault182.unlock(tag,code,box));
-   ok=recovered.key.extractable===false&&(await Vault182.open(tag,{token,box},recovered)).tag===tag
+   ok=await probeDevice195(()=>id===checkId&&handle===db&&account===ownerId);
   }catch{}finally{if(id===checkId)test.disabled=false}
   if(id!==checkId)return;
   if(account!==ownerId||handle!==db||document.hidden||exiting||stopped||document.body.classList.contains('guarded'))return clear188();
@@ -352,10 +358,11 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  }
  function afterSync(confirmed=false){
   if(confirmed||conflictRow||retryAt158||!navigator.onLine)fetching191=false;
+  const confirmedPilot=confirmed&&valid()&&mode==='pilot';
+  if(confirmedPilot)awaiting190=false;
   locked191();resume191();
   refresh190();
-  if(!valid())return;
-  if(confirmed&&mode==='pilot'){awaiting190=false;schedule()}
+  if(confirmedPilot)schedule()
  }
  function offer(){
   if(resume191())return;
@@ -724,6 +731,44 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   btn191(guide,T('Wróć do klucza|Back to key|Назад до ключа'),'managerBack191','go',()=>switchPage(false)).prepend(icon191('back'));
   action(existing?closeLabel:T('Anuluj|Cancel|Скасувати'),()=>{if(!running){if(rotating||existing)dismiss();else show(false)}},'back182')
  }
+ // Only first setup goes through this check. Resuming a key screen, recovery
+ // and rotation must keep their existing sessions and never issue a second key.
+ async function begin195(sid,go,msg){
+  const epoch=epoch189,handle=db;
+  const live=()=>sid===session&&epoch===epoch189&&db===handle&&d.open&&unlocked()&&mode==='pilot'&&!running;
+  if(!live()||go.disabled)return;
+  if(!ready190())return waitForSync190();
+  if(!verified193())return openBackup193();
+  go.disabled=true;
+  go.textContent=T('Sprawdzam…|Checking…|Перевірка…');
+  let deviceOK=false;
+  try{
+   deviceOK=await probeDevice195(live);
+   if(!live())return;
+   if(!deviceOK)throw Error('device');
+   // Do not reuse a status request started before the user tapped Continue.
+   if(checking)await checking;
+   if(!live())return;
+   const reply=await status();
+   if(!live()||reply.mode!=='pilot')return;
+   if(!ready190())return waitForSync190();
+   if(!verified193())return openBackup193();
+   // Only the revision identifier is needed here. Migrate still checks the payload.
+   const {data,error}=await api.from('mp25').select('token').eq('owner',scope).maybeSingle();
+   if(!live())return;
+   if(error)throw Error('sync');
+   if(!ready190()||(data?.token??null)!==(state.token??null))return waitForSync190();
+   if(!verified193())return openBackup193();
+   show(true)
+  }catch{
+   if(!live())return;
+   msg.textContent=deviceOK?
+    T('Nie udało się potwierdzić stanu konta. Sprawdź połączenie i spróbuj ponownie.|Could not confirm your account status. Check your connection and try again.|Не вдалося підтвердити стан облікового запису. Перевірте з’єднання та повторіть спробу.'):
+    T('Nie udało się odczytać danych próbnych. Sprawdź, czy przeglądarka może zapisywać dane, i spróbuj ponownie.|Could not read the sample. Check that the browser can save data and try again.|Не вдалося прочитати пробні дані. Перевірте, чи браузер може зберігати дані, і повторіть спробу.')
+  }finally{
+   if(live()){go.disabled=false;go.textContent=retryLabel}
+  }
+ }
  function show(step=false,draft=null,resume=null){
   if(!unlocked()||running||button.hidden)return;
   if(mode==='pilot'&&!ready190())return waitForSync190();
@@ -744,8 +789,10 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    add('p',T('Na nowym urządzeniu potrzebujesz klucza. Jeśli utracisz klucz i wszystkie urządzenia, możesz stracić dostęp do danych. Nie wysyłaj klucza do Lumi.|You need the key on a new device. Losing it and every device can mean losing access. Never send it to Lumi.|На новому пристрої потрібен ключ. Без ключа й усіх пристроїв ви можете втратити доступ. Не надсилайте ключ у Lumi.'));
    add('p',T('To szyfrowanie nie obejmuje danych lokalnych, eksportów, Pets, metadanych konta ani powiadomień.|This encryption excludes local storage, exports, Pets, account metadata and notifications.|Це шифрування не охоплює локальні дані, експорт, Pets, метадані облікового запису та сповіщення.'));
    const ready=verified193();
-   add('p',ready?T('Kopia sprawdzona. Teraz zapisz klucz odzyskiwania.|Backup verified. Now save your recovery key.|Копію перевірено. Тепер збережіть ключ відновлення.'):settings.checkedAt188?expired193:copyFirst193,'backupState193');
-   action(ready?setup:T('Sprawdź kopię danych|Check backup|Перевірити копію даних'),()=>show(true),'begin182').className='primary';deferButton()
+   const msg=add('p',ready?T('Kopia sprawdzona. Zanim pokażemy klucz, sprawdzimy urządzenie i stan konta.|Backup verified. We’ll check your device and account before showing the key.|Копію перевірено. Перш ніж показати ключ, ми перевіримо пристрій і стан облікового запису.'):copyFirst193,'preflight195');
+   msg.setAttribute('role','status');
+   const go=action(ready?setup:T('Sprawdź kopię danych|Check backup|Перевірити копію даних'),()=>begin195(sid,go,msg),'begin182');
+   go.className='primary';deferButton()
   }else if(!globalThis.isSecureContext||!crypto.subtle){
    add('h2',T('Wymagana bezpieczna przeglądarka z Web Crypto.|Secure browser with Web Crypto required.|Потрібен захищений браузер із Web Crypto.'),'title182');deferButton()
   }else if(!missing&&!draft){
@@ -766,6 +813,10 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
      if(!verified193())return openBackup193()
     }
     if(!navigator.onLine){msg.textContent=offline;return}
+    if(missing&&(syncing||busy||recovering645)){
+     msg.textContent=T('Trwa synchronizacja. Poczekaj chwilę i ponownie wybierz „Odzyskaj dostęp”.|Sync in progress. Wait a moment and choose “Recover access” again.|Триває синхронізація. Зачекайте й знову натисніть «Відновити доступ».');
+     return
+    }
     const value=field.value;field.value='';
     if(!missing){
      if(!draft.live()){msg.textContent=T('Sesja wygasła. Wróć i zacznij od nowa.|Session expired. Go back and start again.|Сеанс завершено. Поверніться й почніть спочатку.');return}
