@@ -22,7 +22,7 @@ function identityChanged(){
 async function bootCloud(){
  const here=new URL('.',location.href).href;
  const query=new URLSearchParams(location.search);
- const failed=query.has('error')||location.hash.includes('error=');
+ const failed=query.has('error')||query.has('error_code')||location.hash.includes('error=')||location.hash.includes('error_code=');
  // Scrub callback credentials even when the SDK or configuration is unavailable.
  const fragment=new URLSearchParams(location.hash.slice(1));
  const clean=new URLSearchParams(query);
@@ -71,9 +71,17 @@ function startSync(){
  }catch{$('syncInfo').textContent=loc312("Nie można wysłać kodu. Spróbuj później.","Could not send code. Check your email and try again.","Не вдалося надіслати код. Перевірте адресу й повторіть спробу.")}
  finally{$('sendOtp').disabled=false}
  };
+ const clearOtp185=()=>{$('pin').value=''};
+ $('account').addEventListener('close',clearOtp185);
+ window.addEventListener('pagehide',clearOtp185);
+ $('mail').addEventListener('input',clearOtp185);
  $('verifyOtp').onclick=async()=>{
- try{const {error}=await api.auth.verifyOtp({email:$('mail').value.trim(),token:$('pin').value.trim(),type:'email'});if(error)throw error}
+ const token=$('pin').value.trim(),email=$('mail').value.trim();
+ if(!token||!email||$('verifyOtp').disabled)return;
+ $('verifyOtp').disabled=true;clearOtp185();
+ try{const {error}=await api.auth.verifyOtp({email,token,type:'email'});if(error)throw error}
  catch{$('syncInfo').textContent=loc312("Sprawdź kod, adres e-mail i połączenie.","Check the code, email address and connection.","Перевірте код, адресу та з’єднання.")}
+ finally{$('verifyOtp').disabled=false}
  };
  if(!ownerId){
  if(api&&cfg.google){
@@ -221,12 +229,13 @@ async function syncNow(){
  }
  if(!navigator.onLine){clearTimeout(retry41);retryAt158=0;statusCloud(loc312("Offline · zapisy lokalne","Offline · Saved locally","Без мережі · Збережено локально"),loc312("Zostaw aplikację otwartą po odzyskaniu połączenia.","Keep the app open when you reconnect.","Після відновлення мережі залиште застосунок відкритим."));return}
  clearTimeout(retry41);retryAt158=0;last41=Date.now();syncing=true;again=false;
+ const syncOwner185=ownerId;
  const sent={...state},dirty=(sent.token??null)!==(sent.base??null);
  const table=()=>api.from('mp25');
  statusCloud(loc312("Sprawdzam chmurę…","Checking cloud…","Перевіряємо хмару…"),loc312("Trwa sprawdzanie historii konta.","Checking account history.","Перевіряємо історію облікового запису."));
  try{
  const sentAt69=performance.now();const {data:row,error}=await read41(table,sent);if(!error)window.Performance69?.response(performance.now()-sentAt69,'cloud');
- if(error||stopped||exiting)throw Error();
+ if(error||stopped||exiting||ownerId!==syncOwner185)throw Error();
  if(busy||state.rev!==sent.rev){again=true;return}
  if(row&&(typeof row.token!=='string'||!row.token))throw Error('invalid');
  if(row?.payload)validate(row.payload,true);
@@ -259,7 +268,7 @@ async function syncNow(){
  validate(body.payload);
  pending158={token:sent.token,base:sent.base,payload:body.payload};
  const result=await send41(table,row,body,sent);
- if(stopped||exiting)throw Error('stale');
+ if(stopped||exiting||ownerId!==syncOwner185)throw Error('stale');
  if(result.error||result.data?.token!==sent.token){if(result.error?.code==='23505'||(!result.error&&!result.data))again=true;throw Error()}
  await acknowledge(sent,sent.token,body.payload);
  }
@@ -295,6 +304,7 @@ function patch41(sent,next){
 async function send41(table,row,body,sent){
  if(window.E2EE182?.active)return window.E2EE182.write(body,sent);
  if(!['legacy','pilot'].includes(window.E2EE182?.mode))throw Error('unknown');
+ const account185=ownerId;if(!account185||stopped||exiting)throw Error('session');
  const patch=row&&patch41(sent,body.payload);
  if(patch){
  const r=await api.rpc('f41_patch',patch);
@@ -303,6 +313,7 @@ async function send41(table,row,body,sent){
  else if(r.error)return r;
  else {noPatch41=true;return {data:null}}
  }
+ if(stopped||exiting||ownerId!==account185)throw Error('session');
  const q=row?table().update(body).eq('owner',ownerId).eq('token',sent.base):table().insert({...body,owner:ownerId});
  return q.select('token').maybeSingle()
 }
