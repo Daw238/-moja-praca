@@ -59,7 +59,7 @@ function valid3(l){
  (u===undefined||(u&&Desk40.valid(u.desk40)&&Payroll.validSmart661(u.smart661)&&set(u.on,Object.keys(labels))&&set(u.order,order3)&&u.order.length===order3.length&&integer(u.day,31)&&u.day&&typeof u.mask==='boolean'&&(u.smart654===undefined||typeof u.smart654==='boolean')&&(u.planner659===undefined||typeof u.planner659==='boolean')))&&
  (g===undefined||(g&&typeof g==='object'&&!Array.isArray(g)&&Object.entries(g).every(([k,v])=>/^((19|20)\d\d)(-(0[1-9]|1[0-2]))?$/.test(k)&&v&&integer(v.pay,999999999)&&integer(v.n,527040))));
 }
-function saveUI(u,dialog){save({look:{...state.look,ui:u}},dialog)}
+function saveUI(u,dialog,onSaved,onFailed){save({look:{...state.look,ui:u}},dialog,selected,'',null,null,onSaved,onFailed)}
 $('eye').onclick=()=>saveUI({...ui3(),mask:!masked});
 let draft;
 let tab21=0,timerDraft21;
@@ -177,7 +177,7 @@ const progress3=(title,n,target,unit)=>{
 function dashboard(mins,pay,tips,u=ui3()){
  const active3=k=>u.on.includes(k);
  const key=period3(),goal=state.look.goals?.[key],num=Object.keys(days).length;
- $('eye').setAttribute('aria-label',masked?loc312("Pokaż kwoty","Show amounts","Показати суми"):loc312("Ukryj kwoty","Hide amounts","Приховати суми"));$('slash').style.display=masked?'':'none';
+ $('eye').setAttribute('aria-label',masked?loc312("Pokaż kwoty","Show amounts","Показати суми"):loc312("Ukryj kwoty","Hide amounts","Приховати суми"));$('slash').style.display=masked?'':'none';window.Privacy179?.refresh();
  for(const k of ['stats','goals','math'])$(k+'Btn').hidden=!active3(k);
  if(page3!=='calendar'&&!active3(page3)&&!window.Hub60?.navHas(page3))switch3('calendar');
  if(page3==='goals')drawGoals();

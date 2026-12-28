@@ -1,12 +1,52 @@
 'use strict';
 const lockStore='mp26-lock:'+localName;
 let lockRecord,lockMode='',firstCode='',verifying=false,opening,exiting=false;
+// Privacy Experience 2.0: view only; the existing PIN record, data store and sign-out routes stay authoritative.
+const privacyWords179={
+ title:['Prywatność i bezpieczeństwo','Privacy & security','Приватність і безпека'],
+ screen:['Ochrona ekranu','Screen protection','Захист екрана'],
+ localPin:['Blokada na tym urządzeniu','Lock on this device','Блокування на цьому пристрої'],
+ bio:['Odblokowanie urządzeniem','Device unlock','Розблокування пристроєм'],
+ passkeyNote:['Odłączenie klucza tutaj nie usuwa go z menedżera haseł.','Disconnecting the passkey here does not delete it from your password manager.','Відключення ключа тут не видаляє його з менеджера паролів.'],
+ pinNote:['PIN osłania widok, nie szyfruje danych ani plików. Nie obejmuje widżetu. Nie da się go odzyskać w aplikacji — zapisz najpierw kopię JSON.','The PIN shields the screen, not encrypting data or files. It does not cover the widget. You cannot recover it in the app — save a JSON backup first.','PIN захищає екран, але не шифрує дані чи файли. Не захищає віджет. Його не можна відновити у застосунку — спершу збережіть копію JSON.'],
+ visibility:['Widoczność kwot','Amount visibility','Видимість сум'],
+ hideAmounts:['Ukrywaj kwoty','Hide amounts','Приховувати суми'],
+ maskNote:['To samo ustawienie co ikona oka. Ukrywa kwoty w widokach aplikacji, nie zabezpiecza plików ani nie zastępuje PIN-u.','Same setting as the eye icon. Hides amounts in app views, does not protect files or replace the PIN.','Те саме налаштування, що й значок ока. Приховує суми у вікнах застосунку, не захищає файли та не замінює PIN.'],
+ data:['Konto i dane','Account & data','Обліковий запис і дані'],
+ storage:['Tryb zapisu','Storage mode','Режим збереження'],
+ account:['Konto i chmura','Account & cloud','Обліковий запис і хмара'],
+ backup:['Kopie i odzyskiwanie danych','Backups & recovery','Копії та відновлення даних'],
+ backupNote:['Plik kopii JSON zawiera jawne dane. Przechowuj go w bezpiecznym miejscu.','A JSON backup contains readable data. Keep it somewhere secure.','Резервна копія JSON містить відкриті дані. Зберігайте її у безпечному місці.'],
+ danger:['Usuwanie konta i danych','Account & data deletion','Видалення облікового запису й даних'],
+ dangerNote:['Trwałe usunięcie konta i historii z chmury. Najpierw pobierz kopię danych. Oddzielne kopie i dane na innych urządzeniach wymagają osobnego usunięcia.','Permanently delete your account and cloud history. Download a backup first. Separate backups and data on other devices require separate deletion.','Назавжди видалити обліковий запис та історію з хмари. Спершу завантажте копію. Окремі копії та дані на інших пристроях потрібно видаляти окремо.']
+};
+for(const node of $('privacy26').querySelectorAll('[data-privacy179]'))node.textContent=loc312(...privacyWords179[node.dataset.privacy179]);
+let privacySaving179=false;
+function refreshPrivacy179(){
+ if(!$('privacy26').open)return;
+ const ready=!!db&&!$('add').disabled;
+ $('privacyMask179').setAttribute('aria-checked',String(masked));
+ $('privacyMaskState179').textContent=masked?loc312('Włączone','On','Увімкнено'):loc312('Wyłączone','Off','Вимкнено');
+ $('privacyMask179').disabled=!ready||privacySaving179||exiting;
+ $('privacyStorage179').textContent=ownerId?loc312('Konto · synchronizacja z chmurą','Account · cloud sync','Обліковий запис · синхронізація з хмарою'):loc312('Tryb lokalny','Local mode','Локальний режим');
+ $('privacyAccount179').disabled=!ready;
+ $('privacyBackup179').disabled=!toolsReady;
+}
+window.Privacy179={refresh:refreshPrivacy179};
+$('privacyMask179').onclick=()=>{
+ if(!db||$('add').disabled||busy||exiting||recovering645||privacySaving179||document.body.classList.contains('guarded'))return;
+ privacySaving179=true;refreshPrivacy179();
+ const done=()=>{privacySaving179=false;refreshPrivacy179()};
+ saveUI({...ui3(),mask:!masked},null,done,done)
+};
+$('privacyAccount179').onclick=()=>{if(!$('account').open&&!exiting&&!$('add').disabled)$('account').showModal()};
+$('privacyBackup179').onclick=()=>{if(toolsReady&&!exiting)panel('safe')};
 function refreshLock(){
  lockRecord=JSON.parse(localStorage.getItem(lockStore)||'null');
  $('pinStatus').textContent=lockRecord?loc312("PIN włączony na tym urządzeniu","PIN enabled on this device","PIN увімкнено на цьому пристрої"):loc312("PIN wyłączony","PIN disabled","PIN вимкнено");
  $('removePin').hidden=$('nowLock').hidden=!lockRecord;
  $('setPin').hidden=!!lockRecord;
- $('danger26').hidden=!ownerId;update31();
+ $('danger26').hidden=!ownerId;update31();refreshPrivacy179();
 }
 function gate(mode){
  gateId31++;lockMode=mode;update31();
@@ -60,7 +100,11 @@ $('gateForm').onsubmit=async e=>{
  }catch{$('pinError').textContent=loc312("Nie można odczytać lub zapisać ustawień PIN.","Could not read or save PIN settings.","Не вдалося прочитати або зберегти налаштування PIN.")}
  finally{verifying=false}
 };
-$('privacyBtn').onclick=()=>{refreshLock();$('privacy26').showModal()};
+$('privacyBtn').onclick=()=>{
+ const d=$('privacy26');if(d.open||document.body.classList.contains('guarded'))return;
+ refreshLock();$('danger26').open=false;$('privacyInfo179').open=false;
+ d.showModal();d.scrollTop=0;refreshPrivacy179()
+};
 $('nowLock').onclick=()=>gate('unlock');
 $('removePin').onclick=()=>gate('remove');
 $('setPin').onclick=()=>gate('new');

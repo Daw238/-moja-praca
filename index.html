@@ -79,15 +79,41 @@ body[data-wait13] main{visibility:hidden!important}
 <button id="synchronize">Synchronizuj teraz</button><label><input id="wipe26" type="checkbox"> Usuń również pamięć offline tego konta</label><button id="logout">Wyloguj się</button>
 <p>Wylogowanie wraca do osobnego trybu lokalnego. Bez zaznaczenia opcji pamięć konta pozostanie na urządzeniu. Chmura nie zastępuje niezależnej kopii JSON.</p>
 </div></dialog>
-<dialog id="privacy26"><div class="row"><b>Prywatność</b><button class="close" aria-label="Zamknij">×</button></div>
-<p id="pinStatus"></p>
-<button id="setPin">Ustaw PIN</button> <button id="nowLock">Zablokuj teraz</button> <button id="removePin">Wyłącz PIN</button>
-<div id="device31" hidden><label>Blokuj po wyjściu<select id="delay31"><option value="0">Natychmiast</option><option value="30">Po 30 sekundach</option><option value="60">Po minucie</option><option value="300">Po 5 minutach</option><option value="900">Po 15 minutach</option></select></label><p id="bioState"></p><button id="bio31"></button></div><p>Najpierw ustaw PIN, aby włączyć odblokowanie urządzeniem. Wyłączenie funkcji nie usuwa klucza z menedżera haseł.</p><p>Blokada osłania widok po otwarciu lub powrocie do aplikacji na tym urządzeniu. Nie szyfruje bazy ani plików. Nie obejmuje widżetu. Zapisz kopię JSON przed ustawieniem kodu. Nie da się go odzyskać w aplikacji.</p>
-<details><summary>Jak aplikacja przetwarza dane?</summary>
+<dialog id="privacy26" aria-labelledby="privacyTitle179">
+<div class="row privacyHead179"><b id="privacyTitle179" data-privacy179="title">Prywatność i bezpieczeństwo</b><button class="close" aria-label="Zamknij" autofocus>×</button></div>
+<div class="privacyGrid179">
+<div class="privacyGroup179">
+<h3 data-privacy179="screen">Ochrona ekranu</h3>
+<div class="privacyStatus179"><span data-privacy179="localPin">Blokada na tym urządzeniu</span><p id="pinStatus" role="status"></p></div>
+<div class="privacyActions179"><button id="setPin" class="primary">Ustaw PIN</button><button id="nowLock" class="primary" hidden>Zablokuj teraz</button></div>
+<div id="device31" hidden>
+<label>Blokuj po wyjściu<select id="delay31"><option value="0">Natychmiast</option><option value="30">Po 30 sekundach</option><option value="60">Po minucie</option><option value="300">Po 5 minutach</option><option value="900">Po 15 minutach</option></select></label>
+<div class="privacyBio179"><h4 data-privacy179="bio">Odblokowanie urządzeniem</h4><p id="bioState"></p><button id="bio31"></button><p class="privacyHint179" data-privacy179="passkeyNote">Odłączenie klucza tutaj nie usuwa go z menedżera haseł.</p></div>
+<button id="removePin">Wyłącz PIN</button>
+</div>
+<p class="privacyHint179" data-privacy179="pinNote">PIN osłania widok, nie szyfruje danych ani plików. Nie obejmuje widżetu. Nie da się go odzyskać w aplikacji — zapisz najpierw kopię JSON.</p>
+</div>
+<div class="privacySide179">
+<div class="privacyGroup179">
+<h3 data-privacy179="visibility">Widoczność kwot</h3>
+<button id="privacyMask179" type="button" class="privacyToggle179" role="switch" aria-checked="false" aria-labelledby="privacyMaskLabel179" aria-describedby="privacyMaskHint179"><span><span id="privacyMaskLabel179" data-privacy179="hideAmounts">Ukrywaj kwoty</span><span id="privacyMaskState179"></span></span><i aria-hidden="true"></i></button>
+<p id="privacyMaskHint179" class="privacyHint179" data-privacy179="maskNote">To samo ustawienie co ikona oka. Ukrywa kwoty w widokach aplikacji, nie zabezpiecza plików ani nie zastępuje PIN-u.</p>
+</div>
+<div class="privacyGroup179">
+<h3 data-privacy179="data">Konto i dane</h3>
+<div class="privacyStatus179"><span data-privacy179="storage">Tryb zapisu</span><p id="privacyStorage179" role="status"></p></div>
+<button id="privacyAccount179" type="button" data-privacy179="account">Konto i chmura</button>
+<button id="privacyBackup179" type="button" data-privacy179="backup">Kopie i odzyskiwanie danych</button>
+<p class="privacyHint179" data-privacy179="backupNote">Plik kopii JSON zawiera jawne dane. Przechowuj go w bezpiecznym miejscu.</p>
+</div>
+</div></div>
+<details id="privacyInfo179" class="privacyDisclosure179"><summary>Jak aplikacja przetwarza dane?</summary>
 <p>Bez logowania historia zostaje w tej przeglądarce. Po zalogowaniu Google potwierdza tożsamość. Supabase obsługuje konto, e-mail i synchronizację dat, godzin, stawek, napiwków oraz ustawień wyglądu. Służą do obliczeń i odzyskania historii. Administrator projektu ma dostęp do danych. Nie ma szyfrowania od końca do końca.</p>
 <p>Na urządzeniu pozostają też kopie zmian, własne zdjęcie i przypomnienia. Wylogowanie z czyszczeniem usuwa lokalną bazę danego konta tutaj. Oddzielny tryb lokalny, inne urządzenia, widżet, kalendarz i wyeksportowane pliki wymagają osobnego usunięcia. Plik JSON zawiera jawne dane.</p>
 <p>Możesz edytować i eksportować wpisy. Konto i bieżąca historia pozostają w chmurze do usunięcia. Kopie usługodawcy mogą mieć osobny okres przechowywania. W sprawie danych skontaktuj się z osobą, która udostępniła aplikację.</p></details>
-<div id="danger26" hidden><button id="delete26">Usuń konto i historię w chmurze</button><p>Wymaga aktywacji funkcji przez administratora oraz świeżego logowania. Nie usuwa konta Google.</p></div></dialog>
+<details id="danger26" class="privacyDisclosure179 privacyDanger179" hidden><summary data-privacy179="danger">Usuwanie konta i danych</summary>
+<p data-privacy179="dangerNote">Trwałe usunięcie konta i historii z chmury. Najpierw pobierz kopię danych. Oddzielne kopie i dane na innych urządzeniach wymagają osobnego usunięcia.</p><button id="delete26">Usuń konto i historię w chmurze</button><p>Wymaga aktywacji funkcji przez administratora oraz świeżego logowania. Nie usuwa konta Google.</p></details>
+</dialog>
 <dialog id="gate26"><form id="gateForm"><h2 id="pinTitle">Fajranto</h2><button type="button" class="primary" id="unlock31" hidden>Odblokuj urządzeniem</button><label id="pinAsk" for="code26"></label><input id="code26" inputmode="numeric" type="password" maxlength="6" autocomplete="off" required pattern="[0-9]{6}"><p id="pinError" role="status"></p><button class="primary">Dalej</button><button type="button" id="cancel26">Anuluj</button></form></dialog>
 <dialog id="newsDialog" aria-labelledby="newsTitle">
 <div class="newsHead"><img width="48" height="48" alt="" src="fajranto-180.png"><small id="latestLabel">WERSJA <span data-version></span></small><select hidden id="newsVersion" aria-label="Wybierz wersję"></select></div>
