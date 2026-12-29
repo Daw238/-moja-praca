@@ -1,5 +1,15 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+ {version:'0.6.198 Beta',
+  date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
+  intro:loc312('Przesuwaj kafelki na ekranie głównym','Move cards on the home screen','Переміщуйте картки на головному екрані'),
+  summary:loc312('Przytrzymaj kafelek przez chwilę, aż się uniesie. Przeciągnij go w nowe miejsce albo puść bez przesuwania, żeby otworzyć menu.','Hold a card until it lifts. Drag it to a new spot or release it without moving to open its menu.','Утримуйте картку, доки вона не підніметься. Перетягніть її на нове місце або відпустіть без переміщення, щоб відкрити меню.'),
+  tip:loc312('Nic nie musisz konfigurować. Twój układ, motyw i wpisy pozostają bez zmian.','No setup is needed. Your layout, theme and entries stay the same.','Нічого налаштовувати не потрібно. Ваш макет, тема та записи залишаються без змін.'),
+  topic:'history',kind:'new',
+  added:[loc312('W menu kafelka zmienisz jego rozmiar, ukryjesz go lub przejdziesz do ustawień.','Use the card menu to resize or hide the card, or open settings.','У меню картки можна змінити її розмір, приховати її або відкрити налаштування.')],
+  changed:[loc312('Po przeciągnięciu puść kafelek. Fajranto zapamięta jego pozycję. Aby przywrócić poprzedni układ, wybierz „Cofnij”.','Release the card to save its position. Choose “Undo” to restore the previous layout.','Відпустіть картку, щоб зберегти її місце. Щоб повернути попередній макет, скасуйте дію.'),
+   loc312('Pełny edytor znajdziesz w Ustawieniach w sekcji „Ekran główny i menu” → „Kafelki i kolejność”.','For the full editor, go to Settings → Home screen & menu → Cards & order.','Повний редактор доступний у розділі «Налаштування» → «Головний екран і меню» → «Картки та порядок».')],
+  fixed:[loc312('Kafelek znów można przesunąć jednym gestem. Wystarczy przytrzymać go przez około 0,6 sekundy i zacząć przeciągać.','Move a card in one gesture again. Hold it for about 0.6 seconds and start dragging.','Картку знову можна перемістити одним жестом. Утримуйте її близько 0,6 секунди й почніть перетягувати.')]},
  {version:'0.6.197 Beta',
   date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
   intro:loc312('Ułóż ekran po swojemu','Make your home screen your own','Налаштуйте головний екран'),

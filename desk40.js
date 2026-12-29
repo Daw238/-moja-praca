@@ -623,15 +623,17 @@ function payPatch656(a){
  if(!Payroll.validCard655(c))return false;
  return {look:{...state.look,work30:{...W.work(),card655:structuredClone(c)}}}
 }
-// The settings link and a stationary press both edit an isolated Desk40 draft.
 function ready197(){
  return toolsReady&&!busy&&!exiting&&!stopped&&!recovering645&&!document.hidden&&!document.body.matches('.guarded,.locked191,[data-wait13]')&&!window.Hub60?.safe&&!window.Direct145?.active()
 }
-function hold197(n,checking=false){
- if(!ready197()||page3!=='calendar'||n.parentNode!==$('cards')||n.hidden||document.querySelector('dialog[open]'))return false;
- if(checking)return true;
- if(!n.getClientRects().length)return false;
- edit('tiles197',n.dataset.tile40);return dialog.open
+function canHold198(n,checkBox=true){
+ return ready197()&&page3==='calendar'&&n.parentNode===$('cards')&&!n.hidden&&!document.querySelector('dialog[open]')&&(!checkBox||n.getClientRects().length>0)
+}
+// Quick edits only need the layout. Leave job data and payroll history alone.
+function layout198(){
+ const u=structuredClone(ui3());
+ u.desk40=u.desk40?plannerLayout658(u.desk40):initial(u);
+ return {u,v:u.desk40}
 }
 function tileIcon197(k){
  const path={
@@ -658,7 +660,7 @@ function tiles197(a,target){
  // Snapshot only the fields this editor can change. No copies of shifts, plans or job history.
  const snapshot=()=>structuredClone({v:a.v,driver:a.driver,timer:a.timer,hidden:a.w.hidden,delivery50:a.w.delivery50,mood51:a.w.mood51});
  const initial=snapshot();
- let current=initial,rows=D.active(a),focus=target,expanded=null,gallery=false,scroll=0,cancelDrag=()=>{},saving=false;
+ let current=initial,rows=D.active(a),focus=target,expanded=target||null,gallery=false,scroll=0,cancelDrag=()=>{},saving=false;
  const visible=k=>cardActive197(a,k);
  // The order of the membership array has no meaning. Hiding a card and restoring it is a no-op.
  const fingerprint=x=>JSON.stringify({...x,v:{...x.v,on:[...x.v.on].sort()}});
@@ -893,5 +895,5 @@ const unified144={
  }
 };
 $('personal').onclick=()=>edit();
-return {unified144,hold197,plannerVisible658,plannerLayout658,arrange62,names,layoutsUI612,layoutPreset612,restoreLayout612,layoutSnapshot612,rememberLayout612,recommend175,apply175,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
+return {unified144,canHold198,layout198,plannerVisible658,plannerLayout658,arrange62,names,layoutsUI612,layoutPreset612,restoreLayout612,layoutSnapshot612,rememberLayout612,recommend175,apply175,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
 })();

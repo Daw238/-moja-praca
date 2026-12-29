@@ -1135,3 +1135,21 @@ body>main .tabs26 .menu60 .drawerPet127{background:linear-gradient(90deg,#271a19
 body>main .tabs26 .menu60 .drawerPet127 .petsArt675{position:absolute;right:36px;bottom:-6px;width:95px;height:86px;z-index:-1;pointer-events:none}
 body>main .tabs26 .menu60 .drawerRace127{background:linear-gradient(90deg,#101827ee,#10182760),url('arcade638-cover.webp') 80% 56%/cover no-repeat,#101827}
 body>main .tabs26 .menu60 .drawerGame127:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+
+/* The home-screen menu uses the active theme and type size. */
+dialog#tileMenu198.sheet60{width:min(90vw,360px);padding:4px 16px 14px;max-height:88dvh;border-radius:22px;text-align:start}
+#tileMenu198 .head60{justify-content:space-between;font-size:1.13em;padding:6px 0 8px;line-height:1.25}
+#tileMenu198 .head60 strong{overflow-wrap:anywhere}
+#tileMenu198 #tileClose198{flex:0 0 44px;width:44px;padding:0;border:0;border-radius:50%;font-size:23px}
+#tileMenu198 .sizeLabel198{display:block;color:var(--sub);margin-bottom:7px;font-size:.86em}
+#tileMenu198 .sizes198{display:flex;gap:4px;padding:4px;margin-bottom:12px;border-radius:16px;background:var(--soft60)}
+#tileMenu198 .sizes198 button{flex:1;min-width:0;padding:6px 3px;border:0;background:transparent;border-radius:12px;font-size:.9em;overflow-wrap:anywhere}
+#tileMenu198 .sizes198 [aria-pressed=true]{color:var(--on);background:var(--a);font-weight:750}
+#tileMenu198>.b60{display:flex;align-items:center;gap:12px;margin:0;padding:12px 6px;min-height:50px;text-align:start;background:none;border:0;border-top:1px solid var(--line);border-radius:0;font-size:.96em;overflow-wrap:anywhere}
+#tileMenu198 .icon198{flex:none;display:flex;width:21px;height:21px}
+#tileMenu198 .icon198 svg{width:100%;height:100%}
+#tileMenu198>.b60:active{background:var(--soft60)}
+@media(hover:hover){#tileMenu198>.b60:hover{background:var(--soft60)}}
+/* Pause the first-use tip while moving a card or offering to undo. */
+body:has(#undoTile147:not([hidden]),#cards>.lift60) #tip33,
+body:has(#cards>.lift60) #undoTile147{visibility:hidden}

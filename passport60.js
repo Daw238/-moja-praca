@@ -1104,7 +1104,7 @@ function setLayoutEdit626(on){
  stopDrag();const touch=layoutTouch631.matches;editingLayout626=!!on&&!safe&&!touch;layoutEdit626.hidden=safe||(touch&&!globalThis.Direct145);root.classList.toggle('editing626',editingLayout626);
  layoutEdit626.textContent=editingLayout626?T('✓ Zakończ edycję układu|✓ Done editing layout|✓ Завершити редагування'):T('⠿ Edytuj układ kafelków|⠿ Edit card layout|⠿ Редагувати картки');
  layoutEdit626.setAttribute('aria-pressed',String(editingLayout626));layoutHint626.hidden=safe||!!globalThis.Direct145||(!touch&&!editingLayout626);layoutHint626.classList.toggle('touchHint631',touch);
- layoutHint626.textContent=touch?T('Przytrzymaj kafelek przez sekundę, aby zmienić układ. Zmiany nie zapisują się automatycznie.|Hold a card for one second to edit the layout. Changes are not saved automatically.|Утримуйте картку секунду, щоб змінити макет. Зміни не зберігаються автоматично.'):T('Przeciągnij kafelki w nowe miejsce. Każde przesunięcie zapisuje układ. Kliknij Zakończ, aby wrócić do normalnego używania.|Drag cards to a new spot. Each move saves the layout. Click Done to use the cards normally.|Перетягуйте картки на нові місця. Кожне переміщення зберігає розкладку. Натисніть Завершити для звичайного користування.');
+ layoutHint626.textContent=touch?T('Przytrzymaj kafelek. Przeciągnij, aby automatycznie zapisać nowe miejsce, lub puść, aby otworzyć menu.|Hold a card. Drag to save its position automatically or release to open its menu.|Утримуйте картку. Перетягніть, щоб автоматично зберегти нове місце, або відпустіть, щоб відкрити меню.'):T('Przeciągnij kafelki w nowe miejsce. Każde przesunięcie zapisuje układ. Kliknij Zakończ, aby wrócić do normalnego używania.|Drag cards to a new spot. Each move saves the layout. Click Done to use the cards normally.|Перетягуйте картки на нові місця. Кожне переміщення зберігає розкладку. Натисніть Завершити для звичайного користування.');
  for(const n of root.querySelectorAll(':scope > [data-tile40]')){
   let grip=n.querySelector(':scope > .dragGrip626');
   if(editingLayout626&&!grip){grip=E('span','dragGrip626','⠿');grip.setAttribute('aria-hidden','true');n.append(grip)}
@@ -1157,28 +1157,25 @@ function paint(){
 }
 function activateDrag626(g){
  if(drag!==g||busy||document.hidden||document.querySelector('dialog[open]')||Math.abs(scrollY-g.sy)>2)return stopDrag();
- g.active=true;g.tx=g.ty=0;g.orig=Array.from(root.children);g.base=g.n.getBoundingClientRect();dismiss61('cards');g.n.classList.add('lift60');trash.hidden=false;expand(false);
+ g.active=true;g.tx=g.ty=0;g.orig=Array.from(root.children);g.base=g.n.getBoundingClientRect();dismiss61('cards');g.n.classList.add('lift60');expand(false);
  if(g.touch&&!reduced.matches&&document.body.dataset.motion!=='0')try{navigator.vibrate?.(8)}catch{}
 }
 function begin(e,p){
  if(globalThis.Direct145?.active?.()||safe||busy||drag||document.hidden||document.body?.classList?.contains?.('guarded')||document.querySelector('dialog[open]'))return;
  const n=e.target.closest('[data-tile40]');if(!n||n.parentNode!==root)return;
- if(e.target.closest('input,select,textarea,a,button:not([data-tile40]):not(.setGoal3),.directGrip145,.payActions656,.payToggle127,.calendarScan127,.plannerGear658,.plannerOpen658,.plannerAdd659,.plannerToggle660')&&!e.target.closest('#grid button,#wc14'))return;
+ if(e.target.closest('input,select,textarea,a,button:not([data-tile40]):not(.setGoal3),.directGrip145,.payActions656,.payToggle127,.calendarScan127,.plannerGear658,.plannerOpen658,.plannerAdd659,.plannerToggle660')&&!e.target.closest('#grid button,#wc14,.tap51'))return;
  const instant=editingLayout626&&e.pointerType!=='touch'&&e.type==='pointerdown';
- if(!instant&&Desk40.hold197&&!Desk40.hold197(n,true))return;
+ if(!instant&&Desk40.canHold198&&!Desk40.canHold198(n,false))return;
  const g=drag={n,x:p.clientX,y:p.clientY,sy:scrollY,rev:state.rev,instant,touch:e.type==='touchstart'||e.pointerType==='touch',pointerId:e.pointerId};
  if(instant){if(e.cancelable)e.preventDefault();return}
- // Older cached Desk40 builds only have the legacy hold-to-drag gesture.
- if(!Desk40.hold197){g.timer=setTimeout(()=>activateDrag626(g),600);return}
  g.timer=setTimeout(()=>{
   if(drag!==g)return;
-  if(g.rev!==state.rev||Math.abs(scrollY-g.sy)>2||!Desk40.hold197(n)){stopDrag();return}
-  g.opened197=true;blockClick=Date.now()+450
- },1000)
+  if(g.rev!==state.rev||Desk40.canHold198&&!Desk40.canHold198(n))return stopDrag();
+  activateDrag626(g)
+ },600)
 }
 function updateDrag(e,p){
  const g=drag;if(!g)return;
- if(g.opened197){if(e.cancelable)e.preventDefault();e.stopPropagation?.();return}
  const dx=p.clientX-g.x,dy=p.clientY-g.y;
  if(!g.active){
   if(g.instant&&Math.hypot(dx,dy)>=4){activateDrag626(g);if(!g.active)return}
@@ -1186,9 +1183,10 @@ function updateDrag(e,p){
  }
  if(e.cancelable)e.preventDefault();
  g.moved ||= Math.hypot(dx,dy)>=(g.instant?4:7);g.lastPointer={clientX:p.clientX,clientY:p.clientY};
+ if(!g.moved)return;
+ trash.hidden=false;
  const r=trash.getBoundingClientRect();g.remove=p.clientX>=r.left&&p.clientX<=r.right&&p.clientY>=r.top&&p.clientY<=r.bottom;
  trash.classList.toggle('hot60',g.remove);
- if(!g.moved)return;
  if(!g.remove){
  if(!g.auto626&&edge626(p.clientY))g.auto626=requestAnimationFrame(()=>autoScroll626(g));
  if(!edge626(p.clientY)&&g.auto626){cancelAnimationFrame(g.auto626);g.auto626=0}
@@ -1232,25 +1230,22 @@ function stopDrag(keep=false){
  if(keep!==true&&g.target&&g.orig.every(n=>n.parentNode===root))root.append(...g.orig)
 }
 function drop(e){
- if(drag?.opened197){blockClick=Date.now()+450;if(e.cancelable)e.preventDefault();e.stopPropagation();stopDrag();return}
  const g=drag;if(!g?.active)return stopDrag();
  if(e.cancelable)e.preventDefault();
- stopDrag(!g.remove&&g.rev===state.rev&&!busy);
- if(!g.moved||busy||state.rev!==g.rev||(!g.remove&&!g.target))return;
- const a=Desk40.start(structuredClone(ui3())),{v,w}=a,k=g.n.dataset.tile40;
+ if(busy||g.rev!==state.rev||Desk40.canHold198&&!Desk40.canHold198(g.n))return stopDrag();
+ stopDrag(!g.remove);
+ if(!g.moved){if(!g.instant)tileMenu198(g.n);return}
+ if(g.remove)return hideTile198(g.n.dataset.tile40);
+ if(!g.target)return;
  const keys=visible().map(n=>n.dataset.tile40);
- if(g.remove){
- if(k==='timer'){Timer21.apply(false);return}
- if(k==='mood'||k==='food'){
- const label=k==='food'?'delivery50':'mood51';w[label].on=false
- }else v.on=v.on.filter(x=>x!==k)
- }else{
+ const prior=g.orig.filter(n=>keys.includes(n.dataset.tile40)).map(n=>n.dataset.tile40);
+ if(prior.join()===keys.join())return;
+ const a=Desk40.layout198?Desk40.layout198():Desk40.start(structuredClone(ui3())),{v}=a;
  // Preserve the exact visible order, including independent driver and calendar cards.
  v.order=[...new Set([...keys.filter(x=>!(x in extras)),...v.order])];v.custom=true;
- v.flow62=keys;delete v.extra60
- }
- Desk40.sync(a);const look={...state.look,ui:a.u};if(k==='mood'||k==='food')look.work30=w;
- if(!g.remove&&typeof commitMove147==='function')commitMove147(look);else save({look})
+ v.flow62=keys;delete v.extra60;
+ const look={...state.look,ui:a.u};
+ if(typeof commitMove147==='function')commitMove147(look);else save({look})
 }
 root.addEventListener('contextmenu',e=>{if(e.target.closest('[data-tile40]'))e.preventDefault()});
 root.addEventListener('click',e=>{if(editingLayout626&&e.target.closest('[data-tile40]')||drag?.active||Date.now()<blockClick){e.preventDefault();e.stopImmediatePropagation()}},true);
@@ -1266,20 +1261,82 @@ window.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'&&drag?.pointe
 window.addEventListener('pointercancel',e=>{if(drag?.pointerId===e.pointerId)stopDrag()});
 window.addEventListener('blur',()=>stopDrag());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(drag)stopDrag();else if(editingLayout626)setLayoutEdit626(false)}});
-window.addEventListener('scroll',()=>{if(drag&&!drag.active&&!drag.opened197)stopDrag()},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDrag();hideUndo147();expand(false)}});
+window.addEventListener('scroll',()=>{if(drag&&!drag.moved&&Math.abs(scrollY-drag.sy)>2)stopDrag()},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDrag();hideUndo147();$('tileMenu198')?.close();expand(false)}});
 // One frame per series of pointer events, not a FLIP animation for every touch sample.
 let frameMove147=0,pendingMove147=null,undoMove147=null,undoTimer147=0;
 function cancelMove147(){if(frameMove147)cancelAnimationFrame(frameMove147);frameMove147=0;pendingMove147=null}
 function flushMove147(){const p=pendingMove147;cancelMove147();if(p&&drag)updateDrag({cancelable:false},p)}
 function queueMove147(e,p){if(!drag)return;if(!drag.active){updateDrag(e,p);return}if(e.cancelable)e.preventDefault();pendingMove147={clientX:p.clientX,clientY:p.clientY};if(!frameMove147)frameMove147=requestAnimationFrame(flushMove147)}
-const undoTile147=B(T('Cofnij przesunięcie|Undo move|Скасувати переміщення'),()=>{
- const u=undoMove147;hideUndo147();if(!u||busy||ownerId!==u.owner||Work30.work().name!==u.work||JSON.stringify(state.look.ui)!==u.after)return;
- save({look:{...state.look,ui:u.before}})
-},'undoTile147');undoTile147.hidden=true;undoTile147.setAttribute('aria-label',undoTile147.textContent);document.body.append(undoTile147);
+const undoTile147=B('',()=>{
+ const u=undoMove147;hideUndo147();
+ if(!u||busy||ownerId!==u.owner||Work30.work().name!==u.work)return;
+ if(u.prop==='timer'){if(!Timer21.visible())Timer21.apply(true);return}
+ if(u.prop){
+  const w=Work30.work(),item=w[u.prop];if(!item||item.on!==false)return;
+  return save({look:{...state.look,work30:{...w,[u.prop]:{...item,on:true}}}})
+ }
+ if(JSON.stringify(state.look.ui)===u.after)save({look:{...state.look,ui:u.before}})
+},'undoTile147');undoTile147.hidden=true;document.body.append(undoTile147);
 function hideUndo147(){clearTimeout(undoTimer147);undoMove147=null;undoTile147.hidden=true}
-function commitMove147(look){const before=structuredClone(state.look.ui),owner=ownerId,work=Work30.work().name;
- save({look},null,selected,'',null,null,()=>{undoMove147={before,owner,work,after:JSON.stringify(state.look.ui)};undoTile147.hidden=false;clearTimeout(undoTimer147);undoTimer147=setTimeout(hideUndo147,12000)},()=>render())
+function commitMove147(look,action='move',prop=''){
+ const before=prop?null:structuredClone(state.look.ui),owner=ownerId,work=Work30.work().name;
+ function saved(){
+  if(ownerId!==owner||Work30.work().name!==work||document.hidden)return;
+  undoMove147={before,owner,work,prop,after:prop?null:JSON.stringify(state.look.ui)};
+  undoTile147.textContent=T({move:'Cofnij przesunięcie|Undo move|Скасувати переміщення',size:'Cofnij zmianę rozmiaru|Undo resize|Скасувати зміну розміру',hide:'Cofnij ukrycie|Undo hide|Скасувати приховування'}[action]);
+  undoTile147.hidden=false;clearTimeout(undoTimer147);undoTimer147=setTimeout(hideUndo147,12000)
+ }
+ if(prop==='timer'){Timer21.apply(false);if(!Timer21.visible())saved();return}
+ save({look},null,selected,'',null,null,saved,()=>render())
+}
+function hideTile198(k){
+ if(k==='timer'){if(Timer21.visible())commitMove147(null,'hide','timer');return}
+ if(k==='food'||k==='mood'){
+  const prop=k==='food'?'delivery50':'mood51',w=Work30.work();
+  if(w[prop]?.on)commitMove147({...state.look,work30:{...w,[prop]:{...w[prop],on:false}}},'hide',prop);
+  return
+ }
+ const a=Desk40.layout198();if(!a.v.on.includes(k))return;
+ a.v.on=a.v.on.filter(x=>x!==k);Desk40.sync(a);commitMove147({...state.look,ui:a.u},'hide')
+}
+function tileMenu198(n){
+ if(!Desk40.canHold198(n))return;
+ const k=n.dataset.tile40,owner=ownerId,rev=state.rev,work=Work30.work().name,D=Desk40.unified144;
+ const name=k==='summary'?T('Wynagrodzenie|Pay|Зарплата'):Desk40.names[k];
+ if(!name)return;
+ const d=sheet(name,'tileMenu198');d.querySelector('button').id='tileClose198';
+ const act=fn=>()=>{
+  if(!d.open)return;
+  d.close();
+  if(owner===ownerId&&work===Work30.work().name&&rev===state.rev&&k===n.dataset.tile40&&Desk40.canHold198(n))fn()
+ };
+ d.addEventListener('click',e=>{
+  if(e.target!==d)return;
+  const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()
+ });
+ const sizes=D.sizes(k);
+ if(sizes.length>1){
+  const a=Desk40.layout198(),chosen=D.size(a,k),group=E('div','sizes198'),label=T('Rozmiar|Size|Розмір');
+  group.setAttribute('role','group');group.setAttribute('aria-label',label);
+  for(const s of sizes){
+   const b=B(T({S:'Mały|Small|Малий',M:'Średni|Medium|Середній',L:'Duży|Large|Великий'}[s]),act(()=>{
+    if(s!==chosen&&D.resize(a,k,s))commitMove147({...state.look,ui:a.u},'size')
+   }));
+   b.dataset.tileSize198=s;b.setAttribute('aria-pressed',String(chosen===s));group.append(b)
+  }
+  d.append(E('small','sizeLabel198',label),group)
+ }
+ function option(id,label,path,fn){
+  const b=B(T(label),act(fn),id),icon=E('span','icon198');
+  icon.setAttribute('aria-hidden','true');
+  icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+  b.prepend(icon);d.append(b)
+ }
+ const settings={summary:()=>Desk40.edit('pay'),cal:()=>Desk40.edit('planner'),driver:()=>$('driverSetup').click(),goal:()=>switch3('goals'),hours:()=>switch3('goals')}[k];
+ if(settings)option('tileSettings198',({cal:'Ustawienia planera|Planner settings|Налаштування планувальника',goal:'Cele|Goals|Цілі',hours:'Cele|Goals|Цілі'})[k]||'Ustawienia kafelka|Card settings|Налаштування картки','M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',settings);
+ option('tileAll198','Kafelki i kolejność|Cards and order|Картки та порядок','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',()=>Desk40.edit('tiles197',k));
+ option('tileHide198','Ukryj kafelek|Hide card|Сховати картку','M3 3l18 18M10 5q7-1 12 7l-3 4M6 6q-2 2-4 6 6 10 15 6M9 9a4 4 0 0 0 6 6',()=>hideTile198(k))
 }
 function log(code){const history=get('errors',[]);if(history[0]?.code===code&&Date.now()-history[0].at<10000)return;put('errors',[{at:Date.now(),code},...history].slice(0,20))}
 window.addEventListener('error',()=>log('FJR-101'));window.addEventListener('unhandledrejection',()=>log('FJR-102'));
@@ -1387,18 +1444,26 @@ return {openArcade:arcadeHub675,openPets(){if(busy||exiting||document.body.class
 (()=>{
  const cards=document.getElementById('cards'),wide=matchMedia('(min-width:620px)');
  if(!cards||!window.ResizeObserver)return;
- const watched=new Set();
+ const watched=new Set(),pending=new Map();let frame=0;
+ // Changing the grid span can resize neighbouring cards. Write once, outside measurement.
+ function applyRows(){
+  frame=0;
+  if(wide.matches)for(const [el,rows] of pending){
+   if(watched.has(el)&&el.parentNode===cards&&el.style.getPropertyValue('--rows68')!==rows)el.style.setProperty('--rows68',rows)
+  }
+  pending.clear()
+ }
  const sizes=new ResizeObserver(entries=>{
   if(!wide.matches)return;
   for(const entry of entries){
-   const el=entry.target;
-   const h=entry.borderBoxSize?.[0]?.blockSize||el.offsetHeight;
-   if(h)el.style.setProperty('--rows68',Math.ceil((h+16)/4))
+   const el=entry.target,h=entry.borderBoxSize?.[0]?.blockSize||el.offsetHeight;
+   if(h)pending.set(el,String(Math.ceil((h+16)/4)));else pending.delete(el)
   }
+  if(pending.size&&!frame)frame=requestAnimationFrame(applyRows)
  });
  function observe(){
   const nodes=new Set(wide.matches?cards.children:[]);
-  for(const el of watched)if(!nodes.has(el)){sizes.unobserve(el);watched.delete(el);el.style.removeProperty('--rows68')}
+  for(const el of watched)if(!nodes.has(el)){sizes.unobserve(el);watched.delete(el);pending.delete(el);el.style.removeProperty('--rows68')}
   for(const el of nodes)if(!watched.has(el)){watched.add(el);sizes.observe(el,{box:'border-box'})}
  }
  new MutationObserver(observe).observe(cards,{childList:true});
