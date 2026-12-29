@@ -785,7 +785,7 @@ body[data-local-theme150] #hero .payScene109>.localLayer150:is([data-composition
  body:not([data-motion="0"]):not([data-power41="0"]):not([data-power41="eco"]):not([data-performance69="economy"]):not(:has(dialog[open])) .smartDock116:not(.moving205) .neo205::after{animation-play-state:running}
 }
 .neo205{position:relative}
-#work30 .menu205,#work30.smartCentre116:has(.menu205) .lumiExpand125,#work30.smartCentre116:has(.menu205) #exit30,#work30 .smartTabs117[hidden],#work30 .smartTabs117 [hidden]{display:none}
+#work30 .menu205,#work30.smartCentre116:has(.menu205) .lumiExpand125,#work30 .smartTabs117[hidden],#work30 .smartTabs117 [hidden]{display:none}
 #work30.smartCentre116 .menu205{display:block;min-width:94px;height:44px;font-size:15px}
 #work30 .smartTabs117{grid-template-columns:repeat(2,minmax(0,1fr));position:static}
 #work30 .smartTabs117 button{font-size:14px;white-space:normal;overflow-wrap:anywhere}
@@ -833,3 +833,16 @@ body[data-local-theme150] #hero .payScene109>.localLayer150:is([data-composition
 #work30 .examples209 summary{cursor:pointer;padding:12px 4px;min-height:44px;font-weight:650}
 #work30 .examples209 small{display:block;color:var(--sub);padding:4px}
 #work30 .examples209 button{display:block;width:100%;margin-top:5px;text-align:left;overflow-wrap:anywhere}
+
+/* Lumi: keep the close control reachable above the scrollable conversation and menu. */
+#work30.smartCentre116 .wh30{flex:0 0 auto}
+#work30.smartCentre116[open]:not(.lumiFull125){
+ max-height:calc(min(100dvh,var(--neo-vh,100dvh)) - 16px);
+ max-width:calc(min(100vw,var(--neo-vw,100vw)) - 16px)
+}
+#work30.smartCentre116.lumiFull125[open]{
+ inset:var(--neo-top,auto) auto auto var(--neo-left,0px);margin:0;
+ max-height:min(94dvh,calc(var(--neo-vh,100dvh) - 8px));max-width:var(--neo-vw,100vw)
+}
+#work30.smartCentre116 .wh30 #exit30{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;border-radius:50%;line-height:1;touch-action:manipulation}
+#work30.smartCentre116 .smartTabs117:not([hidden]) ~ .smartComposer117{display:none}

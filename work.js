@@ -2578,18 +2578,29 @@ function closeSmart125(){
  if(!dlg.open||!dlg.classList.contains('smartCentre116'))return;smartStopTyping118();if(!smartMotion118()||!dlg.animate||dlg.classList.contains('lumiFull125')){dlg.close();return}if(dlg.classList.contains('lumiClosing125'))return;dlg.classList.add('lumiClosing125');const anim=dlg.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.10)',opacity:0}],{duration:220,easing:'ease-in',fill:'none'});anim.finished.then(()=>{if(dlg.open&&dlg.classList.contains('lumiClosing125'))dlg.close()},()=>{if(dlg.open&&dlg.classList.contains('lumiClosing125'))dlg.close()})
 }
 function lumiAnchor125(){
- if(!dlg.open||!dlg.classList.contains('smartCentre116')||dlg.classList.contains('lumiFull125')||!dlg.style?.setProperty)return;
- const r=smartButton116.getBoundingClientRect(),v=window.visualViewport;
- const w=v?.width||innerWidth,h=v?.height||innerHeight;
- const x=r.width?r.left+r.width/2:w-46,y=r.height?r.top+r.height/2:h-110;
+ if(!dlg.open||!dlg.classList.contains('smartCentre116')||dlg.classList.contains('lumiClosing125')||!dlg.style?.setProperty)return;
+ const v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight;
+ const ox=v?.offsetLeft||0,oy=v?.offsetTop||0,full=dlg.classList.contains('lumiFull125');
+ // On iOS the keyboard can move the visible viewport without resizing the page.
+ const put=(key,n)=>{
+  const prop='--neo-'+key,val=n+'px';
+  if(dlg.style.getPropertyValue(prop)!==val)dlg.style.setProperty(prop,val)
+ };
+ put('vw',w);put('vh',h);
  const dx=dlg.offsetWidth,dy=dlg.offsetHeight;
+ if(full){
+  put('left',ox+Math.max(0,(w-dx)/2));put('top',oy+Math.max(0,h-dy));return
+ }
+ const r=smartButton116.getBoundingClientRect();
+ const x=r.width?r.left+r.width/2-ox:w-46,y=r.height?r.top+r.height/2-oy:h-110;
  const clamp=(n,max)=>Math.max(8,Math.min(max-8,n));
  const left=clamp(x-(x<w/2?25:dx-25),w-dx);
  const top=clamp(y-(y<h/2?25:dy-25),h-dy);
- for(const [key,val] of Object.entries({left,top,x:x-left,y:y-top}))dlg.style.setProperty('--neo-'+key,val+'px')
+ put('left',left+ox);put('top',top+oy);put('x',x-left);put('y',y-top)
 }
 if(typeof ResizeObserver==='function')new ResizeObserver(lumiAnchor125).observe(dlg);
 window.visualViewport?.addEventListener('resize',lumiAnchor125);
+window.visualViewport?.addEventListener('scroll',lumiAnchor125,{passive:true});
 function openSmartCentre116(view){
  if(smartBlocked116())return;if(masked)return guard(()=>{});
  smartHideBanner116(true);screen('config');dlg.classList.add('smartCentre116');h.textContent='Fajranto Lumi';if(typeof lumiExpand125!=='undefined'){lumiExpand125.textContent='⤢';lumiExpand125.setAttribute('aria-pressed','false')}smartView116=smartEngine117()?(view||smartPersonal117()?.landing||'chat'):'inbox';smartViewSig116='';drawSmartCentre116();
