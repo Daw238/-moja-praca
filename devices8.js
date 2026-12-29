@@ -320,6 +320,8 @@
  function answerFor(value){
   if(secret(value))return doNotPaste;
   if(!canChat())return;
+  // Share the multilingual offline answers without bypassing the pilot guards.
+  if(window.Lumi125?.handles199?.(value))return;
   const q=value.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const device=/telefon|iphone|ipad|tablet|komputer|urzadzen|smartfon|laptop|android|phone|device|computer/.test(q);
   const loss=/zgub|strac|utrac|utrat|ukrad|skrad|zgin|nie mam|kradzie|lost|stolen|bez dostepu|brak dostepu/.test(q);

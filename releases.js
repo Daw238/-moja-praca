@@ -1,5 +1,15 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+ {version:'0.6.199 Beta',
+  date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
+  intro:loc312('Jak odzyskać dane po utracie telefonu?','How can I get my data back if I lose my phone?','Як відновити дані після втрати телефона?'),
+  summary:loc312('Lumi wyjaśni, kiedy wystarczy zalogować się przez Google, a kiedy potrzebujesz kopii z pliku. Smart pomoże Ci pamiętać o zabezpieczeniu wpisów.','Lumi explains when to sign in with Google and when you need a backup file. Smart helps you remember to protect your entries.','Lumi пояснить, коли достатньо увійти через Google, а коли потрібна резервна копія з файлу. Smart нагадає захистити записи.'),
+  tip:loc312('Używasz Fajranto bez konta? Zapisz kopię poza telefonem i sprawdź, czy da się ją otworzyć.','Using Fajranto without an account? Keep a backup off your phone and check that it opens.','Користуєтеся Fajranto без облікового запису? Збережіть копію окремо від телефона й перевірте, чи вона відкривається.'),
+  kind:'security',topic:'privacy',
+  added:[loc312('Zapytaj Lumi „Co zrobić po utracie telefonu?” albo „Jak odzyskać dane bez Google?”. Nie wysyłaj haseł, kodów ani kluczy.','Ask Lumi “What if I lose my phone?” or “How do I recover my data without Google?”. Never send passwords, codes or keys.','Запитайте Lumi «Що робити, якщо я втрачу телефон?» або «Як відновити дані без Google?». Не надсилайте паролі, коди чи ключі.')],
+  changed:[loc312('Smart uwzględnia stan kopii przy przypomnieniach. Opcje zapisu i sprawdzania plików znajdziesz w sekcji „Kopie i odzyskiwanie danych”.','Smart takes your backup status into account for reminders. Open Backups and recovery to save or check a file.','Smart враховує стан резервної копії для нагадувань. Щоб зберегти або перевірити файл, відкрийте розділ резервних копій і відновлення.')],
+  fixed:[loc312('Lumi ostrzega, gdy wiadomość wygląda jak klucz odzyskiwania. Pytanie o pomoc możesz zadać bez podawania klucza.','Lumi warns you if a message looks like a recovery key. You can ask for help without sharing the key.','Lumi попередить, якщо повідомлення схоже на ключ відновлення. Ви можете попросити допомогу без ключа.')],
+  trial:loc312('Szyfrowanie historii w chmurze end-to-end i autoryzacja przez QR pozostają w testach. Ta aktualizacja ich nie włącza.','End-to-end encryption of cloud history and QR approvals are still being tested. This update leaves them off.','Наскрізне шифрування історії в хмарі та підтвердження через QR ще тестуються. Це оновлення їх не вмикає.')},
  {version:'0.6.198 Beta',
   date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
   intro:loc312('Przesuwaj kafelki na ekranie głównym','Move cards on the home screen','Переміщуйте картки на головному екрані'),

@@ -1538,7 +1538,10 @@ function smartModel654(now,options={}){
   if((collect||!suggestions.length)&&enabled('forecast')&&g?.pay>0&&z.net<g.pay&&on('plan')&&w.plans.length&&(M()===k?monthPlan():P.planMonth(w,k)).plans.some(p=>range(p)[0]>=offset(today)+minute)){
    const pred=M()===k?forecast():P.forecast(w,state.rows,state.look.driver15,k,state.look.marks32,state.look.l4105,day());if(!pred.payrollIncomplete167&&pred.net>=g.pay)add({kind:'forecast'})
   }
-  if(enabled('backup')&&typeof toolsReady!=='undefined'&&toolsReady&&backupDue187(+now))add({kind:'backup',issue:settings.exported>(settings.confirmed||0)?'verify187':'create187'});
+  if(enabled('backup')&&typeof toolsReady!=='undefined'&&toolsReady&&backupDue187(+now)&&backupReady199()){
+   if(typeof SmartNotice127!=='undefined'&&SmartNotice127.backup199)add(SmartNotice127.backup199(settings.exported,settings.confirmed,settings.snooze187));
+   else add({kind:'backup',issue:settings.exported>(settings.confirmed||0)?'verify187':'create187'})
+  }
  }
  if(unified){
   if(enabled('leave')&&typeof Leave120!=='undefined'){
@@ -1572,6 +1575,11 @@ function smartModel654(now,options={}){
  const popup=unified?Automation135.popup(suggestions,typeof smartPersonal117==='function'?smartPersonal117()?.noticeMode:'all',plannerVisible):(all?(plannerVisible?suggestions.filter(x=>!x.plan):suggestions):suggestions);
  return {today,minute,nextMinute,suggestion:suggestions[0],suggestions,popup,workflow:unified?Automation135.workflow(suggestions):null};
 }
+function backupReady199(){
+ if(typeof window==='undefined')return toolsReady;
+ const e=window.E2EE182;
+ return toolsReady&&!window.Temp8?.enabled&&!e?.pending&&!e?.running&&!e?.locked&&!conflictRow&&!!window.SmartNews196?.canOpen?.()
+}
 const smartSignature654=m=>m?.suggestion?JSON.stringify([smartStorage654(),m.today,m.suggestion]):'';
 const smartCopy116=x=>({
   review:[x.issue==='audit133'?'Sprawdź możliwe niezgodności w danych|Review possible data discrepancies|Перевірте можливі розбіжності':x.issue==='centre130'?'Brakuje zapisu godzin ze starszego grafiku|Older scheduled shift needs review|Бракує запису зі старого графіка':x.issue==='scan126'?'Smart Scan: wpis czeka na uzupełnienie|Smart Scan: entry needs completion|Smart Scan: запис потребує доповнення':'Plan czeka na zatwierdzenie|Planned shift awaiting review|Запланована зміна очікує підтвердження',x.issue==='audit133'?'Sprawdź dane|Review data|Перевірити дані':'Sprawdź godziny|Review hours|Перевірити години'],
@@ -1580,7 +1588,7 @@ const smartCopy116=x=>({
   tomorrow:['Jutro masz zmianę w grafiku|Shift scheduled tomorrow|Завтра зміна за графіком','Otwórz grafik|Open schedule|Відкрити графік'],
   payday:[x.days===0?'Dzisiaj ustawiony dzień wypłaty|Today is your set payday|Сьогодні встановлений день виплати':'Zbliża się ustawiony termin wypłaty|Your set payday is approaching|Наближається встановлений день виплати','Zobacz wypłaty|View pay|Переглянути виплати'],
   forecast:['Według grafiku możesz osiągnąć cel finansowy|Your schedule projects reaching the pay goal|За графіком можна досягти фінансової цілі','Zobacz cele|View goals|Переглянути цілі'],
-  backup:[x.issue==='verify187'?'Potwierdź zapis pobranej kopii|Confirm your downloaded backup|Підтвердьте збереження копії':'Sprawdź kopię zapasową danych|Check your data backup|Перевірте резервну копію даних','Kopie i odzyskiwanie|Backups & recovery|Копії та відновлення'],
+  backup:x.issue==='verify187'?['Czy pobrany plik da się otworzyć?|Can you open your download?|Чи відкривається завантажений файл?','Sprawdź kopię|Check backup|Перевірити копію']:['Zapisz aktualną kopię danych|Save an up-to-date backup|Збережіть актуальну копію даних','Utwórz kopię|Create backup|Створити копію'],
   leave:[x.issue==='engineQuota'?'Sprawdź aktualną propozycję puli urlopowej|Review updated leave quota suggestion|Перевірте оновлену пропозицію квоти':x.issue==='engineLimit'?'Sprawdź limit siły wyższej lub opieki|Review force majeure or childcare limit|Перевірте ліміт форс-мажору або догляду':x.issue==='deduction'?'Sprawdź potrącenia urlopowe|Review leave deductions|Перевірте утримання відпустки':x.issue==='difference'?'Porównaj zapisany przelew z rozliczeniem urlopu|Compare recorded transfer with leave settlement|Порівняйте переказ з розрахунком відпустки':x.settle?'Urlop czeka na rozliczenie|Leave awaits settlement|Відпустка очікує розрахунку':x.issue==='hours'?'Brakuje godzin do salda urlopu|Leave balance is missing hours|Бракує годин для балансу':x.issue==='carry'?'Sprawdź zaległy urlop i termin z kadrami|Review carryover leave and deadline with HR|Перевірте залишок і термін з кадрами':x.issue==='demand'?'Sprawdź liczbę dni na żądanie|Review on-demand leave days|Перевірте дні на вимогу':x.issue==='care'?'Sprawdź liczbę dni urlopu opiekuńczego|Review carer’s leave days|Перевірте дні догляду':x.due?'Jutro zaczyna się oznaczony urlop|Marked leave starts tomorrow|Позначена відпустка починається завтра':'Przekroczona ustawiona pula urlopu|Configured leave quota exceeded|Перевищено встановлений ліміт відпустки','Sprawdź urlop|Review leave|Перевірити відпустку'],
   l4:[x.issue==='l4Older135'?'L4 z poprzedniego miesiąca do sprawdzenia|Previous month’s sick leave needs review|Лікарняний за минулий місяць до перевірки':'L4 czeka na rozliczenie|Sick leave is awaiting review|Лікарняний очікує розрахунку','Sprawdź L4|Review sick leave|Перевірити лікарняний'],
   report:[x.issue==='receipt135'?'Brak zapisu przelewu za poprzedni miesiąc|No logged transfer for previous month|Немає запису переказу за минулий місяць':x.issue==='finance132'?(x.reason==='incomplete173'?'Uzupełnij dane rozliczenia|Complete payroll records|Доповніть записи розрахунку':x.reason==='deadline173'?'Sprawdź zapis wypłaty po terminie|Review payment record after deadline|Перевірте запис виплати після дати':x.reason==='reconcile169'?'Sprawdź przypisanie wypłat i kwot|Review payment allocations|Перевірте прив’язку виплат':'Różnica kwot w zapisach poprzedniego miesiąca|Amounts differ in last month’s records|Різниця сум у записах минулого місяця'):x.issue==='engineL4'?'Zapisana praca pokrywa się z L4|Logged work overlaps sick leave|Записана робота збігається з лікарняним':x.issue==='engineLeave'?'Zapisana praca pokrywa się z urlopem|Logged work overlaps leave|Записана робота збігається з відпусткою':x.issue==='engineComp'?(x.reason==='sunday'?'Praca w niedzielę · sprawdź dzień wolny|Sunday work · review rest day|Робота в неділю · перевірте вихідний':x.reason==='w5'?'Praca w oznaczonym dniu W5 · sprawdź|Work on marked W5 rest day · review|Робота у позначений день W5 · перевірте':'Praca w święto · sprawdź dzień wolny|Holiday work · review rest day|Робота у свято · перевірте вихідний'):x.issue==='engine'?'Sprawdź pracę w święto lub kolizję nieobecności|Review holiday work or absence overlap|Перевірте святкову роботу або перетин відсутності':'Koniec miesiąca coraz bliżej|Month end is approaching|Наближається кінець місяця',['finance132','receipt135'].includes(x.issue)?'Otwórz Finanse Pro|Open Finance Pro|Відкрити Фінанси Pro':['engineL4','engineLeave'].includes(x.issue)?'Otwórz dzień|Open day|Відкрити день':x.issue==='engineComp'?'Sprawdź dzień wolny|Review rest day|Перевірити вихідний':x.issue==='engine'?'Czas pracy i urlopy|Working time & leave|Робочий час і відпустки':'Sprawdź rozliczenie|Review pay statement|Перевірити розрахунок'],
@@ -1589,7 +1597,7 @@ const smartCopy116=x=>({
  })[x.kind];
 // Local, bounded notification metadata; no financial amounts, notes or entries are stored.
 const smartScope116=()=>localName+accountSuffix()+':smart116:'+encodeURIComponent(P.scope167(work()));
-const smartEvent116=(x,today)=>JSON.stringify([today,x.kind,x.due||'',x.plan?.day||'',x.plan?.a??'',x.plan?.b??'',!!x.estimated,...(x.settle?['settle',...(x.focus?[x.focus]:[])]:[]),...(x.issue?[x.issue,x.focus||'',x.reason||'',x.stamp||'']:[])]);
+const smartEvent116=(x,today)=>x.kind==='backup'&&x.stamp?SmartNotice127.identity(x,today):JSON.stringify([today,x.kind,x.due||'',x.plan?.day||'',x.plan?.a??'',x.plan?.b??'',!!x.estimated,...(x.settle?['settle',...(x.focus?[x.focus]:[])]:[]),...(x.issue?[x.issue,x.focus||'',x.reason||'',x.stamp||'']:[])]);
 let smartLocal116='',smartMemory116=[];
 function smartLog116(){
  const scope=smartScope116();if(smartLocal116!==scope){smartLocal116=scope;smartMemory116=[];try{const a=JSON.parse(localStorage.getItem(scope)||'[]');if(Array.isArray(a))smartMemory116=a.filter(r=>r&&typeof r.id==='string'&&r.id.length<160&&typeof r.kind==='string'&&['shown','dismissed','opened'].includes(r.status)&&Number.isFinite(r.at)&&r.at>0&&r.at<=8640000000000000).slice(0,30)}catch{}}
@@ -1627,18 +1635,35 @@ function smartAction116(x,today,scope=smartScope116()){
  if(!choice){refreshSmart654();return}
  smartRemember116(choice,m.today,'opened');smartHideBanner116(true);
  if(dlg.open)dlg.close();
+ // Backup actions must never navigate the calendar, download or restore on their own.
+ if(smartBlocked116()||masked||scope!==smartScope116())return;
+ else if(choice.kind==='backup'){
+  if(!backupReady199()||document.querySelector('dialog[open]'))return;
+  panel('safe');
+  const section=$(choice.issue==='verify187'?'check10':'create10');
+  if(section&&$('backup617').open){
+   section.open=true;section.querySelector('summary')?.focus({preventScroll:true})
+  }
+  return
+ }
  // Actions always target the month of the current suggestion, not a browsing month.
  if(choice.plan)selected=choice.plan.day;else if(['engineL4','engineLeave','engineComp','finance132','audit133','receipt135','l4Older135'].includes(choice.issue)&&choice.focus)selected=choice.focus;else if(choice.issue==='payPlan168'&&choice.focus)selected=choice.focus;else if(M()!==m.today.slice(0,7))selected=m.today;
  if(page3!=='calendar'&&!['hours','pay','forecast'].includes(choice.kind))switch3('calendar');
  render();
  if(['engineL4','engineLeave'].includes(choice.issue))guard(dayMenu);else if(choice.issue==='engineComp')guard(()=>enginePeriod124(choice.focus));else if(['finance132','receipt135'].includes(choice.issue))guard(()=>finance132(home));else if(choice.issue==='audit133')guard(()=>audit133(home));else if(choice.issue==='centre130'){selected=choice.focus;render();guard(()=>centreDay130(choice.focus,centre130))}else if(choice.issue==='scan126')guard(()=>scanHome126(home,choice.focus));else if(choice.kind==='review')openEdit(undefined,{rev:state.rev,index:choice.index,plan:choice.plan});
  else if(choice.plan)guard(()=>plan());
- else if(choice.kind==='leave'){if(choice.due)selected=choice.due;else if(choice.focus)selected=choice.focus;else if(choice.issue)selected=day();render();if(['engineLimit','engineQuota'].includes(choice.issue))guard(engineHome123);else if(choice.settle)vacationReview120();else openMark(true)}else if(choice.kind==='l4')window.L4105?.openReview115?.(M());else if(choice.kind==='report')guard(()=>choice.issue==='engine'?(typeof WorkEngine124!=='undefined'&&!engineTime123(M()).collision?enginePeriod124():engineHome123()):report());else if(choice.kind==='payday')guard(()=>choice.issue==='payPlan168'?finance132(home):on('history')?history():report());else if(choice.kind==='backup'){if(toolsReady)panel('safe')}else switch3('goals')
+ else if(choice.kind==='leave'){if(choice.due)selected=choice.due;else if(choice.focus)selected=choice.focus;else if(choice.issue)selected=day();render();if(['engineLimit','engineQuota'].includes(choice.issue))guard(engineHome123);else if(choice.settle)vacationReview120();else openMark(true)}else if(choice.kind==='l4')window.L4105?.openReview115?.(M());else if(choice.kind==='report')guard(()=>choice.issue==='engine'?(typeof WorkEngine124!=='undefined'&&!engineTime123(M()).collision?enginePeriod124():engineHome123()):report());else if(choice.kind==='payday')guard(()=>choice.issue==='payPlan168'?finance132(home):on('history')?history():report());else switch3('goals')
 }
 function smartContent116(x,today,center=false){
  const copy=smartCopy116(x),p=x.plan,scope=smartScope116(),content=el('div','smartBody654');
  if(!center)content.append(el('small','smartApp116','Fajranto Lumi'));
  content.append(el('b','',T(copy[0])));
+ if(center&&x.kind==='backup'&&typeof SmartNotice127!=='undefined'&&SmartNotice127.backupHint199){
+  const context=smartPersonal117()?.context!==false,cloud=context&&!!ownerId;
+  const encrypted=cloud&&!!window.E2EE182?.active;
+  const hint=SmartNotice127.backupHint199(x.issue==='verify187',context,cloud,encrypted,encrypted&&window.Access8?.ready?.());
+  content.append(el('small','backupHint199',T(hint)))
+ }
  if(['finance132','audit133','receipt135','l4Older135'].includes(x.issue)&&x.focus)content.append(el('small','noticeDate127',monthLabel(x.focus.slice(0,7))));
  if(x.focus&&(['engineL4','engineLeave','engineComp','centre130','scan126'].includes(x.issue)||x.kind==='leave'&&!x.settle))content.append(el('small','noticeDate127',dateLabel(x.focus)));
  if(x.kind==='leave'&&x.settle&&x.focus)content.append(el('small','noticeDate127',monthLabel(x.focus.slice(0,7))));
@@ -1840,6 +1865,9 @@ function smartRoute117(key,period,scope=smartScope117()){
    case 'passport':$('profileButton621')?.click();break;case 'badges':B01.openAlbum();break;case 'arcade':window.Hub60?.openArcade?.();break;
    case 'localArt':$('localThemeBtn150')?.click();break;case 'homeLayout':window.Direct145?.start();break;case 'appearance':$('studioBtn')?.click();break;case 'layout':$('personal')?.click();break;case 'paycard':Desk40.edit('pay');break;
    case 'navigation':window.Hub60?.editNav?.();break;case 'settingsApp':$('options')?.click();break;
+   case 'privacy199':$('privacyBtn')?.click();break;
+   case 'cloud199':if(!$('account')?.open)$('account')?.showModal();break;
+   case 'lost199':if(window.Devices8?.available)window.Devices8.open(true);else $('privacyBtn')?.click();break;
    case 'sync':$('syncLabel')?.click();break;case 'backup':if(toolsReady)panel('safe');break;case 'alerts':$('bell')?.click();break;
    case 'updates':showNews(true);break;case 'diagnostics':window.Hub60?.diagnose?.();break;
   }
@@ -1860,19 +1888,32 @@ function smartScenarioText161(c,sc){
  const lead=T('Jeżeli te godziny są dodatkowe poza zapisanym grafikiem:|If these hours are additional to the saved schedule:|Якщо ці години додаткові до збереженого графіка:');
  return c.workplace+' · '+c.month+'\n'+lead+' '+duration(sc.minutes)+'\n'+T('Podstawa (zapisane netto lub prognoza grafiku): |Baseline (recorded net or schedule forecast): |Основа (записане нетто або прогноз графіка): ')+money(c.forecastNet)+'\n'+T('Dodatkowo: |Extra: |Додатково: ')+money(projected-c.forecastNet)+'\n'+T('Szacowane netto bez napiwków: |Estimated net excluding tips: |Орієнтовне нетто без чайових: ')+money(projected)+(c.scenarioGoal161>0?'\n'+(projected>=c.scenarioGoal161?T('Cel osiągnięty w symulacji.|Goal reached in scenario.|Ціль досягнуто у сценарії.'):T('Do celu zabraknie: |Remaining to goal: |До цілі залишиться: ')+money(c.scenarioGoal161-projected)):'')+'\n'+T('Symulacja według stałej stawki netto, bez zapisu i bez sprawdzania kolizji grafiku.|Flat net rate estimate, no saving or schedule overlap check.|Оцінка за сталою ставкою нетто, без збереження та перевірки перетинів графіка.')
 }
+function guardLumi199(field,onInput){
+ field.autocomplete='off';field.spellcheck=false;
+ const reject=()=>{
+  field.value='';onInput();
+  field.setCustomValidity(T('Nie wpisuj tutaj kluczy, haseł ani kodów. Opisz problem bez nich.|Keep keys, passwords and codes out of Lumi. Describe the issue without them.|Не вводьте ключі, паролі чи коди в Lumi. Опишіть проблему без них.'));
+  field.reportValidity();field.setCustomValidity('')
+ };
+ for(const name of ['paste','drop'])field.addEventListener(name,ev=>{
+  if(window.Lumi125?.secret199?.((ev.clipboardData||ev.dataTransfer)?.getData('text')||'')){ev.preventDefault();reject()}
+ });
+ field.oninput=()=>{if(window.Lumi125?.secret199?.(field.value))reject();else onInput()}
+}
 function smartAsk117(question,intent=null,forcedPeriod=null){
  const e=smartEngine117();if(!e||smartBlocked116()||masked||!dlg.open||!dlg.classList.contains('smartCentre116'))return;
+ if(window.Lumi125?.secret199?.(question)){smartInput117='';return}
  const q=String(question||'').trim().slice(0,300);if(!q&&!intent)return;
  const pref=smartPersonal117(),lumi=lumi125(),last=smartChat117.at(-1),lang=smartLang117(),current=day().slice(0,7);
  const selection=lumi?.contextual161(q,{lang,previous:last,current,selected:smartVisiblePeriod161(),enabled:pref.context,forcedIntent:intent,forcedPeriod});
  let period=selection?.period||forcedPeriod||e.months(q,current,M()),res=selection?.intent||intent||lumi?.resolve(q,lang,last)||e.resolve(q);
  if(res.id==='leaveValue'){const yr=q.match(/\b(19|20)\d{2}\b/)?.[0];if(yr)period=yr+'-01'}
  let answer;try{const c=smartContext117(res,q,period);if(selection?.scenario)c.scenarioText161=smartScenarioText161(c,selection.scenario);if(res.type==='faq'&&['faq052','faq053','faq073','faq074'].includes(res.id)){const detail={type:'fact',id:res.topic==='l4'?'l4Value':'leaveValue',topic:res.topic};c.lumiDetail=e.reply(detail,smartContext117(detail,q,period),lang,pref.tone).text}answer=(lumi||e).reply(res,c,lang,pref.tone)}catch{answer={text:T('Nie udało się odczytać danych. Otwórz odpowiedni moduł.|Could not read the data. Open the relevant module.|Не вдалося прочитати дані. Відкрийте відповідний модуль.'),action:'knowledge',topic:'app'}}
- if(!['unknown','clarify'].includes(res.type))smartLearn117(answer.topic,res.id);
- smartChat117.push({question:q||smartTitle117(res.topic),answer:answer.text,action:answer.action,choices:answer.choices||[],period,intent:res,rev:state.rev});
+ if(!answer.privateQuestion199&&!['unknown','clarify'].includes(res.type))smartLearn117(answer.topic,res.id);
+ smartChat117.push({question:answer.privateQuestion199||q||smartTitle117(res.topic),answer:answer.text,action:answer.action,choices:answer.choices||[],period,intent:res,rev:state.rev});
  smartChat117=smartChat117.slice(-16);smartStartTyping118(smartChat117.at(-1));smartInput117='';smartChatSerial117++;smartView116='chat';smartViewSig116='';drawSmartCentre116();
 }
-const smartLabels153={"localArt":"Otwórz Smart Art Studio|Open Smart Art Studio|Відкрити Smart Art Studio","homeLayout":"Edytuj ekran główny|Edit home screen|Редагувати головний екран","appearance":"Otwórz Visual Studio|Open Visual Studio|Відкрити Visual Studio","layout":"Otwórz personalizację|Open personalization|Відкрити персоналізацію","entry":"Dodaj wpis|Add entry|Додати запис","calendar":"Otwórz kalendarz|Open calendar|Відкрити календар","planner":"Otwórz grafik|Open schedule|Відкрити графік","scan":"Otwórz Smart Scan|Open Smart Scan|Відкрити Smart Scan","finance":"Otwórz Finanse Pro|Open Finance Pro|Відкрити Фінанси Pro","audit":"Sprawdź dane|Review records|Перевірити дані","smartplan":"Otwórz Smart Grafik|Open Smart Schedule|Відкрити Смарт Графік","centre":"Otwórz Centrum Pracy|Open Work Centre|Відкрити Центр Праці","l4":"Otwórz rozliczenia L4|Open sick leave review|Відкрити лікарняні","leave":"Otwórz oznaczenia dni|Open day marks|Відкрити позначки днів","leaveReview":"Otwórz rozliczenia urlopów|Open leave review|Відкрити розрахунок відпусток","passport":"Otwórz Passport|Open Passport|Відкрити Passport","badges":"Otwórz odznaki|Open badges|Відкрити відзнаки","goals":"Otwórz cele|Open goals|Відкрити цілі","stats":"Otwórz statystyki|Open statistics|Відкрити статистику","report":"Otwórz raport|Open report|Відкрити звіт","settings":"Otwórz Auto|Open Auto|Відкрити Авто","knowledge":"Otwórz Wiedzę|Open Knowledge|Відкрити Знання","memory":"Otwórz pamięć Lumi|Open Lumi memory|Відкрити пам’ять Lumi","inbox":"Otwórz sprawy Lumi|Open Lumi tasks|Відкрити справи Lumi","settingsApp":"Otwórz ustawienia|Open settings|Відкрити налаштування","updates":"Otwórz aktualizacje|Open updates|Відкрити оновлення","navigation":"Edytuj skróty|Edit shortcuts|Редагувати ярлики","paycard":"Dostosuj wynagrodzenie|Customize pay card|Налаштувати оплату","sync":"Sprawdź synchronizację|Check sync|Перевірити синхронізацію","alerts":"Otwórz powiadomienia|Open notifications|Відкрити сповіщення","jobs":"Otwórz miejsca pracy|Open workplaces|Відкрити місця роботи","nextIssue":"Otwórz najbliższą sprawę|Open next task|Відкрити наступну справу"};
+const smartLabels153={"privacy199":"Prywatność i bezpieczeństwo|Privacy and security|Конфіденційність і безпека","cloud199":"Konto i chmura|Account and cloud|Обліковий запис і хмара","lost199":"Zabezpiecz dostęp|Secure access|Захистити доступ","localArt":"Otwórz Smart Art Studio|Open Smart Art Studio|Відкрити Smart Art Studio","homeLayout":"Edytuj ekran główny|Edit home screen|Редагувати головний екран","appearance":"Otwórz Visual Studio|Open Visual Studio|Відкрити Visual Studio","layout":"Otwórz personalizację|Open personalization|Відкрити персоналізацію","entry":"Dodaj wpis|Add entry|Додати запис","calendar":"Otwórz kalendarz|Open calendar|Відкрити календар","planner":"Otwórz grafik|Open schedule|Відкрити графік","scan":"Otwórz Smart Scan|Open Smart Scan|Відкрити Smart Scan","finance":"Otwórz Finanse Pro|Open Finance Pro|Відкрити Фінанси Pro","audit":"Sprawdź dane|Review records|Перевірити дані","smartplan":"Otwórz Smart Grafik|Open Smart Schedule|Відкрити Смарт Графік","centre":"Otwórz Centrum Pracy|Open Work Centre|Відкрити Центр Праці","l4":"Otwórz rozliczenia L4|Open sick leave review|Відкрити лікарняні","leave":"Otwórz oznaczenia dni|Open day marks|Відкрити позначки днів","leaveReview":"Otwórz rozliczenia urlopów|Open leave review|Відкрити розрахунок відпусток","passport":"Otwórz Passport|Open Passport|Відкрити Passport","badges":"Otwórz odznaki|Open badges|Відкрити відзнаки","goals":"Otwórz cele|Open goals|Відкрити цілі","stats":"Otwórz statystyki|Open statistics|Відкрити статистику","report":"Otwórz raport|Open report|Відкрити звіт","settings":"Otwórz Auto|Open Auto|Відкрити Авто","knowledge":"Otwórz Wiedzę|Open Knowledge|Відкрити Знання","memory":"Otwórz pamięć Lumi|Open Lumi memory|Відкрити пам’ять Lumi","inbox":"Otwórz sprawy Lumi|Open Lumi tasks|Відкрити справи Lumi","settingsApp":"Otwórz ustawienia|Open settings|Відкрити налаштування","updates":"Otwórz aktualizacje|Open updates|Відкрити оновлення","navigation":"Edytuj skróty|Edit shortcuts|Редагувати ярлики","paycard":"Dostosuj wynagrodzenie|Customize pay card|Налаштувати оплату","sync":"Sprawdź synchronizację|Check sync|Перевірити синхронізацію","alerts":"Otwórz powiadomienia|Open notifications|Відкрити сповіщення","jobs":"Otwórz miejsca pracy|Open workplaces|Відкрити місця роботи","nextIssue":"Otwórz najbliższą sprawę|Open next task|Відкрити наступну справу"};
 function smartActionLabel153(key){return T(smartLabels153[key]||"Otwórz powiązaną funkcję|Open related feature|Відкрити пов’язану функцію")+" ›"}
 function smartRouteButton117(label,key,period){const scope=smartScope117();return btn(label,()=>smartRoute117(key,period,scope),undefined,'smartLink117')}
 const agendaGroups135={review:'Do sprawdzenia|Needs review|Потребує перевірки',upcoming:'Nadchodzące i bieżące|Upcoming and current|Майбутні й поточні',info:'Informacje|Information|Інформація'};
@@ -1953,7 +1994,7 @@ function smartChatView117(items=[]){
   chat.append(u,a)
  }
  body.append(chat,smartQuick117('chat',items));
- const form=el('form','smartComposer117'),input=el('input');input.type='text';input.maxLength=300;input.value=smartInput117;input.placeholder=T('Zapytaj o pracę lub aplikację…|Ask about work or the app…|Запитайте про роботу чи застосунок…');input.setAttribute('aria-label',input.placeholder);input.oninput=()=>smartInput117=input.value;
+ const form=el('form','smartComposer117'),input=el('input');input.type='text';input.maxLength=300;input.value=smartInput117;input.placeholder=T('Zapytaj o pracę lub aplikację…|Ask about work or the app…|Запитайте про роботу чи застосунок…');input.setAttribute('aria-label',input.placeholder);guardLumi199(input,()=>smartInput117=input.value);
  const send=el('button','smartSend117','↑');send.type='submit';send.setAttribute('aria-label',T('Wyślij|Send|Надіслати'));form.append(input,send);form.onsubmit=ev=>{ev.preventDefault();smartAsk117(input.value)};body.append(form);
  if(smartChat117.length){const clear=btn(T('Wyczyść rozmowę|Clear chat|Очистити розмову'),()=>{smartClearChat117();smartViewSig116='';drawSmartCentre116()},undefined,'smartLink117');body.append(clear);if(active){smartAnimate118(active.a,active.m,chat);smartFollow118(active.a,true)}else if(last)smartFollow118(last,true)}
 }
@@ -1971,7 +2012,7 @@ function smartKnowledge117(){
   if(rows.length>limit)list.append(btn(T('Pokaż więcej|Show more|Показати більше')+' · '+(rows.length-limit),()=>{limit+=30;paint()},undefined,'soft30'));
  };
  for(const [key,text] of [['all','Wszystko|All|Усе'],...Object.entries(e.groups)]){let b=btn(T(text),()=>{smartKnowledgeGroup117=key;limit=30;for(const c of filters.children)c.setAttribute('aria-pressed',String(c===b));paint()},undefined,'smartChip117');b.setAttribute('aria-pressed',String(key===smartKnowledgeGroup117));filters.append(b)}
- input.oninput=()=>{smartQuery117=input.value;limit=30;paint()};body.append(input,filters,list);paint()
+ guardLumi199(input,()=>{smartQuery117=input.value;limit=30;paint()});body.append(input,filters,list);paint()
 }
 function smartMemoryView117(){
  const e=smartEngine117(),p=smartPersonal117(),topic=e.preferred(p);
@@ -2055,6 +2096,10 @@ function drawSmartCentre116(model=undefined){
   noticeHistory127()
  }
 }
+function shown199(x,today){
+ const id=smartEvent116(x,today),log=smartLog116();
+ return x.kind==='backup'&&x.stamp?SmartNotice127.backupShown199(log,id,settings.interval,Date.now()):log.some(r=>r.id===id)
+}
 function refreshSmart654(){
  clearTimeout(smartTimer654);clearTimeout(smartPending116);
  if(smartBlocked116()||masked){smartStopTyping118();if(masked||document.body.classList.contains('guarded')){if(smartEngine117())smartClearChat117()}smartHideBanner116(true);smartKey654='';smartCount116.hidden=true;if(dlg.open&&dlg.classList.contains('smartCentre116'))dlg.close();return}
@@ -2067,14 +2112,14 @@ function refreshSmart654(){
  }
  if(document.querySelector('dialog[open]')||smartDismissed654(iso(now))||!items.length){smartHideBanner116(true);smartKey654='';return}
  // One banner at a time; additional pending items stay in the centre.
- const x=typeof SmartNotice127!=='undefined'?m.popup.find(p=>!smartLog116().some(r=>r.id===smartEvent116(p,m.today))):m.popup[0],key=x?smartScope116()+smartEvent116(x,m.today):'';
+ const x=typeof SmartNotice127!=='undefined'?m.popup.find(p=>!shown199(p,m.today)):m.popup[0],key=x?smartScope116()+smartEvent116(x,m.today):'';
  if(!key){smartHideBanner116(true);smartKey654='';return}
  if(key===smartKey654)return;
  smartHideBanner116(true);
- if(smartLog116().some(r=>r.id===smartEvent116(x,m.today))){smartHideBanner116(true);smartKey654=key;return}
+ if(shown199(x,m.today)){smartHideBanner116(true);smartKey654=key;return}
  smartPending116=setTimeout(()=>{
   if(smartBlocked116()||masked||document.querySelector('dialog[open]'))return;
-  const fresh=smartModel654(new Date(),{all:true}),next=typeof SmartNotice127!=='undefined'?fresh?.popup.find(p=>!smartLog116().some(r=>r.id===smartEvent116(p,fresh.today))):fresh?.popup[0];
+  const fresh=smartModel654(new Date(),{all:true}),next=typeof SmartNotice127!=='undefined'?fresh?.popup.find(p=>!shown199(p,fresh.today)):fresh?.popup[0];
   if(!next||key!==smartScope116()+smartEvent116(next,fresh.today))return;
   smartKey654=key;smartShow116(next,fresh.today)
  },320);
