@@ -192,9 +192,14 @@ body.light :is(#about617,#backup617) .badge614{color:color-mix(in srgb,var(--ton
 #perfDetails197 summary:after,#about617 #updates52 summary:after{content:'';flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 6px}
 #perfDetails197[open] summary:after,#about617 #updates52[open] summary:after{transform:rotate(45deg)}
 #perfDetails197 button{width:100%;margin:0;min-height:44px;white-space:normal}
-#perfMetrics69{margin:4px 0 12px}
-#perfMetrics69 .row{font-size:calc(13px * var(--sz,1));line-height:1.4}
-#perfMetrics69 .row b{font-size:inherit;letter-spacing:normal;max-width:48%}
+#perfMetrics69{margin:4px 0 8px}
+#perfInteractions200{margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:16px}
+#perfInteractions200 .row{justify-content:space-between;align-items:baseline;gap:12px}
+#perfInteractions200 .row+.row{margin-top:9px}
+#perfInteractions200 span{min-width:0;overflow-wrap:anywhere}
+#perfInteractions200 b{flex:none;text-align:right;font-variant-numeric:tabular-nums}
+:is(#perfMetrics69,#perfInteractions200) .row{font-size:calc(13px * var(--sz,1));line-height:1.4}
+:is(#perfMetrics69,#perfInteractions200) .row b{font-size:inherit;letter-spacing:normal;max-width:48%}
 
 /* 0.6.191 — compact status, direct comparison and readable numbers at large text sizes. */
 #sync612 .systemHead612 strong,#sync612 .systemHero612 strong{min-width:0;margin:0;letter-spacing:normal;overflow-wrap:anywhere;line-height:1.3}

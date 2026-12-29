@@ -1184,6 +1184,7 @@ function updateDrag(e,p){
  if(e.cancelable)e.preventDefault();
  g.moved ||= Math.hypot(dx,dy)>=(g.instant?4:7);g.lastPointer={clientX:p.clientX,clientY:p.clientY};
  if(!g.moved)return;
+ globalThis.Performance69?.movingTile?.(true);
  trash.hidden=false;
  const r=trash.getBoundingClientRect();g.remove=p.clientX>=r.left&&p.clientX<=r.right&&p.clientY>=r.top&&p.clientY<=r.bottom;
  trash.classList.toggle('hot60',g.remove);
@@ -1225,6 +1226,7 @@ function stopDrag(keep=false){
  if(typeof cancelMove147==='function')cancelMove147();
  const g=drag;if(!g)return;clearTimeout(g.timer);drag=null;
  if(!g.active)return;
+ if(g.moved)globalThis.Performance69?.movingTile?.(false);
  if(g.auto626)cancelAnimationFrame(g.auto626);g.target?.classList.remove('target626','after626');
  blockClick=Date.now()+420;g.n.classList.remove('lift60');g.n.style.translate='';trash.hidden=true;trash.classList.remove('hot60');
  if(keep!==true&&g.target&&g.orig.every(n=>n.parentNode===root))root.append(...g.orig)

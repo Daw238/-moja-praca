@@ -1,5 +1,15 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+ {version:'0.6.200 Beta',
+  date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
+  intro:loc312('Jak płynnie działa ekran główny?','How smooth is your home screen?','Наскільки плавно працює головний екран?'),
+  summary:loc312('Sprawdź płynność podczas przewijania i przeciągania kafelków. W trybie automatycznym Fajranto ograniczy efekty, gdy ekran zacznie się zacinać.','Check smoothness as you scroll and move cards. Automatic mode scales back effects when the screen starts to stutter.','Перевіряйте плавність прокручування й перетягування карток. В автоматичному режимі Fajranto зменшить кількість ефектів, якщо екран почне пригальмовувати.'),
+  tip:loc312('Przewiń ekran lub przesuń kafelek. W ustawieniach wybierz „System i wydajność” → „Wydajność” → „Pomiary wydajności”.','Scroll or move a card. In Settings open System & performance → Performance → Performance measurements.','Прокрутіть екран або пересуньте картку. У налаштуваннях виберіть «Система й продуктивність» → «Продуктивність» → «Показники продуктивності».'),
+  topic:'history',kind:'new',
+  added:[loc312('Osobne wyniki dla ekranu w spoczynku, przewijania i przeciągania. Pomiary zostają na urządzeniu.','Separate results for idle, scrolling and dragging. Measurements stay on your device.','Окремі показники в стані спокою, під час прокручування й перетягування. Вимірювання залишаються на пристрої.')],
+  changed:[loc312('Ekran główny wykonuje mniej pracy przy odświeżaniu. Tryb automatyczny przywraca efekty po poprawie płynności.','The home screen does less work on refresh. Automatic mode restores effects when smoothness improves.','Головний екран виконує менше роботи під час оновлення. Автоматичний режим повертає ефекти після покращення плавності.')],
+  fixed:[loc312('Odstęp między klatkami zmierzysz także w trybach Maksymalnym, Zrównoważonym i Oszczędnym.','Frame timing also works in Maximum, Balanced and Economy modes.','Інтервал між кадрами вимірюється також у максимальному, збалансованому й ощадному режимах.')],
+  trial:loc312('E2EE i autoryzacja przez QR pozostają w testach. Ta aktualizacja ich nie włącza.','E2EE and QR approvals are still being tested. This update leaves them off.','E2EE й авторизація за QR-кодом ще тестуються. Це оновлення їх не вмикає.')},
  {version:'0.6.199 Beta',
   date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
   intro:loc312('Jak odzyskać dane po utracie telefonu?','How can I get my data back if I lose my phone?','Як відновити дані після втрати телефона?'),

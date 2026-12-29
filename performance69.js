@@ -10,24 +10,101 @@ window.Performance69=(()=>{
  let adaptive=false,slowSamples=0,goodSamples=0,lastFrame=null,scrollTimer=0,sampleFrame=0,sampleTimer=0;
  const baseMode=()=>mode==='auto'?(reduced69.matches||navigator.connection?.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)?'economy':'balanced'):mode;
  const effective=()=>mode==='auto'&&adaptive?'economy':baseMode();
- function sampleResult(ms){if(!Number.isFinite(ms)||ms<0)return;if(ms>26){slowSamples++;goodSamples=0}else if(ms<20){goodSamples++;slowSamples=0}else{slowSamples=goodSamples=0}
- const next=adaptive?goodSamples<3:slowSamples>=2;
- if(next!==adaptive){adaptive=next;goodSamples=slowSamples=0;apply();draw()}}
- function stopSample(){clearTimeout(sampleTimer);cancelAnimationFrame(sampleFrame);sampleTimer=sampleFrame=0}
- function canSample(){return mode==='auto'&&baseMode()!=='economy'&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('scroll612')&&!window.Hub60?.dragging&&!window.Direct145?.active()&&!!window.Energy41?.active?.()}
+ // Measurements live only in this page. One short idle sample even in manual
+ // modes, then sparse samples in Auto while effects are actually visible.
+ let gesture=null,gestureFrame=0,lastScroll=null,lastDrag=null;
+ const blocked=()=>document.hidden||document.body.matches('.guarded,.locked191,[data-wait13]')||!!document.querySelector('dialog[open]');
+ function sampleResult(ms,moving=false){
+  if(mode!=='auto'||baseMode()==='economy'||!Number.isFinite(ms)||ms<=0)return;
+  // A single slow paint must not switch modes. Recover more conservatively.
+  if(ms>(moving?30:26)){slowSamples++;goodSamples=0}
+  else if(ms<20){goodSamples++;slowSamples=0}
+  else {slowSamples=goodSamples=0}
+  const next=adaptive?goodSamples<3:slowSamples>=2;
+  if(next!==adaptive){adaptive=next;goodSamples=slowSamples=0;apply();draw()}
+ }
+ function stopSample(){
+  clearTimeout(sampleTimer);cancelAnimationFrame(sampleFrame);sampleTimer=sampleFrame=0
+ }
+ const resting=()=>!gesture&&!window.Hub60?.dragging&&!window.Direct145?.active?.()&&!blocked();
+ function canSample(){
+  if(!resting())return false;
+  return lastFrame===null||(mode==='auto'&&baseMode()!=='economy'&&window.Energy41?.active?.())
+ }
  function scheduleSample(){
- if(!canSample()){stopSample();return}
- if(sampleTimer||sampleFrame)return;
- sampleTimer=setTimeout(()=>{sampleTimer=0;if(!canSample())return;
- let prev=0,sum=0,n=0;const frame=t=>{sampleFrame=0;if(!canSample())return;if(prev){sum+=Math.min(120,t-prev);n++}prev=t;if(n>=8){lastFrame=sum/n;sampleResult(lastFrame);scheduleSample()}else sampleFrame=requestAnimationFrame(frame)};sampleFrame=requestAnimationFrame(frame)
- },8000)}
- function visible(){clearTimeout(scrollTimer);document.body.classList.remove('scroll612');stopSample();scheduleSample()}
+  if(!canSample()){stopSample();return}
+  if(sampleTimer||sampleFrame)return;
+  sampleTimer=setTimeout(()=>{
+   sampleTimer=0;if(!canSample())return;
+   let prev=null,sum=0,n=0;
+   function frame(t){
+    sampleFrame=0;
+    if(!resting())return;
+    if(prev!==null&&t>prev){sum+=t-prev;n++}
+    prev=t;
+    if(n>=8){lastFrame=sum/n;sampleResult(lastFrame);scheduleSample()}
+    else sampleFrame=requestAnimationFrame(frame)
+   }
+   sampleFrame=requestAnimationFrame(frame)
+  },lastFrame===null?1000:8000)
+ }
+ // Measure only the moving part of a gesture. A stationary long press, an
+ // editor dialog and automatic edge scrolling during a drag are not scrolls.
+ function endGesture(keep){
+  clearTimeout(scrollTimer);cancelAnimationFrame(gestureFrame);scrollTimer=gestureFrame=0;
+  const g=gesture;gesture=null;
+  document.body.classList.remove('scroll612');
+  if(keep&&g&&g.count&&!document.hidden){
+   const mean=g.sum/g.count;
+   if(g.kind==='scroll')lastScroll=mean;else lastDrag=mean;
+   if(g.count>=5)sampleResult(mean,true);
+   if($('performance69')?.open)draw()
+  }
+  scheduleSample()
+ }
+ function gestureTick(t){
+  gestureFrame=0;
+  const g=gesture;if(!g)return;
+  if(document.hidden)return endGesture(false);
+  if(g.last!==null&&t>g.last){
+   // Include the interval only after another move, never the trailing pause.
+   if(g.moves!==g.seen){g.sum+=t-g.last;g.count++}
+  }
+  g.last=t;g.seen=g.moves;
+  gestureFrame=requestAnimationFrame(gestureTick)
+ }
+ function motion(kind){
+  if(gesture?.kind!==kind){
+   if(gesture)endGesture(true);
+   if(blocked())return;
+   stopSample();
+   gesture={kind,last:null,moves:0,seen:0,count:0,sum:0};
+   if(mode==='auto')document.body.classList.add('scroll612');
+   gestureFrame=requestAnimationFrame(gestureTick)
+  }
+  gesture.moves++;
+  // Keep a slow browser's consecutive moves together. The wait after the
+  // last move is not included in the sample.
+  clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>endGesture(true),350)
+ }
+ function movingTile(on){
+  if(on)motion('drag');
+  else if(gesture?.kind==='drag')endGesture(true)
+ }
+ function visible(){
+  stopSample();endGesture(false)
+ }
  document.addEventListener('visibilitychange',visible);
- document.addEventListener('scroll',()=>{if(mode!=='auto'||document.hidden)return;const b=document.body;if(!b.classList.contains('scroll612')){b.classList.add('scroll612');stopSample()}clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{b.classList.remove('scroll612');scheduleSample()},180)},{capture:true,passive:true});
+ window.addEventListener('pagehide',()=>{endGesture(false);stopSample()});
+ window.addEventListener('pageshow',scheduleSample);
+ document.addEventListener('scroll',e=>{
+  if(e.target!==document||gesture?.kind==='drag'||window.Hub60?.dragging||window.Direct145?.active?.())return;
+  motion('scroll')
+ },{passive:true});
  const label=v=>titles[modes.indexOf(v)];
  const active=()=>mode==='auto'?label(mode)+' · '+label(effective()):label(mode);
  function apply(){document.body.dataset.performance69=effective();window.Energy41?.refresh();window.Energy41?.wake()}
- function choose(v){if(!modes.includes(v))return;mode=v;adaptive=false;slowSamples=goodSamples=0;visible();try{if(localStorage.getItem(key)!==mode)localStorage.setItem(key,mode)}catch{}apply()}
+ function choose(v){if(!modes.includes(v))return;mode=v;adaptive=false;slowSamples=goodSamples=0;lastFrame=lastScroll=lastDrag=null;visible();try{if(localStorage.getItem(key)!==mode)localStorage.setItem(key,mode)}catch{}apply()}
  // One visible scheduler for recurring work; no overlap or hidden-tab catch-up.
  const tasks164=new Set();let timer164=0;
  function arm164(){
@@ -66,7 +143,7 @@ window.Performance69=(()=>{
   [T('Chmura · ostatni odczyt','Cloud · last read','Хмара · останнє читання'),responseTime('cloud')],
   [T('Aktualizacje · ostatnia kontrola','Updates · last check','Оновлення · остання перевірка'),responseTime('updates')],
   [T('Aktywne animacje','Active animations','Активні анімації'),String(count())],
-  [T('Średni odstęp klatek (próbka)','Average frame interval (sample)','Середній інтервал кадрів (вибірка)'),ms(lastFrame)],
+  [T('Klatki w spoczynku','Idle frame interval','Інтервал кадрів у спокої'),ms(lastFrame)],
   [T('Adaptacyjne efekty','Adaptive effects','Адаптивні ефекти'),mode!=='auto'?T('Tryb ręczny','Manual mode','Ручний режим'):adaptive?T('Ograniczone','Reduced','Обмежені'):T('Standardowe dla urządzenia','Device default','Типові для пристрою')]
  ];
  function open(){
@@ -86,22 +163,38 @@ window.Performance69=(()=>{
    const measures=document.createElement('details'),summary=document.createElement('summary'),help=document.createElement('p');
    measures.id='perfDetails197';summary.textContent=T('Pomiary wydajności','Performance measurements','Показники продуктивності');
    help.textContent=T('Licznik obejmuje animacje CSS, Web Animations i warstwy Living Art. Czas odpowiedzi pochodzi z ostatniego zapytania do serwera.','The count includes CSS animations, Web Animations and Living Art layers. Response times come from the most recent server requests.','Лічильник враховує анімації CSS, Web Animations і шари Living Art. Час відповіді взято з останніх запитів до сервера.');
-   measures.append(summary,out,refresh,help);measures.ontoggle=()=>{if(measures.open)draw()};
+   const interactions=document.createElement('div');interactions.id='perfInteractions200';
+   const guide=document.createElement('p');
+   guide.textContent=T('Krótszy odstęp między klatkami oznacza płynniejszy ruch. Widzisz kreskę? Zamknij ustawienia, odczekaj chwilę, przewiń ekran główny lub przeciągnij kafelek. Po zmianie trybu pomiary klatek zaczynają się od nowa.','Shorter frame intervals mean smoother motion. See a dash? Close settings, wait a moment, scroll the home screen or drag a card. Frame measurements reset when you change modes.','Менший інтервал між кадрами означає плавніший рух. Бачите риску? Закрийте налаштування, трохи зачекайте, прокрутіть головний екран або перетягніть картку. Після зміни режиму вимірювання починаються заново.');
+   measures.append(summary,out,interactions,refresh,guide,help);measures.ontoggle=()=>{if(measures.open)draw()};
    d.append(options,note,measures);document.body.append(d)
   }
+  if(gesture)endGesture(true);
   window.System612?.decorate(d,'performance');if(!d.open){d.showModal();d.scrollTop=0}draw();requestAnimationFrame(()=>requestAnimationFrame(draw))
  }
  function draw(){
   const d=$('performance69');if(!d?.open)return;
   for(const b of d.querySelectorAll('[data-perf69]'))b.setAttribute('aria-pressed',String(b.dataset.perf69===mode));
+  const activity=$('perfInteractions200');activity.replaceChildren();
+  for(const [kind,name,value] of [
+   ['scroll',T('Przewijanie ekranu','Scrolling','Прокручування'),lastScroll],
+   ['drag',T('Przeciąganie kafelka','Dragging a card','Перетягування картки'),lastDrag]
+  ]){
+   const row=document.createElement('div'),lab=document.createElement('span'),val=document.createElement('b');
+   row.className='row';row.dataset.sample200=kind;lab.textContent=name;val.textContent=ms(value);
+   row.append(lab,val);activity.append(row)
+  }
   const out=$('perfMetrics69');out.replaceChildren();for(const [k,v] of metrics()){
    const row=document.createElement('div'),lab=document.createElement('span'),val=document.createElement('b');row.className='row';lab.textContent=k;val.textContent=v;row.append(lab,val);out.append(row)
   }
  }
  const button=document.createElement('button');button.id='perfBtn69';button.type='button';button.textContent=T('Centrum wydajności','Performance center','Центр продуктивності');button.onclick=open;
  $('diag60').after(button);
- reduced69.addEventListener('change',()=>{apply();scheduleSample();draw()});
- navigator.connection?.addEventListener?.('change',()=>{apply();scheduleSample();draw()});
+ function environmentChanged(){
+  adaptive=false;slowSamples=goodSamples=0;lastFrame=null;visible();apply();draw()
+ }
+ reduced69.addEventListener('change',environmentChanged);
+ navigator.connection?.addEventListener?.('change',environmentChanged);
  requestAnimationFrame(()=>{apply();scheduleSample()});
- return {renderDuration147(ms){if(Number.isFinite(ms)&&ms>=0){renderLast147=ms;renderAverage147=renderAverage147===null?ms:renderAverage147*.8+ms*.2}},responseTime,effective,metrics,repeat,choose,open,active,visibilityChanged:scheduleSample,rendered(){if(startup===null)startup=performance.now()},response(v,s){latencies.set(s,v);draw()},syncInterval(live){return baseMode()==='economy'?(live?600000:120000):baseMode()==='maximum'?(live?180000:30000):(live?300000:60000)}}
+ return {movingTile,renderDuration147(ms){if(Number.isFinite(ms)&&ms>=0){renderLast147=ms;renderAverage147=renderAverage147===null?ms:renderAverage147*.8+ms*.2}},responseTime,effective,metrics,repeat,choose,open,active,visibilityChanged:scheduleSample,rendered(){if(startup===null)startup=performance.now()},response(v,s){latencies.set(s,v);draw()},syncInterval(live){return baseMode()==='economy'?(live?600000:120000):baseMode()==='maximum'?(live?180000:30000):(live?300000:60000)}}
 })();

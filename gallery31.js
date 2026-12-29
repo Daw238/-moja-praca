@@ -105,12 +105,19 @@ const Fit032=(()=>{
  }
  apply($('banner').firstElementChild,id);cardFit154($('banner').firstElementChild,id);Fit155.queue();
  const w=$('wall'),key=wallpaperId($('paper').value,id);
- w.querySelector('.print032')?.remove();
- if(key){
- apply(w.firstElementChild,'w'+key);
- const style=getComputedStyle(document.body),layer=document.createElement('div');
- layer.className='print032';layer.style.backgroundImage=style.backgroundImage;layer.style.backgroundSize=style.backgroundSize;w.append(layer)
- }
+ const layer=w.querySelector('.print032');
+ if(!key){layer?.remove();return}
+ if(w.firstElementChild!==layer)apply(w.firstElementChild,'w'+key);
+ // Only the copied body pattern is reusable. The wallpaper and its framing above
+ // still update independently. Reading computed styles here forces a style flush.
+ const body=document.body,root=document.documentElement;
+ const pattern=JSON.stringify([body.dataset.pattern,body.className,body.style.getPropertyValue('--a'),
+  body.dataset.localTheme150,body.style.getPropertyValue('--localAccent150'),
+  root.hasAttribute('data-safe60'),root.classList.contains('preparing196'),matchMedia('(forced-colors: active)').matches]);
+ if(layer?.pattern200===pattern)return;
+ const style=getComputedStyle(body),print=layer||document.createElement('div');
+ print.style.backgroundImage=style.backgroundImage;print.style.backgroundSize=style.backgroundSize;print.pattern200=pattern;
+ if(!layer){print.className='print032';w.append(print)}
  }
  function controls(prefix,key,frames,run,opened=false){
  const el=document.createElement('details');el.className='fit032';el.id=prefix+'Box';el.open=opened;

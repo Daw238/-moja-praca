@@ -10,6 +10,11 @@ window.Access8=(()=>{
    rpc:unavailable,legacy:unavailable,legacyWrite:unavailable,recover:unavailable,stamp(){throw Error('disabled')}})
  }
  const tmp=window.Temp8.enabled, utf=new TextEncoder(),sub=globalThis.crypto?.subtle;
+ // This deferred script precedes other initializers that still need the shell.
+ // Preflight holds account storage closed until the blocked screen can replace it.
+ const shellReady196=document.readyState==='complete'?Promise.resolve():new Promise(resolve=>{
+  window.addEventListener('DOMContentLoaded',()=>setTimeout(resolve,0),{once:true})
+ });
  const rpcName='secure_access196';
  const storageKey=()=>localName+'|'+cfg.url+'|'+ownerId+':access196:';
  function renew196(key){
@@ -439,7 +444,7 @@ window.Access8=(()=>{
   async preflight(fresh){
    if(!ownerId||!api)return false;
    if(!tmp&&localStorage.getItem(storageKey()+'blocked')){
-    if(!fresh){block('revoked');return false}
+    if(!fresh){await shellReady196;block('revoked');return false}
     renew196(storageKey())
    }
    if(tmp){

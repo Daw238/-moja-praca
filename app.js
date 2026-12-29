@@ -2,7 +2,13 @@
 const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
 const iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
 const date=s=>new Date(s+'T12:00:00'), move=(s,n)=>{let d=date(s);d.setDate(d.getDate()+n);return iso(d)};
-let masked=false;const money=n=>masked?loc312("•••• zł","•••• PLN","•••• зл"):(n/100).toLocaleString(loc312("pl-PL","en-GB","uk-UA"),{minimumFractionDigits:2,maximumFractionDigits:2})+loc312(" zł"," PLN"," зл");
+let masked=false,moneyFormat200;
+const money=n=>{
+ if(masked)return loc312("•••• zł","•••• PLN","•••• зл");
+ // The UI language is fixed until reload. Reuse the formatter, never the amount.
+ moneyFormat200??=new Intl.NumberFormat(loc312("pl-PL","en-GB","uk-UA"),{minimumFractionDigits:2,maximumFractionDigits:2});
+ return moneyFormat200.format(n/100)+loc312(" zł"," PLN"," зл")
+};
 const duration=n=>Math.floor(n/60)+loc312(" h "," h "," год ")+pad(n%60)+loc312(" min"," min"," хв");
 const palette=['#76efbc','#81c4ff','#c6a9ff','#ffc467','#175cc5'];
 let state={version:21,rev:0,rows:[],look:{theme:2,art:18,color:"#ffac73",font:5,pattern:14,radius:1},rate:0};

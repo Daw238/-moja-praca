@@ -2381,7 +2381,7 @@ function payCard655(root,u=ui3(),w=work(),animate=false){
  const actions177=root.querySelector('.payActions656');if(actions177&&extra.previousElementSibling!==actions177)actions177.after(extra);
  extra.onclick=e=>e.stopPropagation();
  const setOpen=(open,animateChange=false)=>{
-  const from=extra.hidden?0:(extra.getBoundingClientRect?.().height||extra.scrollHeight||0);
+  const from=!animateChange||extra.hidden?0:(extra.getBoundingClientRect?.().height||extra.scrollHeight||0);
   extra.payAnimation127?.cancel();extra.payAnimation127=null;extra.style&&(extra.style.overflow='');
   root.dataset.payOpen127=String(open);toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',T(open?'Zwiń szczegóły wynagrodzenia|Collapse pay details|Згорнути деталі зарплати':'Rozwiń szczegóły wynagrodzenia|Expand pay details|Розгорнути деталі зарплати'));toggle.textContent=open?'⌃':'⌄';extra.inert=!open;extra.setAttribute('aria-hidden',String(!open));
   const motion=animateChange&&extra.animate&&typeof document!=='undefined'&&document.body.dataset.motion!=='0'&&document.body.dataset.power41!=='0'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
