@@ -72,49 +72,5 @@ function undo(w,rows,marks){
  if(ps.length!==h.plans.length||h.plans.some(q=>ps.filter(p=>same(p,q)&&p.actual651===undefined).length!==1)||ps.some(p=>overlaps(actual,p)||actual.days.has(p.day)||touched(p).some(d=>marks[d])))return null;
  const next={...w,plans:w.plans.filter(p=>p.smart131!==h.id)};delete next.smart131;return next
 }
-// A batch is an atomic replacement of times/dates. Keep notes, colours and source IDs.
-// Never infer that a plan is editable from its visible calendar cell alone.
-function edit213(w,rows,marks,pending,sickness,patches){
- if(!Array.isArray(patches)||!patches.length)return {error:'empty'};
- const changed=new Map(),fixed=index([],rows),review=new Set(pending.map(x=>x.day));
- const periods=sickness.map(x=>[x.start,x.end]).sort((a,b)=>a[0]<b[0]?-1:1);
- const sick=d=>{
-  let lo=0,hi=periods.length;
-  while(lo<hi){const m=(lo+hi)>>1;if(periods[m][1]<d)lo=m+1;else hi=m}
-  return lo<periods.length&&periods[lo][0]<=d
- };
- const check=p=>{
-  if(!shift(p)||touched(p).some(d=>!date(d)))return {error:'time',day:p.day};
-  if(p.actual651!==undefined||overlaps(fixed,p))return {error:'logged',day:p.day};
-  for(const d of touched(p)){
-   if(marks[d]||sick(d))return {error:'away',day:d};
-   if(review.has(d))return {error:'scan',day:d}
-  }
- };
- for(const x of patches){
-  const i=x.i,old=w.plans[i];
-  if(!Number.isInteger(i)||!old||changed.has(i))return {error:'stale'};
-  const p={...old,day:x.day,a:x.a,b:x.b};
-  const err=check(old)||check(p);
-  if(err)return err;
-  changed.set(i,p)
- }
- const fixedPlans=index(w.plans.filter((_,i)=>!changed.has(i)),[]);
- const other=index((w.others||[]).flatMap(o=>o.w?.plans||[]),(w.others||[]).flatMap(o=>o.rows||[]));
- const sorted=[...changed.values()].sort((a,b)=>span(a)[0]-span(b)[0]);
- let end=-Infinity;
- for(const p of sorted){
-  const [a,b]=span(p);
-  if(a<end||overlaps(fixedPlans,p))return {error:'overlap',day:p.day};
-  if(overlaps(other,p))return {error:'other',day:p.day};
-  end=b
- }
- const diff=[];
- const plans=w.plans.map((p,i)=>{
-  const next=changed.get(i);if(!next||same(p,next))return p;
-  diff.push({i,before:p,after:next});return next
- });
- return diff.length?{next:{...w,plans},diff}:{error:'same'}
-}
-return {edit213,patterns,previousWeek,suggest,context,reason,commit,undo,valid,idOK,length,move,weekday};
+return {patterns,previousWeek,suggest,context,reason,commit,undo,valid,idOK,length,move,weekday};
 });

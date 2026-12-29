@@ -454,15 +454,3 @@ body:has(#clash:not([hidden])) main #syncLabel::after{
 #e2ee182 #confirm182:disabled{opacity:.82}
 #cloudProof6{display:flex;align-items:center;justify-content:center;gap:10px;max-width:min(100%,520px);margin:8px auto 12px;padding:12px 14px;background:var(--card,#261c31);color:var(--ink,#fff);border:1px solid var(--a);border-radius:16px;line-height:1.35;font-size:.95em;font-weight:650}
 #cloudProof6 svg{flex:none;padding:3px;background:#08774d;color:white;border-radius:50%;width:24px;height:24px}
-
-#stats26 .prediction216>strong{letter-spacing:normal}
-#stats26 .prediction216 .insightDelta671{padding:5px 0}
-#stats26 .prediction216 .insightDelta671 b{max-width:52%;text-align:right;font-size:.92em;overflow-wrap:anywhere}
-#stats26 .prediction216 details{font-size:.94em;overflow-wrap:anywhere}
-#stats26 .prediction216 summary{padding:12px 0 9px;cursor:pointer;font-weight:600;line-height:1.45}
-#stats26 .prediction216 details p+p{margin-top:5px}
-
-/* Keep close controls reachable even in a long translated heading. */
-#timer14 #close14,#desk40 #close40,#driverModal #drvClose219{min-inline-size:44px;min-block-size:44px;flex-shrink:0}
-#driverModal #drvTitle219,#desk40 #deskHeading219{min-width:0;overflow-wrap:anywhere}
-@media (pointer:coarse){body main #today,body main #mark{min-height:44px}}

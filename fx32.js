@@ -169,14 +169,12 @@ function decorate(){
  for(const b of $('grid').querySelectorAll('button')){
  const d=selected.slice(0,8)+pad(b.textContent);
  const partial=marks[d]===2&&typeof Leave121!=='undefined'&&Leave121.partial?.(window.Work30?.work(),d);const k=marks[d]===3?3:partial?2:days[d]?5:marks[d]||0;
- const conflict=String(!!days[d]&&k===3),kind=String(k);
- if(b.dataset.l4105Conflict!==conflict)b.dataset.l4105Conflict=conflict;
- if(b.dataset.k!==kind)b.dataset.k=kind;
- const label=d+(k===5?loc312(' — praca',' — work',' — робота'):k?' · '+kinds[k]+(days[d]&&(k===3||partial)?loc312(' · praca',' · work',' · робота'):''):'');
- if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label)
+ b.dataset.l4105Conflict=String(!!days[d]&&k===3);
+ b.dataset.k=k;
+ b.setAttribute('aria-label',d+(k===5?loc312(' — praca',' — work',' — робота'):k?' · '+kinds[k]+(days[d]&&(k===3||partial)?loc312(' · praca',' · work',' · робота'):''):''))
  }
  $('mark').textContent=Number(selected.slice(-2))+' '+date(selected).toLocaleString(appLang312,{month:'short'})+'  ·  '+(marks[selected]===2&&typeof Leave121!=='undefined'&&Leave121.partial?.(window.Work30?.work(),selected)?loc312('Urlop częściowy','Partial leave','Часткова відпустка')+(days[selected]?loc312(' · praca',' · work',' · робота'):''):marks[selected]===3?'L4'+(days[selected]?loc312(' · praca',' · work',' · робота'):''):days[selected]?loc312('Praca','Work','Робота'):(marks[selected]===2&&typeof Leave121!=='undefined'&&typeof leaveLabels121!=='undefined'&&window.Work30?.work()?loc312(...leaveLabels121[Leave121.meta(window.Work30.work(),selected).type]):kinds[marks[selected]])||loc312('Oznacz dzień','Mark day','Позначити день'))+'   ›';
- if(!$('legend').firstElementChild)$('legend').innerHTML=[loc312('Praca','Work','Робота'),...kinds.slice(1)].map((t,k)=>'<span data-k="'+(k||5)+'">'+t+'</span>').join('');
+ $('legend').innerHTML=[loc312('Praca','Work','Робота'),...kinds.slice(1)].map((t,k)=>'<span data-k="'+(k||5)+'">'+t+'</span>').join('');
 }
 let absenceRev119=-1,absenceYear119='',absenceSource119,absenceWorked119;
 function leaveWorked119(){if(absenceSource119!==state){absenceSource119=state;absenceWorked119=new Set(state.rows.flatMap(parts).map(p=>p.d))}return absenceWorked119}

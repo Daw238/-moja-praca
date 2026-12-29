@@ -71,6 +71,7 @@ window.Performance69=(()=>{
    if(g.moves!==g.seen){g.sum+=t-g.last;g.count++}
   }
   g.last=t;g.seen=g.moves;
+  gestureFrame=requestAnimationFrame(gestureTick)
  }
  function motion(kind){
   if(gesture?.kind!==kind){
@@ -82,8 +83,6 @@ window.Performance69=(()=>{
    gestureFrame=requestAnimationFrame(gestureTick)
   }
   gesture.moves++;
-  // Only sample frames requested by actual movement, never the trailing pause.
-  if(!gestureFrame)gestureFrame=requestAnimationFrame(gestureTick);
   // Keep a slow browser's consecutive moves together. The wait after the
   // last move is not included in the sample.
   clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>endGesture(true),350)
@@ -104,10 +103,7 @@ window.Performance69=(()=>{
  },{passive:true});
  const label=v=>titles[modes.indexOf(v)];
  const active=()=>mode==='auto'?label(mode)+' · '+label(effective()):label(mode);
- function apply(){
-  const lean=mode==='auto'&&(effective()==='economy'||navigator.deviceMemory>0&&navigator.deviceMemory<=4||navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4);
-  document.body.toggleAttribute('data-lean218',lean);
-  document.body.dataset.performance69=effective();window.Energy41?.refresh();window.Energy41?.wake()}
+ function apply(){document.body.dataset.performance69=effective();window.Energy41?.refresh();window.Energy41?.wake()}
  function choose(v){if(!modes.includes(v))return;mode=v;adaptive=false;slowSamples=goodSamples=0;lastFrame=lastScroll=lastDrag=null;visible();try{if(localStorage.getItem(key)!==mode)localStorage.setItem(key,mode)}catch{}apply()}
  // One visible scheduler for recurring work; no overlap or hidden-tab catch-up.
  const tasks164=new Set();let timer164=0;
@@ -148,7 +144,7 @@ window.Performance69=(()=>{
   [T('Aktualizacje · ostatnia kontrola','Updates · last check','Оновлення · остання перевірка'),responseTime('updates')],
   [T('Aktywne animacje','Active animations','Активні анімації'),String(count())],
   [T('Klatki w spoczynku','Idle frame interval','Інтервал кадрів у спокої'),ms(lastFrame)],
-  [T('Adaptacyjne efekty','Adaptive effects','Адаптивні ефекти'),mode!=='auto'?T('Tryb ręczny','Manual mode','Ручний режим'):document.body.hasAttribute('data-lean218')?T('Ograniczone','Reduced','Обмежені'):T('Standardowe dla urządzenia','Device default','Типові для пристрою')]
+  [T('Adaptacyjne efekty','Adaptive effects','Адаптивні ефекти'),mode!=='auto'?T('Tryb ręczny','Manual mode','Ручний режим'):adaptive?T('Ograniczone','Reduced','Обмежені'):T('Standardowe dla urządzenia','Device default','Типові для пристрою')]
  ];
  function open(){
   let d=$('performance69');if(!d){

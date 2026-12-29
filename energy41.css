@@ -109,8 +109,3 @@ body[data-performance69=economy] :is(#hero,#wall,.driverArt18,#sample32) .scene 
 body[data-performance69=economy] :is(#hero,#wall,.driverArt18,#sample32) .quiet41{visibility:hidden}
 body[data-performance69=economy] #add.pulse33{animation:none!important}
 @media(max-width:350px){.perfModes69{grid-template-columns:1fr}}
-
-/* Pause the decoration only. Notification and timer state remain live. */
-body:is([data-idle218],.scroll612) .smartDock116 .neo205,
-body:is([data-idle218],.scroll612) .smartDock116 .neo205::after,
-body.scroll612 :is(#hero,#wall) :is(.air31 i,.fall,.spark,.ember01,.rain,.ripple,.water,.neon,.flake01,.fire01,.eq01){animation-play-state:paused!important}

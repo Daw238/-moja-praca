@@ -9,7 +9,6 @@ function group(x){
 }
 function priority(x){
  if(['engineL4','engineLeave'].includes(x.issue))return 0;
- if(x.kind==='review'&&x.live217)return 4;
  if(x.kind==='active')return 5;
  if(x.kind==='payday'&&x.days===0)return 9;
  if(x.kind==='upcoming')return 10;
@@ -58,7 +57,7 @@ function shortcut(x,selected,today){
 function counts(items){const c={review:0,upcoming:0,info:0};for(const x of items)c[group(x)]++;return c}
 function popup(items,mode='all',plannerVisible=false){
  if(mode==='inbox')return [];
- return items.filter(x=>(!plannerVisible||!x.plan||x.kind==='review'&&x.live217)&&(mode!=='important'||priority(x)<=26||x.kind==='payday'&&x.days===0))
+ return items.filter(x=>(!plannerVisible||!x.plan)&&(mode!=='important'||priority(x)<=26||x.kind==='payday'&&x.days===0))
 }
 function receipt(m,today,payday,schedule=null){
  if(!m?.closed||m.incomplete||m.estimated||m.transferStatus!=='unrecorded'||!(m.due>0)||m.paid!==0||!Number.isInteger(payday)||payday<1||payday>31)return null;
@@ -83,37 +82,5 @@ function payroll173(m,today,{receiptReminder=null,absencePrompt=false,deadlineEn
 }
 function stamp173(s){let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;return String(h)}
 function tomorrow(now){const d=new Date(now);d.setDate(d.getDate()+1);d.setHours(9,0,0,0);return +d}
-// Banner policy operates only on the already filtered Smart inbox. Existing
-// choices, snoozes, and excluded topics always take precedence.
-function timing217(items,minute,live=false,rest=false){
- let nextMinute=1440;
- const allow=items.filter(x=>{
-  if(x.kind==='active'&&x.live217)return false;
-  if((live||rest)&&group(x)==='info')return false;
-  let from=0;
-  if(x.kind==='upcoming'&&x.plan)from=Math.max(0,x.plan.a-90);
-  if(x.kind==='tomorrow')from=18*60;
-  if(from<=minute)return true;
-  nextMinute=Math.min(nextMinute,from);return false
- });
- return {allow,nextMinute}
-}
-// Use the bounded display history already kept on the device. Read old event
-// identifiers defensively. A payday reminder on the day itself stays separate.
-function repeat217(x,today,entry){
- if(x.kind!==entry.kind||!['payday','hours','pay','forecast'].includes(x.kind))return false;
- try{
-  const a=JSON.parse(entry.id);
-  if(!Array.isArray(a)||a[1]!==x.kind||typeof a[0]!=='string'||a[0]>today)return false;
-  if(x.kind==='payday')return x.days>0&&!!x.due&&a[2]===x.due;
-  return a[0].slice(0,7)===today.slice(0,7)
- }catch{return false}
-}
-function quiet217(x,log,now){
- // Don't delay a live shift, a collision, an imminent start or an explicit
- // backup reminder. Other items remain available in Lumi immediately.
- if(x.live217||x.kind==='backup'||priority(x)<=10||x.kind==='payday'&&x.days===0)return false;
- return log.some(r=>r.at<=now&&now-r.at<10*60000)
-}
-return {group,priority,queue,workflow,shortcut,counts,popup,receipt,payroll173,tomorrow,timing217,quiet217,repeat217}
+return {group,priority,queue,workflow,shortcut,counts,popup,receipt,payroll173,tomorrow}
 });

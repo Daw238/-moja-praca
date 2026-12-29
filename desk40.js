@@ -14,7 +14,7 @@ const ids=groups.flatMap(g=>g[1]),metrics=['pay','minutes','count','tips'],tabs=
 const keys=['shift','bonus','minus','advance','paid','piece','sales','correct','plan','absence','driver','report','history','tax','pdf'];
 const native=['summary','cal','leave','driver','latest','goal','hours','average','delta','chart','forecast','payday','timer'];
 const names={...labels,...Object.fromEntries(keys.map(k=>[k,W.name(k)]))};
-Object.entries({shifts:'Historia zmian|Shift history|Історія змін',summary:'Karta wypłaty|Pay card|Картка виплати',cal:'Kalendarz|Calendar|Календар',leave:'Licznik urlopu|Leave balance|Відпустка',timer:'Posiedzenie|Toilet timer|Засідання',gross:'Brutto (szacunek)|Estimated gross|Брутто (оцінка)',bonus:'Premie i dodatki|Bonuses|Премії',minus:'Potrącenia|Deductions|Утримання',advance:'Zaliczki|Advances|Аванси',paid:'Wpłaty na konto|Payments|Виплати',ot:'Nadgodziny|Overtime|Понаднормові',night:'Godziny nocne|Night hours|Нічні години',sales:'Prowizje|Commissions|Комісії',piece:'Akord|Piecework|Відрядна оплата',balance:'Do wypłaty|Outstanding|До виплати',next:'Najbliższa zmiana|Next shift|Наступна зміна',free:'Wolne|Days off|Вихідні',sick:'L4|Sick leave|Лікарняний',holiday:'Święta|Holidays|Свята',hourly:'Średnia netto / h|Net per hour|Нетто за годину',best:'Najdłuższy dzień|Longest day|Найдовший день',driver:'Panel kierowcy|Driver panel|Панель водія',km:'Kilometry|Distance|Кілометри',jobs:'Zlecenia|Jobs|Замовлення',repair:'Usprawnienia|Repairs|Ремонт',tow:'Holowania|Towing|Буксирування',rental:'Wynajmy|Rentals|Оренда',perkm:'Przed kosztami / km|Before costs / km|До витрат / км',perhour:'Przed kosztami / h|Before costs / h|До витрат / год',mileage:'Historia przebiegów|Mileage log|Історія пробігу',lastBadge:'Ostatnia odznaka|Latest badge|Остання нагорода',nextBadge:'Blisko celu|Next badge|Наступна нагорода',gift:'Motyw do zdobycia|Next theme|Наступна тема'}).forEach(([k,s])=>names[k]=T(s));
+Object.entries({shifts:'Historia zmian|Shift history|Історія змін',summary:'Karta wypłaty|Pay card|Картка виплати',cal:'Kalendarz|Calendar|Календар',leave:'Licznik urlopu|Leave balance|Відпустка',timer:'Posiedzenie|Toilet timer|Засідання',gross:'Brutto (szacunek)|Estimated gross|Брутто (оцінка)',bonus:'Premie i dodatki|Bonuses|Премії',minus:'Potrącenia|Deductions|Утримання',advance:'Zaliczki|Advances|Аванси',paid:'Wpłaty na konto|Payments|Виплати',ot:'Nadgodziny|Overtime|Понаднормові',night:'Godziny nocne|Night hours|Нічні години',sales:'Prowizje|Commissions|Комісії',piece:'Akord|Piecework|Відрядна оплата',balance:'Do wypłaty|Outstanding|До виплати',next:'Najbliższa zmiana|Next shift|Наступна зміна',free:'Wolne|Days off|Вихідні',sick:'L4|Sick leave|Лікарняний',holiday:'Święta|Holidays|Свята',hourly:'Średnia netto / h|Net per hour|Нетто за годину',best:'Najdłuższy dzień|Longest day|Найдовший день',driver:'Panel kierowcy|Driver panel|Панель водія',km:'Kilometry|Distance|Кілометри',jobs:'Zlecenia|Jobs|Замовлення',repair:'Usprawnienia|Repairs|Ремонт',tow:'Holowania|Towing|Буксирування',rental:'Wynajmy|Rentals|Оренда',perkm:'Netto / km|Net / km|Нетто / км',perhour:'Netto / h|Net / h|Нетто / год',mileage:'Historia przebiegów|Mileage log|Історія пробігу',lastBadge:'Ostatnia odznaka|Latest badge|Остання нагорода',nextBadge:'Blisko celu|Next badge|Наступна нагорода',gift:'Motyw do zdobycia|Next theme|Наступна тема'}).forEach(([k,s])=>names[k]=T(s));
 const profiles=[
  ['Minimum|Minimal|Мінімальний','shift absence','hour'],
  ['Standardowy|Standard|Стандартний','shift bonus minus advance absence plan report','hour'],
@@ -122,10 +122,7 @@ function values(u=ui3()){
  put('best',longest?duration(longest[1]):'—',longest?dateLabel(longest[0]):'',monthLabel(m),!longest);
  for(const k of ['hourly','perhour','perkm']){
  const n=k==='perkm'?s.km:z.minutes/60;
- // Driver metrics use the same pre-cost amount as Driver Pro. Fixed salary is already in payroll.
- const base=k==='hourly'?z.net-(z.l4?.net||0)-(z.vacation?.net||0):z.net+(z.fixed?0:s.pay||0);
- const total=Number.isSafeInteger(base)?amt(base):'—';
- put(k,n&&Number.isSafeInteger(base)?amt(Math.round(base/n)):'—',k==='perkm'?(n||0)+' km':duration(z.minutes),total,!n)
+ put(k,n?amt(Math.round(z.net/n)):'—',k==='perkm'?(n||0)+' km':duration(z.minutes),amt(z.net),!n)
  }
  for(const k of ['km','jobs','repair','tow','rental','mileage'])put(k,k==='km'?s.km+' km':k==='mileage'?s.count:s[k],monthLabel(m),s.km+' km · '+s.jobs+' '+names.jobs,!s[k==='mileage'?'count':k]);
  if(u.desk40?.on.some(k=>badgeKeys.includes(k))){
@@ -504,12 +501,6 @@ const saveBtn=B(T('Zapisz układ|Save layout|Зберегти'),()=>{},'save40')
 const top=E('div','head40'),nav=E('div','nav40'),preview=E('div','preview40'),body=E('div','body40');
 top.append(E('b','',$('personal').textContent),B('×',()=>dialog.close(),'close40'));
 dialog.append(top,nav,preview,body,saveBtn);
-top.firstChild.id='deskHeading219';
-function nameDesk219(){
- dialog.setAttribute('aria-labelledby','deskHeading219');
- $('close40').setAttribute('aria-label',T('Zamknij|Close|Закрити'))
-}
-nameDesk219();
 function cardActive197(a,k){
  return k==='plan'?a.v.on.includes('cal')&&a.v.on.includes('plan')&&!a.w.hidden?.includes('plan'):k==='food'?!!a.w.delivery50?.on:k==='mood'?!!a.w.mood51?.on:k==='timer'?a.timer:a.v.on.includes(k)&&(!isDriver(k)||a.driver)
 }
@@ -803,7 +794,7 @@ function tiles197(a,target){
   drawRows();body.scrollTop=returning?scroll:0;
   if(returning){if(focus&&rows.includes(focus))reselect(focus);else add.focus()}
  }
- dialog.classList.add('tiles197');dialog.removeAttribute('aria-labelledby');dialog.setAttribute('aria-label',title);
+ dialog.classList.add('tiles197');dialog.setAttribute('aria-label',title);
  top.firstChild.hidden=true;top.prepend(back);close.setAttribute('aria-label',T('Anuluj|Cancel|Скасувати'));
  nav.hidden=preview.hidden=true;dialog.querySelector('#previewBtn62')?.remove();
  status.setAttribute('role','status');caption.append(E('span','',T('Podgląd układu|Layout preview|Перегляд макета')),status);
@@ -819,7 +810,7 @@ function tiles197(a,target){
  dialog.oncancel=e=>{if(gallery||saving)e.preventDefault();if(gallery&&!saving)draw(true)};
  dialog.onclose=()=>{
   cancelDrag();dialog.inert=false;dialog.oncancel=dialog.onclose=null;dialog.removeAttribute('aria-label');dialog.classList.remove('tiles197');
-  back.remove();top.firstChild.hidden=false;nameDesk219();foot.after(saveBtn);foot.remove();body.replaceChildren();saveBtn.disabled=false;saveBtn.onclick=null;
+  back.remove();top.firstChild.hidden=false;foot.after(saveBtn);foot.remove();body.replaceChildren();saveBtn.disabled=false;saveBtn.onclick=null;
   if(dialog.returnValue==='saved'){Timer21.apply(a.timer);window.Hub60?.place62();$('prefs').close()}
  };
  dialog.returnValue='';draw();dialog.showModal();if(target&&rows.includes(target))reselect(target)

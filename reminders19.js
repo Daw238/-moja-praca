@@ -14,10 +14,7 @@ const R19=(()=>{
  function dismiss(stop){nudge.hidden=true;try{localStorage.setItem(key(),stop?'off':String(Date.now()+wait))}catch{}}
  let last=0;
  async function check(){
- const account=ownerId;
- const relevant=()=>toolsReady&&account&&account===ownerId&&!document.hidden&&!masked&&!stopped&&!exiting&&!window.Temp8?.enabled&&!document.body.classList.contains('guarded')&&!window.E2EE182?.locked&&globalThis.Notification?.permission!=='denied'&&localStorage.getItem(key())!=='off'&&localStorage.getItem(localName+accountSuffix()+':beta:alerts')!=='no';
- try{if(!relevant()){nudge.hidden=true;return}}catch{nudge.hidden=true;return}
- if(Date.now()-last<30000)return;
+ if(!toolsReady||document.hidden||document.body.classList.contains('guarded')||Date.now()-last<30000)return;
  last=Date.now();
  try{
  const next=localStorage.getItem(key());
@@ -27,13 +24,12 @@ const R19=(()=>{
  if(ios31()&&!appMode31()){invite.textContent=T('Jak włączyć na iPhonie?','How to enable on iPhone','Як увімкнути на iPhone?')}
  else if(!('Notification'in window)||!('PushManager'in window)||!navigator.serviceWorker)return;
  const sub=await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription();
- if(!relevant()||localStorage.getItem(key())!==next||sub&&Notification.permission==='granted'){nudge.hidden=true;return}
+ if(sub&&Notification.permission==='granted'){nudge.hidden=true;return}
  if(document.querySelector('dialog[open]')||!nudge.hidden)return;
  nudge.hidden=false;localStorage.setItem(key(),String(Date.now()+wait))
  }catch{}
  }
  function layout(){
- if(masked||!ownerId||stopped||exiting)nudge.hidden=true;
  const u=ui3();cal.hidden=u.showCalendar19===false;leave.hidden=u.showLeave19===false;
  current.textContent=$('month').textContent;
  const car=$('driverCard');

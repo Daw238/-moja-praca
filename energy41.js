@@ -10,7 +10,7 @@ window.Energy41=(()=>{
  studio.addEventListener('close',()=>{load();refresh()});
  const scope='#hero,#wall,#sample32,.driverArt18,.wbg,#orb,#sample,.passportCard621,.seasonHero625,#daily619[data-passport625] .dailyHero619';
  const seen=new Set(),shown=new Set();let dirty164=true,lastBudget164,lastSpeed164;
- const observer=new IntersectionObserver(list=>{for(const r of list)r.isIntersecting&&seen.has(r.target)?shown.add(r.target):shown.delete(r.target);queue(false)});
+ const observer=new IntersectionObserver(list=>{for(const r of list)r.isIntersecting?shown.add(r.target):shown.delete(r.target);queue(false)});
  function queue(refreshTargets=true){if(refreshTargets)dirty164=true;if(!frame)frame=requestAnimationFrame(run)}
  function run(){
  frame=0;
@@ -23,8 +23,7 @@ window.Energy41=(()=>{
   for(const el of seen)if(!targets.has(el)){observer.unobserve(el);seen.delete(el);shown.delete(el)}
   for(const el of targets)if(!seen.has(el)){seen.add(el);observer.observe(el)}
  }
- body.toggleAttribute('data-idle218',idle);
- const budget=mode==='eco'?12:mode==='1'?(body.hasAttribute('data-lean218')?18:36):Infinity;
+ const budget=mode==='eco'?12:mode==='1'?36:Infinity;
  for(const el of seen){
  const premium=el.matches('.passportCard621,.seasonHero625,.dailyHero619');
  const blocked=dialog&&el.closest('dialog[open]')!==dialog&&(!wide||premium);
@@ -53,7 +52,7 @@ window.Energy41=(()=>{
  const speed=t.closest('.passportCard621,.seasonHero625,#daily619[data-passport625] .dailyHero619')?1:slow?.35:mode==='eco'?.65:1;
  if(a.playbackRate!==speed)a.updatePlaybackRate(speed)
  }
- if(!document.hidden){scaled147=needScale147;lastSpeed164=speed164;}else lastSpeed164=undefined;window.Performance69?.visibilityChanged?.();window.LocalThemes150?.wake163?.();window.Pixel150?.scan?.();
+ if(!document.hidden){scaled147=needScale147;lastSpeed164=speed164;}else lastSpeed164=undefined;window.Performance69?.visibilityChanged?.();window.LocalThemes150?.wake163?.();
  }
  function refresh(){
  if(m.value==='1'&&eco)m.value='eco';

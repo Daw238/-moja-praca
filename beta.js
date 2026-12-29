@@ -407,7 +407,7 @@ const localKey=k=>localName+accountSuffix()+':beta:'+k;
 function get(k){try{return localStorage.getItem(localKey(k))}catch{return null}}
 function put(k,v){try{if(localStorage.getItem(localKey(k))!==String(v))localStorage.setItem(localKey(k),v)}catch{}}
 function dialog(id,title){
- const d=node('dialog','d01');d.id=id;d.setAttribute('aria-label',title);
+ const d=node('dialog','d01');d.id=id;
  const h=node('div','row');h.append(node('b','',title),btn('×',()=>d.close()));h.lastChild.setAttribute('aria-label',T('Zamknij','Close','Закрити'));d.append(h);document.body.append(d);return d
 }
 const album=dialog('album01','🏆 '+prefs),toast=dialog('prize01',prefs),dailyDialog619=dialog('daily619',T('Codzienna nagroda','Daily reward','Щоденна нагорода'));
@@ -707,22 +707,21 @@ $('tiles').addEventListener('click',e=>{if(e.target.closest('.choose33')&&locked
 // A transient two-page calendar. No rendering of financial summaries until a month is committed.
 const Calendar660=window.Calendar660=(()=>{
  const cal=$('calendarCard'),viewport=$('monthViewport660'),grid=$('grid'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let touch=null,ghost=null,direction=0,width=0,offset=0,pending=0,timer=0,until=0,origin='',previews=new Map(),labelKey='',previewKey218='';
+ let touch=null,ghost=null,direction=0,width=0,offset=0,pending=0,timer=0,until=0,origin='',previews=new Map(),labelKey='';
  const allowed=()=>{const p=document.body.dataset;return !document.hidden&&!document.documentElement.hasAttribute('data-safe60')&&!reduced.matches&&p.motion!=='0'&&p.power41!=='0'&&p.power41!=='eco'};
  function target(n){const d=date(selected.slice(0,8)+'01');d.setMonth(d.getMonth()+n);const k=iso(d);return validDate(k)?k:null}
  function labels(k){if(labelKey===k)return;labelKey=k;const title=monthLabel(k.slice(0,7));$('month').textContent=title;if($('month19'))$('month19').textContent=title}
  function reset(){
   clearTimeout(timer);timer=0;pending=0;touch=null;previews.clear();
   if(ghost||direction||origin){ghost?.remove();ghost=null;grid.style.transform='';viewport.style.minHeight='';delete viewport.dataset.sliding660;delete viewport.dataset.settle660;labels(selected.slice(0,8)+'01')}
-  width=offset=direction=0;origin='';labelKey='';previewKey218=''
+  width=offset=direction=0;origin='';labelKey=''
  }
  function build(k){
   if(previews.has(k))return previews.get(k);
   const el=document.createElement('div');el.className='monthGrid660';el.inert=true;el.setAttribute('aria-hidden','true');
   const first=date(k),today=iso(new Date()),data=Work30.calendarDays660(k.slice(0,7));
   for(const label of loc312('Pn Wt Śr Cz Pt So Nd','Mo Tu We Th Fr Sa Su','Пн Вт Ср Чт Пт Сб Нд').split(' ')){const x=document.createElement('span');x.textContent=label;el.append(x)}
-  const count=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
-  for(let i=1;i<=count;i++){
+  for(let i=1;i<=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();i++){
    const d=k.slice(0,8)+pad(i),b=document.createElement('button');b.type='button';b.textContent=i;b.tabIndex=-1;
    if(i===1)b.style.gridColumnStart=(first.getDay()+6)%7+1;
    if(d===k)b.classList.add('selected');if(d===today)b.classList.add('now');if(data.worked.has(d))b.classList.add('worked');if(data.planned.has(d))b.classList.add('planned30');
@@ -731,12 +730,11 @@ const Calendar660=window.Calendar660=(()=>{
   previews.set(k,el);return el
  }
  function prepare(n){
-  // While the finger moves in the same direction the page is already built.
-  if(ghost&&direction===n&&origin===selected.slice(0,7))return true;
   const k=target(n);if(!k)return false;
+  if(ghost&&direction===n)return true;
   if(ghost)ghost.remove();viewport.style.minHeight='';
   width=viewport.clientWidth;if(!width){ghost=null;return false}
-  direction=n;origin=selected.slice(0,7);previewKey218=k;ghost=build(k);viewport.dataset.sliding660='';viewport.append(ghost);
+  direction=n;origin=selected.slice(0,7);ghost=build(k);viewport.dataset.sliding660='';viewport.append(ghost);
   // Reserve at most the taller of the two calendars; no layout measurement on each move.
   const h=Math.max(grid.offsetTop+grid.offsetHeight,ghost.offsetTop+ghost.offsetHeight);
   viewport.style.minHeight=h+'px';return true
@@ -745,7 +743,7 @@ const Calendar660=window.Calendar660=(()=>{
   if(!ghost)return;
   offset=Math.max(-width,Math.min(width,x));
   grid.style.transform='translate3d('+offset+'px,0,0)';ghost.style.transform='translate3d('+(offset+direction*width)+'px,0,0)';
-  labels(Math.abs(offset)>width/2?previewKey218:origin+'-01')
+  labels(Math.abs(offset)>width/2?target(direction):selected.slice(0,8)+'01')
  }
  function finish(){
   const n=pending,key=origin;

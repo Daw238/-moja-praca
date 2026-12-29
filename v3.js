@@ -153,19 +153,9 @@ function sort3(){
 }
 $('saveUI').onclick=()=>{if(!integer(draft.day,31)||!draft.day){tab21=0;draft.on=[...new Set([...draft.on,'payday'])];buildControls();$('payDay').focus();return alert(loc312("Wybierz dzień od 1 do 31.","Choose a day from 1 to 31.","Виберіть день від 1 до 31."))}saveUI(draft,$('arrange'))};
 let page3='calendar',yearly=false;
-// Only keep offsets for the current visit. A record change, new date, mask or
-// sign-out invalidates all saved positions, including statistics comparisons.
-const positions210=new Map();
-function switch3(k,manual210=false){
- const nav210=manual210===true&&!masked&&!document.body.classList.contains('guarded')&&!document.querySelector('dialog[open]');
- const token210=nav210?[accountSuffix(),state.rev,selected,innerWidth].join('|'):'';
- if(!nav210||positions210.get(page3)?.token!==token210)positions210.clear();
- if(nav210)positions210.set(page3,{token:token210,top:Math.max(0,scrollY)});
- const target210=k!==page3&&nav210?positions210.get(k):null;
- if(nav210)positions210.set(k,{token:token210,top:target210?.top||0});
-
+function switch3(k){
  window.Calendar660?.reset();page3=k;home26();
- if(k==='stats')open26(!!target210);
+ if(k==='stats')open26();
  $('calendar26').hidden=k!=='calendar';window.Work30?.refreshSmart654?.();window.Work30?.refreshPlanner658?.();
  for(const key of ['calendar','stats','goals','math']){
  $(key+'Btn').setAttribute('aria-pressed',String(k===key));
@@ -175,9 +165,9 @@ function switch3(k,manual210=false){
  if(k==='math')calculator();
  if(['stats','goals','math'].includes(k))window.Work30?.learnVisit134?.(k);
  window.Hub60?.drawNav();
- window.scrollTo({top:target210?.top||0,left:0,behavior:'instant'})
+ window.scrollTo(0,0)
 }
-for(const k of ['calendar','stats','goals','math'])$(k+'Btn').onclick=()=>switch3(k,true);
+for(const k of ['calendar','stats','goals','math'])$(k+'Btn').onclick=()=>switch3(k);
 const active3=k=>ui3().on.includes(k);
 const period3=()=>selected.slice(0,7);
 const progress3=(title,n,target,unit)=>{

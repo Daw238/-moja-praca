@@ -53,56 +53,23 @@ function pixel(c,t,card=false){
  for(let i=0;i<48;i++){let x=(i*31+Math.floor(t*4))%140,y=(i*47+Math.floor(t*(30+i%3*5)))%230;R(x,y,1,2+i%3,'#a6c4df44');if(i%12===0)R(x-3,Math.max(164,y),6,1,'#b5b7df40')}
  c.restore()
 }
- // Track visible canvases. Scrolling does not require querying the entire page or
- // measuring rectangles in the input handler. Thumbnails need just one paint.
- const seen=new WeakSet(),tracked=new Set(),visible=new Set(),selector='canvas[data-pixel150]';
- let timer=0,frame=0;
- const motion=()=>document.body.dataset.motion!=='0'&&document.body.dataset.power41!=='eco'&&!reduced218.matches&&!document.hidden;
- const reduced218=matchMedia('(prefers-reduced-motion: reduce)');
- function draw(now=0){
-  if(document.hidden||!visible.size||document.body.classList.contains('guarded'))return false;
-  const active=motion()&&!document.body.hasAttribute('data-idle218')&&!document.body.classList.contains('scroll612');
-  const top=window.Modal616?.top()||document.querySelector('dialog[open]');
-  let moving=false;
-  for(const node of visible){
-   if(!node.isConnected)continue;
-   const live=active&&node.dataset.pixel150!=='thumb'&&!node.closest('.pause41')&&(!top||node.closest('dialog[open]')===top);
-   if(!live&&seen.has(node))continue;
-   const c=node.getContext('2d');if(!c)continue;
-   pixel(c,live?now/1000:0);seen.add(node);
-   if(live)moving=true
-  }
-  return moving
+ const seen=new WeakSet();let timer=0;
+ const motion=()=>document.body.dataset.motion!=='0'&&document.body.dataset.power41!=='eco'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden;
+ function draw(now=0){const active=motion();let moving=false;
+   for(const node of document.querySelectorAll('canvas[data-pixel150]')){
+    const box=node.getBoundingClientRect();if(!box.width||!box.height||box.bottom<0||box.top>innerHeight)continue;
+    if(active&&node.dataset.pixel150!=='thumb')moving=true;
+    if(seen.has(node)&&(!active||node.dataset.pixel150==='thumb'))continue;
+    let c=node.getContext('2d');if(!c)continue;pixel(c,active?now/1000:0);seen.add(node);
+   }
+   return moving
  }
- function paint(now){
-  frame=0;
-  if(draw(now))timer=setTimeout(()=>{timer=0;scan()},document.body.hasAttribute('data-lean218')?160:100)
- }
- function scan(){
-  clearTimeout(timer);timer=0;
-  if(!visible.size||document.hidden){cancelAnimationFrame(frame);frame=0;return}
-  if(!frame)frame=requestAnimationFrame(paint)
- }
- const io=new IntersectionObserver(entries=>{
-  for(const r of entries)if(tracked.has(r.target)){
-   if(r.isIntersecting&&r.intersectionRect.width>0&&r.intersectionRect.height>0)visible.add(r.target);
-   else visible.delete(r.target)
-  }
-  scan()
- });
- function track(n){if(!tracked.has(n)){tracked.add(n);io.observe(n)}}
- document.querySelectorAll(selector).forEach(track);
- new MutationObserver(records=>{
-  for(const r of records)for(const n of r.addedNodes){
-   if(n.nodeType!==1)continue;
-   if(n.matches(selector))track(n);else if(n.childElementCount)n.querySelectorAll(selector).forEach(track)
-  }
-  for(const n of tracked)if(!n.isConnected){tracked.delete(n);visible.delete(n);io.unobserve(n)}
- }).observe(document.body,{childList:true,subtree:true});
- new MutationObserver(scan).observe(document.body,{attributes:true,attributeFilter:['data-motion','data-power41','data-idle218','data-lean218','class']});
- reduced218.addEventListener('change',scan);
- document.addEventListener('visibilitychange',scan);
- return {scan}
+ function scan(){const moving=draw(performance.now());if(moving&&!timer)timer=setInterval(()=>{if(!draw(performance.now())){clearInterval(timer);timer=0}},100);if(!moving&&timer){clearInterval(timer);timer=0}}
+ document.addEventListener('visibilitychange',scan);document.addEventListener('scroll',scan,{passive:true,capture:true});window.addEventListener('resize',scan,{passive:true});
+ new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('canvas[data-pixel150]')||n.querySelector('canvas[data-pixel150]')))))scan()}).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(scan).observe(document.body,{attributes:true,attributeFilter:['data-motion','data-power41']});
+ document.addEventListener('change',()=>scan());
+ scan();return {scan}
 })();
 window.LocalThemes150=(()=>{
  const T=(pl,en,uk)=>loc312(pl,en,uk),scope=()=>localName+(accountSuffix()||'|guest');
@@ -140,12 +107,12 @@ window.LocalThemes150=(()=>{
   let next=Infinity,wantsTilt=false;
   for(const [c,v] of motionNodes163){
    if(!c.isConnected){remove163(c);continue}
-   const policy=SmartArt151.budget163(power,off,false,v.mini),blocked=!v.visible||!v.width||!v.height||document.body.classList.contains('scroll612')||c.closest('.pause41')||top&&c.closest('dialog[open]')!==top;
+   const policy=SmartArt151.budget163(power,off,false,v.mini),blocked=!v.visible||!v.width||!v.height||c.closest('.pause41')||top&&c.closest('dialog[open]')!==top;
    if(!policy.fps||blocked||!v.config.ids.length){
     if(!policy.fps&&v.mini&&!blocked&&!document.hidden&&v.config.ids.length){if(v.dirty||!v.cleared){c.width=112;c.height=64;SmartArt151.drawMotion163(c.getContext('2d'),112,64,v.config.ids,.16,v.accent,v.config.intensity,4,{});v.dirty=false;v.cleared=true}}
     else if(!policy.fps||!v.config.ids.length){if(!v.cleared)c.getContext('2d')?.clearRect(0,0,c.width,c.height);v.cleared=true}v.last=0;continue
    }
-   if(!v.mini&&v.config.tilt)wantsTilt=true;const delay=1000/(document.body.hasAttribute('data-lean218')?Math.min(policy.fps,v.mini?5:12):policy.fps);
+   if(!v.mini&&v.config.tilt)wantsTilt=true;const delay=1000/policy.fps;
    if(v.dirty||v.cleared||!v.last||now-v.last>=delay-1){
     const scale=Math.min(1,policy.size/Math.max(v.width,v.height)),w=Math.max(1,Math.round(v.width*scale)),h=Math.max(1,Math.round(v.height*scale));
     if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;
