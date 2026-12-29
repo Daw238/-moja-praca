@@ -1,10 +1,12 @@
 'use strict';
 const Driver15=(()=>{
 const T=loc312, tr=s=>T(...s.split('|')), el=(tag,t='',cls='')=>{let x=document.createElement(tag);x.textContent=t;x.className=cls;return x},
-btn=(s,fn,id='')=>{let b=el('button',tr(s));b.type='button';b.onclick=fn;if(id)b.id=id;return b},
+btn=(s,fn,id='')=>{let b=el('button',s.includes('|')?tr(s):s);b.type='button';b.onclick=fn;if(id)b.id=id;return b},
 title=tr('Tryb kierowcy|Driver mode|Режим водія'),jobs=tr('Zlecenia|Jobs|Замовлення'),all=tr('Wszystkie pojazdy|All vehicles|Усі автомобілі'),invalid=tr('Sprawdź liczby i przebieg.|Check amounts and mileage.|Перевірте числа та пробіг.'),
 card=el('section'),setup=btn('🚚 '+title,()=>settings(),'driverSetup'),mod=el('dialog'),content=el('div'),heading=el('b'),head=el('div','','row');
-mod.id='driverModal';card.id='driverCard';card.hidden=true;head.append(heading,btn('×',()=>mod.close()));mod.append(head,content);document.body.append(mod);$('personal').after(setup);$('cards').before(card);
+mod.id='driverModal';card.id='driverCard';card.hidden=true;heading.id='drvTitle219';mod.setAttribute('aria-labelledby',heading.id);
+const close219=btn('×',()=>mod.close(),'drvClose219');
+close219.setAttribute('aria-label',T('Zamknij','Close','Закрити'));head.append(heading,close219);mod.append(head,content);document.body.append(mod);$('personal').after(setup);$('cards').before(card);
 const heroText=$('hero').querySelector('small').textContent;
 const canView=()=>{if(!masked)return true;alert(tr('Odkryj kwoty ikoną oka, aby edytować stawki.|Use the eye icon to show amounts before editing.|Покажіть суми за допомогою значка ока перед редагуванням.'));return false};
 const zero=()=>({on:false,cars:[],logs:{},active:''}),data=()=>state.look.driver15||zero(),clone=()=>structuredClone(data()),key=(id,d)=>id+'_'+d,defaults=()=>({km:0,job:0,base:0,pct:0}),fresh=car=>({...car.rates,a:null,b:null,empty:0,n:0,value:0,extra:0,note:'',fuel:0,cost:0});
@@ -12,14 +14,156 @@ const ratesOk=r=>r&&['km','job','base','pct'].every(k=>integer(r[k],k==='pct'?10
 const types=['repair','tow','rental','other'],names=['Usprawnienie|Roadside repair|Ремонт на місці','Holowanie|Towing|Буксирування','Wynajem|Rental|Оренда','Bez kategorii|Uncategorized|Без категорії'].map(tr);
 const split=r=>r.counts?[...r.counts]:[0,0,0,r.n];
 const countSum=a=>a.reduce((x,y)=>x+y,0);
-const rowOk=r=>ratesOk(r)&&(r.counts===undefined||Array.isArray(r.counts)&&r.counts.length===4&&r.counts.every(n=>integer(n,9999))&&countSum(r.counts)===r.n)&&[r.a,r.b].every(v=>v===null||integer(v,99999999))&&(r.b===null||r.a!==null&&r.b>=r.a)&&integer(r.n,9999)&&integer(r.empty,(r.b??r.a)-r.a)&&['extra','value','fuel','cost'].every(k=>integer(r[k],999999999))&&typeof r.note==='string'&&r.note.length<=300;
+const rowOk=r=>ratesOk(r)&&(r.other215===undefined||integer(r.other215,999999999))&&(r.counts===undefined||Array.isArray(r.counts)&&r.counts.length===4&&r.counts.every(n=>integer(n,9999))&&countSum(r.counts)===r.n)&&[r.a,r.b].every(v=>v===null||integer(v,99999999))&&(r.b===null||r.a!==null&&r.b>=r.a)&&integer(r.n,9999)&&integer(r.empty,(r.b??r.a)-r.a)&&['extra','value','fuel','cost'].every(k=>integer(r[k],999999999))&&typeof r.note==='string'&&r.note.length<=300;
+// Driver Pro. Costs are a read-only view over vehicle logs, never a payroll deduction.
+// Amounts in grosze, consumption in hundredths of a litre per 100 km.
+const costDefaults215=()=>({fuel:'log',litres:0,price:0,service:0,wear:0});
+function costValid215(p){
+ return !!p&&typeof p==='object'&&!Array.isArray(p)&&['log','estimate','company'].includes(p.fuel)
+  &&integer(p.litres,9999)&&integer(p.price,9999)&&integer(p.service,99999)&&integer(p.wear,99999)
+  &&(p.fuel!=='estimate'||p.litres>0&&p.price>0)
+}
+const timelineValid215=t=>t===undefined||!!t&&typeof t==='object'&&!Array.isArray(t)&&Object.entries(t).every(([k,v])=>validDate(k+'-01')&&costValid215(v));
+function profile215(car,m){
+ const t=car?.costs215||{},month=Object.keys(t).filter(k=>k<=m).sort().pop();
+ return month?t[month]:costDefaults215()
+}
+const fuelLabel215=tr('Paliwo|Fuel|Пальне'),serviceLabel215=tr('Eksploatacja|Running costs|Обслуговування'),wearLabel215=tr('Utrata wartości|Depreciation|Знецінення'),otherLabel215=tr('Pozostałe koszty|Other costs|Інші витрати');
+const afterLabel215=tr('Po kosztach auta|After vehicle costs|Після витрат на авто');
+const costModes215={
+ log:tr('Wpisane koszty paliwa|Recorded fuel costs|Записані витрати на пальне'),
+ estimate:tr('Szacunek ze spalania|Estimate from consumption|Оцінка за витратою пального'),
+ company:tr('Paliwo opłaca firma|Company pays for fuel|Пальне оплачує компанія')
+};
+function carCosts215(p,km,logged,other){
+ const fuel=p.fuel==='company'?0:p.fuel==='log'?logged:Math.round(km*p.litres*p.price/10000);
+ const service=km*p.service,wear=km*p.wear;
+ return {fuel,service,wear,other,total:fuel+service+wear+other}
+}
+function outcome215(x,m,id,s,z,includeDriver=true){
+ const profile=new Map(x.cars.filter(c=>!id||id===c.id).map(c=>[c.id,{car:c,p:profile215(c,m),km:0,logged:0,other:0,missing:0,count:0}]));
+ for(const [k,r] of Object.entries(x.logs)){
+  const [car,d]=k.split('_'),v=profile.get(car);
+  if(!v||!d.startsWith(m))continue;
+  if(r.b===null||r.a===null)v.missing++;
+  else v.km+=r.b-r.a;
+  v.logged+=r.cost;v.other+=r.other215||0;v.count++
+ }
+ const totals={fuel:0,service:0,wear:0,other:0,total:0},vehicles=[];
+ let missing=0,unpriced=0;
+ for(const v of profile.values()){
+  if(!v.count)continue;
+  const c=carCosts215(v.p,v.km,v.logged,v.other);
+  vehicles.push({...v,...c});missing+=v.missing;
+  if(v.km&&v.p.fuel==='log'&&!v.logged)unpriced++;
+  for(const field of Object.keys(totals))totals[field]+=c[field]
+ }
+ const shared=!id,fixed=salary(x,m)>0;
+ // Salary, shift pay, and delivery additions already flow through Payroll once.
+ // Variable driver log pay has no Payroll counterpart. Never allocate a common
+ // salary to individual vehicles or count every vehicle's hours as a full month.
+ const basis=shared?z.net:0,driver=fixed||!includeDriver?0:s.pay;
+ const before=!shared&&fixed?null:basis+driver;
+ const numeric=[...Object.values(totals),basis,driver,s.km].every(Number.isSafeInteger)&&(before===null||Number.isSafeInteger(before)&&Number.isSafeInteger(before-totals.total));
+ const after=before===null||!numeric?null:before-totals.total;
+ return {...totals,numeric,before,after,basis,driver,shared,fixed,vehicles,missing,unpriced,km:s.km,
+  afterKm:after!==null&&s.km&&!missing?Math.round(after/s.km):null,
+  costKm:numeric&&s.km&&!missing?Math.round(totals.total/s.km):null,
+  afterHour:after!==null&&shared&&z.minutes?Math.round(after*60/z.minutes):null}
+}
+function costFields215(car,m){
+ const p=profile215(car,m),box=el('details','','drvCost215');
+ box.id='drvCosts215';box.append(el('summary',tr('Driver Pro · Koszty pojazdu|Driver Pro · Vehicle costs|Driver Pro · Витрати на авто')));
+ box.append(el('small',tr('Dla tego pojazdu od |For this vehicle from |Для цього авто з ')+monthLabel(m)+tr(' do kolejnej zmiany. Koszty nie obniżają wypłaty w Finansach.| until changed. Costs do not reduce pay in Finance.| до наступної зміни. Витрати не зменшують зарплату у фінансах.')));
+ const label=el('label',fuelLabel215),mode=el('select');mode.id='drvFuelMode215';
+ for(const [k,t] of Object.entries(costModes215))mode.add(new Option(t,k));
+ mode.value=p.fuel;label.append(mode);box.append(label);
+ const g=pair(box),litres=field(g,'Spalanie (l/100 km)|Consumption (l/100 km)|Витрата (л/100 км)',p.litres/100||'','Litres215'),price=field(g,'Cena (zł/l)|Price (PLN/l)|Ціна (зл/л)',p.price/100||'','Price215');
+ const hint=el('small');box.append(hint);
+ const rates=pair(box),service=field(rates,'Eksploatacja (zł/km)|Running costs (PLN/km)|Обслуговування (зл/км)',p.service/100||'','Service215'),wear=field(rates,'Utrata wartości (zł/km)|Depreciation (PLN/km)|Знецінення (зл/км)',p.wear/100||'','Wear215');
+ box.append(el('small',tr('Podaj własne stawki za serwis, opony i utratę wartości. Uwzględnimy też niepłatne kilometry. Puste pole oznacza zero.|Enter your own rates for servicing, tyres and depreciation. Unpaid distance counts too. Blank means zero.|Укажіть ставки за обслуговування, шини й знецінення. Неоплачені кілометри також враховано. Порожнє поле означає нуль.')));
+ const estimate=el('b');box.append(estimate);content.append(box);
+ function current(){
+  const manual=mode.value==='estimate';
+  return {fuel:mode.value,litres:manual?num(litres):p.litres,price:manual?num(price):p.price,service:num(service),wear:num(wear)}
+ }
+ function update(){
+  const v=current();
+  g.hidden=v.fuel!=='estimate';
+  hint.textContent=v.fuel==='estimate'?tr('Wpisane tankowania pozostaną w historii, bez ponownego odliczenia.|Recorded refuelling stays in history and is not deducted again.|Заправки збережуться в історії без повторного відрахування.'):v.fuel==='log'?tr('Uwzględnimy tylko kwoty paliwa z wpisów kierowcy.|Only fuel costs from driver entries are deducted.|Враховано лише суми пального із записів водія.'):tr('Bez odliczenia paliwa.|No fuel deduction.|Без відрахування пального.');
+  estimate.textContent=!costValid215(v)?invalid:tr('Koszt 100 km|Cost per 100 km|Вартість 100 км')+' · '+money(carCosts215(v,100,0,0).total)+(v.fuel==='log'?' + '+fuelLabel215:'')
+ }
+ mode.onchange=box.oninput=update;update();
+ return ()=>{
+  const v=current();
+  if(!costValid215(v)){box.open=true;update();box.scrollIntoView({block:'nearest'});return false}
+  if(Object.keys(p).every(k=>p[k]===v[k]))return {};
+  return {costs215:{...car?.costs215,[m]:v}}
+ }
+}
+function costSummary215(parent,x,m,id,s){
+ if(masked||!x.on)return;
+ const z=Work30.summary(m),panel=el('div','','drvCost215');
+ panel.id='drvReview215';parent.append(panel);
+ let include=true;
+ function draw(){
+  if(masked||data()!==x){panel.replaceChildren();return}
+  const a=outcome215(x,m,id,s,z,include);
+  panel.replaceChildren(el('h3','Driver Pro'));
+  if(!a.numeric){panel.append(el('small',invalid));return}
+  const row=(label,n,kind='')=>{
+   const line=el('div','','costLine215 '+kind);line.append(el('span',label),el('b',n===null?'—':money(n)));panel.append(line)
+  };
+  if(a.shared)row(tr('Netto z Fajranto|Fajranto net pay|Нетто з Fajranto'),a.basis,'costBase215');
+  if(!a.fixed)row(tr('Stawki kierowcy|Driver rates|Ставки водія'),a.driver,'costRates215');
+  row(fuelLabel215,a.fuel,'costFuel215');row(serviceLabel215,a.service,'costService215');row(wearLabel215,a.wear,'costWear215');row(otherLabel215,a.other,'costOther215');
+  row(tr('Koszty razem|Total costs|Усього витрат'),a.total,'costTotal215');
+  if(a.after!==null){
+   row(a.shared?afterLabel215:tr('Stawki po kosztach|Rates after costs|Ставки після витрат'),a.after,'costNet215');
+   if(a.shared&&z.tips)row(tr('Z napiwkami|With tips|Із чайовими'),a.after+z.tips,'costTips215')
+  }
+  row(tr('Koszt / km|Cost / km|Витрати / км'),a.costKm,'costKm215');
+  if(a.after!==null){
+   row(tr('Po kosztach / km|After costs / km|Після витрат / км'),a.afterKm,'costPer215');
+   if(a.shared&&z.minutes)row(tr('Po kosztach / h|After costs / h|Після витрат / год'),a.afterHour,'costHour215')
+  }
+  const note=t=>panel.append(el('small',tr(t)));
+  if(a.shared){
+   note('Szacunek dla całego miejsca pracy bez napiwków. Koszty pojazdów pochodzą tylko z trybu kierowcy. Kwota wypłaty w Finansach nie zmienia się.|Workplace estimate excluding tips. Vehicle costs come only from Driver mode. Pay in Finance is unchanged.|Оцінка для всього місця роботи без чайових. Витрати лише з режиму водія. Зарплата у фінансах не змінюється.');
+   if(a.fixed)note('Wspólna pensja jest już w netto. Stawki kierowcy pomijamy.|Net pay already includes the shared salary. Driver rates are excluded.|Спільна зарплата вже в нетто. Ставки водія виключено.');
+   else if(s.pay){
+    const l=el('label','','toggle215'),i=el('input');i.type='checkbox';i.id='drvAddRates215';i.checked=include;
+    i.onchange=()=>{include=i.checked;draw();$('drvAddRates215')?.focus({preventScroll:true})};
+    l.append(i,el('span',tr('Dolicz stawki kierowcy do podglądu|Add driver rates in this preview|Додати ставки водія до перегляду')));panel.append(l);
+    note('Odznacz, jeśli te same stawki są już we wpisach wypłaty lub dostaw.|Uncheck if the same rates are already in payroll or delivery entries.|Зніміть позначку, якщо ці ставки вже внесені до зарплати або доставок.')
+   }
+  }else note('Wynagrodzenie, czas pracy i napiwki są wspólne. Ich wynik znajdziesz po wybraniu wszystkich pojazdów.|Pay, hours and tips are shared. Select all vehicles to see their total.|Зарплата, години та чайові спільні. Виберіть усі авто, щоб побачити загальний результат.');
+  if(a.missing)note('Brakuje odczytów licznika. Koszty kilometrowe są niepełne.|Odometer readings are missing. Distance costs are incomplete.|Бракує показників одометра. Витрати за кілометражем неповні.');
+  if(a.unpriced)note('Brak wpisanego kosztu paliwa dla części tras. Sprawdź wpisy lub ustaw spalanie.|Some routes have no recorded fuel cost. Check entries or set consumption.|Для деяких маршрутів не вказано вартості пального. Перевірте записи чи налаштуйте витрату.');
+  if(a.vehicles.length){
+   const b=el('details');b.append(el('summary',tr('Jak liczymy koszty?|How are costs calculated?|Як обчислюємо витрати?')));
+   for(const v of a.vehicles){
+    const p=v.p;b.append(el('b',v.car.name+' · '+v.km+' km'),el('small',costModes215[p.fuel]+(p.fuel==='estimate'?' · '+p.litres/100+' l/100 km × '+money(p.price)+'/l':'')+' · '+money(v.fuel)),el('small',serviceLabel215+' '+money(p.service)+'/km · '+wearLabel215+' '+money(p.wear)+'/km · '+otherLabel215+' '+money(v.other)),el('small',tr('Razem|Total|Разом')+' · '+money(v.total)))
+   }
+   panel.append(b)
+  }
+  const editCost=btn('Ustaw koszty pojazdu|Set vehicle costs|Встановити витрати на авто',()=>{
+   if(!canView()||data()!==x)return;
+   settings(false,id||x.active);
+   const detail=$('drvCosts215');if(detail){detail.open=true;detail.scrollIntoView({block:'start'})}
+  },'drvEditCosts215');
+  editCost.className='costSetup215';panel.append(editCost)
+ }
+ draw()
+}
+
 function valid(x){
  if(x===undefined)return true;
  if(!x||!Array.isArray(x.cars)||typeof x.on!=='boolean'||!x.logs||Array.isArray(x.logs)||typeof x.logs!=='object')return false;
  if(x.salaries!==undefined&&(!x.salaries||typeof x.salaries!=='object'||Array.isArray(x.salaries)||!Object.entries(x.salaries).every(([m,v])=>validDate(m+'-01')&&integer(v,999999999))))return false;
  const seen=new Set();
  for(const v of x.cars){
- if(!v||!/^v[0-9]+$/.test(v.id)||seen.has(v.id)||typeof v.name!=='string'||!v.name.trim()||v.name.length>55||!ratesOk(v.rates))return false;
+ if(!v||!/^v[0-9]+$/.test(v.id)||seen.has(v.id)||typeof v.name!=='string'||!v.name.trim()||v.name.length>55||!ratesOk(v.rates)||!timelineValid215(v.costs215))return false;
  seen.add(v.id)
  }
  return seen.has(x.active)&&Object.entries(x.logs).every(([k,r])=>{const [id,d]=k.split('_');return seen.has(id)&&validDate(d)&&k===key(id,d)&&rowOk(r)})
@@ -56,12 +200,14 @@ function suggest(x,id,d){
  return a
 }
 function blank(x,car,d){return {...fresh(car),a:suggest(x,car.id,d)}}
+let shown215;
 function store(x,dialog=null,photos=state.look.truckPics15,day=selected){
  if(busy||exiting)return;
+ if(dialog===mod&&(masked||shown215!==state||!mod.open)){if(mod.open)mod.close();alert(tr('Dane się zmieniły. Otwórz ponownie.|Data changed. Reopen this view.|Дані змінилися. Відкрийте знову.'));return}
  save({look:{...state.look,driver15:x,truckPics15:photos}},dialog,day)
 }
 function show(t){
- content.oninput=null;heading.textContent=t;content.replaceChildren();if(!mod.open)mod.showModal();mod.scrollTop=0
+ shown215=state;content.oninput=null;heading.textContent=t;content.replaceChildren();if(!mod.open)mod.showModal();mod.scrollTop=0
 }
 function field(parent,t,v,id,type='n'){
  const l=el('label',tr(t)),i=el('input');i.id='drv'+id;i.value=v??'';
@@ -87,9 +233,13 @@ function choose(parent,x,fn){
  const s=el('select');s.setAttribute('aria-label',title);
  for(const c of x.cars)s.add(new Option(c.name,c.id));s.value=x.active;s.onchange=()=>fn(s.value);parent.append(s)
 }
-function settings(add=false){
+function confirmOff219(x){
+ return !x?.on||!Object.values(x.salaries||{}).some(v=>v>0)||confirm(tr('Wyłączenie trybu usunie stałą pensję kierowcy z obliczeń również w poprzednich miesiącach. Wpisy zostaną zachowane. Wyłączyć?|Turning off Driver excludes its fixed salary from calculations, including past months. Records are kept. Turn off?|Вимкнення режиму вилучить фіксовану зарплату водія з розрахунків також за минулі місяці. Записи залишаться. Вимкнути?'))
+}
+function settings(add=false,vehicle=''){
  if(!canView())return;
- const x=clone(),car=add?null:find(x);show(title);
+ const x=clone();if(vehicle&&x.cars.some(c=>c.id===vehicle))x.active=vehicle;
+ const car=add?null:find(x);show(title);
  const id=car?.id||'v'+Date.now(),pics={...state.look.truckPics15};
  if(car){
  const p=pair(content);choose(p,x,v=>{x.active=v;store(x,mod)});
@@ -100,13 +250,14 @@ function settings(add=false){
  const preview=el('div','','drvPicture'),file=el('input');file.type='file';file.accept='image/*';file.hidden=true;file.id='truckFile';
  const pic=()=>{preview.replaceChildren();image(preview,pics[id]);preview.append(btn('Zdjęcie|Photo|Фото',()=>file.click()));if(pics[id])preview.append(btn('Usuń|Remove|Видалити',()=>{delete pics[id];pic()}))};pic();content.append(preview,file,el('small',tr('Zdjęcie pozostaje na urządzeniu i w kopii JSON.|Photo stays on this device and in JSON backups.|Фото зберігається на пристрої та в копії JSON.')));
  const ok=btn('Zapisz i włącz|Save and enable|Зберегти й увімкнути',()=>{
- const v={id,name:name.value.trim(),rates:mode.value==='fixed'?(car?.rates||defaults()):read()};
+ const costPatch=readCosts215();if(!costPatch)return;
+ const v={id,name:name.value.trim(),...costPatch,rates:mode.value==='fixed'?(car?.rates||defaults()):read()};
  if(!v.name||!ratesOk(v.rates))return alert(tr('Wpisz nazwę i sprawdź stawki.|Enter a name and check rates.|Вкажіть назву і перевірте ставки.'));
  const pay=mode.value==='fixed'?num(salaryInput):0;
  if(!integer(pay,999999999)||mode.value==='fixed'&&!pay)return alert(tr('Wpisz pensję netto.|Enter net salary.|Вкажіть чисту зарплату.'));
  if(pay!==salary(x,m))x.salaries={...x.salaries,[m]:pay};
  if(car)Object.assign(car,v);else if(!x.cars.some(c=>c.id===id))x.cars.push(v);
- x.active=id;x.on=true;store(x,mod,pics)
+ x.active=vehicle&&data().active||id;x.on=true;store(x,mod,pics)
  },'drvEnable');
  file.onchange=async()=>{
  if(!file.files[0])return;ok.disabled=true;const u=URL.createObjectURL(file.files[0]);
@@ -121,8 +272,19 @@ function settings(add=false){
  fixed.append(el('small',tr('Jedna pensja dla wszystkich pojazdów od tego miesiąca do kolejnej zmiany. Zlecenia nie zwiększają pensji. Godziny dodawaj przez Fajrant!|One salary across all vehicles until changed. Jobs do not increase salary. Use the center button for hours.|Одна зарплата на всі авто до наступної зміни. Замовлення її не збільшують. Години вносьте центральною кнопкою.')));
  mode.onchange=()=>{variable.hidden=mode.value==='fixed';fixed.hidden=!variable.hidden};mode.onchange();
  variable.append(el('h3',tr('Stawki netto dla nowych dni|Net rates for new days|Чисті ставки для нових днів')),el('p',tr('Składniki sumują się. Zostaw puste pola, których nie używasz. Godziny wpisuj przez przycisk Fajrant!|Rates are added. Leave unused fields blank. Log hours with the central button.|Ставки додаються. Зайві поля залиште порожніми. Години вносьте центральною кнопкою.')));
- const read=rates(variable,car?.rates||defaults());ok.className='primary';content.append(ok);
- if(car&&x.on)content.append(btn('Ukryj tryb bez usuwania danych|Hide mode and keep data|Приховати режим і зберегти дані',()=>{x.on=false;store(x,mod)},'drvOff'))
+ const read=rates(variable,car?.rates||defaults());const readCosts215=costFields215(car,m);ok.className='primary';content.append(ok);
+ if(car&&x.on){
+  const shown=ui3().desk40?.on.includes('driver')??true;
+  // Use the existing dashboard setting. Hiding a panel must not remove salary.
+  content.append(btn(shown?'Ukryj panel na pulpicie|Hide dashboard panel|Приховати панель на головній':'Pokaż panel na pulpicie|Show dashboard panel|Показати панель на головній',()=>{
+   if(busy||exiting||masked||!mod.open||shown215!==state)return;
+   const desk=Desk40.unified144,draft=desk.begin();
+   if(desk.toggle(draft,'driver'))saveUI(draft.u,mod)
+  },'drvPanel219'),el('small',tr('Układ pulpitu jest wspólny dla miejsc pracy. Ukrycie panelu nie zmieni wypłat.|All workplaces share this layout. Hiding the panel does not change pay.|Усі місця роботи мають спільний макет. Приховування панелі не змінює виплати.')));
+  content.append(btn('Wyłącz tryb kierowcy|Turn off Driver mode|Вимкнути режим водія',()=>{
+   if(confirmOff219(data()))store({...data(),on:false},mod)
+  },'drvOff'))
+ }
 }
 function counters(parent,counts,change){
  const total=el('div','','drvSum16'),sum=el('b'),items=[];
@@ -165,6 +327,8 @@ function edit(d=selected,id=data().active){
  read=rates(det,r);
  }
  const f=pair(content),fuel=field(f,'Tankowanie (l)|Refuel (l)|Заправка (л)',r.fuel/100||'','fuel'),cost=field(f,'Koszt paliwa (zł)|Fuel cost (PLN)|Вартість пального (зл)',r.cost/100||'','cost');
+ const other215=field(content,'Pozostałe koszty dnia (zł)|Other daily costs (PLN)|Інші витрати за день (зл)',(r.other215||0)/100||'','Other215');
+ content.append(el('small',tr('Np. parking, bez paliwa i kosztów już ujętych w stawkach za kilometr.|For example parking. Exclude fuel and costs already covered by per-km rates.|Наприклад, паркування. Без пального та витрат, уже врахованих у ставках за кілометр.')));
  const note=field(content,'Trasa / notatka|Route / note|Маршрут / примітка',r.note,'note','text');note.maxLength=300;
  const label=el('b','','drvResult'),ok=btn('Zapisz dzień|Save day|Зберегти день',()=>{const v=update();if(!v)return;x.logs[k]=v;store(x,mod,undefined,d)},'drvSave');ok.className='primary';
  if(!fixed) content.append(el('small',tr('Stawki i kwota ręczna sumują się. Paliwo pokazujemy osobno. Dniówka raz na pojazd i dzień.|Rates and extra pay add up. Fuel is separate. Daily pay applies once per vehicle per day.|Ставки та доплата додаються. Пальне окремо. Денна ставка один раз за авто на день.')),label,ok);
@@ -172,11 +336,12 @@ function edit(d=selected,id=data().active){
  if(old)content.append(btn('Usuń dzień pojazdu|Delete vehicle day|Видалити день авто',()=>{if(confirm(tr('Usunąć ten wpis kierowcy?|Delete this driver entry?|Видалити запис водія?'))){delete x.logs[k];store(x,mod,undefined,d)}},'drvDelete'));
  function update(){
  const v={...(fixed?r:read()),a:num(a,true,true),b:num(b,true,true),empty:num(empty,true),counts:[...counts],n:countSum(counts),value:fixed?r.value:num(value),extra:fixed?r.extra:num(extra),fuel:num(fuel),cost:num(cost),note:note.value};
+ const other=num(other215);if(other!==0)v.other215=other;else delete v.other215;
  const validRow=rowOk(v);ok.disabled=!validRow;
  kmText.textContent=validRow?amount(v).paid+' '+tr('km płatnych|paid km|оплачуваних км'):'';
  label.textContent=validRow&&fixed?amount(v).km+' km · '+jobs+' '+v.n:validRow?tr('Za jazdę i zlecenia · |Driver pay · |Дохід водія · ')+money(amount(v).pay):invalid;return validRow?v:null
  }
- if(fixed)q.hidden=true;
+ if(fixed&&!r.empty)q.hidden=true;
  content.oninput=e=>{if(e.target!==picker)dirty=true;update()};update()
 }
 function stats(parent,s,fixed=0){
@@ -188,9 +353,9 @@ function stats(parent,s,fixed=0){
 const num15=n=>n.toLocaleString(appLang312,{maximumFractionDigits:1});
 function history(){
  const x=data(),m=selected.slice(0,7);show(monthLabel(m));
- const list=el('div'),sel=el('select');sel.add(new Option(all,''));for(const c of x.cars)sel.add(new Option(c.name,c.id));content.append(sel,list);
+ const list=el('div'),sel=el('select');sel.id='drvFilter215';sel.setAttribute('aria-label',all);sel.add(new Option(all,''));for(const c of x.cars)sel.add(new Option(c.name,c.id));content.append(sel,list);
  function draw(){
- const id=sel.value,s=totals(x,m,id),prev=totals(x,move(m+'-01',-1).slice(0,7),id);list.replaceChildren();const fixed=salary(x,m);if(fixed&&!id)payPanel(list,s,fixed);stats(list,s,fixed);
+ const id=sel.value,s=totals(x,m,id),prev=totals(x,move(m+'-01',-1).slice(0,7),id);list.replaceChildren();const fixed=salary(x,m);costSummary215(list,x,m,id,s);if(fixed&&!id)payPanel(list,s,fixed);stats(list,s,fixed);
  list.append(el('p',tr('Poprzedni miesiąc|Last month|Минулий місяць')+' · '+prev.km+' km · '+jobs+' '+prev.jobs+(fixed||salary(x,move(m+'-01',-1))?'':' · '+money(prev.pay))),el('p',tr('Paliwo|Fuel|Пальне')+' · '+s.fuel/100+' l · '+money(s.cost)));
  const daily=new Map();
  for(const [k,r] of Object.entries(x.logs)){const [v,d]=k.split('_');if(d.startsWith(m)&&(!id||v===id))daily.set(d,(daily.get(d)||0)+amount(r).pay)}
@@ -198,7 +363,7 @@ function history(){
  const best=[...daily].sort((a,b)=>b[1]-a[1])[0];
  list.append(el('p',tr('Średnio dziennie|Daily average|У середньому за день')+' · '+num15(s.km/daily.size)+' km · '+jobs+' '+num15(s.jobs/daily.size)));if(!fixed)list.append(el('p',tr('Najlepszy dzień za jazdę|Best driving day|Найкращий день водія')+' · '+best[0]+' · '+money(best[1])));
  }
- if(!id&&!fixed)list.append(el('p',tr('Godziny z Fajranto|Fajranto shifts|Зміни Fajranto')+' · '+money(s.hour)),el('b',tr('Łącznie bez napiwków|Total excluding tips|Разом без чайових')+' · '+money(s.pay+s.hour)));
+
  for(const k of Object.keys(x.logs).filter(k=>k.split('_')[1].startsWith(m)).sort((a,b)=>b.split('_')[1].localeCompare(a.split('_')[1]))){
  const [car,d]=k.split('_');if(id&&car!==id)continue;const r=x.logs[k],v=amount(r);
  const row=btn('',()=>edit(d,car));row.textContent=d.slice(8)+' · '+x.cars.find(c=>c.id===car).name+' · '+v.km+' km · '+jobs+' '+v.jobs+(fixed?'':' · '+money(v.pay))+(!masked&&r.note?' — '+r.note:'');if(v.jobs)row.append(el('small',breakdown(v)));list.append(row)
@@ -220,6 +385,7 @@ function skin(){
  accent01(layer,i);Fit032.apply(layer.firstElementChild,Fit032.canonical(i));line.prepend(layer)
 }
 function home(){
+ if(mod.open&&(masked||shown215!==state)){mod.close();content.replaceChildren()}
  const x=data(),car=find(x);$('hero').querySelector('small').textContent=x.on?tr('Z GODZIN · BEZ NAPIWKÓW|HOURLY PAY · NO TIPS|ПОГОДИННО · БЕЗ ЧАЙОВИХ'):heroText;card.hidden=!x.on;card.replaceChildren();if(!x.on||!car)return;
  const d=selected,fixed=salary(x,d),k=key(car.id,d),r=x.logs[k]||blank(x,car,d),s=totals(x,d.slice(0,7)),line=el('div','','drvPicture');
  if(fixed){$('hero').querySelector('small').textContent=tr('STAŁA PENSJA NETTO|NET SALARY|ЧИСТА ЗАРПЛАТА');$('total').textContent=money(fixed)}
@@ -228,7 +394,7 @@ function home(){
  if(x.cars.length>1)choose(card,x,v=>{const copy=clone();copy.active=v;store(copy)});
  counters(card,split(r),(j,i)=>{
  if(busy)return;const copy=clone(),counts=split(r);counts[j]+=i;const n=countSum(counts);if(counts[j]<0||n>9999)return;
- if(!n&&r.a===null&&r.b===null&&!r.value&&!r.extra&&!r.note&&!r.fuel&&!r.cost){
+ if(!n&&r.a===null&&r.b===null&&!r.value&&!r.extra&&!r.note&&!r.fuel&&!r.cost&&!r.other215){
  if(!fixed&&r.base&&!confirm(tr('Usunąć pusty dzień razem z dniówką?|Remove the empty day and daily pay?|Видалити порожній день з денною ставкою?')))return;
  delete copy.logs[k]
  }
@@ -237,7 +403,10 @@ function home(){
  const today=amount(r);
  const open=btn('',()=>edit(),'drvDay');open.textContent=(x.logs[k]?today.km+' km · '+(fixed?'':money(today.pay)+' · '):'')+tr('Wpis dnia|Day entry|Запис дня')+' ›';card.append(open);
  const month=btn('',history,'drvMonth');month.textContent=monthLabel(d.slice(0,7))+' · '+all+' ›';card.append(month);if(fixed)payPanel(card,s,fixed);stats(card,s,fixed);
- if(!fixed)card.append(el('div',tr('Razem z godzinówką, bez napiwków|With hourly pay, excluding tips|З погодинною оплатою без чайових')+' · '+money(s.pay+s.hour),'drvTotal'))
+ if(!masked){
+  const m=d.slice(0,7),a=outcome215(x,m,'',s,Work30.summary(m));
+  if(a.numeric)month.append(el('span',afterLabel215+' ≈ '+money(a.after)+' · '+tr('bez napiwków|excl. tips|без чайових')+(a.missing||a.unpriced?' · '+tr('sprawdź koszty|check costs|перевірте витрати'):''),'drvTeaser215'))
+ }
 }
-return {history,fixedDay,salary,valid,home,totals,amount,skin,edit}
+return {history,fixedDay,salary,valid,home,totals,amount,skin,edit,confirmOff219}
 })();

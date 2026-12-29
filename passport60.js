@@ -902,7 +902,7 @@ function arcadeHub675(){
 }
 function action(k){
  expand(false);
- if(original.includes(k))return switch3(k);
+ if(original.includes(k))return switch3(k,true);
  if(k==='passport')return passport();
  if(k==='arcade')return arcadeHub675()
  if(k==='scan')return Work30.openScan();

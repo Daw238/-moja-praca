@@ -164,6 +164,8 @@
   if(['all','important','inbox'].includes(raw.noticeMode))d.noticeMode=raw.noticeMode;
   for(const t of topics){const x=raw.counts?.[t.id];if(Number.isInteger(x)&&x>0)d.counts[t.id]=Math.min(999,x)}
   if(Array.isArray(raw.recent))d.recent=[...new Set(raw.recent.filter(x=>typeof x==='string'&&topic(x)))].slice(0,8);
+  if(raw.hideHints206===true)d.hideHints206=true;
+  if(Array.isArray(raw.pinned206))d.pinned206=[...new Set(raw.pinned206.filter(intent134))].slice(0,2);
   if(Array.isArray(raw.signals)){const seen=new Set();for(const x of raw.signals.slice(0,120)){if(!x||!topic(x.topic)||!day134(x.day)||!['question','visit'].includes(x.kind))continue;const id=x.kind==='question'&&intent134(x.id)?x.id:'';const key=[x.topic,x.day,x.kind,id].join(':');if(seen.has(key))continue;seen.add(key);d.signals.push({topic:x.topic,day:x.day,kind:x.kind,id});if(d.signals.length>=48)break}}
   return d
  }

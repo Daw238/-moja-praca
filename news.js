@@ -1,14 +1,18 @@
 'use strict';
-const releaseList=self.fajrantoReleases;
+let releaseList=[self.latest203];
 const currentVersion=releaseList[0].version;
 const newsKey196='fajranto:news:'+localName+':',normalSeen196=newsKey196+currentVersion;
 const seenKey=normalSeen196;
 const newsDialog=$('newsDialog');
 let thankTimer;
 for(const el of document.querySelectorAll('[data-version]'))el.textContent=currentVersion;
+function archive203(){
+ if(releaseList.length>1)return;
+ releaseList=self.fajrantoReleases;
 const old01=document.createElement('optgroup');old01.label=loc312('Archiwum · dawna numeracja','Archive · previous numbering','Архів · попередня нумерація');
 for(const item of releaseList)(item.legacy?old01:$('newsVersion')).append(new Option(loc312("Wersja ","Version ","Версія ")+item.version,item.version));
 $('newsVersion').append(old01);
+}
 function populateNews(){
  const item=releaseList.find(r=>r.version===$('newsVersion').value)||releaseList[0];
  const content=$('newsContent');content.replaceChildren();
@@ -327,6 +331,7 @@ function showNews(manual=false,preview=false){
  }
  if(newsDialog.open&&(!manual||!$('newsVersion').hidden))return;
  $('newsTitle').tabIndex=-1;
+ archive203();
  const views=newsViews196();
  if(manual)views.browse(false);
  else{
@@ -508,7 +513,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  const observer=new MutationObserver(display);observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
  new MutationObserver(display).observe(document.body,{attributes:true,attributeFilter:['class']});
  sw.ready.then(r=>{reg=r;watch(r.installing);r.addEventListener('updatefound',()=>watch(r.installing));version();if(!r.installing)check()});
- window.Performance69?.repeat(()=>{if(auto.checked&&!ready)check()},60000);
+ window.Performance69?.repeat(()=>{if(auto.checked&&!ready)check()},300000);
  function resume64(){
  if(document.hidden)return;
  display();probe64();check()

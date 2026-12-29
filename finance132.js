@@ -104,5 +104,20 @@ function notice(m){if(!m?.review&&!m?.reconciliation169?.review)return null;let 
  const q=m.reconciliation169;if(q?.review){for(const c of JSON.stringify([q.unassigned,q.unallocated,q.rows.map(p=>[p.due,p.expected,p.paid,p.status]),q.orphanTargets]))hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0}
  return {kind:'report',issue:'finance132',focus:m.k+'-01',stamp:String(hash),...(q?.review?{reason:'reconcile169'}:{})}}
 
-return {matches173,applyMatches173,automation173,reconcile169,month,previous,history,notice,combined159,trend159,trendRows159};
+// A user-confirmed statement, per workplace. Payments remain the only record of receipts.
+function close214(m,z,record,live=false,today){
+ const q=m.reconciliation169;
+ const allocation=q&&(q.unassignedCount||q.unassigned||q.unallocated!==0||q.orphanTargets.length||q.rows.some(r=>r.balance!==0));
+ const weak=m.estimated||!!q?.rows.some(r=>r.source169==='split');
+ const totals=[m.net,m.tips,m.minutes,m.advance,m.separate,m.external,m.received,m.paid,m.due,m.deductions,m.l4Net,m.leaveNet,m.l4Days,m.leaveDays,+weak,...['base','extra','premium','commission','correct'].map(k=>val(z[k]))];
+ const installments=(q?.rows||[]).map(r=>[r.due,r.expected,r.paid]);
+ const status=!m.data?'empty':!m.closed?'current':live?'live':m.incomplete?'incomplete':
+   today&&z.items?.some(r=>r.day>today&&(['paid','advance'].includes(r.kind)||r.settled?.includes(m.k)))?'future':
+   allocation?'allocation':m.balance||m.externalBalance?'difference':
+   !m.net&&!m.paid&&!m.advance&&!m.separate&&!m.external&&!m.received?'zero':'ready';
+ const same=status==='ready'&&record&&JSON.stringify([record.totals,record.installments])===JSON.stringify([totals,installments]);
+ return {status,weak,totals,installments,label:record?same?'closed':'changed':status}
+}
+
+return {close214,matches173,applyMatches173,automation173,reconcile169,month,previous,history,notice,combined159,trend159,trendRows159};
 });

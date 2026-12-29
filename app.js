@@ -82,6 +82,10 @@ function appearance(l){if(window.Hub60?.safe)l=window.Hub60.plain(l);
 }
 const clock=n=>pad(Math.floor(n/60))+':'+pad(n%60);
 let grid69='';
+function selectDay218(){
+ if(this.parentNode!==$('grid'))return;
+ selected=grid69.slice(0,8)+pad(this.textContent);render();Work30.dayMenu()
+}
 function render(){
  const renderStart147=performance.now();
  window.Calendar660?.reset();
@@ -93,20 +97,27 @@ function render(){
  days={};
  for(const p of summary69.pieces)(days[p.d]??=[]).push(p);
  const g=$('grid'),signature69=base+appLang312;
- if(grid69!==signature69){grid69=signature69;g.replaceChildren();
- for(const t of loc312("Pn Wt Śr Cz Pt So Nd","Mo Tu We Th Fr Sa Su","Пн Вт Ср Чт Пт Сб Нд").split(' ')){
-  const label=document.createElement('span');label.textContent=t;g.append(label)
+ if(grid69!==signature69){
+ // A single visible grid owns its cells. Trim or append only the date-count
+ // difference and reapply all state-dependent markers on every render.
+ if(!grid69||grid69.slice(8)!==appLang312||g.childElementCount<8){
+  g.replaceChildren();
+  for(const t of loc312("Pn Wt Śr Cz Pt So Nd","Mo Tu We Th Fr Sa Su","Пн Вт Ср Чт Пт Сб Нд").split(' ')){
+   const label=document.createElement('span');label.textContent=t;g.append(label)
+  }
  }
- for(let i=1;i<=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();i++){
- const s=base+pad(i),b=document.createElement('button');b.textContent=i;
- if(i===1)b.style.gridColumnStart=(first.getDay()+6)%7+1;
- b.onclick=()=>{selected=s;render();Work30.dayMenu()};g.append(b);
+ grid69=signature69;
+ const count=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+ while(g.childElementCount>count+7)g.lastElementChild.remove();
+ for(let i=g.childElementCount-6;i<=count;i++){
+  const b=document.createElement('button');b.textContent=i;b.onclick=selectDay218;g.append(b)
  }
+ g.children[7].style.gridColumnStart=(first.getDay()+6)%7+1;
  }
  for(const b of g.querySelectorAll('button')){
   const s=base+pad(b.textContent);
   b.classList.toggle('selected',s===selected);b.classList.toggle('now',s===now);b.classList.toggle('worked',!!days[s]);
-  b.setAttribute('aria-pressed',String(s===selected))
+  const pressed=String(s===selected);if(b.getAttribute('aria-pressed')!==pressed)b.setAttribute('aria-pressed',pressed)
  }
  dashboard(mins,pay,tips);decorate();window.L4105?.refreshReminder();B01.home();Driver15.home();R19.layout();const entries=(days[selected]||[]).sort((a,b)=>a.a-b.a);
  $('day').textContent=date(selected).toLocaleDateString(loc312("pl-PL","en-GB","uk-UA"),{day:'numeric',month:'long'});
@@ -258,7 +269,7 @@ async function init(){
  req.onerror=()=>warning(loc312("Brak dostępu do pamięci. Otwórz aplikację w zwykłej karcie Safari.","Storage unavailable. Open in a regular Safari tab.","Сховище недоступне. Відкрийте у звичайній вкладці Safari."));
 }
 
-function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=null,onSaved=null,onFailed=null){
+function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=null,onSaved=null,onFailed=null,finishLive212=null){
  if(busy||exiting||recovering645)return;
  if(window.Temp8?.enabled&&!navigator.onLine&&mode!=='remote'){
   if(dialog)alert(loc312('Sesja tymczasowa wymaga internetu. Włącz go i zapisz ponownie przed wygaśnięciem sesji.','This temporary session needs internet. Reconnect and save before the session ends.','Для тимчасового сеансу потрібен інтернет. Підключіться і збережіть зміни до завершення сеансу.'));
@@ -283,6 +294,8 @@ function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=nu
  busy=true;let conflict=false;
  req.onsuccess=()=>{
  if((req.result?.rev??0)!==state.rev||(req.result?.base??null)!==(state.base??null)||(req.result?.token??null)!==(state.token??null)){conflict=true;tx.abort();return}
+ // Check and consume a running draft in the same transaction as the shift.
+ if(finishLive212)finishLive212(store,()=>{conflict=true;tx.abort()});
  // A sync acknowledgement may have completed while this transaction was queued.
  // Rebase only the same in-memory revision, never another tab or an explicit restore.
  if(ownerId&&(state.base??null)!==baseAtStart158){

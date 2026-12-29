@@ -47,7 +47,23 @@
   }
   return true
  }
- function start(view){
+ let decoder203;
+ function load203(){
+  if(typeof window.jsQR==='function')return Promise.resolve(true);
+  if(!decoder203)decoder203=new Promise(resolve=>{
+   const script=document.createElement('script');
+   script.src='jsQR9.js';
+   script.onload=script.onerror=()=>{
+    script.remove();
+    const ok=typeof window.jsQR==='function';
+    if(!ok)decoder203=null;
+    resolve(ok)
+   };
+   document.head.append(script)
+  });
+  return decoder203
+ }
+ async function start(view){
   if(!valid(view)||view.camera)return;
   const {video,stage,status,retry}=view;
   const camera=view.camera={canvas:document.createElement('canvas'),expires:Date.now()+120000};
@@ -58,6 +74,12 @@
    status.textContent=text;
    stage.hidden=true;
    retry.hidden=!again;
+  }
+  if(navigator.mediaDevices?.getUserMedia&&typeof window.jsQR!=='function'){
+   retry.hidden=true;
+   const loaded=await load203();
+   if(!live())return;
+   if(!loaded)return fail('Nie udało się wczytać skanera. Spróbuj ponownie lub wpisz kod ręcznie.')
   }
   if(!navigator.mediaDevices?.getUserMedia||typeof window.jsQR!=='function'){
    return fail('Skaner jest niedostępny w tej przeglądarce. Użyj kodu z drugiego ekranu.',false)

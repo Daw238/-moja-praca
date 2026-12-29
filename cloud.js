@@ -196,7 +196,12 @@ function startSync(){
   }
   const economy=window.Performance69.syncInterval(false)>60000;
   const interval=(live41?30000:15000)*(economy?2:1);
-  if(missed196||Date.now()-last41>=interval)return check196()
+  const elapsed204=Date.now()-last41;
+  if(missed196)return check196();
+  if(elapsed204>=0&&elapsed204<interval)return;
+  if(elapsed204>=0&&elapsed204<120000&&known&&!again&&!fail41&&!retryAt158&&!pending158&&
+     state.token===state.base&&window.Access8?.fresh204?.())return;
+  return check196()
  },15000);
  syncNow();
  window.addEventListener('accesschange8',()=>{if(current196()){missed196=true;check196()}});

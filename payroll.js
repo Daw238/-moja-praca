@@ -133,7 +133,11 @@ function plannerDashboard658(w,rows,marks,k,today,minute,month=planMonth(w,k)){
  }
  return {suggestion,nextMinute:recent.nextMinute,remaining,hours:month.minutes,confirmed:month.plans.filter(p=>confirmed.has(p)).length,pending:month.plans.filter(p=>!confirmed.has(p)).length,count:month.plans.length}
 }
+const validClosed214=a=>a===undefined||!!a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).length<=2400&&Object.entries(a).every(([k,r])=>
+ monthOK(k)&&r&&validDate(r.date)&&k<mo(r.date)&&Array.isArray(r.totals)&&r.totals.length===20&&r.totals.every(Number.isSafeInteger)&&[0,1].includes(r.totals[14])&&
+ Array.isArray(r.installments)&&r.installments.length<=31&&r.installments.every(x=>Array.isArray(x)&&x.length===3&&validDate(x[0])&&Number.isSafeInteger(x[1])&&x[1]===x[2]));
 function valid(w,child=false){
+ if(w&&!validClosed214(w.closed214))return false;
  const num=n=>integer(n,999999999),str=s=>typeof s==='string'&&s.length<=200;
  return w&&(w.smart131===undefined||typeof SmartSchedule131!=='undefined'&&SmartSchedule131.valid(w.smart131))&&(w.scan126===undefined||typeof SmartScan126!=='undefined'&&SmartScan126.valid(w.scan126))&&(w.engine124===undefined||typeof WorkEngine124!=='undefined'&&WorkEngine124.valid(w.engine124))&&(w.engine123===undefined||typeof WorkEngine123!=='undefined'&&WorkEngine123.valid(w.engine123))&&(w.leaveInterrupted123===undefined||typeof WorkEngine123!=='undefined'&&WorkEngine123.validHistory(w.leaveInterrupted123))&&validPlanCard658(w.planCard658)&&validCard655(w.card655)&&(w.leave122===undefined||typeof Leave122!=='undefined'&&Leave122.valid(w.leave122))&&(w.leave121===undefined||typeof Leave121!=='undefined'&&Leave121.valid(w.leave121))&&(w.leave120===undefined||typeof Leave120!=='undefined'&&Leave120.valid(w.leave120))&&(!w.delivery50||Delivery50.valid(w.delivery50))&&str(w.name)&&validRules170(w.payRules170)&&validPlan168(w.payPlans168)&&validTargets169(w.payTargets169)&&(w.scope167===undefined||str(w.scope167)&&!!w.scope167)&&['terms','items','plans','hidden','others'].every(k=>Array.isArray(w[k])&&w[k].length<=50000)
  &&w.hidden.every(str)&&new Set(w.terms.map(x=>x.day)).size===w.terms.length&&w.terms.every(t=>validTerm167(t)&&validSalary168(t)&&validDate(t.day)&&['hour','fixed','day','piece','sales'].includes(t.mode)&&['job','civil','task'].includes(t.contract)&&num(t.rate)&&(t.mode!=='hour'||t.rate<=9999999)&&['student','young','ppk','sick','gross'].every(k=>typeof t[k]==='boolean')&&integer(t.ot,1440)&&integer(t.mult,1000)&&t.mult>=100&&num(t.night)&&integer(t.start,1439)&&integer(t.end,1439)&&integer(t.norm,744)&&t.norm>0&&integer(t.pct,10000)&&[0,100,150,300].includes(t.pit))
@@ -332,14 +336,24 @@ function calc(k,w,list,driver,prior={},leave,marks,at=d=>term(w,d)){
 }
 function book(w,rows,driver,leave,marks){
  const partsByMonth=prep(rows,w),cache=new Map(),termsByDate=new Map(),marksByMonth=new Map();
- const at=d=>{if(!termsByDate.has(d))termsByDate.set(d,term(w,d));return termsByDate.get(d)};
+ // Bound derived results only. Source shifts and terms remain available for recalculation.
+ const at=d=>{
+  if(!termsByDate.has(d)){
+   if(termsByDate.size>=512)termsByDate.delete(termsByDate.keys().next().value);
+   termsByDate.set(d,term(w,d))
+  }
+  return termsByDate.get(d)
+ };
  if(marks)for(const [d,v] of Object.entries(marks)){const m=mo(d);if(!marksByMonth.has(m))marksByMonth.set(m,{});marksByMonth.get(m)[d]=v}
  function get(k){
  if(!cache.has(k)){
  const prior={year:+k.slice(0,4),base:0,z:0,free:0};
  for(let i=1;i<=Number(k.slice(5));i++){
  const m=k.slice(0,5)+pad(i);
- if(!cache.has(m))cache.set(m,calc(m,w,partsByMonth.get(m)||[],driver,prior,leave,marks?marksByMonth.get(m)||{}:undefined,at));
+ if(!cache.has(m)){
+  if(cache.size>=36)cache.delete(cache.keys().next().value);
+  cache.set(m,calc(m,w,partsByMonth.get(m)||[],driver,prior,leave,marks?marksByMonth.get(m)||{}:undefined,at))
+ }
  const y=cache.get(m).tax;prior.base+=y.base;prior.z+=y.z;prior.free+=y.free
  }
  }
@@ -403,6 +417,10 @@ function smartShift654(w,rows,marks,today,minute,options={}){
  }
  review.sort((a,b)=>a.b-b.b||a.a-b.a);
  const choices=[[reviewOn&&review[0],'review'],[shiftOn&&active[0],'active'],[shiftOn&&upcoming[0],'upcoming'],[tomorrowOn&&nextDay[0],'tomorrow']];
+ if(options.all&&reviewOn&&typeof options.prefer219==='function'){
+  const preferred=review.find(x=>options.prefer219(x.plan));
+  if(preferred&&preferred!==review[0])choices.unshift([preferred,'review'])
+ }
  const [x,kind]=choices.find(([p])=>p)||[];
  return {suggestion:x?{kind,plan:x.plan,index:x.index}:null,nextMinute,...(options.all?{suggestions:choices.filter(([p])=>p).map(([p,kind])=>({kind,plan:p.plan,index:p.index}))}:{})}
 }

@@ -153,9 +153,19 @@ function sort3(){
 }
 $('saveUI').onclick=()=>{if(!integer(draft.day,31)||!draft.day){tab21=0;draft.on=[...new Set([...draft.on,'payday'])];buildControls();$('payDay').focus();return alert(loc312("Wybierz dzień od 1 do 31.","Choose a day from 1 to 31.","Виберіть день від 1 до 31."))}saveUI(draft,$('arrange'))};
 let page3='calendar',yearly=false;
-function switch3(k){
+// Only keep offsets for the current visit. A record change, new date, mask or
+// sign-out invalidates all saved positions, including statistics comparisons.
+const positions210=new Map();
+function switch3(k,manual210=false){
+ const nav210=manual210===true&&!masked&&!document.body.classList.contains('guarded')&&!document.querySelector('dialog[open]');
+ const token210=nav210?[accountSuffix(),state.rev,selected,innerWidth].join('|'):'';
+ if(!nav210||positions210.get(page3)?.token!==token210)positions210.clear();
+ if(nav210)positions210.set(page3,{token:token210,top:Math.max(0,scrollY)});
+ const target210=k!==page3&&nav210?positions210.get(k):null;
+ if(nav210)positions210.set(k,{token:token210,top:target210?.top||0});
+
  window.Calendar660?.reset();page3=k;home26();
- if(k==='stats')open26();
+ if(k==='stats')open26(!!target210);
  $('calendar26').hidden=k!=='calendar';window.Work30?.refreshSmart654?.();window.Work30?.refreshPlanner658?.();
  for(const key of ['calendar','stats','goals','math']){
  $(key+'Btn').setAttribute('aria-pressed',String(k===key));
@@ -165,9 +175,9 @@ function switch3(k){
  if(k==='math')calculator();
  if(['stats','goals','math'].includes(k))window.Work30?.learnVisit134?.(k);
  window.Hub60?.drawNav();
- window.scrollTo(0,0)
+ window.scrollTo({top:target210?.top||0,left:0,behavior:'instant'})
 }
-for(const k of ['calendar','stats','goals','math'])$(k+'Btn').onclick=()=>switch3(k);
+for(const k of ['calendar','stats','goals','math'])$(k+'Btn').onclick=()=>switch3(k,true);
 const active3=k=>ui3().on.includes(k);
 const period3=()=>selected.slice(0,7);
 const progress3=(title,n,target,unit)=>{
@@ -181,7 +191,10 @@ function dashboard(mins,pay,tips,u=ui3()){
  for(const k of ['stats','goals','math'])$(k+'Btn').hidden=!active3(k);
  if(page3!=='calendar'&&!active3(page3)&&!window.Hub60?.navHas(page3))switch3('calendar');
  if(page3==='goals')drawGoals();
- if(page3==='math'){if(masked)$('math3').querySelector('input').value=35;recalc3()}
+ else if(masked)$('goals3').replaceChildren();
+ if(page3==='math'){
+  if(masked||!$('mode3'))calculator();else recalc3()
+ }else if(masked)$('math3').replaceChildren();
  const hero=$('hero');
  const cards=$('cards'),cal=$('calendarCard');
  cards.querySelectorAll('.extra3').forEach(el=>el.remove());
@@ -244,6 +257,12 @@ function drawGoals(){
 let mode3=0;
 function calculator(){
  const box=$('math3');
+ if(masked){
+  box.oninput=null;
+  const message=document.createElement('p');
+  message.textContent=loc312('Odkryj kwoty ikoną oka, aby użyć kalkulatora. Wartości próbne zostały wyczyszczone.','Tap the eye to use the calculator. Temporary values have been cleared.','Натисніть на око, щоб скористатися калькулятором. Тимчасові дані очищено.');
+  box.replaceChildren(message);return
+ }
  box.innerHTML=loc312("<h2>Kalkulator zarobków</h2><section><select id=\"mode3\" aria-label=\"Tryb kalkulatora\"><option>Ile zarobię?</option><option>Ile muszę pracować?</option><option>Co jeśli zmienię stawkę?</option></select>","<h2>Pay calculator</h2><section><select id=\"mode3\" aria-label=\"Calculator mode\"><option>How much will I earn?</option><option>How long do I need to work?</option><option>What if my rate changes?</option></select>","<h2>Калькулятор зарплати</h2><section><select id=\"mode3\" aria-label=\"Режим калькулятора\"><option>Скільки я зароблю?</option><option>Скільки часу треба працювати?</option><option>Що буде, якщо зміниться ставка?</option></select>")+[loc312("Stawka netto (zł/h)","Net rate (PLN/h)","Ставка на руки (зл/год)"),loc312("Godziny dziennie","Hours per day","Годин на день"),loc312("Dni pracy w miesiącu","Workdays per month","Робочих днів на місяць"),loc312("Premia (zł)","Bonus (PLN)","Премія (зл)"),loc312("Cel (zł)","Goal (PLN)","Ціль (зл)"),loc312("Nowa stawka (zł/h)","New rate (PLN/h)","Нова ставка (зл/год)")].map((t,i)=>'<label>'+t+'<input type="number" min="'+(i===3?0:i===2?1:0.01)+'" step="'+(i===2?1:0.01)+'" max="'+[99999,24,31,999999,999999,99999][i]+'" value="'+[(masked?0:state.rate/100)||35,8,22,0,6000,40][i]+'"></label>').join('')+loc312("</section><section id=\"answer\"></section><p>Symulacja bez napiwków. Nie zmienia zapisanych godzin ani stawek.</p>","</section><section id=\"answer\"></section><p>Estimate excluding tips. Saved hours and rates stay unchanged.</p>","</section><section id=\"answer\"></section><p>Розрахунок без чайових. Збережені години й ставки не зміняться.</p>");
  $('mode3').selectedIndex=mode3;box.oninput=recalc3;recalc3();Work30.math()
 }

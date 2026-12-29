@@ -99,11 +99,14 @@ function renderStats665(){
  ledger26=new Map();for(const k of keys){const m=getMonth665(k);if(m.exists)ledger26.set(k,m)}
  if(mode665==='year')drawAnnual();else if(mode665==='compare')drawCompare();else drawMonth665()
 }
-function open26(){
+function open26(resume210=false){
+ if(resume210!==true||!month665){
  const k=selected.slice(0,7);
  month665=k;yr26=Number(k.slice(0,4));focus26=Number(k.slice(5))-1;day665=selected;
  right26=k;left26=k==='1900-01'?'1900-02':move(k+'-01',-1).slice(0,7);
- mode665='month';scope665='active';editTiles665=false;insightsOpen671=false;tiles665=getTiles665();
+ mode665='month';scope665='active';
+ }
+ editTiles665=false;insightsOpen671=false;tiles665=getTiles665();
  $('calendar26').hidden=true;$('stats26').hidden=false;
  $('calendarBtn').setAttribute('aria-pressed','false');$('statsBtn').setAttribute('aria-pressed','true');draw26();
 }
@@ -113,6 +116,7 @@ function home26(){
  $('calendarBtn').setAttribute('aria-pressed','true');$('statsBtn').setAttribute('aria-pressed','false');
  // Drop detached payroll indexes when leaving this tab.
  statsSource665=profiles665=monthCache665=null;insightCache671.clear();insightsOpen671=false;
+ ledger26?.clear();if($('stats26').firstChild)$('stats26').replaceChildren();
 }
 const el665=(tag,text='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
 function b665(text,fn,cls=''){const b=el665('button',text,cls);b.type='button';b.onclick=fn;return b}
@@ -168,13 +172,108 @@ function weekdays671(m,k,today){
  const order=key=>[...enough].sort((a,b)=>b[key]-a[key]||a.i-b.i);
  const daily=order('average')[0],hourly=order('hourly')[0];return {daily,hourly,dailyTies:enough.filter(x=>x.average===daily.average).map(x=>x.i),hourlyTies:enough.filter(x=>x.hourly===hourly.hourly).map(x=>x.i),sample:enough.reduce((n,x)=>n+x.count,0)}
 }
+// Monthly prediction for one workplace. No storage, remote calls or virtual work rows.
+// A workday is the start date of a completed shift. Paid breaks and split logs
+// follow the actual logged minutes. Delivery tips use the same sum as payroll.
+function prediction216(p,z,f,k,today,minute,P){
+ if(k!==today.slice(0,7)||z.payrollIncomplete167||z.absence172?.review||f?.projected?.payrollIncomplete167||f?.projected?.absence172?.review)return null;
+ const w=p.work,marks=P.forecastMarks174(p.marks,p.leave),logs=w.delivery50?.logs||{};
+ const start=move(today,-56),byDay=new Map(),skip=new Set(),occupied=new Set(),tipped=new Set();
+ const relevant=d=>d>today&&d.startsWith(k);
+ const weekday=d=>date(d).getDay();
+ const nextDay=r=>r.b<r.a&&r.b>0?move(r.day,1):null;
+ const waiting=new Set((w.scan126?.pending||[]).map(r=>r.day));
+ const delivery=d=>logs[d]?.events?.length&&typeof Delivery50!=='undefined'?Delivery50.month({logs:{[d]:logs[d]}},d.slice(0,7)).tip:0;
+ const [year,month]=k.split('-').map(Number),end=k+'-'+new Date(year,month,0).getDate(),moveEnd=move(end,1);
+ const pending=w.plans.some(r=>r.day.startsWith(k)&&(r.day>today||r.day===today&&(r.b<r.a||r.b>minute)));
+ for(const r of p.rows){
+  if(r.day<start||r.day>moveEnd)continue;
+  const d=r.day,q=nextDay(r);
+  if(d>today)occupied.add(d);
+  if(q&&q>today)occupied.add(q);
+  if(r.tip>0)tipped.add(d);
+  if(d>=today)continue;
+  if(marks[d]||waiting.has(d)||q&&(marks[q]||q===today&&r.b>minute)){skip.add(d);continue}
+  const item=byDay.get(d)||{d,n:0,tip:0,spill:0};
+  if(q)item.spill+=r.b;
+  item.n+=(r.b-r.a+1440)%1440;item.tip+=r.tip;byDay.set(d,item)
+ }
+ const schedule=!!(f?.kind==='plan'&&f.slots216?.length);
+ const remaining=[],blocked=d=>!!(marks[d]||waiting.has(d)||occupied.has(d)||logs[d]?.events?.length);
+ let avoidPace=pending;
+ for(let d=move(today,1);d<=end;d=move(d,1)){
+  if(blocked(d)){avoidPace=true;continue}
+  remaining.push(d)
+ }
+ // Rejecting every plan because it was confirmed, blocked or marked off
+ // must not quietly create replacement shifts from history.
+ if(!schedule&&(pending||!remaining.length))return {avoidPace:true};
+ const samples=[...byDay.values()].filter(x=>!skip.has(x.d)&&x.n>=60&&x.n<=1440).sort((a,b)=>a.d.localeCompare(b.d));
+ const n=samples.length,lo=samples[0]?.d;
+ const weekCount=new Set(samples.map(x=>Math.floor((Date.parse(today)-Date.parse(x.d)-86400000)/604800000))).size;
+ if(n<6||weekCount<3||samples.at(-1).d<move(today,-14))return {reason:'sample',n,avoidPace};
+ const history=Array.from({length:7},()=>({times:[],opportunities:0}));
+ for(let d=lo;d<today;d=move(d,1)){
+  if(!marks[d]&&!skip.has(d)&&!waiting.has(d))history[weekday(d)].opportunities++
+ }
+ for(const x of samples){
+  x.tip+=delivery(x.d);
+  history[weekday(x.d)].times.push(x)
+ }
+ // Trim one high and one low hourly rate. Never discard all zero-tip shifts.
+ const trimmed=a=>{
+  const rates=a.map(x=>x.tip/x.n).sort((x,y)=>x-y).slice(1,-1);
+  return rates.reduce((s,v)=>s+v,0)/rates.length
+ };
+ const tipDays=samples.filter(x=>x.tip>0).length,base=trimmed(samples);
+ let rate=null,net=null,minutes=0,later=0,source=schedule?'plan':'history';
+ const predictTips=(d,n)=>{
+  if(tipped.has(d)||logs[d]?.events?.length)return;
+  const a=history[weekday(d)].times;
+  later+=n*(a.length>=4?trimmed(a):base)
+ };
+ if(schedule){
+  minutes=f.extraMinutes;net=f.net;
+  if(!f.net&&!z.net&&!f.slots216.some(r=>r.rate>0))net=null;
+  // Tips on an overnight plan belong to its start month, as in parts().
+  for(const r of f.slots216)if(r.day.startsWith(k))predictTips(r.day,(r.b-r.a+1440)%1440)
+ }else{
+  const term=P.term(w,today);
+  if(w.terms.some(t=>relevant(t.day))||term?.end167&&term.end167<end||term?.expired167)return {avoidPace:true,reason:'conditions'};
+  for(const d of remaining){
+   const {times,opportunities}=history[weekday(d)];
+   if(times.length<2||opportunities<3)continue;
+   // Count non-working weekdays as zero. Ignore overnight examples that
+   // would enter a blocked date. Only pay the in-month part of the last night.
+   const tomorrowBlocked=blocked(move(d,1));
+   let work=0,beyond=0;
+   for(const x of times){
+    if(x.spill&&tomorrowBlocked)continue;
+    work+=x.n;if(d===end)beyond+=x.spill
+   }
+   minutes+=Math.round((work-beyond)/opportunities);
+   predictTips(d,Math.round(work/opportunities))
+  }
+  if(!minutes)return {reason:'pattern',n,avoidPace};
+  if(f?.kind==='fixed')net=f.net;
+  else if((!term||term.mode==='hour'&&!term.gross&&!term.ot&&!term.night)&&!z.estimated&&!z.fixed&&!P.config170?.(w,k)?.enabled){
+   rate=term?.rate??p.rate;
+   if(rate>0)net=z.net+Math.round(rate*minutes/60)
+  }
+ }
+ const tips=tipDays>=2?Math.round(later):null;
+ if(tips===null&&(net===null||f?.kind==='fixed'||schedule))return {reason:tipDays===1?'tips':null,n,avoidPace};
+ if(![z.net,z.tips,net??0,tips??0,(net??0)+z.tips+(tips??0)].every(Number.isSafeInteger))return null;
+ return {model:true,n,lo,source,minutes,rate,net,loggedTips:z.tips,tips,tipDays,avoidPace}
+}
+
 function planForecast671(p,z,k,today,minute,P){
  const w=p.work;
  // Same remaining-schedule projection as the calendar and pay calculator.
  const rows=P.forecastRows171(w,p.rows,p.marks,today,minute,p.rate,p.leave).filter(x=>x.day.startsWith(k)||x.b<x.a&&x.b>0&&move(x.day,1).startsWith(k));
  if(!rows.length)return null;
  const projected=P.book(w,p.rows.concat(rows),p.driver,p.leave,p.marks).get(k);
- return projected.minutes>z.minutes?{kind:'plan',net:projected.net,estimated:projected.estimated,extraMinutes:projected.minutes-z.minutes,projected}:null
+ return projected.minutes>z.minutes?{kind:'plan',slots216:rows,net:projected.net,estimated:projected.estimated,extraMinutes:projected.minutes-z.minutes,projected}:null
 }
 function profileForecast671(p,z,k,today,minute,P){
  if(k!==today.slice(0,7))return null;
@@ -190,21 +289,26 @@ function profileForecast671(p,z,k,today,minute,P){
 }
 function insightModel671(profiles,m,prev,k,today,minute,P){
  const incomplete=!!m.finance159?.incomplete,comparison=comparison671(m,prev,k,today),week=incomplete?null:weekdays671(m,k,today);
- const hour=m.n&&m.exists?Math.round(m.pay*60/m.n):null;
- let forecast=null,goal=null;
+ const hour=m.n&&m.exists?Math.round((m.workPay120??m.pay)*60/m.n):null;
+ let forecast=null,goal=null,prediction=null;
  if(k===today.slice(0,7)){
   const projections=profiles.map(p=>{const z=p.get(k);return {p,z,f:incomplete?null:profileForecast671(p,z,k,today,minute,P)}});
   if(projections.length&&projections.every(x=>x.f)){
    const types=[...new Set(projections.map(x=>x.f.kind))];forecast={kind:types.length===1?types[0]:'mixed',net:projections.reduce((sum,x)=>sum+x.f.net,0),estimated:projections.some(x=>x.f.estimated),extraMinutes:types.includes('pace')?null:projections.reduce((sum,x)=>sum+x.f.extraMinutes,0)}
   }
+  // A single workplace may reject extrapolation (days off, occupied dates,
+  // changed terms). Never reintroduce a rejected pace in an all-jobs total.
+  if(!masked&&forecast&&projections.length>1&&projections.some(({p,z,f})=>f?.kind==='pace'&&prediction216(p,z,f,k,today,minute,P)?.avoidPace))forecast=null;
   if(projections.length===1){const {p,z,f}=projections[0],target=p.goals[k]?.pay;
+   if(!incomplete&&!masked)prediction=prediction216(p,z,f,k,today,minute,P);
+   if(prediction?.avoidPace&&forecast?.kind==='pace')forecast=null;
    if(target>0){const projected=f?.kind==='plan'?f.projected:z;
     const guide=P.goalGuide652(p.work,k,p.goals[k],z,projected,p.rate,today);
     goal={target,actual:z.net,projected:projected.net,estimated:z.estimated||projected.estimated||incomplete,remaining:Math.max(0,target-z.net),gap:guide.pay.gap,extra:incomplete?null:guide.extra,remainingCalendarMinutes:(new Date(+k.slice(0,4),+k.slice(5),0).getDate()-+today.slice(8))*1440+1440-minute,hasPlan:f?.kind==='plan'}
    }
   }
  }else if(profiles.length===1&&k<today.slice(0,7)){const target=profiles[0].goals[k]?.pay;if(target>0&&m.exists)goal={target,actual:m.pay,projected:m.pay,estimated:m.estimated,remaining:Math.max(0,target-m.pay),gap:Math.max(0,target-m.pay),extra:null,hasPlan:false,past:true}}
- return {comparison,week,hour,forecast,goal,estimated:m.estimated||incomplete,incomplete,partial:k===today.slice(0,7),scopeCount:profiles.length}
+ return {comparison,week,hour,forecast,goal,prediction,estimated:m.estimated||incomplete,incomplete,partial:k===today.slice(0,7),scopeCount:profiles.length}
 }
 function getInsights671(m){
  const now=new Date(),today=iso(now),minute=now.getHours()*60+now.getMinutes(),key=scope665+'|'+month665+'|'+today+'|'+minute;
@@ -218,6 +322,41 @@ function getInsights671(m){
  }
  if(insightCache671.size>=8)insightCache671.delete(insightCache671.keys().next().value);insightCache671.set(key,x);return x
 }
+function predictionHint216(p,content){
+ const hint={
+  sample:'Do prognozy potrzeba 6 dni pracy po co najmniej godzinie w 3 z ostatnich 8 tygodni. Ostatni wpis powinien pochodzić z ostatnich 14 dni.|A history forecast needs 6 workdays of at least one hour across 3 of the last 8 weeks, including a record in the last 14 days.|Для прогнозу потрібно 6 робочих днів від години у 3 різних тижнях з останніх 8, зокрема запис за останні 14 днів.',
+  pattern:'Brak powtarzalnych dni pracy. Dodaj grafik, aby uściślić prognozę.|No repeating workdays yet. Add a schedule to refine the projection.|Немає повторюваних робочих днів. Додайте графік, щоб уточнити прогноз.',
+  conditions:'Zmieniają się warunki pracy. Dodaj plan na pozostałe dni.|Work terms are changing. Schedule the remaining days.|Умови роботи змінюються. Додайте графік на решту днів.',
+  tips:'Do oszacowania napiwków potrzeba co najmniej dwóch dni z napiwkami.|At least two tipped days are needed to estimate tips.|Для оцінки чайових потрібно щонайменше два дні з чайовими.'
+ };
+ if(hint[p.reason])content.append(el665('p',S665(hint[p.reason]),'predictionHint216'))
+}
+function drawPrediction216(p,content){
+ const box=el665('article','','insightTile671 prediction216'),cash=n=>fmt26(n,0);
+ const total=p.tips===null?null:p.loggedTips+p.tips,caption=p.net===null?'Napiwki do końca miesiąca|Month-end tips|Чайові до кінця місяця':total===null?'Prognoza netto bez napiwków|Net forecast excluding tips|Прогноз нетто без чайових':'Netto i napiwki na koniec miesiąca|Month-end net pay and tips|Нетто й чайові на кінець місяця';
+ box.append(el665('small',S665(caption)),el665('strong','≈ '+cash((p.net??0)+(total??0))));
+ const row=(t,v)=>{
+  const line=el665('div','','insightDelta671');
+  line.append(el665('small',S665(t)),el665('b',v));box.append(line)
+ };
+ if(total!==null){
+  if(p.net!==null)row('Netto bez napiwków|Net excluding tips|Нетто без чайових','≈ '+cash(p.net));
+  row('Zapisane napiwki|Logged tips|Записані чайові',cash(p.loggedTips));
+  row('Dodatkowe napiwki|Extra tips|Додаткові чайові','≈ '+cash(p.tips))
+ }
+ row(p.source==='plan'?'Godziny z grafiku|Scheduled hours|Години за графіком':'Przewidywane godziny pracy|Expected extra hours|Очікувані додаткові години',(p.source==='plan'?'':'≈ ')+fmt26(p.minutes,1));
+ const info=el665('details'),desc=t=>info.append(el665('p',S665(t)));
+ info.append(el665('summary',S665('Jak liczymy? Dni pracy w próbie|How it works · Sample workdays|Як рахуємо? Робочих днів у вибірці')+' · '+p.n));
+ if(p.source==='plan'&&p.net!==null)desc('Netto według rozliczenia i pozostałego grafiku. Pomijamy nieznane przyszłe dodatki i prowizje.|Net uses the statement and remaining schedule. Unknown future extras and commissions are excluded.|Нетто за розрахунком і рештою графіка. Майбутні невідомі доплати та комісії не враховано.');
+ else if(p.source!=='plan')desc('Bez grafiku szacujemy pracę od jutra dla powtarzalnych dni tygodnia. Pomijamy dni z wpisami i nieobecnościami.|Without a schedule, we estimate recurring weekdays from tomorrow, excluding recorded days and absences.|Без графіка оцінюємо повторювані дні тижня від завтра, крім днів із записами та відсутністю.');
+ if(p.net===null)desc('Pokazujemy wyłącznie napiwki. Brak podstaw do oszacowania kwoty netto.|Only tips are shown. There is no reliable net pay estimate.|Показано лише чайові. Немає підстав для оцінки нетто.');
+ if(p.rate>0)info.append(el665('p',S665('Stawka netto|Net rate|Ставка нетто')+' · '+cash(p.rate)+'/h'));
+ if(total!==null)desc('Napiwki z pracy i dostaw za ostatnie 8 tygodni przeliczamy na godzinę. Uwzględniamy dni bez napiwków i pomijamy dwie skrajne stawki.|We use hourly work and delivery tips over 8 weeks, including zero-tip days and trimming the two extremes.|Рахуємо чайові за годину роботи й доставок за 8 тижнів, включно з днями без чайових. Відкидаємо два крайні значення.');
+ if(total!==null)desc('Napiwki za nocną zmianę przypisujemy do dnia jej rozpoczęcia.|Overnight tips are assigned to the start date.|Чайові за нічну зміну відносимо до дати її початку.');
+ if(total===null&&p.tipDays)desc('Za mało dni z napiwkami, aby je oszacować.|Too few tipped days for an estimate.|Замало днів із чайовими для оцінки.');
+ box.append(info);content.append(box)
+}
+
 function insightsCard671(m){
  const card=el665('section','','insights671'),head=el665('div','','insightHead671'),title=el665('div'),icon=el665('span','✦','insightIcon671');
  title.append(el665('b','Fajranto Insights'),el665('small',S665('Inteligentna analiza wynagrodzenia|Intelligent pay analysis|Розумний аналіз зарплати')));
@@ -232,7 +371,7 @@ function insightsCard671(m){
   if(x.trend){const rows=Finance132.trendRows159(x.trend,S665,monthLabel,v=>fmt26(v,0),v=>fmt26(v,1),v=>v.toLocaleString(appLang312));const box=el665('article','','insightTile671');box.id='insightTrend159';
    for(const [label,value] of rows){const row=el665('div','','insightDelta671');const text=el665('div');text.append(el665('small',label),el665('b',value));row.append(text);box.append(row)}content.append(box)}
   if(m.finance159?.deductions)tile('Zapisane potrącenia netto|Logged net deductions|Записані відрахування нетто',fmt26(m.finance159.deductions,0),S665('Potrącenia w rozliczeniu pracy, nie wydatki prywatne.|Payroll deductions, not personal expenses.|Відрахування з оплати праці, не особисті витрати.'));
-  if(x.hour!==null)tile('Netto / zapisana godzina|Net per logged hour|Нетто за записану годину',approx(x.hour,x.estimated),S665('Rozliczenie netto podzielone przez wpisane godziny, nie stawka umowna.|Net statement divided by logged hours, not the contractual hourly rate.|Нетто поділено на записані години, а не договірна ставка.'));
+  if(x.hour!==null)tile('Netto / zapisana godzina|Net per logged hour|Нетто за записану годину',approx(x.hour,x.estimated),S665('Netto bez wypłat za urlop i L4 podzielone przez zapisane godziny.|Net pay excluding holiday and sick pay divided by logged hours.|Нетто без відпускних і лікарняних поділено на записані години.'));
   if(x.comparison){
    const c=x.comparison,box=el665('article','','insightTile671');box.append(el665('b',S665('Zmiana względem poprzedniego miesiąca|Change vs previous month|Зміна проти попереднього місяця')),el665('small',monthLabel(c.previous)+' → '+monthLabel(month665)));
    for(const [k,v,i,label] of [['pay',c.pay,0,'Netto|Net|Нетто'],['hours',c.hours,1,'Godziny|Hours|Години'],['tips',c.tips,3,'Napiwki|Tips|Чайові']]){
@@ -253,10 +392,12 @@ function insightsCard671(m){
    tile('Najwyższa średnia godzinowa|Highest average hourly pay|Найвище середнє за годину',x.week.hourlyTies.map(i=>names[i]).join(', ')+' · '+fmt26(x.week.hourly.hourly,0),S665('Porównywane dni tygodnia mają co najmniej po 2 wpisane dni pracy.|Compared weekdays have at least 2 recorded workdays each.|Порівнювані дні тижня мають щонайменше по 2 записані робочі дні.'))
   }else if(m.exists)tile('Najbardziej dochodowe dni|Highest earning days|Найприбутковіші дні','—',S665('Potrzebne jednoznaczne dzienne kwoty i co najmniej dwa dni pracy dla każdego z dwóch dni tygodnia.|Requires attributable daily pay and at least two workdays for each of two weekdays.|Потрібні однозначні денні суми та щонайменше два робочі дні для кожного з двох днів тижня.'));
   if(x.partial){
-   if(x.forecast){const f=x.forecast,text={plan:'Zapisane godziny + pozostałe niekolidujące zmiany; bez nieznanych przyszłych prowizji i dodatków.|Logged hours plus remaining non-overlapping shifts; excludes unknown future commissions and extras.|Записані години + решта змін без перетинів; без майбутніх невідомих комісій і доплат.',fixed:'Zapisane rozliczenie pensji; bez przyszłych nieznanych dodatków.|Recorded salary statement; excludes unknown future extras.|Записаний розрахунок зарплати; без невідомих майбутніх доплат.',pace:'Szacunek przy utrzymaniu dotychczasowego tempa w przeliczeniu na dni kalendarzowe.|Estimate if the current calendar-day pace continues.|Оцінка за збереження поточного темпу за календарними днями.',mixed:'Suma dostępnych prognoz wybranych miejsc pracy; metody mogą się różnić.|Sum of available projections for selected workplaces; methods may differ.|Сума доступних прогнозів вибраних робіт; методи можуть різнитися.'}[f.kind];
+   if(x.prediction?.model)drawPrediction216(x.prediction,content);
+   else if(x.forecast){const f=x.forecast,text={plan:'Zapisane godziny + pozostałe niekolidujące zmiany; bez nieznanych przyszłych prowizji i dodatków.|Logged hours plus remaining non-overlapping shifts; excludes unknown future commissions and extras.|Записані години + решта змін без перетинів; без майбутніх невідомих комісій і доплат.',fixed:'Zapisane rozliczenie pensji; bez przyszłych nieznanych dodatków.|Recorded salary statement; excludes unknown future extras.|Записаний розрахунок зарплати; без невідомих майбутніх доплат.',pace:'Szacunek przy utrzymaniu dotychczasowego tempa w przeliczeniu na dni kalendarzowe.|Estimate if the current calendar-day pace continues.|Оцінка за збереження поточного темпу за календарними днями.',mixed:'Suma dostępnych prognoz wybranych miejsc pracy; metody mogą się różnić.|Sum of available projections for selected workplaces; methods may differ.|Сума доступних прогнозів вибраних робіт; методи можуть різнитися.'}[f.kind];
     tile('Prognoza netto na koniec miesiąca|Month-end net projection|Прогноз нетто на кінець місяця',approx(f.net,true),S665(text)+(f.extraMinutes>0?' · '+fmt26(f.extraMinutes,1):''))
    }else tile('Prognoza netto na koniec miesiąca|Month-end net projection|Прогноз нетто на кінець місяця','—',S665('Za mało danych lub brak odpowiedniego grafiku. Nie szacujemy nieznanych prowizji ani wynagrodzenia brutto z tempa.|Insufficient data or suitable schedule. Unknown commissions and gross pay are not extrapolated by pace.|Недостатньо даних або відповідного графіка. Невідомі комісії та брутто не екстраполюються за темпом.'));
   }
+  if(x.prediction?.reason)predictionHint216(x.prediction,content);
   if(x.goal){const g=x.goal,box=tile('Cel finansowy netto|Net pay goal|Фінансова ціль нетто',approx(g.actual,g.estimated)+' / '+fmt26(g.target,0));
    const bar=el665('progress');bar.max=g.target;bar.value=Math.max(0,Math.min(g.target,g.actual));bar.setAttribute('aria-label',S665('Postęp celu|Goal progress|Прогрес цілі'));box.append(bar);
    box.append(el665('p',g.remaining?S665('Brakuje do celu: |Remaining to goal: |До цілі бракує: ')+approx(g.remaining,g.estimated):S665('Cel osiągnięty według rozliczenia.|Goal reached according to statement.|Ціль досягнута за розрахунком.')));

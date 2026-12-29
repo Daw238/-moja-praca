@@ -49,3 +49,34 @@
 #wizard20 .field40 input:not([type=checkbox]),#wizard20 .field40 select{box-sizing:border-box;min-width:0;max-width:100%;font-size:16px}
 #wizard20 .field40 input[type=checkbox]{width:22px;height:22px;min-height:22px;accent-color:#ffb489}
 #wizard20 #model175{max-width:100%;white-space:normal;text-align:left}
+
+/* Guided entry only. Settings keep the full editor. */
+#wizard20.guided211[open]{height:min(718px,94dvh)}
+#wizard20.guided211 button{white-space:normal;overflow-wrap:anywhere;min-height:44px}
+#wizard20.guided211 .wchoices{padding:2px}
+#wizard20.guided211 .nav40 button{padding:5px 3px;display:flex;align-items:center;justify-content:center;gap:4px}
+#wizard20.guided211 .nav40 svg{width:18px;margin:0;flex-shrink:0}
+#wizard20 .models211{display:grid;gap:7px;margin:12px 0}
+#wizard20 .models211 button{display:grid;grid-template-columns:1fr 22px;gap:3px 8px;text-align:left;padding:10px 13px;border:1px solid #ffffff12;background:#2c243a}
+#wizard20 .models211 button::after{content:'';grid-column:2;grid-row:1/3;align-self:center;box-sizing:border-box;border-radius:50%;border:1.5px solid #91889e;width:20px;height:20px}
+#wizard20 .models211 [aria-pressed=true]{border-color:#ffbf91;background:#432c42;color:#ffd2af}
+#wizard20 .models211 [aria-pressed=true]::after{background:#ffbf91;border:4px solid #432c42;outline:1.5px solid #ffbf91}
+#wizard20 .models211 small{grid-column:1;letter-spacing:normal;font:400 12.5px/1.3 system-ui;color:#d9cfe5}
+#wizard20 .models211 b{font-size:15px}
+#wizard20.guided211 #full211{display:block;width:100%;margin-top:11px;color:#ffcbab;border:1px solid #ffbf914d;background:transparent}
+#wizard20 .footer211{font-size:12px;line-height:1.4;margin:6px 2px}
+#wizard20 .mode211,#wizard20 .recap211{background:#302638;padding:12px;border-radius:15px}
+#wizard20 .mode211,#wizard20 .recap211>div{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;overflow-wrap:anywhere}
+#wizard20 .mode211 b{color:#ffcbab}
+#wizard20 .mode211 span{font-size:13px;text-align:right}
+#wizard20 .recap211>div{padding:12px 0;border-bottom:1px solid #ffffff19}
+#wizard20 .recap211>div:last-child{border:0}
+#wizard20 .recap211 span{color:#d9cfe5;flex:0 0 34%}
+#wizard20 .recap211 b{text-align:right}
+#wizard20.guided211 .field40{padding:7px 0}
+#wizard20.guided211 .field40 input,#wizard20.guided211 .field40 select{min-height:44px;padding:7px 10px;background:#302638;color:white;line-height:1.3;border-radius:12px;border:1px solid #ffffff34}
+#wizard20.guided211 .field40 input[aria-invalid=true]{border-color:#ff8297}
+#wizard20.guided211 .payday211{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#wizard20.guided211 .payday211 input{width:80px;flex-shrink:0;margin:0}
+#wizard20.guided211 :is(button,input,select,summary):focus-visible{outline:2px solid #ffcbab;outline-offset:-2px}
+@media(max-width:365px){#wizard20.guided211 .nav40 svg{display:none}#wizard20 .models211 button{padding:8px 10px}}

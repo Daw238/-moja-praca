@@ -3,7 +3,7 @@
 window.Local186=(()=>{
  const meta='local186',format='fajranto-local-v1',enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});
  const dbs=new WeakMap(),T=s=>loc312(...s.split('|'));
- const covered=k=>typeof k==='string'&&(/^(all|settings|undo|profiles60|styles60|conflict645|start2[345]|previous[0-4]|daily41-[0-6])$/.test(k)||k.startsWith('damaged645-'));
+ const covered=k=>typeof k==='string'&&(/^(all|settings|undo|live212|profiles60|styles60|conflict645|start2[345]|previous[0-4]|daily41-[0-6])$/.test(k)||k.startsWith('damaged645-'));
  const encrypted=x=>x?.format===format;
  const fail=()=>{throw Error('Local data unavailable')};
  function params(name,k,iv){return {name:'AES-GCM',iv,tagLength:128,additionalData:enc.encode(JSON.stringify([format,name,k]))}}

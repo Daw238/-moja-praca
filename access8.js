@@ -365,13 +365,26 @@ window.Access8=(()=>{
    await showApproval(q,res.wrap,null)
   }catch{fail()}
  }
+ // A fresh device check can defer only the periodic read, never a write or an explicit refresh.
+ let observed204=null,wrap204='';
+ function fresh204(){
+  const o=observed204;
+  if(!o||!linked||!available()||!navigator.onLine||!hooks.current()||failures8||
+     o.owner!==ownerId||o.epoch!==epoch||o.token!==state.base||state.token!==state.base)return false;
+  const age=performance.now()-o.start;
+  return age>=0&&age<11000
+ }
  async function poll(){
   if(!linked||polling||!available()||!navigator.onLine||!hooks.current()||window.E2EE182.running)return;
   polling=true;
   try{
+   const start204=performance.now(),proof204=controllerProof;
    const res=await call('poll');
    if(!available()||!linked)return;
-   live41=true;failures8=0;
+   failures8=0;
+   observed204=proof204===controllerProof&&typeof res.token==='string'&&res.token&&
+    wrap204&&res.wrap===wrap204&&Array.isArray(res.requests)
+    ?{owner,epoch,token:res.token,start:start204}:null;
    if(res.token!==lastToken&&res.token!==state.base)window.dispatchEvent(new Event('accesschange8'));
    lastToken=res.token;
    if(tmp)return;
@@ -401,7 +414,7 @@ window.Access8=(()=>{
     if(q)await showApproval(q,res.wrap,null)
    }
   }catch(e){
-   live41=false;
+   observed204=null;
    if(++failures8>=2&&ready()&&available()&&navigator.onLine&&notice!=='Brak potwierdzenia połączenia.'){notice='Brak potwierdzenia połączenia.';window.Devices8?.signal(notice)}
   }finally{polling=false}
  }
@@ -414,6 +427,7 @@ window.Access8=(()=>{
   clearTimeout(registrationTimer);registrationTimer=setTimeout(registrationNotice,500)
  }
  function bind(key){
+  observed204=null;wrap204=key?.wrap||'';
   controllerProof=key?.proof8||'';
   const changed=linked!==!!controllerProof;
   linked=!!controllerProof;
@@ -423,21 +437,21 @@ window.Access8=(()=>{
  function reset(){
   window.Scanner9?.close();
   clearTimeout(registrationTimer);registration='';
-  epoch++;owner='';clearTimeout(outgoing?.timer);outgoing=null;linked=false;controllerProof='';focusReq='';scan=null;viewed.clear();
+  observed204=null;wrap204='';epoch++;owner='';clearTimeout(outgoing?.timer);outgoing=null;linked=false;controllerProof='';focusReq='';scan=null;viewed.clear();
   recent8=notice=lastToken=closingBearer=closingOwner='';failures8=lastAuto=0;hooks=null;
   PairView8.close();window.Devices8?.refresh()
  }
  function suspend(){if(focusReq){focusReq='';PairView8.close()}}
- document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else{registrationNotice();poll()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){observed204=null;suspend()}else{registrationNotice();poll()}});
  window.addEventListener('pageshow',registrationNotice);
  window.addEventListener('pagehide',()=>{suspend();outgoing?.cancel();PairView8.close()});
  new MutationObserver(()=>{if(document.body.classList.contains('guarded')){suspend();outgoing?.cancel();PairView8.close()}else registrationNotice()}).observe(document.body,{attributes:true,attributeFilter:['class']});
  window.addEventListener('online',poll);
- window.addEventListener('offline',()=>{live41=false});
+ window.addEventListener('offline',()=>{observed204=null;live41=false});
  window.addEventListener('storage',e=>{if(ownerId&&!tmp&&e.key===storageKey()+'blocked'&&e.newValue==='yes')block('revoked')});
  setInterval(poll,5000);
  const admin=async(op,fields)=>{if(!ready()||!available())throw Error('locked');return call(op,fields)};
- return Object.freeze({init,bind,reset,request,ready,approve,scan9,list,rpc,recover,partition,wipeRetired,
+ return Object.freeze({fresh204,init,bind,reset,request,ready,approve,scan9,list,rpc,recover,partition,wipeRetired,
   afterOtp196(id){
    if(tmp||ownerId||!id||stopped)return;
    const key=localName+'|'+cfg.url+'|'+id+':access196:';

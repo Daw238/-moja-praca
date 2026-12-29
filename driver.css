@@ -51,3 +51,19 @@
 #driverCard.tinted18 .salary17 .drvStats>div{background:var(--panel)}
 #driverCard.tinted18 .drvSum16{border-color:color-mix(in srgb,var(--a) 36%,transparent)}
 #driverCard.tinted18 .drvSum16 b{padding:3px 11px;background:var(--a);color:var(--on);border-radius:20px}
+
+#driverModal .drvCost215{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);font-variant-numeric:tabular-nums}
+#driverModal .drvCost215 small,#drvMonth .drvTeaser215{font-size:calc(13px * var(--sz,1));letter-spacing:normal;line-height:1.42;font-weight:450}
+#driverModal .drvCost215 summary{cursor:pointer;min-height:44px;padding-block:10px;font-weight:700}
+#driverModal .drvCost215 .pair{align-items:end}
+#driverModal .drvCost215 .costLine215{display:flex;align-items:baseline;gap:8px;justify-content:space-between;padding:6px 0;font-size:calc(14px * var(--sz,1))}
+#driverModal .drvCost215 .costLine215>b{font-size:inherit;text-align:right;max-width:60%}
+#driverModal .drvCost215 .costNet215{background:var(--line);padding:11px 9px;border-radius:12px;font-size:calc(15px * var(--sz,1));margin:6px 0}
+#driverModal .drvCost215 .costNet215>b{font-size:1.1em}
+#driverModal .drvCost215 h3{margin:0 0 8px}
+#driverModal .drvCost215 details{background:transparent;padding:0;border-top:1px solid var(--line);border-radius:0}
+#driverModal .drvCost215 .toggle215{display:flex;align-items:center;gap:9px;min-height:44px}
+#driverModal .drvCost215 input[type=checkbox]{width:20px;height:20px;min-height:20px;flex-shrink:0;accent-color:var(--a)}
+#drvMonth .drvTeaser215{display:block;color:var(--sub);padding-top:4px}
+#driverModal .drvCost215 .costSetup215{margin-top:8px;width:100%}
+@media(max-width:360px){#driverModal .drvCost215 .pair{grid-template-columns:1fr}}
