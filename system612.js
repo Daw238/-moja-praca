@@ -22,43 +22,157 @@ window.System612=(()=>{
   if(state.token!==state.base)return ['warning',T('Oczekuje na zapis|Waiting to sync|Очікує збереження')];
   return ['ok',T('Dane zsynchronizowane|Data synchronized|Дані синхронізовано')];
  }
+ // Reuse the account dialog, its backup actions and the normal verified sync path.
+ const accountDialog=$('account'),clash=$('clash'),diff191=$('diff191'),heading=$('askChoice');
+ const details=clash.querySelector('details'),confirmChoice=clash.querySelector('.confirm196');
  const here191=T('To urządzenie|This device|Цей пристрій'),cloud191=T('Chmura|Cloud|Хмара');
- const diff191=E('div',''),clash=$('clash'),accountDialog=$('account');
- diff191.id='diff191';$('counts').before(diff191);
- $('useHere').textContent=T('Zachowaj wersję z tego urządzenia|Keep this device’s version|Зберегти версію з цього пристрою');
- $('downloadHere').textContent=T('Pobierz z tego urządzenia|Download from this device|Завантажити з цього пристрою');
- const heading=clash.querySelector('h3');heading.tabIndex=-1;
- const summary=E('details','summary191');summary.append(E('summary','',T('Podsumowanie różnic|Summary of differences|Підсумок відмінностей')));
- $('counts').before(summary);summary.append($('counts'));
- let shownLocal,shownCloud;
- function preview191(){
-  const show=accountDialog.open&&!clash.hidden&&ownerId&&conflictRow?.payload&&!document.hidden&&!document.body.classList.contains('guarded')&&!window.E2EE182?.locked;
-  if(!show){shownLocal=shownCloud=null;if(diff191.hasChildNodes())diff191.replaceChildren();if(summary.open)summary.open=false;return}
-  if(masked||state.look.ui?.mask||conflictRow.payload.look.ui?.mask){
-   shownLocal=shownCloud=null;diff191.textContent=T('Szczegóły są ukryte w trybie prywatnym.|Details are hidden in privacy mode.|Подробиці приховано в режимі приватності.');summary.open=true;return
-  }
-  if(shownLocal===state&&shownCloud===conflictRow)return;
-  shownLocal=state;shownCloud=conflictRow;diff191.replaceChildren();
-  const changes=conflictHours191(state,conflictRow.payload);summary.open=!changes.length;
-  if(!changes.length)return;
-  const missing=T('Brak wpisu|No entry|Немає запису');
-  const more=B('',()=>{count+=4;draw()});
-  let count=3;
-  function draw(){
-   more.remove();
-   for(const item of changes.slice(diff191.childElementCount,count)){
-    const card=E('div','day191'),day=item.day.split('-').reverse().join('.');
-    card.append(E('b','',day+(item.profile?' · '+item.profile:'')));
-    row(card,here191,item.here||missing);row(card,cloud191,item.cloud||missing);
-    diff191.append(card)
-   }
-   if(changes.length>count){
-    more.textContent=T('Pokaż więcej dni|Show more days|Показати більше днів')+' ('+(changes.length-count)+')';diff191.append(more)
-   }
-  }
-  draw()
+ const sides196=['local','cloud'];
+ const effects196=[
+  T('Wersja z urządzenia zastąpi cały zapis w chmurze, razem z ustawieniami.|The device version will replace all cloud data, including settings.|Версія з пристрою замінить усі дані в хмарі разом із налаштуваннями.'),
+  T('Wersja z chmury zastąpi cały zapis na tym urządzeniu, razem z ustawieniami.|The cloud version will replace all data on this device, including settings.|Версія з хмари замінить усі дані на цьому пристрої разом із налаштуваннями.')
+ ];
+ const actions196=[T('Zachowaj wersję z urządzenia|Keep device version|Зберегти версію з пристрою'),T('Zachowaj wersję z chmury|Keep cloud version|Зберегти версію з хмари')];
+ const symbols196={
+  local:'<rect x="5.6" y="2" width="12.8" height="20" rx="3"/><path d="M11 18.5h2"/>',
+  cloud:'<path d="M7 18.5h10a5.25 5.25 0 0 0 .4-10.48A6.78 6.78 0 0 0 4.5 10 4.42 4.42 0 0 0 7 18.5Z"/>',
+  date:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18"/>'
+ };
+ function glyph196(key){
+  const node=E('span','glyph196');
+  node.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+symbols196[key]+'</svg>';
+  return node
  }
- // Keep work hours out of the closed dialog and the locked or backgrounded view.
+ clash.querySelector('.exit196').setAttribute('aria-label',T('Zamknij|Close|Закрити'));
+ $('review196').textContent=T('Porównaj i wybierz wersję|Compare and choose a version|Порівняти й вибрати версію');
+ $('paused196').textContent=T('Synchronizacja wstrzymana|Sync paused|Синхронізацію призупинено');
+ heading.textContent=T('Którą wersję zachować?|Which version should we keep?|Яку версію зберегти?');
+ $('more196').textContent=T('Szczegóły i kopie zapasowe|Details and backups|Деталі й резервні копії');
+ $('plain196').textContent=T('Przed wyborem możesz pobrać obie kopie. Pliki nie są szyfrowane.|You can download both copies before choosing. The files are not encrypted.|Перед вибором можна завантажити обидві копії. Файли не зашифровані.');
+ $('downloadHere').textContent=T('Z urządzenia|From device|З пристрою');
+ $('downloadThere').textContent=T('Z chmury|From cloud|З хмари');
+ clash.querySelector('.laterChoice').textContent=T('Wybiorę później|Decide later|Виберу пізніше');
+ for(const b of clash.querySelectorAll('.laterChoice,.exit196'))b.onclick=()=>accountDialog.close();
+ let rendered196=null,submitting196=false,issue196='';
+ function visible196(){
+  return accountDialog.open&&accountDialog.hasAttribute('data-compare196')&&!clash.hidden&&ownerId&&
+   conflictRow?.payload&&!document.hidden&&!document.body.classList.contains('guarded')&&!window.E2EE182?.locked
+ }
+ const private196=()=>!!(masked||state.look.ui?.mask||conflictRow?.payload.look.ui?.mask);
+ function set196(node,text){if(node.textContent!==text)node.textContent=text}
+ function controls196(){
+  const selected=diff191.querySelector('input:checked'),choice=sides196.indexOf(selected?.value);
+  const pause=submitting196||syncing;
+  const message=!navigator.onLine?T('Brak internetu. Wróć do wyboru po połączeniu.|Offline. Reconnect to choose.|Немає інтернету. Відновіть з’єднання, щоб вибрати версію.'):issue196;
+  set196($('issue196'),message);
+  set196($('consequence196'),effects196[choice]||T('Wybrana wersja zastąpi drugi zapis w całości, razem z ustawieniami.|The chosen version will replace the entire other copy, including settings.|Обрана версія повністю замінить інший запис разом із налаштуваннями.'));
+  set196(confirmChoice,submitting196?T('Sprawdzam wersje…|Checking versions…|Перевіряю версії…'):actions196[choice]||T('Zachowaj wybraną wersję|Keep selected version|Зберегти обрану версію'));
+  confirmChoice.disabled=pause||choice<0||!navigator.onLine;
+  for(const input of diff191.querySelectorAll('input'))input.disabled=submitting196
+ }
+ function clear196(){
+  rendered196=null;issue196='';details.open=false;
+  if(diff191.childElementCount)diff191.replaceChildren();
+  confirmChoice.disabled=true;
+  $('issue196').textContent='';$('counts').textContent=''
+ }
+ function draw196(hidden){
+  diff191.replaceChildren();details.open=false;
+  const changes=hidden?[]:conflictHours191(state,conflictRow.payload),single=changes.length===1?changes[0]:null;
+  $('counts').textContent=hidden?'':here191+' — '+summary645(state)+' / '+cloud191+' — '+summary645(conflictRow.payload)+' · '+conflictDetails158(state,conflictRow.payload);
+  const missing=T('Brak wpisu|No entry|Немає запису');
+  const dateLabel=item=>new Date(item.day+'T12:00:00').toLocaleDateString(appLang312,{day:'numeric',month:'long',year:'numeric'})+(item.profile?' · '+item.profile:'');
+  if(single){
+   const day=E('div','dateChoice');day.append(glyph196('date'),E('span','',dateLabel(single)));diff191.append(day)
+  }else if(changes.length){
+   // A decision applies to all profiles and days. Do not select individual shifts.
+   const days=E('div','days196'),more=B('',drawMore);let count=0;
+   function drawMore(){
+    more.remove();
+    const limit=Math.min(changes.length,count+4);
+    for(;count<limit;count++){
+     const item=changes[count],card=E('div','day191');
+     card.append(E('b','',dateLabel(item)));
+     row(card,here191,item.here||missing);row(card,cloud191,item.cloud||missing);
+     days.append(card)
+    }
+    if(count<changes.length){
+     more.textContent=T('Pokaż więcej dni|Show more days|Показати більше днів')+' ('+(changes.length-count)+')';days.append(more)
+    }
+   }
+   drawMore();diff191.append(days)
+  }else{
+   diff191.append(E('div','dateChoice',hidden?T('Szczegóły są ukryte w trybie prywatnym.|Details are hidden in privacy mode.|Подробиці приховано в режимі приватності.'):conflictDetails158(state,conflictRow.payload)))
+  }
+  const group=E('div','choices196');group.setAttribute('role','radiogroup');group.setAttribute('aria-labelledby',heading.id);
+  for(const [index,side] of sides196.entries()){
+   const key=index?'cloud':'here',label=E('label'),input=E('input'),content=E('span','content196');
+   input.type='radio';input.name='version196';input.value=side;input.autocomplete='off';
+   content.append(E('span','',index?cloud191:here191));
+   const qty=E('span','qty196');
+   if(single){
+    const shift=single[key],minutes=single[key+'Min'];
+    const value=E('strong','',shift?shift.replaceAll('–',' – '):missing);
+    content.append(value);
+    if(shift.includes('–')&&minutes){
+     const hours=Math.floor(minutes/60),mins=minutes%60;
+     qty.textContent=[hours?hours+T(' h| h| год'):'',mins?mins+T(' min| min| хв'):''].filter(Boolean).join(' ')
+    }
+   }
+   label.append(input,glyph196(side),content,qty,E('span','radio196'));group.append(label)
+  }
+  diff191.append(group);
+  if(changes.length){
+   const other=conflictDetails158(state,conflictRow.payload,true);
+   if(other)diff191.append(E('div','also196',T('Inne różnice|Other differences|Інші відмінності')+' · '+other))
+  }
+ }
+ function preview191(){
+  if(!accountDialog.isConnected)return;
+  $('review196').hidden=!conflictRow;
+  if(!accountDialog.open){
+   accountDialog.removeAttribute('data-compare196');accountDialog.removeAttribute('aria-labelledby')
+  }
+  if(!visible196()){
+   if(rendered196)clear196();
+   if(accountDialog.hasAttribute('data-compare196')&&(!conflictRow||window.E2EE182?.locked))accountDialog.close();
+   return
+  }
+  const hidden=private196();
+  if(!rendered196||rendered196.local!==state||rendered196.remote!==conflictRow||rendered196.hidden!==hidden){
+   if(rendered196&&rendered196.remote.token!==conflictRow.token){
+    issue196=T('Dane się zmieniły. Porównaj wersje jeszcze raz.|Data changed. Compare the versions again.|Дані змінилися. Порівняйте версії ще раз.');
+    accountDialog.scrollTop=0
+   }
+   rendered196={local:state,remote:conflictRow,hidden};
+   draw196(hidden)
+  }
+  controls196()
+ }
+ function compare196(){
+  if(!conflictRow||window.E2EE182?.openRecovery191?.())return;
+  $('sync612')?.close();
+  clear196();
+  accountDialog.setAttribute('data-compare196','');accountDialog.setAttribute('aria-labelledby',heading.id);
+  if(!accountDialog.open)accountDialog.showModal();
+  preview191();heading.focus({preventScroll:true});accountDialog.scrollTop=0
+ }
+ $('review196').onclick=compare196;
+ diff191.addEventListener('change',controls196);
+ confirmChoice.onclick=async()=>{
+  const selected=diff191.querySelector('input:checked'),seen=rendered196;
+  const valid=()=>visible196()&&seen&&seen===rendered196&&seen.local===state&&seen.remote===conflictRow&&seen.hidden===private196()&&selected?.checked&&diff191.contains(selected);
+  if(!valid()||confirmChoice.disabled||submitting196||busy||syncing||!navigator.onLine||!sides196.includes(selected.value))return;
+  submitting196=true;issue196='';controls196();
+  try{
+   const result=await choose158(selected.value==='cloud',valid);
+   if(!valid())return;
+   if(result==='changed'||result==='failed'){
+    selected.checked=false;
+    issue196=$('syncInfo').textContent;accountDialog.scrollTop=0
+   }
+  }finally{submitting196=false;preview191()}
+ };
+ // Do not keep times, profile names or the user's pending selection on a hidden screen.
  const guard191=new MutationObserver(preview191);
  new MutationObserver(()=>{
   if(accountDialog.open)guard191.observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -83,10 +197,7 @@ window.System612=(()=>{
  function sync(){const d=modal('sync','sync612');if(!d)return;const hero=E('div','systemHero612');hero.id='syncHero612';hero.append(icon('sync'),E('strong'));const data=E('div','systemData612');data.id='syncData612';const go=B(T('Synchronizuj teraz|Sync now|Синхронізувати зараз'),async()=>{if($('prefs').open)$('prefs').close();await syncNow();refresh()});go.id='syncNow612';const open=B(T('Konto, logowanie i konflikty|Account, sign-in and conflicts|Обліковий запис, вхід і конфлікти'),account);
  const explain=E('p','',T('Zapisy na tym urządzeniu i w chmurze różnią się. Wybrana wersja zastąpi drugą w całości.|The data on this device and in the cloud differs. The version you choose will fully replace the other.|Дані на цьому пристрої та у хмарі відрізняються. Вибрана версія повністю замінить іншу.'));
  explain.id='explain191';
- const compare=B(T('Porównaj i wybierz wersję|Compare and choose a version|Порівняти й вибрати версію'),()=>{
-  if(!conflictRow)return refresh();
-  account();heading.focus({preventScroll:true});accountDialog.scrollTop=0
- });
+ const compare=B($('review196').textContent,compare196);
  compare.id='compare191';compare.className='primary';hero.append(explain,compare);
  d.append(hero,data,go,open,B($('safe').querySelector('summary').textContent,()=>{d.close();panel('safe')}));refresh()
  }
@@ -102,7 +213,7 @@ window.System612=(()=>{
  }
  async function gallery(){
   if(!window.caches)return null;
-  const name=base+'v'+currentVersion.replace(' Beta','-beta');
+  const name=base+'v'+currentVersion.replace(' Beta','-beta')+'-notes13';
   if(!(await caches.keys()).includes(name))return null;
   const c=await caches.open(name),all=await c.keys(),list=all.filter(r=>galleryName(r.url));return {c,list,all}
  }
@@ -133,7 +244,7 @@ window.System612=(()=>{
  const shortTitles={diagnostics:T('Diagnostyka|Diagnostics|Діагностика'),performance:T('Wydajność|Performance|Продуктивність'),sync:T('Synchronizacja|Sync|Синхронізація'),memory:T('Pamięć|Storage|Пам’ять')};
  for(const [k,sub,fn] of choices){const b=B('',fn),copy=E('span','systemCopy612');copy.append(E('b','',shortTitles[k]),E('small','',sub));b.className='systemLink612';b.dataset.kind=k;b.append(icon(k),copy);section.append(b)}
  $('diag60').before(section);for(const id of ['diag60','perfBtn69'])$(id).hidden=true;
- oldAccount.onclick=()=>{if(!window.E2EE182?.openRecovery191?.())sync()};
+ oldAccount.onclick=()=>{if(conflictRow)compare196();else if(!window.E2EE182?.openRecovery191?.())sync()};
  window.addEventListener('online',refresh);window.addEventListener('offline',refresh);
  return {sync,saved(){write('save');refresh()},confirmed(){write('confirmed');refresh()},checked(){refresh()},refresh,decorate(d,k){const head=d.firstElementChild;if(head&&!head.querySelector('.systemIcon612')){head.classList.add('systemHead612');head.prepend(icon(k));head.lastElementChild.classList.add('close')}},protectedArt,galleryName,cleanGallery};
 })();

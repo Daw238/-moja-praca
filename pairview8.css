@@ -1,0 +1,81 @@
+/* Pairing runs in a separate native dialog. Follow the active Fajranto palette. */
+#pairView8{
+ --pv8-surface:color-mix(in srgb,#211a2d 72%,var(--panel));
+ --pv8-well:color-mix(in srgb,#07050e 42%,var(--pv8-surface));
+ --pv8-sub:color-mix(in srgb,var(--ink) 79%,var(--pv8-surface));
+ --pv8-tint:color-mix(in srgb,var(--a) 50%,var(--ink));
+ --pv8-line:color-mix(in srgb,var(--ink) 16%,var(--pv8-surface));
+ --pv8-r:min(16px,var(--r,16px));
+ width:min(430px,calc(100vw - 24px));max-width:none;
+ max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ margin:auto;border:1px solid var(--pv8-line);border-radius:min(26px,calc(var(--r,16px) + 6px));padding:21px;
+ overflow:auto;overscroll-behavior:contain;scroll-padding-block:16px;
+ background:var(--panel);background-color:var(--pv8-surface);color:var(--ink);
+ box-shadow:0 12px 54px #04011066,inset 0 1px #ffffff18;
+ font:inherit;font-size:max(15px,calc(16px * var(--sz,1)));letter-spacing:normal;
+ font-variant-numeric:tabular-nums;line-height:1.42;overflow-wrap:anywhere;text-align:left;
+}
+body.light #pairView8{
+ --pv8-surface:color-mix(in srgb,#fffaff 72%,var(--panel));
+ --pv8-well:color-mix(in srgb,white 42%,var(--pv8-surface));
+ --pv8-tint:color-mix(in srgb,var(--a) 24%,var(--ink))
+}
+#pairView8::backdrop{background:#070410bf;backdrop-filter:blur(4px)}
+#pairView8 :is(.pv8-head,.pv8-time,.pv8-device){display:flex;gap:8px;align-items:center}
+#pairView8 .pv8-head{color:var(--pv8-tint);font-size:max(13px,.87em);font-weight:680;line-height:1.3}
+#pairView8 .pv8-time{margin-inline-start:auto;border-radius:20px;background:var(--pv8-well);padding:5px 10px;gap:5px;color:var(--ink);white-space:nowrap}
+#pairView8 .pv8-time svg{width:17px;height:17px}
+#pairView8 :is(.pv8-device,.pv8-head) svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#pairView8 #pairTitle8{margin:16px 0 10px;font:inherit;font-weight:720;font-size:1.6em;letter-spacing:-.025em;line-height:1.15;outline:none;text-wrap:pretty}
+#pairView8 p{color:var(--pv8-sub);font-size:.96em;line-height:1.42;margin:10px 0 15px;text-wrap:pretty}
+#pairView8 .pv8-note{font-size:max(.875em,14px);margin:12px 0;text-align:center}
+#pairView8 #pairQR8{display:block;forced-color-adjust:none;width:min(100%,240px);height:auto;aspect-ratio:1;fill:#000;stroke:none;background:#fff;margin:16px auto;border-radius:12px;filter:none}
+#pairView8 :is(.pv8-box,.pv8-device){
+ background:var(--pv8-well);border-radius:var(--pv8-r);border:1px solid var(--pv8-line);
+ padding:14px;margin:12px 0;
+}
+#pairView8 .pv8-box{text-align:center}
+#pairView8 .pv8-label{display:block;font:inherit;font-size:max(.91em,14px);color:var(--pv8-sub);line-height:1.3;font-weight:620}
+#pairView8 .pv8-box p{font-size:max(.89em,14px);margin:8px 0 0}
+#pairView8 .pv8-device{gap:12px}
+#pairView8 .pv8-device svg{width:27px;height:27px;color:var(--pv8-tint)}
+#pairView8 .pv8-device bdi{display:block;font-weight:680}
+#pairView8 .pv8-device span{font-size:max(14px,.89em);color:var(--pv8-sub)}
+#pairView8 :is(#pairCode8,#pairDigits8){
+ display:block;text-align:center;min-width:0;width:100%;margin:7px 0 0;
+ font:700 clamp(23px,7vw,32px)/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;
+ letter-spacing:.12em;text-indent:.12em;color:var(--ink);
+}
+#pairView8 #pairDigits8{
+ border:1px solid var(--pv8-sub);padding:10px 4px;cursor:text;background:var(--pv8-surface);
+ min-height:50px;border-radius:var(--pv8-r);box-sizing:border-box;user-select:text;-webkit-user-select:text;
+}
+#pairView8 #pairDigits8::placeholder{opacity:.55;color:var(--pv8-sub)}
+#pairView8 #pairHint8:empty{display:none}
+#pairView8 #pairHint8{color:var(--pv8-tint);font-weight:600}
+#pairView8 button{
+ display:block;width:100%;min-height:48px;height:auto;margin:9px 0 0;border-radius:var(--pv8-r);
+ background:color-mix(in srgb,var(--ink) 10%,var(--pv8-surface));color:var(--ink);
+ padding:10px 12px;font:inherit;font-weight:690;line-height:1.3;text-align:center;white-space:normal;
+}
+#pairView8 :is(#pairApprove8,#pairOK8){background:var(--a);color:var(--on);min-height:52px;margin-top:16px}
+#pairView8 #pairApprove8:disabled{cursor:default;opacity:.5}
+#pairView8 :is(button,input):focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (max-width:360px),(max-height:690px){
+ #pairView8{padding:15px}
+ #pairView8 #pairTitle8{font-size:1.41em;margin:12px 0 8px}
+ #pairView8 #pairQR8{width:min(100%,190px);margin:10px auto}
+ #pairView8 :is(.pv8-box,.pv8-device){padding:11px;margin:10px 0}
+}
+@media (forced-colors:active){
+ #pairView8 button{border:1px solid ButtonText}
+ #pairView8 #pairQR8 path{forced-color-adjust:none;fill:#000}
+}
+#pairView8 .pv9-path{display:flex;align-items:center;justify-content:center;gap:8px;font-size:1rem;font-weight:700;color:var(--pv8-tint);padding:4px 0}
+#pairView8 .pv9-path svg{fill:none;stroke:currentColor;stroke-width:1.75;flex-shrink:0}
+#pairView8 .pv9-match:not([hidden]){display:flex;align-items:center;gap:12px;line-height:1.36;cursor:pointer;padding:14px 0 6px;font-weight:600;text-align:left}
+#pairView8 .pv9-match[hidden]{display:none}
+#pairView8 #compare9{margin:0;display:block;width:24px;height:24px;min-height:0;flex:none;appearance:auto;padding:0;accent-color:var(--a)}
+#pairView8 .pv9-help{padding:10px 0 2px;background:none;border:0;text-align:left;font-size:.95rem;color:var(--pv8-sub)}
+#pairView8 .pv9-help summary{cursor:pointer;min-height:40px;padding:8px 0;font-weight:650;color:var(--pv8-tint)}
+#pairView8 #scanRequest9{background:none;color:var(--pv8-tint);border:1px solid var(--pv8-line)}

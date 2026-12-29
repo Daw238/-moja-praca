@@ -155,15 +155,31 @@ async function wipeAccount193(handle,petScope){
  for(const store of ['localStorage','sessionStorage']){
   try{if(!clearPreferences193(window[store],petScope))clean=false}catch{clean=false}
  }
+ if(clean&&window.Secure196?.enabled)clean=await Access8.wipeRetired();
  return clean
 }
 async function exit26(remove=false){
+ if(window.Temp8?.enabled)return Temp8.end();
  if(exiting||stopped||!ownerId||window.E2EE182?.running)return;
  if(busy||syncing)return alert(loc312("Trwa zapis. Spróbuj za chwilę.","Saving. Try again shortly.","Триває збереження. Спробуйте за мить."));
  const erase=remove||$('wipe26').checked,petScope=localName+accountSuffix(),handle=db;
+ if(!remove){
+  const who=ownerId,encrypted=!!window.E2EE182?.active;
+  const canCheck=encrypted&&!E2EE182.locked&&!$('openSecure182')?.hidden;
+  const decision=await Logout10.ask({encrypted,canCheck,erase});
+  if(!decision||decision==='cancel'||exiting||stopped||!who||who!==ownerId||
+   handle!==db||petScope!==localName+accountSuffix()||erase!==$('wipe26').checked||
+   document.hidden||document.body.classList.contains('guarded')||window.E2EE182?.running||
+   encrypted!==!!window.E2EE182?.active||window.Temp8?.enabled)return;
+  if(decision==='check'){
+   if(canCheck&&!E2EE182.locked)$('openSecure182')?.click();
+   return
+  }
+  if(decision!=='exit')return;
+  if(busy||syncing)return alert(loc312("Trwa zapis. Spróbuj za chwilę.","Saving. Try again shortly.","Триває збереження. Спробуйте за мить."));
+ }
  if(erase&&window.E2EE182?.pending)return alert(loc312("Zanim usuniesz dane, połącz się z internetem i sprawdź stan szyfrowania w Centrum synchronizacji.","Before erasing data, go online and check the encryption status in Sync Center.","Перед видаленням даних підключіться до інтернету й перевірте стан шифрування в Центрі синхронізації."));
  if(erase&&(!known||state.token!==state.base||conflictRow||state.base&&$('syncLabel').dataset.ok!=='true'))return alert(loc312("Najpierw potwierdź synchronizację. Zachowaj kopię JSON.","Confirm sync first. Keep a JSON backup.","Спочатку перевірте синхронізацію. Збережіть копію JSON."));
- if(erase&&window.E2EE182?.active&&!confirm(loc312('Usuniesz też klucz tego urządzenia. Czy masz zapisany aktualny kod odzyskiwania?','This also removes the device key. Have you saved the current recovery code?','Ви також видалите ключ пристрою. Ви зберегли поточний код відновлення?')))return;
  if(remove){
  if(!confirm(loc312("Usuniesz konto Fajranto, historię pracy i zapis pupila z chmury oraz dane tego konta z tej przeglądarki, w tym zdjęcia i własne motywy. Najpierw pobierz kopię danych. Pliki i dane na innych urządzeniach usuń osobno. Kontynuować?","Delete your Fajranto account, work history and pet save from the cloud and this account’s data from this browser, including photos and personal themes? Back up your data first. Remove files and data on other devices separately.","Видалити обліковий запис Fajranto, історію роботи й збереження улюбленця з хмари та дані цього облікового запису з цього браузера, зокрема фото й власні теми? Спершу збережіть резервну копію. Файли й дані на інших пристроях видаліть окремо.")))return;
  if(prompt(loc312("Wpisz USUŃ, aby trwale usunąć konto i historię z chmury.","Type DELETE to permanently delete your account and cloud history.","Введіть ВИДАЛИТИ, щоб назавжди видалити обліковий запис та історію в хмарі."))!==loc312("USUŃ","DELETE","ВИДАЛИТИ"))return;
@@ -171,28 +187,19 @@ async function exit26(remove=false){
  else if(!erase&&state.token!==state.base&&!confirm(loc312("Masz niewysłane dane na tym urządzeniu. Wylogować?","Unsynced changes on this device. Sign out anyway?","На пристрої є несинхронізовані зміни. Усе одно вийти?")))return;
  if(erase&&(handle?.name!==petScope||handle!==db||petScope!==localName+accountSuffix()))return alert(loc312("Sprawdź konto i odśwież aplikację.","Check the account and reload the app.","Перевірте обліковий запис і оновіть застосунок."));
  exiting=true;stopped=true;
- let deleted=false,signedOut193=false;
+ let deleted=false;
  try{
  if(remove){
  const {data,error}=await api.rpc('mp26_delete_self',{confirmation:'USUN_MP26'});
  if(error||data!==true){alert(loc312("Nie potwierdzono usunięcia. Sprawdź połączenie, aktywację funkcji SQL i zaloguj się ponownie w ciągu 5 minut przed próbą.","Deletion unconfirmed. Check connection and SQL setup and sign in again within 5 minutes of deleting.","Видалення не підтверджено. Перевірте з’єднання та SQL. Увійдіть повторно й виконайте видалення протягом 5 хвилин."));return}
  deleted=true;
  }
- await stopExit31();
- const result=await api.auth.signOut({scope:'local'});
- if(result.error)throw result.error;
- signedOut193=true;
  }catch{
- if(!deleted){alert(loc312("Nie potwierdzono wylogowania. Sprawdź połączenie.","Sign-out unconfirmed. Check connection.","Вихід не підтверджено. Перевірте з’єднання."));return}
- // The server already deleted this account. Still finish local cleanup.
+  alert(loc312('Nie potwierdzono usunięcia konta. Sprawdź połączenie.','Account deletion was not confirmed. Check your connection.','Видалення облікового запису не підтверджено. Перевірте з’єднання.'));return
  }finally{
- if(!deleted&&!signedOut193){exiting=false;stopped=false}
+  if(remove&&!deleted){exiting=false;stopped=false}
  }
- if(erase&&!await wipeAccount193(handle,petScope).catch(()=>false)){
-  alert(loc312("Nie udało się potwierdzić usunięcia wszystkich danych tego konta z przeglądarki. Zamknij pozostałe karty Fajranto i sprawdź pamięć witryny.","Could not confirm removal of all account data from this browser. Close other Fajranto tabs and check site storage.","Не вдалося підтвердити видалення всіх даних цього облікового запису з браузера. Закрийте інші вкладки Fajranto й перевірте сховище сайту."))
- }
- if(deleted)alert(loc312("Usunięto konto z chmury. Usuń też osobne kopie i dane na pozostałych urządzeniach.","Cloud account deleted. Remove separate backups and data on other devices too.","Обліковий запис у хмарі видалено. Видаліть також окремі копії й дані на інших пристроях."));
- identityChanged();
+ await Logout10.finish({erase,handle,scope:petScope,deleted,secure:!deleted&&window.Secure196?.enabled&&window.E2EE182?.active});
 }
 $('delete26').onclick=()=>exit26(true);
 (async()=>{

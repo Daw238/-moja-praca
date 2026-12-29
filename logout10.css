@@ -1,0 +1,28 @@
+/* Keep old dialogs, totals and notifications hidden while sign-out is pending. */
+html.exiting10 body > :not(#logoutLock10){display:none!important}
+html.exiting10 body {background:var(--bg,#170e20)!important;pointer-events:none}
+html.exiting10 #logoutLock10[open]{display:grid!important;position:fixed;inset:0;gap:1.1rem;width:min(90vw,24rem);height:fit-content;max-height:85dvh;margin:auto;padding:1.4rem;z-index:2147483647;visibility:visible!important;pointer-events:auto;opacity:1!important;transform:none!important;animation:none!important;line-height:1.45}
+html.exiting10 #logoutLock10::backdrop{background:var(--bg,#170e20)}
+#logoutLock10 p{margin:0}
+#logoutLock10 [hidden]{display:none!important}
+#logoutLock10 button{min-height:48px}
+/* The dialog inherits the current theme and text size, even before sign-out. */
+#logout196[open] {
+ display:flex;flex-direction:column;align-items:stretch;gap:12px;
+ margin:auto;width:min(92vw,408px);height:fit-content;max-height:90vh;max-height:90dvh;
+ padding:clamp(16px,5vw,24px);overflow:auto;overscroll-behavior:contain;
+ border:1px solid var(--line);border-radius:var(--r);background:var(--panel);
+ color:var(--ink);text-align:start;overflow-wrap:anywhere;box-shadow:0 12px 50px #0003
+}
+#logout196>* {flex:none;margin:0}
+#logout196::backdrop {background:#080511aa;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#logoutBadge196 {display:flex;align-items:center;gap:9px;font-size:calc(14px * var(--sz,1));font-weight:650;color:color-mix(in srgb,var(--a) 50%,var(--ink))}
+#logoutBadge196 svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#logout196 #logoutTitle196 {font-size:calc(23px * var(--sz,1));letter-spacing:-.02em;line-height:1.2;outline:0;text-wrap:balance}
+#logout196 p {font-size:calc(15px * var(--sz,1));line-height:1.45}
+#logout196 #logoutNote196 {padding:11px 13px;background:var(--line);border-radius:min(13px,var(--r));font-size:calc(14px * var(--sz,1))}
+#logout196 button {width:100%;min-height:48px;line-height:1.3;font-size:calc(16px * var(--sz,1));padding:11px 10px;white-space:normal}
+#logout196 #logoutHint196 {margin-top:-6px;text-align:center;color:var(--sub);font-size:calc(13px * var(--sz,1))}
+#logout196 #cancelLogout196 {background:transparent;color:var(--ink);min-height:44px;margin-block:-5px}
+#logout196 button:focus-visible {outline:2px solid currentColor;outline-offset:-5px}
+@media (max-height:480px) {#logout196[open]{gap:9px;padding-block:14px}}

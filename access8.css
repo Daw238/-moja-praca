@@ -1,0 +1,8 @@
+#blocked8{max-width:min(91vw,26rem);padding:1.5rem;color:var(--ink,#faf6ff);background:var(--panel,#291d34);border:1px solid #ffffff24;border-radius:24px}
+#blocked8::backdrop{background:#100a17}
+#blocked8 h2{margin:.25rem 0 .75rem;line-height:1.18}
+#blocked8 p{font-size:1rem;line-height:1.5}
+#blocked8 button,#e2ee182 #linkDevice8{width:100%;border-radius:16px;background:var(--a,#ffad70);color:var(--on,#201325);font-weight:750;font-size:1rem;padding:1rem}
+#e2ee182:has(#linkDevice8) #confirm182{background:var(--soft,#ffffff14);color:inherit;border:1px solid #ffffff26}
+#e2ee182:has(#linkDevice8) #keyAutofill191{margin-top:0}
+#e2ee182 #linkDevice8+p{border-top:1px solid #8886;margin-top:1rem;padding-top:1rem}

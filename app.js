@@ -134,7 +134,7 @@ function animateCalendar659(node,direction){
 function month(n,animate=true){let d=date(selected.slice(0,8)+'01');d.setMonth(d.getMonth()+n);if(validDate(iso(d))){selected=iso(d);render();if(animate)animateCalendar659($('grid'),n)}}
 $('prev').onclick=()=>window.Calendar660?window.Calendar660.go(-1):month(-1);$('next').onclick=()=>window.Calendar660?window.Calendar660.go(1):month(1);
 $('today').onclick=$('month').onclick=()=>{const before=selected.slice(0,7);selected=iso(new Date());render();animateCalendar659($('grid'),selected.slice(0,7).localeCompare(before))};
-function warning(t){$('alert').textContent=t;$('alert').hidden=false}
+function warning(t){window.Startup196?.problem(t);$('alert').textContent=t;$('alert').hidden=false}
 let recovering645=false;
 const snapshotKeys645=['conflict645','start25','start24','start23',...Array.from({length:5},(_,i)=>'previous'+i),...Array.from({length:7},(_,i)=>'daily41-'+i)];
 function summary645(x){
@@ -161,6 +161,7 @@ function validLocal645(x){
  return usable645(x)&&integer(x.rev??0,Number.MAX_SAFE_INTEGER-1)&&[x.base,x.token].every(t=>t==null||typeof t==='string'&&t.length>0)
 }
 function recover645(raw){
+ window.Startup196?.reveal();
  recovering645=true;
  const d=document.createElement('dialog');
  const add=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;d.append(e);return e};
@@ -217,7 +218,12 @@ function read(){
  const req=db.transaction('data').objectStore('data').get('all');
  req.onsuccess=()=>{if(req.result!==undefined){if(!validLocal645(req.result))return recover645(req.result);state={...req.result,rev:req.result.rev??0}}masked=!!state.look.ui?.mask;setupTools();const ready182=ownerId?window.E2EE182.start():null;startSync();render();window.Performance69?.rendered();
  const continue182=()=>{if(!window.Setup20?.boot(!!req.result))showNews();B01.start()};
- if(ready182)Promise.race([ready182,new Promise(ok=>setTimeout(ok,4000))]).then(continue182);else continue182();$('add').disabled=$('options').disabled=false;window.LocalThemes150?.refresh()};
+ $('add').disabled=$('options').disabled=false;
+ const localTheme=window.LocalThemes150?.refresh(),hasLocal=req.result!==undefined;
+ const screen=window.Startup196?.ready(localTheme,()=>!hasLocal&&(syncing||busy)&&!window.E2EE182?.locked);
+ // Let Smart and Lumi read the unlocked profile before drawing release notes.
+ Promise.all([screen,ready182&&Promise.race([ready182,new Promise(ok=>setTimeout(ok,4000))])]).then(continue182)
+ };
  req.onerror=()=>warning(loc312("Nie udało się odczytać danych. Odśwież stronę.","Could not read data. Refresh the page.","Не вдалося прочитати дані. Оновіть сторінку."));
 }
 $('add').disabled=$('options').disabled=true;
@@ -248,6 +254,10 @@ async function init(){
 
 function save(change,dialog,day=selected,mode='',syncBase=null,conflictBackup=null,onSaved=null,onFailed=null){
  if(busy||exiting||recovering645)return;
+ if(window.Temp8?.enabled&&!navigator.onLine&&mode!=='remote'){
+  if(dialog)alert(loc312('Sesja tymczasowa wymaga internetu. Włącz go i zapisz ponownie przed wygaśnięciem sesji.','This temporary session needs internet. Reconnect and save before the session ends.','Для тимчасового сеансу потрібен інтернет. Підключіться і збережіть зміни до завершення сеансу.'));
+  onFailed?.();return
+ }
  try{
  const before41=state,baseAtStart158=state.base??null,tokenAtStart158=state.token??null;if(ownerId)remember41(state);
  const next={...state,...change,rev:state.rev+1};const added=dialog===$('edit')&&!editing&&change.rows&&mode==='';
@@ -387,4 +397,4 @@ $('file').onchange=async e=>{
  }catch{alert(loc312("Nieprawidłowa kopia lub plik powyżej 20 MB. Dane pozostają bez zmian.","Invalid backup or file over 20 MB. Your data is unchanged.","Недійсна копія або файл понад 20 МБ. Дані залишилися без змін."))}
 };
 $('offline').textContent=loc312("Tryb offline niedostępny.","Offline mode unavailable.","Автономний режим недоступний.");
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent=loc312("Aplikacja gotowa do pracy offline.","Ready for offline use.","Застосунок готовий до роботи без мережі.")}).catch(()=>{});
+if(!window.Temp8?.enabled&&navigator.serviceWorker)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent=loc312("Aplikacja gotowa do pracy offline.","Ready for offline use.","Застосунок готовий до роботи без мережі.")}).catch(()=>{});

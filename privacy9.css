@@ -1,0 +1,59 @@
+/* Reuse the lock indicator when the account needs attention. */
+#privacyBtn.hasNotice9 {position:relative}
+#privacyBtn.hasNotice9::after {
+ content:'';position:absolute;inset:2px 2px auto auto;
+ width:9px;height:9px;border-radius:50%;border:2px solid var(--bg);background:var(--a);
+}
+#privacy26 #security9 {
+ --tint9:color-mix(in srgb,var(--a) 50%,var(--ink));
+ --edge9:color-mix(in srgb,var(--a) 25%,var(--line));
+ --round9:clamp(10px,var(--r),18px);
+ border:1px solid var(--edge9);border-radius:var(--round9);padding:14px 14px 10px;
+ background:linear-gradient(125deg,color-mix(in srgb,var(--a) 8%,var(--panel)),var(--panel) 90%);
+ margin:0 0 10px;overflow-wrap:anywhere;line-height:1.42;
+}
+#privacy26 #securityHead9 {display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:11px;align-items:center}
+#privacy26 #security9 svg {
+ fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
+ flex:none;width:22px;height:22px;
+}
+#privacy26 #securityHead9 svg {
+ grid-row:1/3;width:42px;height:42px;padding:8px;
+ border-radius:clamp(10px,var(--r),15px);color:var(--tint9);background:color-mix(in srgb,var(--a) 11%,transparent);
+}
+#privacy26 #securityState9 {font-size:calc(12px * var(--sz,1));font-weight:650;color:var(--tint9)}
+#privacy26 #securityTitle9 {font-size:calc(17px * var(--sz,1));margin:1px 0 0;letter-spacing:-.02em;line-height:1.25}
+#privacy26 #security9 p {font-size:calc(13px * var(--sz,1));line-height:1.45;margin:9px 0 4px;color:var(--ink)}
+#privacy26 #security9 #securityNotice9 {border-inline-start:3px solid var(--a);padding-inline-start:10px;font-weight:650}
+#privacy26 #security9 #securityNotice9:empty {display:none}
+#privacy26 #securityActions9 {display:flex;flex-wrap:wrap;gap:7px}
+#privacy26 #securityActions9:has(button:not([hidden])) {margin-top:12px}
+#privacy26 #security9 button {
+ display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 173px;
+ min-width:0;min-height:46px;height:auto;margin:0;padding:10px;
+ border:1px solid var(--line);border-radius:min(13px,var(--round9));background:var(--bg);
+ color:var(--ink);font-weight:650;line-height:1.3;text-wrap:pretty;
+}
+#privacy26 #security9 #scanDevice9,#privacy26 #security9 #openSecure182:only-child,#privacy26 #security9 #devicesPrivacy8[hidden]+#openSecure182 {
+ flex-basis:100%;background:var(--a);color:var(--on);border:0;
+}
+#privacy26 :is(#security9,#storageDetails9) summary {
+ min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;
+ cursor:pointer;font-weight:650;line-height:1.38;font-size:calc(14px * var(--sz,1));list-style:none;
+}
+#privacy26 :is(#security9,#storageDetails9) summary::-webkit-details-marker {display:none}
+#privacy26 :is(#security9,#storageDetails9) summary::after {
+ content:'';flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 1.8px 1.8px 0;
+ transform:rotate(45deg);margin:0 6px 4px;
+}
+#privacy26 :is(#security9,#storageDetails9) [open]>summary::after,#privacy26 #storageDetails9[open] summary::after {transform:rotate(-135deg);margin-bottom:-3px}
+#privacy26 #securityRecovery9 {margin-top:6px;color:var(--tint9)}
+#privacy26 #securityRecovery9:not([open]) {margin-bottom:-6px}
+#privacy26 #securityRecovery9 p {margin:0 0 9px}
+#privacy26 :is(#security9,#storageDetails9) :is(button,summary):focus-visible {outline:2px solid var(--ink);outline-offset:2px}
+#privacy26 #storageDetails9 {margin-top:-6px}
+@media (max-width:365px) {
+ #privacy26 #security9 {padding:11px 10px 9px}
+ #privacy26 #securityHead9 {column-gap:8px}
+ #privacy26 #securityHead9 svg {width:36px;height:36px;padding:6px}
+}

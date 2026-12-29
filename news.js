@@ -1,7 +1,8 @@
 'use strict';
 const releaseList=self.fajrantoReleases;
 const currentVersion=releaseList[0].version;
-const seenKey='fajranto:news:'+localName+':'+currentVersion;
+const newsKey196='fajranto:news:'+localName+':',normalSeen196=newsKey196+currentVersion;
+const seenKey=normalSeen196;
 const newsDialog=$('newsDialog');
 let thankTimer;
 for(const el of document.querySelectorAll('[data-version]'))el.textContent=currentVersion;
@@ -11,45 +12,329 @@ $('newsVersion').append(old01);
 function populateNews(){
  const item=releaseList.find(r=>r.version===$('newsVersion').value)||releaseList[0];
  const content=$('newsContent');content.replaceChildren();
- const sections=[['added',loc312("Dodano","Added","Додано"),'+'],['changed',loc312('Zmieniono','Changed','Змінено'),'↻'],['fixed',loc312("Poprawiono","Fixed","Виправлено"),'✓'],['removed',loc312("Usunięto","Removed","Видалено"),'−']];
- const items=[item,...(item.includes||[]).map(v=>releaseList.find(r=>r.version===v)).filter(Boolean)];
+ if($('newsVersion').hidden){digest196(content,item);return}
+ // The optional picker still shows the entire unabridged release.
+ if(item.intro)content.append(overview196(item));
+ const detail=item.intro?details196(content,true):content;
+ releaseNotes196(detail,item);
+ if(item.topic&&item.topic!=='history')actionRow196(detail,item.topic)
+}
+const nt196=(s)=>loc312(...s.split('|'));
+function ne196(tag,cls='',label=''){
+ const e=document.createElement(tag);if(cls)e.className=cls;if(label)e.textContent=label;return e
+}
+function nb196(label,fn,cls=''){
+ const b=ne196('button',cls,label);b.type='button';b.onclick=fn;return b
+}
+function short196(r){
+ if(r.short||r.intro)return r.short||r.intro;
+ const first=(r.added?.[0]||r.changed?.[0]||r.fixed?.[0]||r.removed?.[0]||'').trim();
+ const clause=first.split(/[:：]|\.(?:\s|$)|\s[—–]\s/)[0].trim();
+ return clause.length>68?clause.slice(0,66).replace(/\s+\S*$/,'')+'…':clause||nt196('Informacje o wydaniu|Release notes|Опис випуску')
+}
+function kind196(r){
+ return r.actionRequired?'important':r.kind||(r.added?.length?'new':r.fixed?.length?'fix':'better')
+}
+function badge196(kind){
+ const labels={
+  new:'Nowość|New|Новинка',better:'Ulepszenie|Improvement|Покращення',fix:'Poprawka|Fix|Виправлення',
+  security:'Bezpieczeństwo|Security|Безпека',important:'Ważne|Important|Важливо'
+ };
+ const badge=ne196('span','kind196',nt196(labels[kind]||labels.better));
+ badge.setAttribute('data-kind',kind);
+ return badge
+}
+function overview196(item,since){
+ const overview=ne196('div','overview196'),row=ne196('div','meta196');
+ row.append(badge196(kind196(item)),ne196('span','date196',item.date));
+ overview.append(row,ne196('h3','',short196(item)));
+ if(since){
+  const prefix=nt196('Od wersji|Since|Після версії');
+  overview.append(ne196('p','since196',prefix+' '+since.version.replace(' Beta','')+' · '+nt196('Liczba wydań|Releases|Випусків')+' '+since.count))
+ }
+ if(item.summary)overview.append(ne196('p','',item.summary));
+ if(item.tip){
+  const tip=ne196('div','tip196');
+  tip.append(ne196('strong','',nt196('Co muszę zrobić?|What do I need to do?|Що мені потрібно зробити?')),ne196('p','',item.tip));overview.append(tip)
+ }
+ return overview
+}
+function details196(content,open){
+ const d=ne196('details','notes196');
+ d.id='newsDetails196';d.open=open;
+ d.append(ne196('summary','',nt196('Pełna lista zmian|All changes|Усі зміни')));content.append(d);
+ return d
+}
+function releaseNotes196(target,item,recaps=true){
+ const sections=[['added','Nowość|New|Новинка','+'],['changed','Ulepszenie|Improvement|Покращення','↗'],['fixed','Poprawka|Fix|Виправлення','✓'],['removed','Usunięto|Removed|Видалено','−']];
+ const items=[item,...(recaps?item.includes||[]:[]).map(v=>releaseList.find(r=>r.version===v)).filter(Boolean)];
  for(const release of items){
-  if(items.length>1){
-   const h=document.createElement('h3');h.className='releaseVersion611';
-   h.textContent=(release===item?loc312('Ta aktualizacja · ','This update · ','Це оновлення · '):loc312('Podsumowanie · ','Recap · ','Підсумок · '))+release.version;content.append(h);
-  }
+  if(items.length>1)target.append(ne196('h3','releaseVersion611',nt196(release===item?'Ta aktualizacja|This update|Це оновлення':'Podsumowanie|Recap|Підсумок')+' · '+release.version));
   for(const [key,title,sign] of sections){
-   const notes=release[key]||[];
-   if(!notes.length&&key!=='removed'&&items.length===1)continue;
-   const block=document.createElement('div'),icon=document.createElement('span'),body=document.createElement('div'),heading=document.createElement('b');
-   block.className='releaseRow '+key;icon.textContent=sign;icon.setAttribute('aria-hidden','true');heading.textContent=title+' ('+notes.length+')';
-   body.append(heading);
-   if(notes.length){
-    const list=document.createElement('ul');for(const note of notes){const li=document.createElement('li');li.textContent=note;list.append(li)}body.append(list);
-   }else{
-    const p=document.createElement('p');p.textContent=key==='removed'?loc312('Nie usunięto żadnej funkcji aplikacji.','No app features were removed.','Жодну функцію застосунку не видалено.'):loc312('Brak zmian w tej kategorii.','No changes in this category.','Немає змін у цій категорії.');body.append(p);
-   }
-   block.append(icon,body);content.append(block);
+   const notes=release[key]||[];if(!notes.length)continue;
+   const block=ne196('div','releaseRow '+key),icon=ne196('span','',sign),body=ne196('div'),ul=ne196('ul');
+   icon.setAttribute('aria-hidden','true');
+   for(const note of notes)ul.append(ne196('li','',note));
+   body.append(ne196('b','',nt196(title)),ul);block.append(icon,body);target.append(block)
   }
  }
+ if(item.trial){
+  const aside=ne196('div','trial196');
+  aside.append(ne196('strong','',nt196('Bezpieczeństwo|Security|Безпека')),ne196('p','',item.trial));
+  target.append(aside)
+ }
 }
-function showNews(manual=false){
+// Old installations have an acknowledgement per version, scoped to the app path.
+// No history, financial data, or profile is copied into the read marker.
+function window196(){
+ const latest=releaseList[0];
+ try{
+  if(localStorage.getItem(seenKey)!=='ok'&&localStorage.getItem(normalSeen196)!=='ok'){
+   const i=releaseList.findIndex((r,index)=>index>0&&localStorage.getItem(newsKey196+r.version)==='ok');
+   if(i>1)return {editions:releaseList.slice(0,i),since:{version:releaseList[i].version,count:i}}
+  }
+ }catch{}
+ return {editions:[latest],since:null}
+}
+function acknowledge196(){
+ try{localStorage.setItem(seenKey,'ok');if(seenKey!==normalSeen196)localStorage.setItem(normalSeen196,'ok')}catch{}
+}
+function profileNews196(){
+ try{return window.SmartNews196?.profile()||{}}catch{return {}}
+}
+function safeAction196(){
+ return typeof window!=='undefined'&&window.SmartNews196?.canOpen?.()&&
+  !document.querySelector('dialog[open]:not(#newsDialog):not(#about617):not(#prefs)')&&
+  (!$('prefs')?.open||$('about617')?.open)
+}
+async function follow196(topic,lumi){
+ if(!lumi&&topic==='history'){showNews(true);$('newsTitle').focus({preventScroll:true});return}
+ const failed=()=>{
+  const message=$('newsStatus196');
+  if(message)message.textContent=nt196('Dokończ bieżącą czynność i spróbuj ponownie.|Finish the current task and try again.|Завершіть поточну дію та повторіть спробу.')
+ };
+ const publicGuide=topic==='history'&&!lumi;
+ if(!safeAction196()){failed();return}
+ newsDialog.close();
+ // Only leave the read-only About screen and its navigation menu.
+ // An editor, PIN dialog or recovery step always blocks this shortcut.
+ if($('about617')?.open){$('about617').close();if($('prefs')?.open)$('prefs').close()}
+ let opened=false;
+ try{opened=lumi?window.LumiNews196.open(topic):await window.SmartNews196.show(topic)}catch{}
+ if(opened){acknowledge196();return}
+ if(!document.querySelector('dialog[open]')){newsDialog.showModal();failed()}
+}
+function actionRow196(parent,topic){
+ const history=topic==='history',can=safeAction196();
+ if(!history&&!can)return;
+ const actions=ne196('div','actions196');
+ const show=nb196(nt196(history?'Pokaż mi historię|Show history|Показати історію':'Pokaż mi|Show me|Показати'),()=>follow196(topic,false));
+ show.setAttribute('data-show196',topic);
+ if(history)show.id='newsHistory196';
+ actions.append(show);
+ if(can&&typeof window!=='undefined'&&window.LumiNews196?.open){
+  const lumi=nb196(nt196('Wyjaśnij z Lumi|Ask Lumi|Запитати Lumi'),()=>follow196(topic,true));
+  lumi.setAttribute('data-lumi196',topic);actions.append(lumi)
+ }
+ parent.append(actions)
+}
+function digest196(target,item){
+ const profile=profileNews196(),{editions,since}=window196();
+ const digest=ne196('div','digest196');digest.id='newsDigest196';
+ const missing=editions.slice(1);
+ const important=editions.filter(r=>r.actionRequired);
+ const pending=profile.canOpen&&window.E2EE182?.pending;
+ const priority=pending||important.length;
+ const next=pending?nt196('Sprawdź stan szyfrowania w Prywatności. Zachowaj klucz do czasu potwierdzenia.|Check encryption in Privacy. Keep your key until confirmation.|Перевірте стан шифрування в меню приватності. Зберігайте ключ до підтвердження.'):important[0]?.actionRequired;
+ const overview=overview196(priority?{...item,tip:next}:item,since);
+ digest.append(overview);
+ function highlight(type,topic,heading,body){
+  const row=ne196('section','highlight196');row.setAttribute('data-topic',topic||'');
+  row.append(badge196(type),ne196('h4','',heading));
+  if(body)row.append(ne196('p','',body));
+  if(topic)actionRow196(row,topic);
+  digest.append(row)
+ }
+ if(pending)highlight('important','privacy',nt196('Potwierdź stan aktywacji|Check activation status|Перевірте стан активації'));
+ for(const r of important)highlight('important',r.topic,short196(r),r.actionRequired);
+ actionRow196(overview,'history');
+ // Never discard security information when ranking the optional recommendations.
+ const safety=missing.filter(r=>kind196(r)==='security');
+ const recent=safety[0];
+ if(recent){
+  const securityLabel=recent.short||recent.intro||short196(recent);
+  highlight('security',recent.topic,securityLabel,recent.summary||recent.added?.[0])
+ }
+ const preferred=[];
+ if(profile.ready){
+  if(profile.driver)preferred.push('driver');
+  if(profile.hourly)preferred.push('pay');
+  if(profile.cloud)preferred.push('cloud')
+ }
+ const suggestions={
+  driver:'Smart wyróżnia zmiany dotyczące dostaw. Sprawdź skróty w profilu kierowcy.|Smart highlights delivery updates. Check your driver shortcuts.|Smart виділяє зміни в доставках. Перегляньте ярлики водія.',
+  pay:'Smart wyróżnia zmiany stawek i rozliczeń godzinowych. Tu sprawdzisz zasady swojej umowy.|Smart highlights changes to hourly pay. Review your contract settings here.|Smart виділяє зміни в погодинній оплаті. Тут можна перевірити умови договору.',
+  cloud:'Smart wyróżnia zmiany w synchronizacji. Tu sprawdzisz połączenie z chmurą.|Smart highlights sync updates. Check your cloud connection here.|Smart виділяє зміни синхронізації. Тут можна перевірити зв’язок із хмарою.'
+ };
+ const relevant=missing.filter(r=>!['security','important'].includes(kind196(r)));
+ const match=preferred.map(topic=>relevant.find(r=>r.topic===topic)).find(Boolean);
+ if(match){
+  highlight(kind196(match),match.topic,short196(match),match.summary||match.added?.[0])
+ }else if(preferred.length&&preferred[0]!==recent?.topic){
+  const topic=preferred[0];
+  highlight('better',topic,nt196('Dla Ciebie|For you|Для вас'),nt196(suggestions[topic]))
+ }
+ // A mixed set should also show what changed outside the security flow.
+ const other=relevant.find(r=>r!==match);
+ if(other&&(!preferred.length||!recent)){
+  highlight(kind196(other),other.topic,short196(other),other.summary||(!other.short?'':other.added?.[0]))
+ }
+ target.append(digest);
+ const detail=details196(target,false);
+ releaseNotes196(detail,item);
+ if(missing.length){
+  detail.append(ne196('h3','range196',nt196('Pozostałe wydania od ostatniej wizyty|Other updates since your last visit|Інші випуски після останнього візиту')));
+  timeline196(detail,missing,false)
+ }
+}
+function timeline196(parent,items,archive){
+ const list=ne196('div','timeline196');
+ if(archive)list.id='newsArchive196';
+ const more=nb196(nt196('Pokaż starsze wydania|Show older releases|Показати попередні випуски'),()=>append(20),'history196');
+ if(archive)more.id='newsMore196';
+ let loaded=0;
+ function append(amount){
+  const batch=items.slice(loaded,loaded+amount);
+  for(const r of batch){
+   const d=ne196('details','edition196'),s=ne196('summary'),text=ne196('span'),meta=ne196('span','meta196');
+   d.setAttribute('data-version',r.version);
+   meta.append(ne196('span','version196',r.version),badge196(kind196(r)));
+   text.append(meta,ne196('span','short196',short196(r)));s.append(text);d.append(s);
+   let rendered=false;
+   d.ontoggle=()=>{
+    if(!d.open||rendered)return;
+    rendered=true;
+    if(r.date)d.append(ne196('p','date196',r.date));
+    if(r.summary)d.append(ne196('p','',r.summary));
+    if(r.actionRequired||r.tip)d.append(ne196('p','',r.actionRequired||r.tip));
+    releaseNotes196(d,r,archive);
+    if(r.topic&&r.topic!=='history')actionRow196(d,r.topic)
+   };
+   list.append(d)
+  }
+  loaded+=batch.length;more.hidden=loaded>=items.length
+ }
+ append(10);parent.append(list,more)
+}
+let catalog196;
+function searchNews196(){
+ if(catalog196)return catalog196;
+ const tr=(...a)=>loc312(...a);
+ const menu=$('newsVersion'),archive=menu.lastElementChild,options=Array.from(menu.options);
+ const box=document.createElement('div'),query=document.createElement('input'),clear=document.createElement('button'),count=document.createElement('p');
+ box.id='newsSearch196';query.id='newsQuery196';query.type='search';query.autocomplete='off';query.spellcheck=false;
+ query.placeholder=tr('Szukaj tematu lub wersji','Search topics or versions','Шукати тему або версію');
+ query.setAttribute('aria-label',query.placeholder);query.setAttribute('aria-controls','newsVersion newsContent');
+ clear.id='newsClear196';clear.type='button';clear.textContent='×';clear.setAttribute('aria-label',tr('Wyczyść wyszukiwanie','Clear search','Очистити пошук'));
+ count.id='newsCount196';count.setAttribute('role','status');
+ box.append(query,clear,count,menu);$('newsTitle').after(box);
+ const fold=s=>s.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ let index;
+ function filter(){
+  const q=fold(query.value.trim()),previous=menu.value,terms=q.split(/\s+/);
+  if(q&&!index)index=releaseList.map(r=>fold([r.version,r.short,r.actionRequired,r.date,r.intro,r.summary,r.tip,r.trial,...(r.added||[]),...(r.changed||[]),...(r.fixed||[]),...(r.removed||[])].join(' ')));
+  const matches=options.filter((o,i)=>!q||terms.every(word=>index[i].includes(word)));
+  // Removing filtered options also works with the native iOS picker.
+  const part=document.createDocumentFragment();archive.replaceChildren();
+  for(const opt of matches)(releaseList[opt.index196].legacy?archive:part).append(opt);
+  if(archive.childElementCount)part.append(archive);
+  menu.replaceChildren(part);menu.disabled=!matches.length;clear.hidden=!query.value;
+  count.textContent=!matches.length?tr('Brak wyników. Spróbuj innego hasła.','No results. Try another search.','Немає результатів. Змініть запит.'):
+   tr('Wersje','Versions','Версії')+' · '+matches.length+(q?' / '+options.length:'');
+  if(matches.length){
+   if(q&&matches.some(o=>o.value===previous))menu.value=previous;else menu.selectedIndex=0;
+   populateNews()
+  }else $('newsContent').replaceChildren()
+ }
+ options.forEach((opt,i)=>opt.index196=i);
+ query.oninput=filter;clear.onclick=()=>{query.value='';filter();query.focus()};
+ catalog196={box,restore(){
+  query.value='';
+  const part=document.createDocumentFragment();archive.replaceChildren();
+  for(const opt of options)(releaseList[opt.index196].legacy?archive:part).append(opt);
+  if(archive.childElementCount)part.append(archive);
+  menu.replaceChildren(part);menu.disabled=false;menu.selectedIndex=0;
+ },reset(){query.value='';filter()}};
+ return catalog196
+}
+let newsTools196;
+function newsViews196(){
+ if(newsTools196)return newsTools196;
+ const search=searchNews196(),head=ne196('div','nav196');
+ const back=nb196(nt196('‹ Co nowego|‹ What’s new|‹ Що нового'),()=>overview(), 'back196');
+ back.id='newsBack196';
+ const toggle=nb196('',()=>browse(search.box.hidden),'search196');
+ toggle.id='newsSearchToggle196';toggle.setAttribute('aria-controls','newsSearch196');
+ const status=ne196('p','error196');status.id='newsStatus196';status.setAttribute('role','status');
+ head.append(back,toggle);$('newsTitle').after(head);$('newsContent').after(status);
+ function top(){
+  status.textContent='';newsDialog.scrollTop=0
+ }
+ function overview(){
+  head.hidden=true;search.box.hidden=true;
+  $('newsTitle').textContent=nt196('Co nowego w Fajranto?|What’s new in Fajranto?|Що нового у Fajranto?');
+  $('latestLabel').hidden=false;$('newsVersion').hidden=true;
+  search.restore();populateNews();top();
+  if(newsDialog.open)$('newsTitle').focus({preventScroll:true})
+ }
+ function browse(active){
+  head.hidden=false;search.box.hidden=!active;
+  toggle.setAttribute('aria-expanded',String(active));
+  const label=nt196(active?'Wróć do listy wydań|Back to release list|До списку випусків':'Szukaj w historii|Search updates|Шукати в історії');
+  toggle.title=label;toggle.setAttribute('aria-label',label);
+  toggle.textContent=active?'×':'';
+  $('latestLabel').hidden=true;$('newsVersion').hidden=false;
+  $('newsTitle').textContent=nt196('Historia aktualizacji|Update history|Історія оновлень');
+  if(active){search.reset();$('newsQuery196').focus({preventScroll:true})}
+  else{
+   const content=$('newsContent');content.replaceChildren();timeline196(content,releaseList,true)
+  }
+  top()
+ }
+ newsTools196={browse,overview};
+ return newsTools196
+}
+function showNews(manual=false,preview=false){
  if(!manual){
- try{if(localStorage.getItem(seenKey)==='ok')return}catch{}
- if(document.querySelector('dialog[open]')){
- document.addEventListener('close',()=>showNews(),{once:true,capture:true});return;
+  if(!preview)try{if(localStorage.getItem(seenKey)==='ok')return}catch{}
+  if(document.querySelector('dialog[open]')){
+   if(!newsDialog.open&&!preview)document.addEventListener('close',()=>showNews(),{once:true,capture:true});return
+  }
  }
+ if(newsDialog.open&&(!manual||!$('newsVersion').hidden))return;
+ $('newsTitle').tabIndex=-1;
+ const views=newsViews196();
+ if(manual)views.browse(false);
+ else{
+  // Local startup enables commands immediately after showNews. Wait for readiness
+  // without delaying the neutral summary or moving a reader's open disclosures.
+  views.overview();
+  if(!preview&&!safeAction196()){
+   const first=$('newsDigest196');
+   const refresh=left=>{
+    if(!newsDialog.open||first!==$('newsDigest196')||!$('latestLabel')||$('latestLabel').hidden||$('newsDetails196')?.open)return;
+    if(safeAction196())populateNews();
+    else if(left)setTimeout(()=>refresh(left-1),150)
+   };
+   requestAnimationFrame(()=>refresh(12))
+  }
  }
- if(newsDialog.open)return;
- $('newsVersion').selectedIndex=0;
- $('newsVersion').hidden=!manual;$('latestLabel').hidden=manual;
- $('newsTitle').textContent=manual?loc312("Historia aktualizacji","Update history","Історія оновлень"):loc312("Co nowego w Fajranto?","What’s new in Fajranto?","Що нового у Fajranto?");
- populateNews();newsDialog.showModal();newsDialog.scrollTop=0;
+ if(!newsDialog.open)newsDialog.showModal();
+ newsDialog.scrollTop=0
 }
-$('newsVersion').onchange=populateNews;
-
+$('newsVersion').onchange=()=>{populateNews();newsDialog.scrollTop=0};
 $('newsOk').onclick=()=>{
- try{localStorage.setItem(seenKey,'ok')}catch{}
+ acknowledge196();
  const about=$('about617');
  newsDialog.close();
  const toast=$('thanks');

@@ -195,7 +195,7 @@ window.LocalThemes150=(()=>{
   for(const [parent,wall] of [[$('wall'),true],[$('hero').querySelector('.payScene109'),false]])if(parent&&!parent.querySelector(':scope > .localLayer150'))parent.prepend(layer(item,liveURL,wall));window.Fit155?.queue();
  }
  function refresh(){if($('add').disabled||erasing193)return;const k=scope();if(k===key){paint();return}key=k;const g=++generation;clear();model=empty();
-  if(d.open){d.close();status.textContent=''}read(k).then(data=>{if(g!==generation||scope()!==k)return;model={items:Array.isArray(data.items)?data.items.filter(valid).slice(0,6):[],active:typeof data.active==='string'?data.active:null};paint()}).catch(()=>{})
+  if(d.open){d.close();status.textContent=''}return read(k).then(data=>{if(g!==generation||scope()!==k)return;model={items:Array.isArray(data.items)?data.items.filter(valid).slice(0,6):[],active:typeof data.active==='string'?data.active:null};paint()}).catch(()=>{})
  }
  function deactivateBuiltIn(){
   const k=scope();if(k!==key||!model.active)return;

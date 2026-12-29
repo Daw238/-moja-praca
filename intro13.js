@@ -248,30 +248,60 @@ function seasonalDraw148(mode,t){
  rect148(left,442,w/s,h/s+2,grad(442,630,p[3]+'00',p[3]+'d9',p[3]));fade(reveal,()=>{txt('Fajranto',512+14*(1-reveal),57,'#fff5e8',-2,'700','Georgia');let lang='pl';try{lang=(localStorage.getItem('fajranto:lang:'+new URL('.',location.href).pathname)||document.documentElement.lang||'pl').slice(0,2)}catch{}const msg=p[lang==='en'?5:lang==='uk'?6:4];txt(msg,550,Math.min(18,530/Math.max(1,msg.length)),'#f7e4cf',.18,'600','system-ui')})
 }
 function txt148center(v,x,y,size,color){c.font='700 '+size+'px Georgia';c.fillStyle=color;c.textAlign='center';c.fillText(v,x,y)}
+// The dashboard, login or recovery UI signals when it can be revealed.
+let releaseIntro=null;
+function targetReady(){releaseIntro?.()}
 function play(value,preview=false){
  if(playing||!c||value==='off'||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
  const mode=preview&&value!=='auto'?value:mode147(value,new Date()),seasonal=['christmas','newyear','easter','halloween'].includes(mode),expanded=Object.prototype.hasOwnProperty.call(scenes148,mode);
  let economy=false;try{const p=localStorage.getItem('moja-praca-21:'+new URL('.',location.href).pathname+':performance69');economy=!preview&&(localStorage.getItem('moja-praca-21:'+new URL('.',location.href).pathname+':eco41')==='1'||p==='economy'||(!p||p==='auto')&&(navigator.connection?.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)))}catch{}
  const speed=economy?1.9:(expanded?0.93:1.15);let lastFrame=-Infinity;const interval=economy?33:22;
  return new Promise(resolve=>{
- let timer,raf,ended=false;
+ // A PIN must be presented before loading account data. Never gate that
+ // transition or the Studio preview on dashboard readiness.
+ const waitForTarget=!preview&&!document.body.hasAttribute('data-wait13')&&!!window.Startup196;
+ const start=performance.now(),fadeMs=460/speed;
+ let timer,raf,ended=false,lastDrawn=false,parked=false;
+ let fadeAt=waitForTarget?Infinity:start+1540/speed;
  function finish(){
- if(ended)return;ended=true;playing=false;clearTimeout(timer);cancelAnimationFrame(raf);
- document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',finish);
- dlg.onclick=dlg.oncancel=null;if(dlg.open)dlg.close();resolve()
+  if(ended)return;
+  ended=true;playing=false;clearTimeout(timer);cancelAnimationFrame(raf);
+  if(releaseIntro===release)releaseIntro=null;
+  document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',finish);
+  dlg.onclick=dlg.oncancel=null;if(dlg.open)dlg.close();resolve()
  }
  function hide(){if(document.hidden)finish()}
- const start=performance.now();
+ function release(){
+  if(ended||fadeAt!==Infinity)return;
+  fadeAt=Math.max(start+1540/speed,performance.now());
+  clearTimeout(timer);
+  timer=setTimeout(finish,Math.max(0,fadeAt-performance.now())+fadeMs+500);
+  if(parked){parked=false;raf=requestAnimationFrame(tick)}
+ }
  function tick(now){
- try{
- const t=Math.max(0,(now-start)/1000)*speed;
- if(t>=2||!dlg.open)return finish();
- if(now-lastFrame>=interval){lastFrame=now;expanded?seasonalDraw148(mode,t):seasonal?seasonalDraw147(mode,t):draw(mode,t);dlg.style.opacity=1-e((t-1.54)/.46)}
- raf=requestAnimationFrame(tick)
- }catch{finish()}
+  try{
+   if(ended||!dlg.open)return finish();
+   const t=Math.min(2,Math.max(0,(now-start)/1000)*speed);
+   if(!lastDrawn&&(t===2||now-lastFrame>=interval)){
+    lastFrame=now;
+    expanded?seasonalDraw148(mode,t):seasonal?seasonalDraw147(mode,t):draw(mode,t);
+    lastDrawn=t===2
+   }
+   // The final opaque canvas remains on screen without a spinning frame loop.
+   if(lastDrawn&&fadeAt===Infinity){parked=true;return}
+   if(now>=fadeAt){
+    if(now-fadeAt>=fadeMs)return finish();
+    dlg.style.opacity=String(1-e((now-fadeAt)/fadeMs))
+   }
+   raf=requestAnimationFrame(tick)
+  }catch{finish()}
  }
  try{
- playing=true;timer=setTimeout(finish,expanded?2500:2200);dlg.style.opacity='1';dlg.showModal();
+  playing=true;
+  if(waitForTarget)releaseIntro=release;
+  // If boot itself stalls, hand off to the existing progress/retry cover.
+  timer=setTimeout(finish,waitForTarget?15000:(expanded?2500:2200));
+  dlg.style.opacity='1';dlg.showModal();
  const scale=Math.min(devicePixelRatio||1,economy?1:1.6,1600/Math.max(1,dlg.clientHeight),Math.sqrt(1500000/Math.max(1,dlg.clientWidth*dlg.clientHeight)));
  canvas.width=Math.round(dlg.clientWidth*scale);canvas.height=Math.round(dlg.clientHeight*scale);
  window.addEventListener('pagehide',finish);document.addEventListener('visibilitychange',hide);
@@ -296,7 +326,91 @@ function mount(){
 }
 function commit(){try{if(select)localStorage.setItem(key,select.value)}catch{warning(loc312('Nie zapisano animacji startowej.','Startup animation was not saved.','Анімацію запуску не збережено.'))}}
 try{if(localStorage.getItem('mp26-lock:moja-praca-21:'+new URL('.',location.href).pathname))document.body.dataset.wait13='1'}catch{}
+
+// The animation is the loading screen. A retry control appears only if boot fails.
+window.Startup196=(()=>{
+ const page=document.documentElement;
+ page.classList.add('preparing196');
+ let status,slow,ended=false;
+ const tr=(pl,en,uk)=>typeof loc312==='function'?loc312(pl,en,uk):pl;
+ function problem(text){
+  if(ended)return;
+  clearTimeout(slow);
+  if(!status){
+   status=document.createElement('div');status.id='startupStatus196';
+   const message=document.createElement('span'),retry=document.createElement('button');
+   message.setAttribute('role','alert');retry.type='button';
+   retry.textContent=tr('Spróbuj ponownie','Try again','Спробувати ще раз');
+   retry.onclick=()=>location.reload();
+   status.append(message,retry);document.body.append(status)
+  }
+  status.firstElementChild.textContent=text;
+  targetReady()
+ }
+ function stalled(){
+  if(ended)return;
+  if(document.body.classList.contains('guarded')||document.getElementById('gate26')?.open){
+   slow=setTimeout(stalled,15000);return
+  }
+  problem(tr('Otwieranie trwa dłużej. Jeśli ekran się nie zmieni, spróbuj ponownie.','Opening is taking longer. If nothing changes, try again.','Відкриття триває довше. Якщо екран не зміниться, спробуйте ще раз.'))
+ }
+ function pause(){
+  clearTimeout(slow);status?.remove();status=null;
+  targetReady()
+ }
+ function resume(){
+  clearTimeout(slow);
+  if(!ended)slow=setTimeout(stalled,15000)
+ }
+ resume();
+ function reveal(){
+  if(ended)return;
+  ended=true;clearTimeout(slow);status?.remove();
+  page.classList.remove('preparing196');
+  delete window.Startup196;
+  targetReady();window.Devices8?.refresh?.()
+ }
+ const frame196=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+ async function prepareVisuals196(localTheme){
+  // Optional images and fonts must never prevent access, even offline.
+  let timer;
+  const budget=new Promise(resolve=>{timer=setTimeout(resolve,document.getElementById('intro13')?.open?4000:1200)});
+  try{
+   await Promise.race([localTheme,budget]);
+   await Promise.race([frame196(),budget]);
+   const tasks=[document.fonts?.ready],sources=new Set();
+   const add=css=>{
+    const url=/^url\(["']?(.*?)["']?\)$/.exec(css?.trim())?.[1];
+    if(url)sources.add(url)
+   };
+   for(const node of document.querySelectorAll('#wall,#wall [style],#banner [style]'))add(node.style.backgroundImage);
+   if(document.body.dataset.fx==='0')add(document.body.style.getPropertyValue('--image'));
+   for(const img of document.querySelectorAll('#wall .localLayer150 img,#hero .localLayer150 img'))
+    if(img.src&&img.decode)tasks.push(img.decode());
+   for(const url of sources){
+    const src=new URL(url,document.baseURI);
+    if(src.origin!==location.origin&&src.protocol!=='data:')continue;
+    const image=new Image();image.src=src.href;
+    if(image.decode)tasks.push(image.decode())
+   }
+   await Promise.race([Promise.allSettled(tasks),budget]);
+   window.Fit155?.queue();
+   await Promise.race([frame196(),budget])
+  }catch{}finally{clearTimeout(timer)}
+ }
+
+ async function ready(localTheme,waitingForFirstSync){
+  try{
+   // A new browser may need to download the first account snapshot.
+   const until=performance.now()+2400;
+   while(!ended&&navigator.onLine&&waitingForFirstSync()&&performance.now()<until)
+    await new Promise(resolve=>setTimeout(resolve,60));
+   if(!ended)await prepareVisuals196(localTheme)
+  }finally{reveal()}
+ }
+ return {problem,reveal,ready,pause,resume}
+})();
 const params=new URLSearchParams(location.search);
 const ready=params.has('code')||params.has('error')||location.hash.includes('error=')?Promise.resolve():play(read());
-return {ready,mount,commit,season147,mode147}
+return {ready,mount,commit,season147,mode147,targetReady}
 })();

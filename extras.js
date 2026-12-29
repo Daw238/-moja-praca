@@ -25,12 +25,17 @@ function setupTools(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)notices()});
  window.Performance69?.repeat(()=>notices(),60000);
 }
-function meta(patch,done){
+function meta(patch,done,failed){
+ const handle=db,owner=ownerId;
  const tx=db.transaction('data','readwrite'),s=tx.objectStore('data'),req=s.get('settings');
  let next;
  req.onsuccess=()=>{next={interval:7,...req.result,...patch};s.put(next,'settings')};
- tx.oncomplete=()=>{settings=next;refreshTools();window.Work30?.refreshSmart654?.();done?.()};
- tx.onabort=()=>alert(loc312("Nie udało się zapisać ustawienia.","Could not save setting.","Не вдалося зберегти налаштування."));
+ tx.oncomplete=()=>{
+  if(handle!==db||owner!==ownerId){failed?.();return}
+  settings=next;
+  try{refreshTools();window.Work30?.refreshSmart654?.()}finally{done?.()}
+ };
+ tx.onabort=failed||(()=>alert(loc312("Nie udało się zapisać ustawienia.","Could not save setting.","Не вдалося зберегти налаштування.")));
 }
 function panel(id='push31'){
  if(id==='safe'){

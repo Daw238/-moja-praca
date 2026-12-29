@@ -1,0 +1,42 @@
+/* Backups use the user's theme, type scale and corner radius. */
+#backup617 #safe{border:0;padding:0;overflow-wrap:anywhere;--accent10:color-mix(in srgb,var(--a) 72%,var(--ink));--edge10:min(16px,var(--r))}
+body.light #backup617 #safe{--accent10:color-mix(in srgb,var(--a) 36%,var(--ink))}
+#backup617 [hidden],#backup617 #safe p:empty,#backup617 #bellActions:not(:has(button:not([hidden]))){display:none!important}
+#backup617 #safe :is(summary,button){min-height:46px;line-height:1.35;white-space:normal;height:auto;touch-action:manipulation}
+#backup617 #safe :is(summary,button,select):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#backup617 #safe summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:10px 0;font-weight:650;font-size:calc(14px * var(--sz,1))}
+#backup617 #safe summary::-webkit-details-marker{display:none}
+#backup617 #safe summary::after{content:'';flex:none;width:7px;height:7px;margin:0 6px 4px 0;transform:rotate(45deg);border:solid var(--sub);border-width:0 1.8px 1.8px 0}
+#backup617 #safe details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+#backup617 #safe .task10{padding:0 13px;border-radius:var(--edge10);border:1px solid var(--line);margin:0 0 10px;background:color-mix(in srgb,var(--line) 54%,transparent)}
+#backup617 #safe .task10[open]{border-color:color-mix(in srgb,var(--a) 46%,var(--line));padding-bottom:12px;background:transparent}
+#backup617 #safe .task10>summary{min-height:75px;padding:13px 0}
+#backup617 #safe .task10>summary>span{flex:1;min-width:0}
+#backup617 #safe .task10>summary svg{width:37px;height:37px;padding:7px;flex:none;fill:none;stroke:var(--accent10);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;background:color-mix(in srgb,var(--a) 11%,transparent);border-radius:min(11px,var(--r))}
+#backup617 #safe .task10>summary b{display:block;font-size:calc(17px * var(--sz,1));color:var(--ink);letter-spacing:normal}
+#backup617 #safe .task10>summary>span>span{display:block;font-size:calc(13px * var(--sz,1));color:var(--sub);font-weight:450;margin-top:3px}
+#backup617 #safe .task10>summary #emergencyHint10{margin-top:7px;color:var(--ink);line-height:1.55}
+#backup617 #safe #emergencyHint10 span{display:inline-block;font-size:calc(11px * var(--sz,1));font-weight:700;border-radius:6px;padding:1px 5px;margin-right:6px;background:color-mix(in srgb,var(--a) 14%,transparent);color:var(--accent10)}
+#backup617 #safe .task10[open]>summary>span>span{display:none}
+#backup617 #safe p{margin:0 0 12px;line-height:1.48}
+#backup617 #safe button{width:100%;margin:0 0 6px;padding:11px;font-size:calc(15px * var(--sz,1))}
+#backup617 #safe button:disabled{opacity:.55}
+#backup617 #safe :is(#emergency9,#advanced10,#snapshots10){margin:7px 0 0;padding:0;border:0;border-radius:0;border-top:1px solid var(--line)}
+#backup617 #safe #emergency9 summary{color:var(--accent10);font-size:calc(15px * var(--sz,1))}
+#backup617 #safe #emergency9[open] summary{margin-bottom:4px}
+#backup617 #safe #advanced10 p{margin:8px 0}
+#backup617 #safe #advanced10 button{font-size:calc(14px * var(--sz,1))}
+#backup617 #safe [role=status]:not(:empty),#backup617 #safe #localHint10{background:var(--bg);color:var(--ink);padding:10px 12px;margin:5px 0 8px;border-radius:min(11px,var(--r))}
+#backup617 #safe #reminders10{margin:4px 0 0;border-top:1px solid var(--line);padding:0 3px}
+#backup617 #safe #hint187{font-size:calc(13px * var(--sz,1));margin:12px 4px}
+#backup617 #safe .task10 details:not([open]):last-child{margin-bottom:-9px}
+#secureBackup181 form{overflow-wrap:anywhere}
+#secureBackup181 .row{gap:8px}
+#secureBackup181 #secureSubmit181{flex:1;min-width:min(100%,160px);padding:10px}
+#secureBackup181 #secureCancel181{padding:10px}
+@media(max-width:360px){
+ #backup617{padding-inline:10px}
+ #backup617 #safe .task10{padding-inline:10px}
+ #backup617 #safe .task10>summary{gap:9px}
+ #backup617>.row b{font-size:calc(16px * var(--sz,1))}
+}

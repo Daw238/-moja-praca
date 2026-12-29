@@ -186,7 +186,7 @@ window.Local186=(()=>{
    }
   })
  }
- function mount(handle){
+ function mount(handle){if(window.Temp8?.enabled)return;
   const raw=dbs.get(handle),block=document.createElement('details'),summary=document.createElement('summary');
   block.id='local186';block.className='privacyDisclosure179';
   const note=document.createElement('p'),action=document.createElement('button'),msg=document.createElement('p');

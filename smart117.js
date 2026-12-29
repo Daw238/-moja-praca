@@ -192,6 +192,88 @@
   return entries.map((entry,i)=>{const [t,,id]=entry,activity=Math.min(36,topicsWeight[t]||0)+Math.min(40,intents[id]||0),explicit=d.focus!=='auto'&&d.focus===t?200:0,live=d.context&&id?Math.min(90,Math.max(0,Number(context[id])||0)):0;return {entry,i,score:explicit+activity+live}}).sort((a,b)=>b.score-a.score||a.i-b.i).map(x=>x.entry)
  }
  function erase(storage,prefix){try{for(let i=storage.length-1;i>=0;i--){const k=storage.key(i);if(k?.startsWith(prefix+':smart117:'))storage.removeItem(k)}return true}catch{return false}}
+ // Release notes and Lumi share the same allow-list. A profile is a snapshot,
+ // never cached across account changes. Check the gate before touching state.
+ if(typeof window!=='undefined'){
+  const unavailable196=(locked,canOpen=false)=>({ready:false,driver:false,hourly:false,cloud:false,locked,canOpen});
+  function gate196(){
+   const page=document.documentElement,body=document.body;
+   if(!body||page.classList.contains('preparing196')||document.getElementById('tempLogin8')?.open)return unavailable196(false);
+   if(document.hidden||body.classList.contains('guarded')||body.classList.contains('locked191')||
+      document.getElementById('gate26')?.open||page.hasAttribute('data-safe60')||
+      root.E2EE182?.locked||masked||lockMode==='unlock')return unavailable196(true);
+   if(!started||stopped||exiting||!db||busy||recovering645||root.E2EE182?.running||
+      body.hasAttribute('data-wait13')||!root.Work30||document.getElementById('add')?.disabled!==false)return unavailable196(false);
+   return null
+  }
+  function profile196(){
+   let canOpen=false;
+   try{
+    const unavailable=gate196();if(unavailable)return unavailable;
+    canOpen=true;
+    if(state.look.ui?.smart654===false)return unavailable196(false,true);
+    // Use the existing account/workplace scope, without opening Lumi or learning
+    // from a visit. Only the context preference is needed.
+    const w=root.Work30.work(),scope=localName+accountSuffix()+':smart117:'+encodeURIComponent(Payroll.scope167(w));
+    if(JSON.parse(localStorage.getItem(scope)||'null')?.context===false)return unavailable196(false,true);
+    // Full feature recommendations inspect records and plans. Terms alone
+    // determine the configured pay model, including ended and legacy contracts.
+    const t=Payroll.term(w,selected);
+    return {ready:true,canOpen,driver:state.look.driver15?.on===true,
+     hourly:t?t.mode==='hour'&&!t.expired167:state.rate>0,cloud:!!ownerId,locked:false}
+   }catch{return unavailable196(false,canOpen)}
+  }
+  let opening196=false;
+  async function show196(topic){
+   if(opening196)return false;
+   opening196=true;
+   try{
+    if(gate196()||document.querySelector('dialog[open]'))return false;
+    const node=id=>document.getElementById(id),visible=id=>!!node(id)?.open;
+    switch(topic){
+     case 'pay':
+      root.Work30.openSettings180('rules');
+      return visible('work30')&&!!node('p30mode');
+     case 'driver':
+      Desk40.edit('profiles');
+      return visible('desk40')&&!!node('desk40').querySelector('.profiles40');
+     case 'cloud':
+      // Do not invoke the sync status button: it can route to key recovery.
+      node('account').showModal();
+      return visible('account');
+     case 'backup':
+      if(!toolsReady)return false;
+      panel('safe');
+      return visible('backup617')&&!!node('safe')?.open;
+     case 'privacy':
+      node('privacyBtn').click();
+      return visible('privacy26');
+     case 'smart':
+      root.Work30.openSettings180('smart');
+      return visible('work30')&&!!node('smartMaster661');
+     case 'art':{
+      if(node('localThemeBtn150')?.disabled)return false;
+      const owner=ownerId;
+      await root.LocalThemes150.openEditor162();
+      if(!visible('localTheme150'))return false;
+      if(gate196()||ownerId!==owner||document.querySelector('dialog[open]:not(#localTheme150)')){
+       node('localTheme150').close();return false
+      }
+      return true
+     }
+     case 'calendar':
+      switch3('calendar');render();
+      return node('calendar26')?.hidden===false;
+     default:return false
+    }
+   }catch{return false}
+   finally{opening196=false}
+  }
+  function canOpen196(){
+   try{return !gate196()}catch{return false}
+  }
+  root.SmartNews196=Object.freeze({profile:profile196,show:show196,canOpen:canOpen196})
+ }
  const api={N,L,topics,groups,facts,resolve,months,topic,reply,defaults,clean,learn,preferred,rank,clearLearning,erase};
  root.Smart117=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
