@@ -1,5 +1,14 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+ {version:'0.6.201 Beta',
+  date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
+  intro:loc312('Prywatna próba szyfrowania historii','Private history encryption pilot','Приватне випробування шифрування історії'),
+  summary:loc312('Opcja jest dostępna tylko na zaproszonym koncie. Samo zaktualizowanie aplikacji nie włącza szyfrowania.','Only the invited account can opt in. Updating the app alone does not turn on encryption.','Функція доступна лише для запрошеного облікового запису. Саме оновлення не вмикає шифрування.'),
+  tip:loc312('Przed włączeniem sprawdź kopię w sekcji „Kopie i odzyskiwanie danych”.','Check your backup in Backups & recovery before enabling encryption.','Перед увімкненням перевірте копію в розділі резервних копій і відновлення.'),
+  kind:'security',topic:'privacy',
+  added:[loc312('Po włączeniu ochrony możesz dalej wpisywać i poprawiać godziny.','You can continue to add and edit hours after activation.','Після активації ви й далі можете додавати й редагувати години.')],
+  changed:[],fixed:[],
+  trial:loc312('Zapisz klucz odzyskiwania. Na nowym urządzeniu oprócz logowania potrzebujesz klucza albo zgody zaufanego urządzenia.','Save your recovery key. On a new device you also need this key or approval from a trusted device.','Збережіть ключ відновлення. Для нового пристрою також потрібен ключ або підтвердження з довіреного пристрою.')},
  {version:'0.6.200 Beta',
   date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
   intro:loc312('Jak płynnie działa ekran główny?','How smooth is your home screen?','Наскільки плавно працює головний екран?'),

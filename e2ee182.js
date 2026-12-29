@@ -1064,7 +1064,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   wizardProgress(1);
   const h=add('h2','Zaszyfruj historię w chmurze','title182');h.tabIndex=-1;
   add('p','Na nowym urządzeniu zaloguj się na to samo konto Google. Aby otworzyć zaszyfrowaną historię, użyj klucza odzyskiwania lub zatwierdź dostęp na zaufanym urządzeniu.');
-  add('p','Fajranto sprawdzi zapis w chmurze. Nie musisz pobierać pliku.');
+  add('p',T('Po włączeniu nadal możesz dodawać i zmieniać godziny. Przed rozpoczęciem warto sprawdzić kopię w sekcji „Kopie i odzyskiwanie danych”.|You can still add and edit hours after activation. Check your backup in Backups & recovery before you start.|Після активації ви й далі можете додавати та редагувати години. Перед початком перевірте резервну копію.'));
   const plan=add('ol','','plan5');
   for(const item of ['Utwórz klucz odzyskiwania','Zapisz go w Hasłach','Potwierdź klucz i włącz szyfrowanie'])node191(plan,'li',item);
   add('p','Zachowaj klucz w bezpiecznym miejscu. Jeśli stracisz go i wszystkie połączone urządzenia, możesz utracić dostęp do historii.').className='wizardNotice';
