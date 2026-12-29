@@ -172,7 +172,9 @@ window.Access8=(()=>{
  async function call(op,fields={},proof=controllerProof,timeout=0){
   const who=ownerId,holder=api,stamp=epoch,sent=Date.now();
   if(blocked||!who||!holder)throw Error('session');
-  const task=holder.rpc(rpcName,{p_op:op,p:{...fields,temporary:tmp,...(proof?{proof}:{})}});
+  // Capability only. The server decides eligibility from the authenticated session.
+  const setup202=['status','legacy','legacy_write','stage193','verify193','commit193'].includes(op);
+  const task=holder.rpc(rpcName,{p_op:op,p:{...fields,temporary:tmp,...(proof?{proof}:{}),...(setup202?{client202:202}:{})}});
   let timer;
   const {data,error}=await (timeout?Promise.race([task,new Promise((_,reject)=>{
    timer=setTimeout(()=>reject(Error('timeout')),timeout)

@@ -159,7 +159,9 @@ function digest196(target,item){
  for(const r of important)highlight('important',r.topic,short196(r),r.actionRequired);
  actionRow196(overview,'history');
  // Never discard security information when ranking the optional recommendations.
- const safety=missing.filter(r=>kind196(r)==='security');
+ // The invite-only pilot is archived. Its restriction no longer describes the current release.
+ const superseded=editions.some(r=>r.version==='0.6.202 Beta');
+ const safety=missing.filter(r=>kind196(r)==='security'&&!(superseded&&r.version==='0.6.201 Beta'));
  const recent=safety[0];
  if(recent){
   const securityLabel=recent.short||recent.intro||short196(recent);
@@ -341,7 +343,13 @@ function showNews(manual=false,preview=false){
    requestAnimationFrame(()=>refresh(12))
   }
  }
- if(!newsDialog.open)newsDialog.showModal();
+ if(!newsDialog.open){
+  // Focusing the sticky confirmation button scrolls past the security notice in WebKit.
+  $('newsOk').removeAttribute('autofocus');
+  $('newsTitle').setAttribute('autofocus','');
+  newsDialog.showModal();
+  $('newsTitle').focus({preventScroll:true})
+ }
  newsDialog.scrollTop=0
 }
 $('newsVersion').onchange=()=>{populateNews();newsDialog.scrollTop=0};

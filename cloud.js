@@ -436,7 +436,10 @@ async function send41(table,row,body,sent){
  if(!['legacy','pilot'].includes(window.E2EE182?.mode))throw Error('unknown');
  const account185=ownerId;if(!account185||stopped||exiting)throw Error('session');
  if(window.Temp8?.enabled)throw Error("locked");
- if(window.Secure196?.enabled&&window.E2EE182?.mode==='pilot')return Access8.legacyWrite(sent.base,body.token,body.payload);
+ // Before opt-in, keep compact conditional patches on the general rollout.
+ // Invited 201 accounts retain the original checked full-write protocol.
+ const offered=window.Secure196?.enabled&&window.E2EE182?.mode==='pilot';
+ if(offered&&!window.E2EE182.rollout202)return Access8.legacyWrite(sent.base,body.token,body.payload);
  const patch=row&&patch41(sent,body.payload);
  if(patch){
  const r=await api.rpc('f41_patch',patch);
@@ -446,6 +449,7 @@ async function send41(table,row,body,sent){
  else {noPatch41=true;return {data:null}}
  }
  if(stopped||exiting||ownerId!==account185)throw Error('session');
+ if(offered)return Access8.legacyWrite(sent.base,body.token,body.payload);
  const q=row?table().update(body).eq('owner',ownerId).eq('token',sent.base):table().insert({...body,owner:ownerId});
  return q.select('token').maybeSingle()
 }

@@ -69,6 +69,7 @@ if(typeof module!=='undefined')module.exports=Vault182;
 if(typeof window!=='undefined')window.E2EE182=(()=>{
  const access196=globalThis.Secure196?.enabled===true;
  const T=s=>loc312(...s.split('|')),storeKey='cloud-device-key-v1';
+ let rollout202=false,needsSync202=false,firstCheck202=null;
  let invalidDevice=false,mode='unknown',device=null,scope='',running=false,session=0,timer,held,holdStart,checking=null;
  const valid=()=>ownerId&&scope===ownerId&&!exiting&&!stopped;
  // The same account can sign in again while an old request is still in flight.
@@ -120,7 +121,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  $('privacyInfo179').append(help190);
  let generation196=1;
  const entryAlias196=(n=generation196)=>access196&&scope?('Fajranto · '+scope.slice(0,8))+(n>1?' · '+n:''):'';
- const phoneHint196='Zatwierdź dostęp na zaufanym telefonie. Nie wpisuj tu klucza.';
+ const phoneHint196=T('Zatwierdź dostęp na zaufanym telefonie. Nie wpisuj tu klucza.|Approve access on your trusted phone. Do not enter your key here.|Підтвердьте доступ на довіреному телефоні. Не вводьте тут ключ.');
  const setup=T('Zabezpiecz moje dane|Protect my data|Захистити мої дані'),restore=T('Odzyskaj dostęp|Recover access|Відновити доступ');
  // A local rehearsal only. Never call the activation RPC or use a real recovery code.
  const node190=tag=>document.createElement(tag),prep=node190('details'),title188=node190('summary'),explain=node190('p'),test=node190('button'),result=node190('div'),backup=node190('button');
@@ -137,7 +138,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   clearReceipt6();
   const result=node190('div');result.id='cloudProof6';result.setAttribute('role','status');
   $('syncLabel').after(result);
-  result.append(icon191('check'),'Szyfrowanie włączone. Zapis w chmurze sprawdzony.');
+  result.append(icon191('check'),T('Szyfrowanie włączone. Zapis w chmurze sprawdzony.|Encryption is on. Cloud save verified.|Шифрування ввімкнено. Запис у хмарі перевірено.'));
   receiptTimer6=setTimeout(clearReceipt6,14000)
  }
  const pendingText193=T('Zachowaj klucz. Po odzyskaniu połączenia automatycznie sprawdzimy, czy szyfrowanie jest włączone.|Keep your key. We will automatically check whether encryption is on when you reconnect.|Збережіть ключ. Після відновлення зв’язку ми автоматично перевіримо, чи ввімкнено шифрування.');
@@ -212,7 +213,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   const checked=!!(settings.checkedRev188===state.rev&&settings.checkedToken193===(state.token??null)&&Number.isFinite(settings.checkedAt188)&&settings.checkedAt188>0);
   const complete=x.ok&&synced;
   const count=Number(x.ok)+Number(synced);
-  const stateKey=[checked,x.ok,local,offline,conflict,waiting,!!busy,!!again].join('/');
+  const stateKey=[checked,x.ok,local,offline,conflict,waiting,!!busy,!!again,mode,needsSync202].join('/');
   if(x.key===stateKey)return;
   x.key=stateKey;
   summary.hidden=false;explain.hidden=true;
@@ -225,6 +226,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
     offline?T('Połącz się z internetem i zaczekaj na zapis w chmurze.|Connect to the internet and wait for sync.|Підключіться до інтернету й дочекайтеся синхронізації.'):
     conflict?T('W „Konto i chmura” porównaj oba zapisy przed wyborem wersji.|Compare both copies in Account & cloud before choosing one.|Порівняйте обидві версії даних у розділі облікового запису перед вибором.'):
     waiting?T('Zamknij to okno, poczekaj na zapis w chmurze i sprawdź ponownie.|Close this window, wait for sync, then check again.|Закрийте це вікно, дочекайтеся синхронізації та перевірте ще раз.'):
+    needsSync202?firstSave202:
     mode==='pilot'?T('Możesz rozpocząć konfigurację. Fajranto sprawdzi zapis w chmurze.|You can start setup. Fajranto will check the cloud copy.|Можна починати. Fajranto перевірить запис у хмарі.'):
     T('Sprawdzenie zakończone. Szyfrowanie chmury jest nadal wyłączone.|Checks complete. Cloud encryption is still off.|Перевірку завершено. Шифрування хмари все ще вимкнено.');
   const syncText=local?T('Tryb lokalny|Local mode|Локальний режим'):
@@ -263,6 +265,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   if(account!==ownerId||handle!==db||document.hidden||exiting||stopped||document.body.classList.contains('guarded'))return clear188();
   sample190={account,handle,ok};refresh190()
  };
+ const firstSave202=T('Szyfrowanie E2EE będzie dostępne po pierwszym zapisie w chmurze. Do włączenia ochrony administrator bazy może odczytać ten zapis.|E2EE will be available after your first cloud save. Until you enable it, a database administrator can read that save.|E2EE стане доступним після першого збереження в хмарі. До ввімкнення захисту адміністратор бази може прочитати цей запис.');
  function renderStatus(){
   locked191();
   if(!ownerId)return;
@@ -279,7 +282,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    note.textContent=pendingText193;return
   }
   statusNode.textContent=active?T('E2EE historii pracy w chmurze|Work history in the cloud uses E2EE|Історія роботи у хмарі з E2EE'):mode==='unknown'?T('Sprawdzam ochronę chmury…|Checking cloud protection…|Перевірка захисту хмари…'):T('Synchronizacja bez E2EE|Sync without E2EE|Синхронізація без E2EE');
-  note.textContent=missing&&window.Temp8?.enabled?phoneHint196:active?(missing?T('Wpisz klucz odzyskiwania na tym urządzeniu.|Enter the recovery key on this device.|Введіть ключ відновлення на цьому пристрої.'):T('To urządzenie ma klucz. Zapis lokalny, eksporty i powiadomienia mają osobne zasady ochrony.|This device has a key. Local storage, exports and notifications have separate protection.|Пристрій має ключ. Локальні дані, експорт і сповіщення захищаються окремо.')):T('Przed aktywacją administrator bazy może odczytać synchronizowane dane. Kopię pliku możesz zabezpieczyć osobnym hasłem.|Before activation, the database administrator can read synced data. You can protect your backup file with a separate password.|До активації адміністратор бази може читати синхронізовані дані. Файл копії можна захистити окремим паролем.');
+  note.textContent=needsSync202&&mode==='legacy'?firstSave202:missing&&window.Temp8?.enabled?phoneHint196:active?(missing?T('Wpisz klucz odzyskiwania na tym urządzeniu.|Enter the recovery key on this device.|Введіть ключ відновлення на цьому пристрої.'):T('To urządzenie ma klucz. Zapis lokalny, eksporty i powiadomienia mają osobne zasady ochrony.|This device has a key. Local storage, exports and notifications have separate protection.|Пристрій має ключ. Локальні дані, експорт і сповіщення захищаються окремо.')):T('Przed aktywacją administrator bazy może odczytać synchronizowane dane. Kopię pliku możesz zabezpieczyć osobnym hasłem.|Before activation, the database administrator can read synced data. You can protect your backup file with a separate password.|До активації адміністратор бази може читати синхронізовані дані. Файл копії можна захистити окремим паролем.');
  }
  async function status(){
   if(checking)return checking;
@@ -304,6 +307,9 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    if(!valid())throw Error('session');
    if(r.mode!=='active'&&(mode==='active'||device||invalidDevice))throw Error('downgrade');
    const previous=mode;mode=r.mode;
+   rollout202=access196&&!Temp8.enabled&&r.rollout===202&&mode==='pilot';
+   needsSync202=access196&&!Temp8.enabled&&r.rollout===202&&mode==='legacy'&&r.needs_sync===true;
+   if(!needsSync202)firstCheck202=null;
    if(access196&&Number.isSafeInteger(r.generation)&&r.generation>0)generation196=r.generation;
    pending193=false;
    renderStatus();
@@ -388,6 +394,11 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  }
  function afterSync(confirmed=false){
   if(confirmed||conflictRow||retryAt158||!navigator.onLine)fetching191=false;
+  // A new cloud account only becomes eligible after the first real save.
+  // Recheck once per saved revision, never poll or create a synthetic record.
+  if(confirmed&&valid()&&needsSync202&&mode==='legacy'&&state.base&&state.token===state.base&&firstCheck202!==state.base){
+   firstCheck202=state.base;schedule69(350)
+  }
   const confirmedPilot=confirmed&&valid()&&mode==='pilot';
   if(confirmedPilot)awaiting190=false;
   locked191();resume191();
@@ -412,7 +423,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   }
   if(!navigator.onLine)return alert(T('Brak internetu. Po ponownym połączeniu i synchronizacji wrócimy do zabezpieczania historii.|You’re offline. Setup will resume after you reconnect and sync.|Немає мережі. Після підключення й синхронізації повернемося до налаштування.'));
   if(!syncing&&!busy&&!recovering645)schedule69(150);
-  alert(T('Najpierw dokończymy synchronizację historii. Gdy będzie gotowa, zaproszenie pojawi się ponownie.|We’ll finish syncing your history first. The invitation will return when it’s ready.|Спочатку завершимо синхронізацію історії. Після цього запрошення з’явиться знову.'))
+  alert(T('Po synchronizacji historii ponownie pokażemy konfigurację szyfrowania.|Encryption setup will reopen after your history syncs.|Після синхронізації історії знову відкриється налаштування шифрування.'))
  }
  document.addEventListener('close',e=>{if(e.target!==d&&e.target instanceof HTMLDialogElement)schedule()},true);
  function deferButton(){
@@ -658,7 +669,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    if(p.rotate&&Date.now()>=p.expires4&&p.sameDevice()){rotationExpired8();return true}
    if(expired&&ready190()){
     show(false);
-    if($('preflight195'))$('preflight195').textContent='Upłynęło 10 minut. Zacznij nową próbę i zapisz nowy klucz.';
+    if($('preflight195'))$('preflight195').textContent=T('Upłynęło 10 minut. Zacznij nową próbę i zapisz nowy klucz.|The 10 minutes are up. Start again and save the new key.|Минуло 10 хвилин. Почніть знову та збережіть новий ключ.');
     return true
    }
    return false
@@ -757,7 +768,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   }
   heading(start,'shield',existing?T('Zachowaj kopię klucza|Keep a copy of your key|Збережіть копію ключа'):rotating?T('Zachowaj nowy klucz|Save your new key|Збережіть новий ключ'):T('Zapisz klucz odzyskiwania|Save your recovery key|Збережіть ключ відновлення'),
    existing?T('To Twój obecny klucz. Zapisanie kopii nie zmienia klucza ani historii pracy.|This is your current key. Saving a copy leaves the key and work history unchanged.|Це ваш поточний ключ. Збереження копії не змінить ключ та історію роботи.'):rotating?keepOldKey:
-   'Zapisz ten klucz w menedżerze haseł. Za chwilę wybierzesz go ponownie, żeby sprawdzić, czy działa.','title182');
+   T('Zapisz ten klucz w menedżerze haseł. Za chwilę wybierzesz go ponownie, żeby sprawdzić, czy działa.|Save this key in your password manager. Select the saved entry in the next step to verify it.|Збережіть ключ у менеджері паролів. На наступному кроці виберіть збережений запис для перевірки.'),'title182');
   const box=node191(start,'div','','secret'),row=node191(box,'div','','keyrow');
   node191(row,'b',T('Klucz odzyskiwania|Recovery key|Ключ відновлення'));
   const reveal=btn191(row,'','reveal191','reveal',()=>{if(live())mask(!output.hidden)});
@@ -774,7 +785,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    if(sid!==session||draft!==pending191||!d.open)return;
    if(rotating){if(draft.sameDevice())rotationExpired8();else dismiss();return}
    show(false);
-   if($('preflight195'))$('preflight195').textContent='Próba wygasła. Szyfrowanie nie zostało włączone.'
+   if($('preflight195'))$('preflight195').textContent=T('Próba wygasła. Szyfrowanie nie zostało włączone.|Setup expired. Encryption is still off.|Час налаштування минув. Шифрування не ввімкнено.')
   },Math.max(0,draft.expires4-Date.now())):null;
   mask(true);clearSecret191=()=>{clearTimeout(expiry4);secret='';output.textContent='';output.hidden=true};
   function switchPage(open){
@@ -823,16 +834,16 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   if(firstSetup196){
    pair.classList.add('single6');
    const more=node191(start,'details','','wizardMore');
-   node191(more,'summary','Inny sposób zapisu');
-   btn191(more,'Zapisz klucz do pliku','download191','',download).prepend(icon191('down'))
-  }else btn191(pair,'Plik z kluczem','download191','',download).prepend(icon191('down'));
+   node191(more,'summary',T('Inny sposób zapisu|Other ways to save|Інші способи збереження'));
+   btn191(more,T('Zapisz klucz do pliku|Save key to a file|Зберегти ключ у файлі'),'download191','',download).prepend(icon191('down'))
+  }else btn191(pair,T('Plik z kluczem|Key file|Файл ключа'),'download191','',download).prepend(icon191('down'));
   const info=node191(start,'div','','info');info.append(icon191('lock'));
   node191(info,'span',T('Tylko Ty masz ten klucz. Fajranto nie może go odzyskać za Ciebie.|Only you have this key. Fajranto cannot recover it for you.|Цей ключ є лише у вас. Fajranto не зможе його відновити.'));
-  const verifyLabel=firstSetup196?'Klucz zapisany · dalej':T('Sprawdź zapisany klucz|Verify saved key|Перевірити збережений ключ');
+  const verifyLabel=firstSetup196?T('Klucz zapisany · dalej|Key saved · Continue|Ключ збережено · Далі'):T('Sprawdź zapisany klucz|Verify saved key|Перевірити збережений ключ');
   function proceed(){
    if(!live()||existing)return;
    if(rotating){draft.saveView4=false;dropDraft4(draft);show('rotate',draft);return}
-   if(!firstSetup196||!ready190()){tell('Zaczekaj na połączenie z chmurą i spróbuj ponownie.');return}
+   if(!firstSetup196||!ready190()){tell(T('Zaczekaj na połączenie z chmurą i spróbuj ponownie.|Wait for the cloud connection and try again.|Дочекайтеся з’єднання з хмарою та спробуйте ще раз.'));return}
    mask(true);pauseSave4(draft,true);show(true,draft)
   }
   if(!existing)btn191(start,verifyLabel,'saved182',firstSetup196?'orange':'go',proceed).append(icon191('next'));
@@ -840,15 +851,15 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   const platform=/android/i.test(ua)?'android':(/iPad|iPhone|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':'desktop';
   const apple6=entryAlias196()&&!rotating&&platform==='ios'&&!canStore();
   if(apple6){
-   manager.replaceChildren(icon191('copy'),'Kopiuj klucz i przejdź do zapisu');
-   consent.textContent='Klucz trafi do schowka. Nazwa i adres są już przygotowane.';
+   manager.replaceChildren(icon191('copy'),T('Kopiuj klucz i przejdź do zapisu|Copy key and continue|Скопіювати ключ і продовжити'));
+   consent.textContent=T('Klucz trafi do schowka. Nazwa i adres są już przygotowane.|The key will be copied to the clipboard. The name and website are ready.|Ключ буде скопійовано до буфера обміну. Назва й адреса вже готові.');
    const more=firstSetup196?start.querySelector('.wizardMore'):node191(start,'details','','wizardMore');
-   if(!firstSetup196){node191(more,'summary','Inny sposób zapisu');pair.before(more)}
+   if(!firstSetup196){node191(more,'summary',T('Inny sposób zapisu|Other ways to save|Інші способи збереження'));pair.before(more)}
    more.append(pair);
    if(firstSetup196){
-    start.querySelector('.lead').textContent='Zapisz klucz w Hasłach, żeby odzyskać historię na nowym urządzeniu.';
+    start.querySelector('.lead').textContent=T('Zapisz klucz w Hasłach, żeby odzyskać historię na nowym urządzeniu.|Save your key in Passwords to recover your history on a new device.|Збережіть ключ у «Паролях», щоб відновити історію на новому пристрої.');
     const saved=$('saved182');
-    saved.className='go';saved.textContent='Mam już zapisany klucz';
+    saved.className='go';saved.textContent=T('Mam już zapisany klucz|I already saved the key|Ключ уже збережено');
    }
   }
   const platforms={
@@ -861,12 +872,12 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   clearSecret191=()=>{clearFields();clearKey()};
   const helpLabel=T('Brak propozycji zapisu? Dodaj ręcznie|No save prompt? Add manually|Немає пропозиції зберегти? Додайте вручну');
   function appleNext6(){
-   btn191(guide,existing?'Gotowe':'Mam klucz w Hasłach · dalej','savedWizard','orange',existing?()=>{if(live())dismiss()}:proceed)
+   btn191(guide,existing?T('Gotowe|Done|Готово'):T('Mam klucz w Hasłach · dalej|Saved in Passwords · Continue|Збережено в «Паролях» · Далі'),'savedWizard','orange',existing?()=>{if(live())dismiss()}:proceed)
   }
   function appleGuide4(){
-   heading(guide,'key','Dodaj wpis ręcznie','W Hasłach wybierz „+” i dodaj osobny wpis dla Fajranto. W polu hasła zapisz klucz odzyskiwania.','guideTitle191');
+   heading(guide,'key',T('Dodaj wpis ręcznie|Add an entry manually|Додати запис вручну'),T('W Hasłach wybierz „+” i dodaj osobny wpis dla Fajranto. W polu hasła zapisz klucz odzyskiwania.|In Passwords, tap + to create a separate entry for Fajranto. Enter your recovery key as the password.|У «Паролях» натисніть «+», щоб додати окремий запис для Fajranto. У полі пароля введіть ключ відновлення.'),'guideTitle191');
    const list=node191(guide,'div','','copyList4');
-   const note=node191(guide,'p','Po każdym przełączeniu wróć w ciągu 2 minut. Nie odświeżaj strony.','copyFeedback4');
+   const note=node191(guide,'p',T('Po każdym przełączeniu wróć w ciągu 2 minut. Nie odświeżaj strony.|Return within 2 minutes each time you switch apps. Do not reload the page.|Після кожного переходу повертайтеся протягом 2 хвилин. Не оновлюйте сторінку.'),'copyFeedback4');
    note.setAttribute('role','status');
    function item(id,name,value){
     const b=btn191(list,'',id,'copyItem4',async()=>{
@@ -876,18 +887,18 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
       if(!live()||!b.isConnected)return;
       guide.dataset.copied=id;
       mark(id);
-      note.textContent=value?'Skopiowano. Wklej w polu „'+name+'” w Hasłach i wróć tutaj.':'Skopiowano klucz. Wklej go jako hasło, zapisz wpis i wróć tutaj.'
+      note.textContent=value?T('Skopiowano. Wklej w polu „'+name+'” w Hasłach i wróć tutaj.|Copied. Paste into the “'+name+'” field in Passwords, then return here.|Скопійовано. Вставте в поле «'+name+'» у «Паролях» і поверніться сюди.'):T('Skopiowano klucz. Wklej go jako hasło, zapisz wpis i wróć tutaj.|Key copied. Paste it as the password, save the entry and return here.|Ключ скопійовано. Вставте його як пароль, збережіть запис і поверніться сюди.')
      }catch{
       if(!live()||!b.isConnected)return;
-      if(value)note.textContent='Przytrzymaj tekst i skopiuj go ręcznie.';
-      else{switchPage(false);tell('Wybierz „Pokaż” i skopiuj klucz ręcznie.')}
+      if(value)note.textContent=T('Przytrzymaj tekst i skopiuj go ręcznie.|Press and hold the text to copy it manually.|Натисніть і утримуйте текст, щоб скопіювати його вручну.');
+      else{switchPage(false);tell(T('Wybierz „Pokaż” i skopiuj klucz ręcznie.|Select Show and copy the key manually.|Виберіть «Показати» та скопіюйте ключ вручну.'))}
      }
     });
     const caption=node191(b,'span');
-    node191(caption,'b',value?name:'Hasło');
-    node191(caption,'span',value||'Klucz odzyskiwania').dir='ltr';
+    node191(caption,'b',value?name:T('Hasło|Password|Пароль'));
+    node191(caption,'span',value||T('Klucz odzyskiwania|Recovery key|Ключ відновлення')).dir='ltr';
     const icon=node191(b,'span','','copyIcon4');icon.append(icon191('copy'));
-    b.setAttribute('aria-label',value?'Kopiuj · '+name+' · '+value:'Kopiuj klucz odzyskiwania')
+    b.setAttribute('aria-label',value?T('Kopiuj|Copy|Копіювати')+' · '+name+' · '+value:T('Kopiuj klucz odzyskiwania|Copy recovery key|Скопіювати ключ відновлення'))
    }
    function mark(id){
     for(const b of list.children){
@@ -896,54 +907,54 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
      b.lastChild.replaceChildren(icon191(active?'check':'copy'))
     }
    }
-   item('copySite4','Witryna',domain);
-   item('copyName4','Użytkownik',label);
-   item('copyGuide191','Hasło','');
+   item('copySite4',T('Witryna|Website|Вебсайт'),domain);
+   item('copyName4',T('Użytkownik|Username|Ім’я користувача'),label);
+   item('copyGuide191',T('Hasło|Password|Пароль'),'');
    if(resume?.copied){guide.dataset.copied=resume.copied;mark(resume.copied)}
    appleNext6();
-   btn191(guide,'Wróć do klucza','managerBack191','go',()=>switchPage(false));
+   btn191(guide,T('Wróć do klucza|Back to key|Назад до ключа'),'managerBack191','go',()=>switchPage(false));
    switchPage(true)
   }
   // Safari chooses whether to offer a save after a user-filled form.
   // This is a local key check only. No action URL, named controls or server post.
   function appleSave6(check,resuming){
-   const help=check?'Jeśli iPhone zapyta o zapis, potwierdź go tylko dla wpisu poniżej. Nie zastępuj hasła do innego konta.':
-    resuming?'Wklej skopiowany klucz ponownie. Po powrocie pole jest puste dla bezpieczeństwa.':
-    'Klucz skopiowany. Przytrzymaj pole klucza, wybierz „Wklej” i stuknij „Sprawdź klucz”. Safari może wtedy zaproponować zapis.';
-   heading(guide,'key',check?'Sprawdź wpis w Hasłach':'Zapisz w Hasłach',help,'guideTitle191');
+   const help=check?T('Jeśli iPhone zapyta o zapis, potwierdź go tylko dla wpisu poniżej. Nie zastępuj hasła do innego konta.|If your iPhone offers to save it, confirm only for the entry below. Do not replace another account’s password.|Якщо iPhone запропонує збереження, підтвердьте лише для запису нижче. Не замінюйте пароль іншого облікового запису.'):
+    resuming?T('Wklej skopiowany klucz ponownie. Po powrocie pole jest puste dla bezpieczeństwa.|Paste the copied key again. For your security the field is empty when you return.|Вставте скопійований ключ ще раз. З міркувань безпеки після повернення поле буде порожнім.'):
+    T('Klucz skopiowany. Przytrzymaj pole klucza, wybierz „Wklej” i stuknij „Sprawdź klucz”. Safari może wtedy zaproponować zapis.|Key copied. Press and hold the key field, select Paste, then tap Verify key. Safari may offer to save it.|Ключ скопійовано. Утримуйте поле ключа, виберіть «Вставити» та натисніть «Перевірити ключ». Safari може запропонувати збереження.');
+   heading(guide,'key',check?T('Sprawdź wpis w Hasłach|Check the entry in Passwords|Перевірте запис у «Паролях»'):T('Zapisz w Hasłach|Save in Passwords|Збережіть у «Паролях»'),help,'guideTitle191');
    const site=node191(guide,'div','','managerSite');
    site.append(icon191('lock'));node191(site,'b',domain).dir='ltr';
    if(check){
     node191(guide,'div',label,'entryName');
-    node191(guide,'p',existing?'To Twój obecny klucz. Jeśli przejdziesz do Haseł, wróć w ciągu 2 minut.':'W kolejnym kroku wybierzesz zapisany klucz. Jeśli przejdziesz do Haseł, wróć w ciągu 2 minut.','managerNote');
+    node191(guide,'p',existing?T('To Twój obecny klucz. Jeśli przejdziesz do Haseł, wróć w ciągu 2 minut.|This is your current key. If you switch to Passwords, return within 2 minutes.|Це ваш поточний ключ. Якщо відкриєте «Паролі», поверніться протягом 2 хвилин.'):T('W kolejnym kroku wybierzesz zapisany klucz. Jeśli przejdziesz do Haseł, wróć w ciągu 2 minut.|Select the saved key in the next step. If you switch to Passwords, return within 2 minutes.|На наступному кроці виберіть збережений ключ. Якщо відкриєте «Паролі», поверніться протягом 2 хвилин.'),'managerNote');
     appleNext6()
    }else{
     const form=node191(guide,'form','','managerForm');
     form.method='dialog';form.id='managerForm';form.autocomplete='on';
-    const user=node191(node191(form,'label','Użytkownik'),'input');
+    const user=node191(node191(form,'label',T('Użytkownik|Username|Ім’я користувача')),'input');
     user.id='entryName191';user.type='text';user.autocomplete='username';user.value=label;user.readOnly=true;
-    const pass=node191(node191(form,'label','Klucz odzyskiwania'),'input');
+    const pass=node191(node191(form,'label',T('Klucz odzyskiwania|Recovery key|Ключ відновлення')),'input');
     pass.id='entryKey191';pass.type='password';pass.autocomplete='current-password';
-    pass.placeholder='Przytrzymaj i wybierz „Wklej”';pass.maxLength=100;pass.spellcheck=false;
+    pass.placeholder=T('Przytrzymaj i wybierz „Wklej”|Press and hold to paste|Утримуйте й виберіть «Вставити»');pass.maxLength=100;pass.spellcheck=false;
     pass.setAttribute('autocapitalize','off');pass.setAttribute('autocorrect','off');pass.enterKeyHint='done';
     const error=node191(form,'div');error.id='saveHint6';error.setAttribute('role','status');
     pass.setAttribute('aria-describedby',error.id);
     pass.oninput=()=>{error.textContent='';pass.removeAttribute('aria-invalid')};
-    const submit=btn191(form,'Sprawdź klucz','saveAuto191','orange',null);
+    const submit=btn191(form,T('Sprawdź klucz|Verify key|Перевірити ключ'),'saveAuto191','orange',null);
     submit.type='submit';submit.prepend(icon191('key'));
     clearFields=()=>{form.remove();pass.value='';user.value='';clearFields=()=>{}};
     form.onsubmit=e=>{
      e.preventDefault();
      if(!live()||!form.isConnected)return;
      if(user.value!==label||!pass.value||normalize191(pass.value)!==normalize191(secret)){
-      error.textContent=pass.value?'Ten wpis nie pasuje. Wklej klucz z tego kroku.':'Najpierw wklej klucz odzyskiwania.';
+      error.textContent=pass.value?T('Ten wpis nie pasuje. Wklej klucz z tego kroku.|The entry does not match. Paste the key from this step.|Запис не збігається. Вставте ключ із цього кроку.'):T('Najpierw wklej klucz odzyskiwania.|Paste the recovery key first.|Спочатку вставте ключ відновлення.');
       user.value=label;pass.value='';pass.setAttribute('aria-invalid','true');pass.focus();return
      }
      handoff('checked6')
     }
    }
-   btn191(guide,check?'Brak propozycji? Dodaj ręcznie':'Dodaj ręcznie','manualSave6','go',()=>handoff('apple'));
-   btn191(guide,'Wróć do klucza','managerBack191','go',()=>{clearFields();switchPage(false)});
+   btn191(guide,check?T('Brak propozycji? Dodaj ręcznie|No prompt? Add manually|Немає пропозиції? Додайте вручну'):T('Dodaj ręcznie|Add manually|Додати вручну'),'manualSave6','go',()=>handoff('apple'));
+   btn191(guide,T('Wróć do klucza|Back to key|Назад до ключа'),'managerBack191','go',()=>{clearFields();switchPage(false)});
    switchPage(true)
   }
   function handoff(stage){
@@ -1031,7 +1042,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
     }catch{
      if(live()&&!start.hidden){
       handoff('apple');
-      guide.querySelector('.copyFeedback4').textContent='Nie udało się skopiować klucza. Wróć do klucza i wybierz „Pokaż”.'
+      guide.querySelector('.copyFeedback4').textContent=T('Nie udało się skopiować klucza. Wróć do klucza i wybierz „Pokaż”.|Could not copy the key. Go back to your key and select Show.|Не вдалося скопіювати ключ. Поверніться до ключа й виберіть «Показати».')
      }
     }finally{manager.disabled=busyStore=false}
     return
@@ -1056,28 +1067,28 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   const label=add('div','');label.className='wizardTop';
   label.append(icon191('shield'));
   node191(label,'b',T('Ważne · Bezpieczeństwo|Important · Security|Важливо · Безпека'));
-  node191(label,'span','Krok '+step+' z 3');
+  node191(label,'span',T('Krok '+step+' z 3|Step '+step+' of 3|Крок '+step+' з 3'));
   const line=add('div','');line.className='wizardTrack';line.setAttribute('aria-hidden','true');
   for(let i=1;i<=3;i++)node191(line,'i','',i<=step?'on':'')
  }
  function showSetup(sid){
   wizardProgress(1);
-  const h=add('h2','Zaszyfruj historię w chmurze','title182');h.tabIndex=-1;
-  add('p','Na nowym urządzeniu zaloguj się na to samo konto Google. Aby otworzyć zaszyfrowaną historię, użyj klucza odzyskiwania lub zatwierdź dostęp na zaufanym urządzeniu.');
-  add('p',T('Po włączeniu nadal możesz dodawać i zmieniać godziny. Przed rozpoczęciem warto sprawdzić kopię w sekcji „Kopie i odzyskiwanie danych”.|You can still add and edit hours after activation. Check your backup in Backups & recovery before you start.|Після активації ви й далі можете додавати та редагувати години. Перед початком перевірте резервну копію.'));
+  const h=add('h2',T('Zaszyfruj historię w chmurze|Encrypt your cloud history|Зашифруйте історію у хмарі'),'title182');h.tabIndex=-1;
+  add('p',T('Szyfrowanie jest opcjonalne. Możesz nadal dodawać i zmieniać godziny. Wrócisz tu przez ikonę kłódki.|Encryption is optional. You can still add and edit work hours. Use the lock icon to return to setup.|Шифрування необов’язкове. Ви зможете додавати й змінювати години роботи. Щоб повернутися до налаштування, натисніть значок замка.'));
+  add('p',T('Najpierw zaktualizuj i zsynchronizuj Fajranto na wszystkich używanych urządzeniach. Sprawdź kopię w sekcji „Kopie i odzyskiwanie danych”.|First update and sync Fajranto on every device you use. Check your backup in Backups & recovery.|Спершу оновіть і синхронізуйте Fajranto на всіх своїх пристроях. Перевірте копію в розділі резервного копіювання й відновлення.'));
   const plan=add('ol','','plan5');
-  for(const item of ['Utwórz klucz odzyskiwania','Zapisz go w Hasłach','Potwierdź klucz i włącz szyfrowanie'])node191(plan,'li',item);
-  add('p','Zachowaj klucz w bezpiecznym miejscu. Jeśli stracisz go i wszystkie połączone urządzenia, możesz utracić dostęp do historii.').className='wizardNotice';
+  for(const item of [T('Utwórz klucz odzyskiwania|Create your recovery key|Створіть ключ відновлення'),T('Zapisz go w menedżerze haseł|Save it in your password manager|Збережіть його в менеджері паролів'),T('Potwierdź klucz i włącz szyfrowanie|Confirm the key and enable encryption|Підтвердьте ключ і ввімкніть шифрування')])node191(plan,'li',item);
+  add('p',T('Zachowaj klucz w bezpiecznym miejscu. Jeśli stracisz go i wszystkie połączone urządzenia, możesz utracić dostęp do historii.|Keep the key safe. If you lose the key and all linked devices, you may lose access to your history.|Зберігайте ключ у безпечному місці. Якщо втратите ключ і всі підключені пристрої, можете втратити доступ до історії.')).className='wizardNotice';
   const msg=add('p','','preflight195');msg.setAttribute('role','status');
   const actions=add('div','');actions.className='wizardButtons';
-  const go=btn191(actions,'Utwórz klucz','begin182','primary',()=>begin195(sid,go,msg));
+  const go=btn191(actions,T('Utwórz klucz|Create key|Створити ключ'),'begin182','primary',()=>begin195(sid,go,msg));
   go.prepend(icon191('key'));
   const more=add('details','');more.className='wizardMore';
   node191(more,'summary',T('Jak to działa?|How does this work?|Як це працює?'));
    node191(more,'p',T('Po włączeniu E2EE urządzenie zaszyfruje godziny, stawki, L4 i ustawienia przed wysłaniem. Do tego czasu administrator bazy może je odczytać.|With E2EE your device encrypts hours, rates, sick leave and settings before upload. Until then the database administrator can read them.|З E2EE пристрій шифрує години, ставки, лікарняні й налаштування до надсилання. До цього їх може читати адміністратор бази.'));
-   node191(more,'p',T('Najpierw zaktualizuj i zsynchronizuj wszystkie urządzenia. Starsze wersje przestaną zapisywać dane w chmurze.|First update and sync every device. Older versions will no longer save to the cloud.|Спочатку оновіть і синхронізуйте всі пристрої. Старі версії більше не зберігатимуть дані в хмарі.'));
+   node191(more,'p',T('Na nowym urządzeniu zaloguj się na to samo konto Google. Użyj klucza odzyskiwania lub zatwierdź dostęp na zaufanym urządzeniu. Starsze wersje aplikacji przestaną zapisywać dane w chmurze.|On a new device, sign in with the same Google account. Use your recovery key or approve access on a trusted device. Older versions of the app will no longer save to the cloud.|На новому пристрої ввійдіть у той самий обліковий запис Google. Скористайтеся ключем відновлення або підтвердьте доступ на довіреному пристрої. Старі версії застосунку більше не зберігатимуть дані в хмарі.'));
    node191(more,'p',T('Sam klucz nie zastąpi logowania do konta. Nie wysyłaj go nikomu, także Lumi.|You still need to sign in to your account. Never send the key to anyone, including Lumi.|Навіть із ключем потрібно увійти в обліковий запис. Нікому не надсилайте ключ, навіть Lumi.'));
-   node191(more,'p','Odczytamy próbny zapis przed włączeniem szyfrowania i sprawdzimy go ponownie po włączeniu. Szyfrowanie chmury nie obejmuje danych lokalnych, eksportów, Pets, metadanych konta ani powiadomień. Dodatkową kopię możesz pobrać później.');
+   node191(more,'p',T('Fajranto sprawdzi odczyt przed włączeniem szyfrowania i po nim. E2EE historii w chmurze nie obejmuje danych lokalnych, eksportów, Pets, metadanych konta ani powiadomień.|Fajranto verifies the cloud copy before and after activation. Cloud history encryption does not cover local data, exports, Pets, account metadata or notifications.|Fajranto перевірить читання даних до й після активації. Шифрування історії в хмарі не охоплює локальні дані, експорт, Pets, метадані облікового запису й сповіщення.'));
   deferButton();
   if(d.open)h.focus({preventScroll:true})
  }
@@ -1126,10 +1137,10 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   if(pending191&&pending191!==draft)forgetPaused191();
   pending191=draft;if(draft)draft.paused=false;
   if(window.Temp8?.enabled&&!missing){
-   add('h2','Sesja tymczasowa','title182');
-   add('p',device?'W tej sesji nie można zatwierdzać urządzeń ani wymieniać klucza.':'Najpierw skonfiguruj dostęp na swoim telefonie.');
-   action('Zakończ sesję',()=>Temp8.end());
-   if(device)action('Zamknij',()=>dismiss());
+   add('h2',T('Sesja tymczasowa|Temporary session|Тимчасовий сеанс'),'title182');
+   add('p',device?T('W tej sesji nie można zatwierdzać urządzeń ani wymieniać klucza.|You cannot approve devices or replace your key in this session.|У цьому сеансі не можна підтверджувати пристрої або замінювати ключ.'):T('Najpierw skonfiguruj dostęp na swoim telefonie.|Set up access on your phone first.|Спочатку налаштуйте доступ на телефоні.'));
+   action(T('Zakończ sesję|End session|Завершити сеанс'),()=>Temp8.end());
+   if(device)action(T('Zamknij|Close|Закрити'),()=>dismiss());
   }else if(mode==='active'&&device&&!rotating){
    if(resume?.copy&&resume.value)saveScreen191(sid,false,resume.value,resume);
    else manageKey(sid,!!resume?.checked&&!resume.expired)
@@ -1142,45 +1153,45 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    draft.saveView4=true;
    if(resume.value)saveScreen191(sid,rotating,'',resume,draft);
    else{
-    add('h2','Zapis klucza wstrzymany','title182');
-    add('p','Minął czas na powrót lub karta została zablokowana. Klucz zniknął z tego ekranu. Nie utworzyliśmy nowego klucza.');
-    add('p','Jeśli klucz jest już w Hasłach, możesz go potwierdzić. W przeciwnym razie zacznij ponownie.');
-    action('Mam zapisany klucz',()=>{if(rotating&&!draft.live())return rotationExpired8();draft.saveView4=false;show(rotating?'rotate':true,draft)},'verifySaved4').className='primary';
-    action(rotating?'Wróć do zarządzania kluczem':'Wróć do przygotowania',()=>show(false),'back182')
+    add('h2',T('Zapis klucza wstrzymany|Key saving paused|Збереження ключа призупинено'),'title182');
+    add('p',T('Minął czas na powrót lub karta została zablokowana. Klucz zniknął z tego ekranu. Nie utworzyliśmy nowego klucza.|Your return window expired or the tab was locked. The key is hidden. No new key was created.|Час повернення минув або вкладку заблоковано. Ключ приховано. Нового ключа не створено.'));
+    add('p',T('Jeśli klucz jest już w Hasłach, możesz go potwierdzić. W przeciwnym razie zacznij ponownie.|If the key is already in your password manager, you can confirm it. Otherwise start again.|Якщо ключ уже збережено в менеджері паролів, підтвердьте його. Інакше почніть знову.'));
+    action(T('Mam zapisany klucz|I saved the key|Ключ збережено'),()=>{if(rotating&&!draft.live())return rotationExpired8();draft.saveView4=false;show(rotating?'rotate':true,draft)},'verifySaved4').className='primary';
+    action(rotating?T('Wróć do zarządzania kluczem|Back to key management|До керування ключем'):T('Wróć do przygotowania|Back to setup|Назад до налаштування'),()=>show(false),'back182')
    }
   }else if(!missing&&!draft){
    if(!rotating)wizardProgress(2);
    saveScreen191(sid,rotating)
   }else{
    if(!missing&&!rotating)wizardProgress(3);else add('strong',missing?T('Dane zabezpieczone|Protected data|Захищені дані'):T('Krok 2 z 2|Step 2 of 2|Крок 2 з 2'));
-   add('h2',missing?restore:!rotating?'Potwierdź zapisany klucz':T('Sprawdź zapisany klucz|Verify your saved key|Перевірте збережений ключ'),'title182');
+   add('h2',missing?restore:!rotating?T('Potwierdź zapisany klucz|Confirm your saved key|Підтвердьте збережений ключ'):T('Sprawdź zapisany klucz|Verify your saved key|Перевірте збережений ключ'),'title182');
    if(missing){
     if(access196){
-    add('p','Logowanie zakończone. Aby otworzyć zaszyfrowaną historię, zatwierdź dostęp na zaufanym telefonie. Porównaj cyfry na obu ekranach lub pod kłódką wybierz „Skanuj kod QR”.');
-    const link=action('Połącz z zaufanym urządzeniem',async()=>{
+    add('p',T('Logowanie zakończone. Aby otworzyć zaszyfrowaną historię, zatwierdź dostęp na zaufanym telefonie. Porównaj cyfry na obu ekranach lub pod kłódką wybierz „Skanuj kod QR”.|You’re signed in. To open encrypted history, approve access on your trusted phone. Compare the numbers on both screens or select Scan QR code under the lock icon.|Ви ввійшли. Щоб відкрити зашифровану історію, підтвердьте доступ на довіреному телефоні. Порівняйте цифри на обох екранах або виберіть «Сканувати QR-код» під значком замка.'));
+    const link=action(T('Połącz z zaufanym urządzeniem|Link with a trusted device|З’єднатися з довіреним пристроєм'),async()=>{
      if(running||link.disabled)return;
      link.disabled=true;
      try{await Access8.request()}finally{link.disabled=false}
     },'linkDevice8');link.className='primary';
     if(Temp8.enabled){
-     add('p','Nie wpisuj tu klucza odzyskiwania. Sesja trwa do godziny. Kończy się po zamknięciu lub odświeżeniu karty albo po 90 sekundach bez kontaktu z serwerem, np. gdy karta jest w tle. Niewysłane zmiany przepadną.');
-     action('Zakończ sesję',()=>Temp8.end(),'exitTmp8');
+     add('p',T('Nie wpisuj tu klucza odzyskiwania. Sesja trwa do godziny. Kończy się po zamknięciu lub odświeżeniu karty albo po 90 sekundach bez kontaktu z serwerem, np. gdy karta jest w tle. Niewysłane zmiany przepadną.|Do not enter your recovery key here. This session lasts up to one hour. It ends when you close or reload this tab, or after 90 seconds without server contact, including in the background. Unsynced changes will be lost.|Не вводьте тут ключ відновлення. Сеанс триває до години. Він завершиться після закриття чи оновлення вкладки або через 90 секунд без зв’язку із сервером, зокрема у фоновому режимі. Ненадіслані зміни буде втрачено.'));
+     action(T('Zakończ sesję|End session|Завершити сеанс'),()=>Temp8.end(),'exitTmp8');
      if(!d.open)d.showModal();return
     }
    }
    }
-   add('p',missing?'Nie masz telefonu? Użyj klucza odzyskiwania zapisanego dla Fajranto.':
-    !rotating?'Wybierz z Haseł wpis „'+entryAlias196()+'”. Pozostań online do zakończenia sprawdzania.':
+   add('p',missing?T('Nie masz telefonu? Użyj klucza odzyskiwania zapisanego dla Fajranto.|No phone? Use the recovery key you saved for Fajranto.|Немає телефону? Скористайтеся ключем відновлення, збереженим для Fajranto.'):
+    !rotating?T('Wybierz zapisany wpis „'+entryAlias196()+'”. Pozostań online do zakończenia sprawdzania.|Choose the saved entry “'+entryAlias196()+'”. Stay online until verification is complete.|Виберіть збережений запис «'+entryAlias196()+'». Залишайтеся онлайн до завершення перевірки.'):
     T('Otwórz zapisaną kopię i wklej klucz, aby sprawdzić, czy możesz go użyć. Jeśli nie masz kopii, wróć i zacznij od nowa.|Paste the key from your saved copy to make sure it works. If you have no copy, go back and start again.|Вставте ключ зі збереженої копії для перевірки. Якщо її немає, поверніться і почніть спочатку.'));
    if(rotating)add('p',replaceWarning+' '+keepOldKey);
    const field=keyField(draft),msg=add('p','','msg182');msg.setAttribute('role','status');
    paste191(field,msg,sid);
-   const go=action(rotating?replaceKey:missing?restore:'Włącz szyfrowanie i sprawdź zapis',async()=>{
+   const go=action(rotating?replaceKey:missing?restore:T('Włącz szyfrowanie i sprawdź zapis|Enable encryption and verify save|Увімкнути шифрування й перевірити запис'),async()=>{
     if(go.disabled||running||!unlocked()||sid!==session)return;
     if(!missing&&!rotating){
      if(mode!=='pilot'||pending193)return;
-     if(!draft.live()){msg.textContent='Próba wygasła. Wybierz „Wstecz” i zacznij od nowa.';return}
-     if(!ready190()||!localReady6()){msg.textContent='Połącz się z internetem i zaczekaj na synchronizację. Zachowaj klucz.';return}
+     if(!draft.live()){msg.textContent=T('Próba wygasła. Wybierz „Wstecz” i zacznij od nowa.|Setup expired. Select Back and start again.|Час налаштування минув. Виберіть «Назад» і почніть знову.');return}
+     if(!ready190()||!localReady6()){msg.textContent=T('Połącz się z internetem i zaczekaj na synchronizację. Zachowaj klucz.|Connect to the internet and wait for sync. Keep the key.|Підключіться до інтернету й дочекайтеся синхронізації. Збережіть ключ.');return}
     }
     if(!navigator.onLine){msg.textContent=offline;return}
     if(missing&&(syncing||busy||recovering645)){
@@ -1195,10 +1206,10 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
      go.disabled=false;
      if(!unlocked()||sid!==session||running)return;
      if(pending191!==draft||!expected||!provided||!draft.live()||!expected.every((byte,i)=>byte===provided[i])){
-      msg.textContent='Klucz nie pasuje. Wybierz zapisany klucz z tej próby.';return
+      msg.textContent=T('Klucz nie pasuje. Wybierz zapisany klucz z tej próby.|Key does not match. Choose the key you saved during this setup.|Ключ не збігається. Виберіть ключ, збережений під час цього налаштування.');return
      }
      if(!rotating&&(pending191!==draft||interruption6!==at6||!ready190()||!localReady6()||mode!=='pilot')){
-      msg.textContent='Potwierdzenie przerwane. Po synchronizacji wybierz ten sam klucz ponownie.';return
+      msg.textContent=T('Potwierdzenie przerwane. Po synchronizacji wybierz ten sam klucz ponownie.|Confirmation interrupted. Select the same key again after sync.|Підтвердження перервано. Після синхронізації виберіть той самий ключ.');return
      }
     }
     if(draft?.resumable)dropDraft4(draft);
@@ -1207,7 +1218,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
     const guard=()=>{ensure();if(sid!==session||!unlocked())throw Error('cancel')};
     const progress=text=>{
      if(sid!==session||!unlocked()||!d.open)return;
-     msg.textContent=text;go.textContent='Trwa sprawdzanie…'
+     msg.textContent=text;go.textContent=T('Trwa sprawdzanie…|Checking…|Перевірка…')
     };
     try{
      if(syncing||busy||recovering645||(!missing&&conflictRow))throw Error('pending');
@@ -1232,25 +1243,25 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
      if(!missing&&!rotating){
       if(mode==='active'&&!device){
        running=false;show();
-       if($('msg182'))$('msg182').textContent='Szyfrowanie jest włączone. Nie potwierdziliśmy jeszcze odczytu na tym urządzeniu. Wybierz ten sam klucz, by sprawdzić dostęp.';
+       if($('msg182'))$('msg182').textContent=T('Szyfrowanie jest włączone. Nie potwierdziliśmy jeszcze odczytu na tym urządzeniu. Wybierz ten sam klucz, by sprawdzić dostęp.|Encryption is on. We have not verified access on this device yet. Choose the same key to check.|Шифрування ввімкнено. Читання на цьому пристрої ще не підтверджено. Для перевірки виберіть той самий ключ.');
        return
       }
       if(pending193){
        wipe191();forgetPaused191();d.replaceChildren();
        const cut=!navigator.onLine;
-       const title=add('h2',cut?'Przerwa wykryta':T('Czekamy na potwierdzenie|Waiting for confirmation|Чекаємо на підтвердження'),'title182');
-       add('p',cut?'Zachowaj klucz Fajranto. Zamknij tę kartę, włącz internet i otwórz ponownie Fajranto. Gdy pojawi się „Odzyskaj dostęp”, wybierz ten sam klucz z Haseł.':pendingText193,'pending193').setAttribute('role','status');
+       const title=add('h2',cut?T('Przerwa wykryta|Connection interrupted|Зв’язок перервано'):T('Czekamy na potwierdzenie|Waiting for confirmation|Чекаємо на підтвердження'),'title182');
+       add('p',cut?T('Zachowaj klucz Fajranto. Zamknij tę kartę, włącz internet i otwórz ponownie Fajranto. Gdy pojawi się „Odzyskaj dostęp”, wybierz ten sam klucz z Haseł.|Keep your Fajranto key. Close this tab, go online and reopen Fajranto. When you see Recover access, choose the same key from your password manager.|Збережіть ключ Fajranto. Закрийте вкладку, підключіться до інтернету й відкрийте Fajranto знову. Коли побачите «Відновити доступ», виберіть той самий ключ із менеджера паролів.'):pendingText193,'pending193').setAttribute('role','status');
        title.tabIndex=-1;d.scrollTop=0;title.focus({preventScroll:true});
        action(closeLabel,()=>dismiss(),'close193');return
       }
       if(mode==='legacy'){stopSetup194();return}
       if(mode!=='pilot'){dismiss();return}
-      go.textContent='Włącz szyfrowanie i sprawdź zapis';
+      go.textContent=T('Włącz szyfrowanie i sprawdź zapis|Enable encryption and verify save|Увімкнути шифрування й перевірити запис');
       if(['verification','stale','different','changed','pending'].includes(e.message)){
        go.disabled=e.message==='changed';
-       msg.textContent=e.message==='verification'?'Nie udało się odczytać próbnego zapisu. Szyfrowanie nie zostało włączone. Zachowaj klucz i spróbuj ponownie.':
-        e.message==='changed'?'Dane zmieniły się w innej karcie. Odśwież aplikację i ponów konfigurację.':
-        'Nie potwierdziliśmy zgodności danych. Zaczekaj na synchronizację i spróbuj ponownie.';
+       msg.textContent=e.message==='verification'?T('Nie udało się odczytać próbnego zapisu. Szyfrowanie nie zostało włączone. Zachowaj klucz i spróbuj ponownie.|Could not read the trial save. Encryption is still off. Keep the key and try again.|Не вдалося прочитати пробний запис. Шифрування не ввімкнено. Збережіть ключ і спробуйте ще раз.'):
+        e.message==='changed'?T('Dane zmieniły się w innej karcie. Odśwież aplikację i ponów konfigurację.|Data changed in another tab. Reload the app and restart setup.|Дані змінилися в іншій вкладці. Оновіть застосунок і повторіть налаштування.'):
+        T('Nie potwierdziliśmy zgodności danych. Zaczekaj na synchronizację i spróbuj ponownie.|The data could not be matched. Wait for sync and try again.|Не вдалося підтвердити відповідність даних. Дочекайтеся синхронізації й спробуйте ще раз.');
        return
       }
      }
@@ -1294,7 +1305,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
     mode!=='pilot'||!ready190()||!localReady6()||state!==snapshot||state.rev!==revision||
     state.base!==base||state.token!==base)throw Error('pending')
   };
-  check();progress('Porównuję historię na urządzeniu z chmurą…');
+  check();progress(T('Porównuję historię na urządzeniu z chmurą…|Comparing your history with the cloud copy…|Порівнюємо історію на пристрої з копією у хмарі…'));
   const plain=structuredClone(pack(snapshot));validate(plain);
   const {data,error}=await Access8.legacy();
   check();if(error||data?.token!==base)throw Error('stale');
@@ -1302,7 +1313,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   const key=await Vault182.create(scope,secret),box=await Vault182.seal(scope,next,plain,key);
   let row,recovered;
   try{
-   check();progress('Sprawdzam, czy klucz otwiera próbny zapis…');
+   check();progress(T('Sprawdzam, czy klucz otwiera próbny zapis…|Checking that the key opens the trial save…|Перевіряємо, чи відкриває ключ пробний запис…'));
    const staged=await rpc('stage193',base,next,box,secret);
    check();if(staged?.token!==next)throw Error('verification');
    row=await rpc('verify193',base,next);check();
@@ -1332,7 +1343,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   if(!storedState?snapshot.rev!==0||base!==null:(storedState.rev!==snapshot.rev||(storedState.token??null)!==base||
     (storedState.base??null)!==base||!sameSync158(exportState(storedState),exportState(snapshot))))throw Error('changed');
   if(!sameSync158(pack(state),plain))throw Error('changed');
-  progress('Włączam szyfrowanie historii…');
+  progress(T('Włączam szyfrowanie historii…|Enabling history encryption…|Вмикаємо шифрування історії…'));
   // A dropped reply is ambiguous. Never retry commit or accept another revision.
   pending193=true;
   let confirmed=false;
@@ -1343,7 +1354,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    if(observed.mode!=='active'||observed.token!==next)throw Error('unconfirmed')
   }
   pending193=false;mode='active';invalidDevice=true;device=null;renderStatus();
-  progress('Odczytuję zaszyfrowaną historię z chmury…');
+  progress(T('Odczytuję zaszyfrowaną historię z chmury…|Reading encrypted history from the cloud…|Читаємо зашифровану історію з хмари…'));
   // Only retry a read. Never retry commit. A transport failure can
   // follow a successful server write, particularly on mobile networks.
   let remote;
@@ -1380,7 +1391,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    if(keepWizard()){
     if(!$('recovery182'))return;
     $('recovery182').value='';
-    if($('confirm182').disabled)$('msg182').textContent='Próba przerwana. Wybierz ponownie zapisany klucz.'
+    if($('confirm182').disabled)$('msg182').textContent=T('Próba przerwana. Wybierz ponownie zapisany klucz.|Setup interrupted. Choose your saved key again.|Спробу перервано. Знову виберіть збережений ключ.')
    }else hide()
   }
   else if(d.open&&!unlocked())hide();
@@ -1414,7 +1425,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
      fetching191=!known&&!conflictRow;renderStatus();dismiss()
     }finally{running=false;if(valid())schedule69(100)}
    },
-   rotate:()=>{if(known&&!busy&&!syncing&&!conflictRow&&state.token&&state.token===state.base)show('rotate');else alert('Poczekaj na synchronizację i spróbuj ponownie.')},
+   rotate:()=>{if(known&&!busy&&!syncing&&!conflictRow&&state.token&&state.token===state.base)show('rotate');else alert(T('Poczekaj na synchronizację i spróbuj ponownie.|Wait for sync and try again.|Дочекайтеся синхронізації й спробуйте ще раз.'))},
    repair:()=>show()
   });
   renderStatus();
@@ -1427,6 +1438,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  }
  function endSession(){
   clearReceipt6();pending193=false;showLocal191=fetching191=false;
+  rollout202=needsSync202=false;firstCheck202=null;
   requested190=awaiting190=false;epoch189++;checking=null;clear188();
   window.Access8?.reset();scope='';generation196=1;device=null;invalidDevice=false;mode='unknown';clearTimeout(timer);dismiss();locked191();
   button.hidden=true;button.disabled=true
@@ -1443,6 +1455,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
   return current
  }
  return Object.freeze({start,read,write,entryAlias196,verifyExport5,afterSync,endSession,openRecovery191,backupChecked,get pending(){return pending193},
+  get rollout202(){return rollout202&&mode==='pilot'&&!!valid()},
   // Let the key screen reopen before Passport shows a pending daily reward.
   get resumingSetup4(){return !!(pending191?.paused&&(pending191.resumable||pending191.existingView))},
   get deferBackupAward(){return mode==='pilot'&&!!valid()&&(d.open||!!pending191||due())},

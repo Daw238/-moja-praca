@@ -1,5 +1,14 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+ {version:'0.6.202 Beta',
+  date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
+  intro:loc312('Szyfrowanie historii w chmurze','Encrypt your cloud history','Шифрування історії в хмарі'),
+  summary:loc312('Po zalogowaniu przez Google możesz włączyć E2EE pod kłódką, gdy opcja będzie dostępna. Ty decydujesz, kiedy zacząć.','Once available, you can turn on E2EE under the padlock after signing in with Google. You choose when to start.','Коли функція стане доступною, увійдіть через Google та ввімкніть E2EE у меню із замком. Ви самі обираєте, коли почати.'),
+  tip:loc312('Przed włączeniem zaktualizuj i zsynchronizuj urządzenia. Sprawdź kopię. Jeśli już korzystasz z E2EE, zachowaj obecny klucz.','Before you start, update and sync your devices and check your backup. If E2EE is already on, keep your current key.','Спершу оновіть і синхронізуйте пристрої та перевірте резервну копію. Якщо E2EE вже ввімкнено, збережіть поточний ключ.'),
+  kind:'security',topic:'privacy',
+  added:[loc312('Po pierwszym zapisie w chmurze wybierz „Zabezpiecz moje dane”. Możesz też wrócić do tej opcji później.','After your first cloud save, choose “Protect my data”. You can also come back later.','Після першого збереження в хмарі виберіть «Захистити мої дані». До цього можна повернутися пізніше.')],
+  changed:[loc312('Po udostępnieniu funkcji na serwerze indywidualne zaproszenia nie będą potrzebne.','When the feature opens on the server, individual invitations will no longer be required.','Після відкриття функції на сервері окремі запрошення більше не знадобляться.')],fixed:[],
+  trial:loc312('Zapisz klucz odzyskiwania. Na nowym urządzeniu po zalogowaniu użyj klucza albo zatwierdź dostęp na zaufanym urządzeniu.','Save your recovery key. After signing in on a new device, use your key or approve access on a trusted device.','Збережіть ключ відновлення. Після входу на новому пристрої використайте ключ або підтвердьте доступ на довіреному пристрої.')},
  {version:'0.6.201 Beta',
   date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
   intro:loc312('Prywatna próba szyfrowania historii','Private history encryption pilot','Приватне випробування шифрування історії'),
