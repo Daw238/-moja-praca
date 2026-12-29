@@ -15,7 +15,7 @@ function populateNews(){
  if($('newsVersion').hidden){digest196(content,item);return}
  // The optional picker still shows the entire unabridged release.
  if(item.intro)content.append(overview196(item));
- const detail=item.intro?details196(content,true):content;
+ const detail=item.intro?notesSection196(content):content;
  releaseNotes196(detail,item);
  if(item.topic&&item.topic!=='history')actionRow196(detail,item.topic)
 }
@@ -59,11 +59,11 @@ function overview196(item,since){
  }
  return overview
 }
-function details196(content,open){
- const d=ne196('details','notes196');
- d.id='newsDetails196';d.open=open;
- d.append(ne196('summary','',nt196('Pełna lista zmian|All changes|Усі зміни')));content.append(d);
- return d
+function notesSection196(content){
+ const section=ne196('section','notes196');
+ section.id='newsDetails196';
+ section.setAttribute('aria-label',nt196('Zmiany w aktualizacji|Release notes|Зміни в оновленні'));
+ content.append(section);return section
 }
 function releaseNotes196(target,item,recaps=true){
  const sections=[['added','Nowość|New|Новинка','+'],['changed','Ulepszenie|Improvement|Покращення','↗'],['fixed','Poprawka|Fix|Виправлення','✓'],['removed','Usunięto|Removed|Видалено','−']];
@@ -152,7 +152,7 @@ function digest196(target,item){
   const row=ne196('section','highlight196');row.setAttribute('data-topic',topic||'');
   row.append(badge196(type),ne196('h4','',heading));
   if(body)row.append(ne196('p','',body));
-  if(topic)actionRow196(row,topic);
+  if(topic&&topic!=='history')actionRow196(row,topic);
   digest.append(row)
  }
  if(pending)highlight('important','privacy',nt196('Potwierdź stan aktywacji|Check activation status|Перевірте стан активації'));
@@ -190,7 +190,7 @@ function digest196(target,item){
   highlight(kind196(other),other.topic,short196(other),other.summary||(!other.short?'':other.added?.[0]))
  }
  target.append(digest);
- const detail=details196(target,false);
+ const detail=notesSection196(target);
  releaseNotes196(detail,item);
  if(missing.length){
   detail.append(ne196('h3','range196',nt196('Pozostałe wydania od ostatniej wizyty|Other updates since your last visit|Інші випуски після останнього візиту')));
@@ -202,29 +202,41 @@ function timeline196(parent,items,archive){
  if(archive)list.id='newsArchive196';
  const more=nb196(nt196('Pokaż starsze wydania|Show older releases|Показати попередні випуски'),()=>append(20),'history196');
  if(archive)more.id='newsMore196';
+ else more.id='missedMore196';
  let loaded=0;
  function append(amount){
   const batch=items.slice(loaded,loaded+amount);
   for(const r of batch){
-   const d=ne196('details','edition196'),s=ne196('summary'),text=ne196('span'),meta=ne196('span','meta196');
+   // The separate archive is an index. Skipped releases in What's New read inline.
+   const d=ne196(archive?'details':'article','edition196'),heading=ne196(archive?'summary':'h4');
+   const text=ne196('span'),meta=ne196('span','meta196');
    d.setAttribute('data-version',r.version);
    meta.append(ne196('span','version196',r.version),badge196(kind196(r)));
-   text.append(meta,ne196('span','short196',short196(r)));s.append(text);d.append(s);
-   let rendered=false;
-   d.ontoggle=()=>{
-    if(!d.open||rendered)return;
-    rendered=true;
+   text.append(meta,ne196('span','short196',short196(r)));heading.append(text);d.append(heading);
+   function render(){
     if(r.date)d.append(ne196('p','date196',r.date));
     if(r.summary)d.append(ne196('p','',r.summary));
     if(r.actionRequired||r.tip)d.append(ne196('p','',r.actionRequired||r.tip));
     releaseNotes196(d,r,archive);
     if(r.topic&&r.topic!=='history')actionRow196(d,r.topic)
+   }
+   if(archive)d.ontoggle=()=>{
+    if(!d.open)return;
+    d.ontoggle=null;render()
    };
+   else render();
    list.append(d)
   }
   loaded+=batch.length;more.hidden=loaded>=items.length
  }
- append(10);parent.append(list,more)
+ append(10);parent.append(list,more);
+ if(!archive&&!more.hidden)newsDialog.addEventListener('scroll',loadMissed196,{passive:true})
+}
+// Load long catch-up lists in small batches. Keep the button for keyboard users.
+function loadMissed196(){
+ const more=$('missedMore196');
+ if(more&&!more.hidden&&newsDialog.open&&more.getBoundingClientRect().top<=newsDialog.getBoundingClientRect().bottom+240)more.click();
+ if(!more||more.hidden)newsDialog.removeEventListener('scroll',loadMissed196)
 }
 let catalog196;
 function searchNews196(){
@@ -317,12 +329,12 @@ function showNews(manual=false,preview=false){
  if(manual)views.browse(false);
  else{
   // Local startup enables commands immediately after showNews. Wait for readiness
-  // without delaying the neutral summary or moving a reader's open disclosures.
+  // without moving a reader who has started scrolling through the notes.
   views.overview();
   if(!preview&&!safeAction196()){
    const first=$('newsDigest196');
    const refresh=left=>{
-    if(!newsDialog.open||first!==$('newsDigest196')||!$('latestLabel')||$('latestLabel').hidden||$('newsDetails196')?.open)return;
+    if(!newsDialog.open||first!==$('newsDigest196')||!$('latestLabel')||$('latestLabel').hidden||newsDialog.scrollTop>0||$('newsDetails196')?.contains(document.activeElement))return;
     if(safeAction196())populateNews();
     else if(left)setTimeout(()=>refresh(left-1),150)
    };

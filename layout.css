@@ -280,10 +280,6 @@ body.locked191 main > :is(#calendar26,#goals3,#math3,#stats26,#cards),body.locke
 #newsDialog .tip196{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 #newsDialog .tip196 strong,#newsDialog .trial196 strong{display:block;letter-spacing:normal;margin:0;font-size:calc(16px * var(--sz,1));line-height:1.35}
 #newsDialog .notes196{padding:0 2px;margin:6px 0;border:0;background:none}
-#newsDialog .notes196 summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer;font-size:calc(16px * var(--sz,1));font-weight:700;list-style:none;padding:7px 2px}
-#newsDialog .notes196 summary::-webkit-details-marker{display:none}
-#newsDialog .notes196 summary::after{content:'';flex:none;width:8px;height:8px;margin:0 7px 4px 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
-#newsDialog .notes196[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
 #newsDialog .trial196{border-left:3px solid var(--a);padding:4px 0 4px 13px;margin:0 0 15px}
 #newsDialog .releaseRow{gap:10px;padding:13px 0}
 #newsDialog .releaseRow.changed>span{background:var(--a);color:var(--on)}
@@ -340,8 +336,11 @@ body.locked191 main > :is(#calendar26,#goals3,#math3,#stats26,#cards),body.locke
 #newsDialog .error196:empty{display:none}
 #newsDialog .error196{font-size:15px;line-height:1.45}
 #newsDialog .notes196>.timeline196{margin-top:10px}
+#newsDialog .notes196 article.edition196{padding:14px 0 4px}
+#newsDialog .notes196 article.edition196 h4{margin:0;line-height:1.35;letter-spacing:normal;color:var(--ink)}
+#newsDialog .notes196 article.edition196 .short196{font-size:calc(16px * var(--sz,1))}
+#newsDialog .notes196 article.edition196 .date196{color:var(--sub);font-size:calc(14px * var(--sz,1))}
 #newsDialog .notes196{border-top:1px solid var(--line);margin-top:14px}
-#newsDialog .notes196>summary{min-height:50px}
 @media(max-height:650px),(max-width:355px){
  #newsDialog[open]{padding:12px;max-height:94dvh}
  #newsDialog .newsHead img{height:34px;width:34px;border-radius:10px}
@@ -352,7 +351,6 @@ body.locked191 main > :is(#calendar26,#goals3,#math3,#stats26,#cards),body.locke
  #newsDialog .actions196{grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:6px;margin-top:8px}
  #newsDialog .actions196 button{padding:6px 5px}
  #newsDialog .notes196{margin-top:8px}
- #newsDialog .notes196>summary{min-height:44px}
  #newsDialog #newsOk{margin-top:5px;min-height:44px}
 }
 

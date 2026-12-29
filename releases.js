@@ -1,5 +1,16 @@
 // Dodaj nową wersję na początku listy. Zmień również numer w sw.js.
 self.fajrantoReleases=[
+ {version:'0.6.197 Beta',
+  date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
+  intro:loc312('Ułóż ekran po swojemu','Make your home screen your own','Налаштуйте головний екран'),
+  summary:loc312('Przytrzymaj kafelek przez sekundę, żeby zmienić jego miejsce. W ustawieniach znajdziesz teraz wszystkie kategorie na jednej liście.','Hold a card for one second to move it. Settings now shows all categories in one list.','Утримуйте картку секунду, щоб перемістити її. Усі категорії налаштувань тепер в одному списку.'),
+  tip:loc312('Nic. Obecny układ, motyw i wpisy zostają bez zmian.','Nothing. Your current layout, theme and entries stay in place.','Нічого. Ваш макет, тема та записи залишаються без змін.'),
+  topic:'history',kind:'new',
+  added:[loc312('W sekcji „Ekran główny i menu” zobaczysz podgląd układu. Możesz zmienić kolejność kafelków, ustawić dolny pasek i wybrać skróty Fajrant!','Home screen and menu shows a preview of your layout. Reorder cards, customise the bottom bar and choose Fajranto shortcuts.','У розділі «Головний екран і меню» можна переглянути макет, змінити порядок карток, нижню панель і ярлики Fajranto.'),
+   loc312('Smart podpowie, kiedy warto sprawdzić kopię lub synchronizację. Lumi wyjaśni dostępne opcje.','Smart suggests when to check backups or sync. Lumi explains your options.','Smart підкаже, коли перевірити резервну копію чи синхронізацію. Lumi пояснить доступні параметри.')],
+  changed:[loc312('Stawki, wypłaty i urlopy są od razu widoczne w ustawieniach pracy. Często używane opcje otworzysz ze skrótów na górze.','Rates, pay dates and leave are visible in work settings. Reopen recent options from the top of Settings.','Ставки, дати виплат і відпустки видно в налаштуваннях роботи. Останні параметри доступні вгорі.'),
+   loc312('W „Co nowego” wystarczy przewijać. Pełna historia nadal pozwala wybrać starszą wersję.','Scroll through What’s new to read all changes. You can still choose an older release in the update history.','Прокручуйте «Що нового», щоб побачити всі зміни. Попередні версії залишилися в історії оновлень.')],
+  fixed:[loc312('Wyszukiwarka ustawień rozpoznaje więcej słów, w tym „stawka”, „wypłata” i „wyloguj”, oraz drobne literówki.','Settings search now recognises more terms and small typing errors.','Пошук у налаштуваннях тепер розпізнає більше слів і незначні помилки.') ]},
  {version:'0.6.196 Beta',
   date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
   intro:loc312('Najważniejsze zmiany w jednym miejscu','Your updates at a glance','Головне в одному місці'),

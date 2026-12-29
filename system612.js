@@ -194,7 +194,7 @@ window.System612=(()=>{
   $('syncNow612').disabled=!ownerId||!navigator.onLine||busy||syncing
  }
  const oldAccount=$('syncLabel');function account(){ $('sync612')?.close();$('account').showModal()}
- function sync(){const d=modal('sync','sync612');if(!d)return;const hero=E('div','systemHero612');hero.id='syncHero612';hero.append(icon('sync'),E('strong'));const data=E('div','systemData612');data.id='syncData612';const go=B(T('Synchronizuj teraz|Sync now|Синхронізувати зараз'),async()=>{if($('prefs').open)$('prefs').close();await syncNow();refresh()});go.id='syncNow612';const open=B(T('Konto, logowanie i konflikty|Account, sign-in and conflicts|Обліковий запис, вхід і конфлікти'),account);
+ function sync(){const d=modal('sync','sync612');if(!d)return;const hero=E('div','systemHero612');hero.id='syncHero612';hero.append(icon('sync'),E('strong'));const data=E('div','systemData612');data.id='syncData612';const go=B(T('Synchronizuj teraz|Sync now|Синхронізувати зараз'),async()=>{if($('prefs').open)$('prefs').close();await syncNow();refresh()});go.id='syncNow612';const open=B($('privacyAccount179').textContent,account);
  const explain=E('p','',T('Zapisy na tym urządzeniu i w chmurze różnią się. Wybrana wersja zastąpi drugą w całości.|The data on this device and in the cloud differs. The version you choose will fully replace the other.|Дані на цьому пристрої та у хмарі відрізняються. Вибрана версія повністю замінить іншу.'));
  explain.id='explain191';
  const compare=B($('review196').textContent,compare196);
@@ -257,7 +257,9 @@ window.addEventListener('DOMContentLoaded',()=>{
  $('options').setAttribute('aria-label',title);
  const menu=E('div','menu613');
  const glyphs={
- arcade:'M8 6h8q4 0 5 5l1 6q0 4-4 2l-4-4h-4l-4 4q-4 2-4-2l1-6q1-5 5-5z M6 11h4 M8 9v4 M15 12h.5 M18 10h.5',
+ pets:'M12 12c-3 0-7 4-7 7 0 4 5 1 7 1s7 3 7-1c0-3-4-7-7-7Z M6 6a2 3 0 1 0 4 0 2 3 0 1 0-4 0 M14 6a2 3 0 1 0 4 0 2 3 0 1 0-4 0 M1 11a2 2.5 0 1 0 4 0 2 2.5 0 1 0-4 0 M19 11a2 2.5 0 1 0 4 0 2 2.5 0 1 0-4 0',
+ smart:'M10 5c.8 6 2 7.2 8 8-6 .8-7.2 2-8 8-.8-6-2-7.2-8-8 6-.8 7.2-2 8-8Z M18 2v6 M15 5h6',
+ phone:'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z M11 18h2',
  trophy:'M6 3h12v6a6 6 0 0 1-12 0z M6 5H2q0 7 5 7 M18 5h4q0 7-5 7 M12 15v5 M7 21h10',
  updates:'M20 5v6h-6 M4 19v-6h6 M20 11a8 8 0 0 0-15-3 M4 13a8 8 0 0 0 15 3',
  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2',
@@ -306,8 +308,9 @@ window.addEventListener('DOMContentLoaded',()=>{
  const backupLink=action('',()=>tools('safe'));backupLink.id='backupLink617';
  direct('backup','Kopie i odzyskiwanie danych|Backups & recovery|Копії та відновлення','Eksport, import i punkty przywracania|Export, import and restore points|Експорт, імпорт і точки відновлення',backupLink);
  group('user','Konto i bezpieczeństwo|Account & security|Обліковий запис і безпека','Logowanie, prywatność i blokada|Sign-in, privacy and lock|Вхід, приватність і блокування',
- action('Konto i logowanie|Account & sign-in|Обліковий запис і вхід',()=>{$('account').showModal()}),
- action('Prywatność i blokada|Privacy & lock|Приватність і блокування',()=>$('privacyBtn').click()));
+ action('Konto i chmura|Account and cloud|Обліковий запис і хмара',()=>{$('account').showModal()}),
+ action('Prywatność i bezpieczeństwo|Privacy & security|Приватність і безпека',()=>$('privacyBtn').click()));
+ $('account').setAttribute('aria-label',$('account').querySelector('.row b').textContent);
  const sys=$('systemMenu612');sys.querySelector('h3').hidden=true;
  group('system','System i wydajność|System & performance|Система й продуктивність','Diagnostyka, efekty, chmura i pamięć|Diagnostics, effects, cloud and storage|Діагностика, ефекти, хмара та пам’ять',sys);
  direct('setup','Kreator konfiguracji|Setup wizard|Майстер налаштування','Skonfiguruj aplikację krok po kroku|Set up the app step by step|Налаштуйте застосунок крок за кроком',$('setupBtn20'));
@@ -321,7 +324,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  const intro=$('aboutIntro617'),identity=E('div','identity617'),logo=E('img'),label=E('div');
  logo.src='fajranto-180.png';logo.alt='';logo.width=64;logo.height=64;
  label.append(E('strong','','Fajranto'),E('small','',currentVersion));identity.append(logo,label);
- intro.append(identity,E('p','intro617',T('Fajranto to w pełni personalizowana aplikacja do ewidencji czasu pracy i zarobków. Powstała po to, aby każdy mógł dopasować ją do własnych potrzeb, zamiast dostosowywać się do aplikacji.|Fajranto is a fully customizable app for tracking working time and earnings. It is built to fit your needs, rather than making you adapt to the app.|Fajranto — це повністю персоналізований застосунок для обліку робочого часу й заробітку. Він створений, щоб кожен міг налаштувати його під свої потреби, а не підлаштовуватися під застосунок.')));
+ intro.append(E('p','intro617',T('W Fajranto zapisujesz czas pracy i zarobki. Wybierz, co chcesz widzieć na ekranie głównym i jak ma wyglądać aplikacja.|Track your hours and earnings in Fajranto. Choose what appears on your home screen and how the app looks.|У Fajranto ви можете записувати робочий час і заробіток. Виберіть, що буде на головному екрані та як виглядатиме застосунок.')));
  const features=E('div','features617');
  for(const [key,name,detail] of [
   ['home','Twój ekran, Twoje zasady|Your screen, your rules|Ваш екран, ваші правила','Wybieraj i układaj kafelki, profile oraz nawigację.|Choose and arrange cards, profiles and navigation.|Вибирайте та розташовуйте картки, профілі й навігацію.'],
@@ -330,12 +333,14 @@ window.addEventListener('DOMContentLoaded',()=>{
   ['user','Dane na Twoich urządzeniach|Your data across devices|Дані на ваших пристроях','Praca offline i opcjonalna synchronizacja po zalogowaniu.|Offline use and optional sync after signing in.|Робота офлайн та синхронізація після входу за бажанням.']
  ]){const item=E('div','feature617'),copy=E('div');copy.append(E('b','',T(name)),E('small','',T(detail)));item.append(badge(key),copy);features.append(item)}
  intro.append(features);
+ // Keep the live update controls directly in About so the download banner can follow them.
+ about.append(identity,$('updates52'),$('offline'),intro);
  $('updates52').open=true;
  if(version)version.hidden=true;
  prefs.append(menu);
  const d=$('tools'),bar=d.querySelector('.row'),heading=bar.querySelector('b');
  bar.classList.add('head615');
- const headingText=T('Powiadomienia|Notifications|Сповіщення');
+ const headingText=T('Powiadomienia i Smart|Notifications & Smart|Сповіщення та Smart');
  heading.replaceChildren(badge('notices'),E('span','',headingText));d.setAttribute('aria-label',headingText);
  const status=E('div','state615'),indicator=E('i'),message=E('span');status.append(indicator,message);
  const arcade=$('arcade683'),games=$('arcadeGames683');
@@ -346,18 +351,16 @@ window.addEventListener('DOMContentLoaded',()=>{
   games.append(window.Pets678?.panel(true)??E('p','',T('Ustawienia Pets są niedostępne.|Pets settings unavailable.|Налаштування Pets недоступні.')))
  };
  d.addEventListener?.('close',()=>{if(!d.open){arcade.open=false;games.replaceChildren()}});
- const panels=[
- ['arcade683','arcade','Fajranto Arcade','Pets · potrzeby pupila i godziny ciszy|Pets · pet needs and quiet hours|Pets · потреби улюбленця та години тиші'],
- ['push31','clock','Powiadomienia na telefon|Device notifications|Сповіщення на телефон','Godziny, cele, podsumowania i nowe wersje|Hours, goals, summaries and new versions|Години, цілі, підсумки й нові версії'],
- ['awards615','trophy','Osiągnięcia|Achievements|Досягнення','Alerty o nowych odznakach|Alerts for new badges|Сповіщення про нові відзнаки']
- ];
- bar.after(status);
- const smartAction=action('Fajranto Smart · podpowiedzi w aplikacji|Fajranto Smart · in-app suggestions|Fajranto Smart · підказки в застосунку',()=>window.Work30?.openSmart661?.());smartAction.id='smartBell661';status.after(smartAction);
- for(const [id,key,name,sub] of panels){
-  const card=$(id);if(!card)continue;
-  decorate(card.querySelector('summary'),key,name,sub);d.append(card)
- }
- $('history').previousElementSibling.textContent=T('Przywrócenie zastępuje wpisy i wygląd. Przed zmianą pobierz aktualną kopię JSON.|Restoring replaces entries and appearance. Download a current JSON backup first.|Відновлення замінить записи й вигляд. Спочатку завантажте поточну копію JSON.');
+ const phone=$('push31').querySelector('summary');
+ decorate(phone,'phone','Powiadomienia na telefon|Device notifications|Сповіщення на телефон','Godziny, cele, podsumowania i aktualizacje|Hours, goals, summaries and updates|Години, цілі, підсумки й оновлення');
+ phone.after(status);
+ const smartAction=action('',()=>window.Work30.openSmart661());smartAction.id='smartBell661';
+ smartAction.setAttribute('aria-haspopup','dialog');
+ decorate(smartAction,'smart','Fajranto Smart|Fajranto Smart|Fajranto Smart','Podpowiedzi tylko w aplikacji|In-app suggestions only|Підказки лише в застосунку');
+ decorate($('awards615').querySelector('summary'),'trophy','Osiągnięcia|Achievements|Досягнення','Odznaki, poziomy i nagrody|Badges, levels and rewards|Відзнаки, рівні й нагороди');
+ decorate(arcade.querySelector('summary'),'pets','Fajranto Pets|Fajranto Pets|Fajranto Pets','Potrzeby pupila i godziny ciszy|Pet needs and quiet hours|Потреби улюбленця та години тиші');
+ d.append($('push31'),smartAction,$('awards615'),arcade);
+ $('history').previousElementSibling.textContent=T('Przywrócenie zastępuje wpisy i wygląd. Najpierw zapisz szyfrowaną kopię w sekcji „Utwórz kopię”.|Restoring replaces entries and appearance. Save an encrypted file under “Create backup” first.|Відновлення замінить записи й вигляд. Спочатку збережіть зашифрований файл у розділі «Створити копію».');
  window.bellState615=()=>{
   const permission=window.Notification?.permission;
   const mode=ios31()&&!appMode31()?'install':!permission||!window.PushManager?'unsupported':permission;

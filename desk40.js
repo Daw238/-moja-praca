@@ -501,6 +501,21 @@ const saveBtn=B(T('Zapisz układ|Save layout|Зберегти'),()=>{},'save40')
 const top=E('div','head40'),nav=E('div','nav40'),preview=E('div','preview40'),body=E('div','body40');
 top.append(E('b','',$('personal').textContent),B('×',()=>dialog.close(),'close40'));
 dialog.append(top,nav,preview,body,saveBtn);
+function cardActive197(a,k){
+ return k==='plan'?a.v.on.includes('cal')&&a.v.on.includes('plan')&&!a.w.hidden?.includes('plan'):k==='food'?!!a.w.delivery50?.on:k==='mood'?!!a.w.mood51?.on:k==='timer'?a.timer:a.v.on.includes(k)&&(!isDriver(k)||a.driver)
+}
+function toggleCard197(a,k){
+ const on=!cardActive197(a,k);
+ if(k==='timer')a.timer=on;
+ else if(k==='food')a.w.delivery50={...Delivery50.defaults(),...a.w.delivery50,on};
+ else if(k==='mood')a.w.mood51={style:1,...a.w.mood51,on};
+ else{
+  if(isDriver(k)&&!a.driver){if(!confirm(T('Włączyć tryb kierowcy?|Enable driver mode?|Увімкнути режим водія?')))return false;a.driver=true}
+  if(k==='plan'&&on){set(a.w.hidden,'plan',false);set(a.v.on,'cal',true)}
+  set(a.v.on,k,on);if(on)set(a.v.fold,group(k),false)
+ }
+ return true
+}
 function gallery61(a,box,update){
  const wrap=E('div','gallery61'),tabs=E('div','categories61'),grid=E('div','widgets61');
  const sample={summary:'2 840 zł',gross:'3 680 zł',bonus:'+ 240 zł',minus:'− 70 zł',advance:'500 zł',ot:'4 h 30 min',night:'12 h',sales:'8%',piece:'32 ×',correct:'+ 20 zł',paid:'2 000 zł',balance:'840 zł',forecast:'4 640 zł',report:'2 840 zł',history:'03.12 · 840 zł',tax:'36 → 28 zł',pdf:'PDF  ↓',latest:'10:00 – 18:00',shifts:'8 h · 224 zł',plan:'112 h',next:'08:00 – 16:00',leave:'8 / 26',free:'4',sick:'2',holiday:'1',payday:'10.01',goal:'68%',hours:'98 / 160 h',average:'224 zł',hourly:'28 zł',delta:'+ 12%',chart:'2 840 zł',best:'12 h',driver:'1 420 km',km:'346 km',jobs:'18',repair:'6',tow:'8',rental:'4',perkm:'1,80 zł',perhour:'34 zł',mileage:'152 406 km',lastBadge:'★  +100 XP',nextBadge:'84%',gift:'72%',timer:'03:42',food:'↗  8    🍕 12',mood:'64%'};
@@ -509,18 +524,8 @@ function gallery61(a,box,update){
  cats.splice(1,0,[T('Dowozy|Food|Доставка'),['food']]);
  const all= cats.flatMap(c=>c[1]),recommended=box.closest('#desk40')?W.featureContext178(a.w,selected,a.driver).cards.filter(k=>all.includes(k)):[];
  if(recommended.length)cats.unshift([T('Polecane|Recommended|Рекомендовані'),recommended]);
- const active=k=>k==='plan'?a.v.on.includes('cal')&&a.v.on.includes('plan')&&!a.w.hidden?.includes('plan'):k==='food'?!!a.w.delivery50?.on:k==='mood'?!!a.w.mood51?.on:k==='timer'?a.timer:a.v.on.includes(k)&&(!isDriver(k)||a.driver);
- const toggle=k=>{
- const on=!active(k);
- if(k==='timer')a.timer=on;
- else if(k==='food')a.w.delivery50={...Delivery50.defaults(),...a.w.delivery50,on};
- else if(k==='mood')a.w.mood51={style:1,...a.w.mood51,on};
- else{
- if(isDriver(k)&&!a.driver){if(!confirm(T('Włączyć tryb kierowcy?|Enable driver mode?|Увімкнути режим водія?')))return;a.driver=true}
- if(k==='plan'&&on){set(a.w.hidden,'plan',false);set(a.v.on,'cal',true)}set(a.v.on,k,on);if(on)set(a.v.fold,group(k),false)
- }
- update();refresh()
- };
+ const active=k=>cardActive197(a,k);
+ const toggle=k=>{if(toggleCard197(a,k)){update(k);refresh()}};
  function refresh(){for(const b of grid.children){const yes=active(b.dataset.widget);b.setAttribute('aria-pressed',yes);b.lastChild.lastChild.textContent=yes?'✓':'＋'}}
  function draw(index){
  grid.replaceChildren();
@@ -618,7 +623,198 @@ function payPatch656(a){
  if(!Payroll.validCard655(c))return false;
  return {look:{...state.look,work30:{...W.work(),card655:structuredClone(c)}}}
 }
+// The settings link and a stationary press both edit an isolated Desk40 draft.
+function ready197(){
+ return toolsReady&&!busy&&!exiting&&!stopped&&!recovering645&&!document.hidden&&!document.body.matches('.guarded,.locked191,[data-wait13]')&&!window.Hub60?.safe&&!window.Direct145?.active()
+}
+function hold197(n,checking=false){
+ if(!ready197()||page3!=='calendar'||n.parentNode!==$('cards')||n.hidden||document.querySelector('dialog[open]'))return false;
+ if(checking)return true;
+ if(!n.getClientRects().length)return false;
+ edit('tiles197',n.dataset.tile40);return dialog.open
+}
+function tileIcon197(k){
+ const path={
+  cal:'M4 5h16a1 1 0 0 1 1 1v14H3V6a1 1 0 0 1 1-1ZM7 3v4m10-4v4M3 10h18',
+  summary:'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM2 10h20M6 15h4',
+  goal:'M13 3a9 9 0 1 0 8 8M12 7a5 5 0 1 0 5 5m-5 0 9-9m-4 0v4h4',
+  latest:'M3 5v6h6M3 11a9 9 0 1 1 2 7m7-11v5l4 2',
+  leave:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z',
+  timer:'M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM12 14l3-4M10 2h4M12 2v4',
+  grip:'M5 7h14M5 12h14M5 17h14',undo:'M9 5 3 11l6 6M4 11h10a7 7 0 0 1 7 7',back:'M15 5 8 12l7 7',
+  chart:'M4 19V9m8 10V4m8 15v-7'
+ }[k];
+ const n=E('span','icon197',path?'':symbol(k)==='•'?'◇':symbol(k));n.setAttribute('aria-hidden','true');n.dataset.icon=k;
+ if(path)n.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+ return n
+}
+function tiles197(a,target){
+ const D=unified144,history=[],title=T('Kafelki i kolejność|Cards and order|Картки та порядок'),fromPrefs=$('prefs').open;
+ const back=B('',()=>gallery?draw(true):dialog.close('cancel'),'tilesBack197'),close=$('close40');
+ const foot=E('div','foot197'),undo=B(T('Cofnij|Undo|Скасувати дію'),restore,'tilesUndo197'),status=E('span','status197');
+ const caption=E('div','caption197'),mini=B('',()=>screen62(a),'tilesPreview197'),list=E('div','list197');
+ const add=B('＋ '+T('Dodaj kafelek|Add a card|Додати картку'),openGallery,'tilesAdd197');
+ const name=k=>k==='summary'?T('Wynagrodzenie|Pay|Зарплата'):names[k];
+ // Snapshot only the fields this editor can change. No copies of shifts, plans or job history.
+ const snapshot=()=>structuredClone({v:a.v,driver:a.driver,timer:a.timer,hidden:a.w.hidden,delivery50:a.w.delivery50,mood51:a.w.mood51});
+ const initial=snapshot();
+ let current=initial,rows=D.active(a),focus=target,expanded=null,gallery=false,scroll=0,cancelDrag=()=>{},saving=false;
+ const visible=k=>cardActive197(a,k);
+ // The order of the membership array has no meaning. Hiding a card and restoring it is a no-op.
+ const fingerprint=x=>JSON.stringify({...x,v:{...x.v,on:[...x.v.on].sort()}});
+ const original=fingerprint(initial);
+ function dirty(){return fingerprint(current)!==original}
+ function refresh(){
+  undo.disabled=!history.length;saveBtn.disabled=!dirty();status.textContent=saveBtn.disabled?'':T('Niezapisane zmiany|Unsaved changes|Незбережені зміни')
+ }
+ function changed(k){
+  if(saving)return;
+  const next=snapshot();if(JSON.stringify(next)===JSON.stringify(current))return;
+  history.push({before:current,rows,focus});if(history.length>35)history.shift();
+  current=next;focus=k==='plan'?'cal':k;
+  const active=D.active(a);rows=[...active];
+  for(const [i,key] of history.at(-1).rows.entries())if(!active.includes(key))rows.splice(i,0,key);
+  refresh()
+ }
+ function restore(){
+  if(!history.length||saving)return;
+  const x=history.pop();current=x.before;rows=x.rows;focus=x.focus;expanded=null;
+  const {v,driver,timer,...work}=structuredClone(current);
+  a.u.desk40=a.v=v;a.driver=driver;a.timer=timer;
+  for(const key of Object.keys(work))if(work[key]===undefined)delete a.w[key];else a.w[key]=work[key];
+  if(gallery)openGallery();else drawRows()
+ }
+ function renderMini(){
+  const keys=shown(a,true);mini.replaceChildren();mini.disabled=!keys.length;
+  mini.setAttribute('aria-label',T('Podgląd ekranu|Screen preview|Перегляд екрана')+' · '+keys.length);
+  mini.dataset.columns=String(a.v.columns144||2);
+  for(const k of keys.slice(0,2)){
+   const n=E('span','mini197');n.dataset.key=k;n.dataset.size=D.size(a,k);
+   if(k==='cal'){
+    const d=date(selected),first=move(selected,-((d.getDay()+6)%7));
+    n.append(tileIcon197(k),E('span','',d.toLocaleString(appLang312,{month:'long'})));
+    for(let i=0;i<7;i++){const day=move(first,i);n.append(E('i',day===selected?'current197':'',String(+day.slice(-2))))}
+   }else if(k==='summary'){
+    const art=E('span','art197');art.setAttribute('aria-hidden','true');
+    art.innerHTML='<svg viewBox="0 0 300 60" preserveAspectRatio="none"><path fill="#ed5196" d="M0 60 63 55 138 37 178 40 213 28 237 39 300 19V60Z"/><path fill="#8d2377" d="M0 60 111 45 172 53 239 34 300 46V60Z"/><path fill="#50175e" d="M0 60 124 44 179 56 258 36 300 27V60Z"/><path fill="#2f123e" d="M0 60 96 53 146 55 202 45 258 42 300 50V60Z"/></svg>';
+    n.append(art,E('span','',name(k)),E('span','',T('• • • •  zł|• • • •  PLN|• • • •  зл')))
+   }else n.append(tileIcon197(k),E('span','',name(k)));
+   mini.append(n)
+  }
+  if(!keys.length)mini.textContent=T('Brak widocznych kafelków|No visible cards|Немає видимих карток')
+ }
+ function reselect(k,selector='.name197'){
+  const row=list.querySelector('[data-row="'+k+'"]');if(!row)return;
+  const control=row.querySelector(selector);(control&&!control.disabled?control:row.querySelector('button.name197:enabled,.switch197'))?.focus({preventScroll:true});
+  row.scrollIntoView({block:'nearest'})
+ }
+ function shift(k,dest,selector){
+  const active=D.active(a);
+  if(!saving&&D.move(a,k,dest,active.indexOf(k)<active.indexOf(dest))){changed(k);drawRows();reselect(k,selector)}
+ }
+ function dragHandle(b,row,k){
+  b.onpointerdown=e=>{
+   if(e.button!==0||!e.isPrimary||saving)return;
+   cancelDrag();e.preventDefault();
+   const id=e.pointerId,start=e.clientY,origin=body.scrollTop;
+   try{b.setPointerCapture(id)}catch{return}
+   let y=start,frame=0,dest=null,dragged=false;
+   const hit=()=>{
+    const bounds=body.getBoundingClientRect(),dir=y<bounds.top+36?-1:y>bounds.bottom-36?1:0;
+    if(dir){const last=body.scrollTop;body.scrollTop+=dir*9;if(last!==body.scrollTop&&!frame)frame=requestAnimationFrame(()=>{frame=0;hit()})}
+    row.style.transform='translateY('+(y-start+body.scrollTop-origin)+'px)';
+    const others=Array.from(list.children).filter(r=>r!==row&&visible(r.dataset.row));
+    const peers=others.filter(r=>{const box=r.getBoundingClientRect();return y>=box.top&&y<=box.bottom});
+    const edge=y<list.getBoundingClientRect().top?others[0]:y>list.getBoundingClientRect().bottom?others.at(-1):null;
+    const next=peers[0]||edge;
+    if(next!==dest){dest?.classList.remove('drop197');dest=next;dest?.classList.add('drop197')}
+   };
+   b.onpointermove=p=>{
+    if(p.pointerId!==id||(!dragged&&Math.abs(p.clientY-start)<5))return;
+    dragged=true;y=p.clientY;row.classList.add('move197');hit()
+   };
+   b.onpointerup=p=>{
+    if(p.pointerId!==id)return;
+    const key=dest?.dataset.row;cancelDrag();if(key)shift(k,key,'.grip197')
+   };
+   cancelDrag=()=>{
+    b.onpointermove=b.onpointerup=b.onpointercancel=b.onlostpointercapture=null;
+    cancelAnimationFrame(frame);row.classList.remove('move197');row.style.transform='';dest?.classList.remove('drop197');
+    if(b.hasPointerCapture(id))b.releasePointerCapture(id);cancelDrag=()=>{}
+   };
+   b.onpointercancel=b.onlostpointercapture=cancelDrag
+  }
+ }
+ function drawRows(){
+  const before=body.scrollTop;cancelDrag();refresh();renderMini();list.replaceChildren();list.hidden=!rows.length;
+  const active=D.active(a);
+  for(const k of rows){
+   const on=visible(k),i=active.indexOf(k),row=E('div','item197'),main=E('div','main197'),tools=E('div','actions197');
+   row.dataset.row=k;row.classList.toggle('selected197',focus===k);row.classList.toggle('muted197',!on);
+   const toggleTools=()=>{focus=k;expanded=expanded===k?null:k;drawRows();reselect(k)};
+   const handle=B('',toggleTools),label=B('',toggleTools),toggle=B('',()=>{
+    if(!saving&&toggleCard197(a,k)){changed(k);expanded=null;drawRows();reselect(k,'.switch197')}
+   });
+   handle.className='grip197';handle.disabled=!on;handle.setAttribute('aria-label',T('Przenieś|Move|Перемістити')+' · '+name(k));handle.append(tileIcon197('grip'));dragHandle(handle,row,k);
+   label.className='name197';label.disabled=!on;label.append(tileIcon197(k),E('span','',name(k)));
+   label.setAttribute('aria-expanded',String(on&&expanded===k));label.setAttribute('aria-controls','actions197_'+k);
+   toggle.className='switch197';toggle.setAttribute('role','switch');toggle.setAttribute('aria-label',name(k));toggle.setAttribute('aria-checked',String(on));
+   main.append(handle,label,toggle);row.append(main,tools);list.append(row);
+   tools.id='actions197_'+k;tools.hidden=!on||expanded!==k;
+   if(!on)continue;
+   handle.onkeydown=label.onkeydown=e=>{
+    if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();shift(k,active[i+(e.key==='ArrowUp'?-1:1)])}
+   };
+   for(const step of [-1,1]){
+    const cls=step<0?'up197':'down197',other=active[i+step],arrow=B(step<0?'↑':'↓',()=>shift(k,other,'.'+cls));
+    arrow.className=cls;arrow.disabled=!other;arrow.setAttribute('aria-label',name(k)+' · '+T(step<0?'Przenieś wyżej|Move up|Вище':'Przenieś niżej|Move down|Нижче'));tools.append(arrow)
+   }
+   if(D.sizes(k).length>1)for(const s of D.sizes(k)){
+    const sizeButton=B(s,()=>{
+     if(saving||D.size(a,k)===s||!D.resize(a,k,s))return;
+     if(!initial.v.sizes[k]&&size(initial.v,k)===s)delete a.v.sizes[k];
+     changed(k);drawRows();reselect(k,'[data-size="'+s+'"]')
+    });
+    sizeButton.dataset.size=s;sizeButton.setAttribute('aria-label',T('Rozmiar|Size|Розмір')+' '+s+' · '+name(k));sizeButton.setAttribute('aria-pressed',String(D.size(a,k)===s));tools.append(sizeButton)
+   }
+  }
+  body.scrollTop=before
+ }
+ function openGallery(){
+  if(!gallery)scroll=body.scrollTop;
+  cancelDrag();gallery=true;back.replaceChildren(tileIcon197('back'),title);
+  body.replaceChildren(E('h2','',T('Dodaj kafelek|Add a card|Додати картку')));gallery61(a,body,changed);refresh();
+  back.focus({preventScroll:true})
+ }
+ function draw(returning=false){
+  gallery=false;back.replaceChildren(tileIcon197('back'),T(fromPrefs?'Ekran główny i menu|Home screen and menu|Головний екран і меню':'Ekran główny|Home screen|Головний екран'));
+  body.replaceChildren(E('h2','',title),caption,mini,E('p','hint197',T('Przeciągnij kafelek za uchwyt po lewej lub stuknij nazwę, żeby zmienić kolejność lub rozmiar.|Drag the handle on the left or tap a card name to change its position or size.|Перетягніть картку за ручку ліворуч або торкніться назви, щоб змінити порядок чи розмір.')),list,add);
+  drawRows();body.scrollTop=returning?scroll:0;
+  if(returning){if(focus&&rows.includes(focus))reselect(focus);else add.focus()}
+ }
+ dialog.classList.add('tiles197');dialog.setAttribute('aria-label',title);
+ top.firstChild.hidden=true;top.prepend(back);close.setAttribute('aria-label',T('Anuluj|Cancel|Скасувати'));
+ nav.hidden=preview.hidden=true;dialog.querySelector('#previewBtn62')?.remove();
+ status.setAttribute('role','status');caption.append(E('span','',T('Podgląd układu|Layout preview|Перегляд макета')),status);
+ undo.prepend(tileIcon197('undo'));saveBtn.textContent=T('Zapisz układ|Save layout|Зберегти макет');saveBtn.before(foot);foot.append(undo,saveBtn);
+ saveBtn.onclick=()=>{
+  if(!ready197()||saving||!dirty())return;
+  const look={...state.look};
+  if(!patch(a,look))return;
+  if(a.driver&&!look.driver15?.on)driverOn(look);
+  saving=dialog.inert=true;saveBtn.disabled=true;
+  save({look},dialog,selected,'',null,null,null,()=>{saving=dialog.inert=false;refresh()})
+ };
+ dialog.oncancel=e=>{if(gallery||saving)e.preventDefault();if(gallery&&!saving)draw(true)};
+ dialog.onclose=()=>{
+  cancelDrag();dialog.inert=false;dialog.oncancel=dialog.onclose=null;dialog.removeAttribute('aria-label');dialog.classList.remove('tiles197');
+  back.remove();top.firstChild.hidden=false;foot.after(saveBtn);foot.remove();body.replaceChildren();saveBtn.disabled=false;saveBtn.onclick=null;
+  if(dialog.returnValue==='saved'){Timer21.apply(a.timer);window.Hub60?.place62();$('prefs').close()}
+ };
+ dialog.returnValue='';draw();dialog.showModal();if(target&&rows.includes(target))reselect(target)
+}
 function edit(tab='home',target){
+ if(tab==='tiles197'){if(ready197()&&!dialog.open)tiles197(start(structuredClone(ui3())),target);return}
  const a=start(structuredClone(ui3()));a.tab=tab;if(tab==='planner'&&target==='enable659'){a.plannerChoice659=true;set(a.v.on,'plan',true);set(a.w.hidden,'plan',false)}saveBtn.textContent=['pay','planner'].includes(tab)?T('Zapisz|Save|Зберегти'):T('Zapisz układ|Save layout|Зберегти');const update=()=>{
  summary(a,preview);previewBtn.textContent='▦  '+T('Podgląd ekranu|Screen preview|Перегляд екрана')+'  ·  '+shown(a,true).length+'   ›';
  const link=body.querySelector('#editPay655');if(link)link.textContent=payLink655(a)
@@ -667,6 +863,11 @@ function driverOn(l){
 // Unified Studio uses the existing layout draft, not a second data model.
 const unified144={
  begin:()=>start(structuredClone(ui3())),
+ // Compute a read-only miniature without cloning the active job or serialising it for editing.
+ previewKeys197:()=>{
+  const u=ui3(),v=u.desk40?plannerLayout658(u.desk40):initial(u);
+  return shown({v,w:W.work(),driver:!!state.look.driver15?.on,timer:Timer21.visible()},true).slice(0,2)
+ },
  snapshot:layoutSnapshot612,
  restore:restoreLayout612,
  active:a=>shown(a),
@@ -692,5 +893,5 @@ const unified144={
  }
 };
 $('personal').onclick=()=>edit();
-return {unified144,plannerVisible658,plannerLayout658,arrange62,names,layoutsUI612,layoutPreset612,restoreLayout612,layoutSnapshot612,rememberLayout612,recommend175,apply175,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
+return {unified144,hold197,plannerVisible658,plannerLayout658,arrange62,names,layoutsUI612,layoutPreset612,restoreLayout612,layoutSnapshot612,rememberLayout612,recommend175,apply175,driverPay,valid,start,patch,paint,edit,quick,home,reorder,summary,presets40,terms,sync}
 })();

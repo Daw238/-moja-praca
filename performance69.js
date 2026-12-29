@@ -3,7 +3,7 @@ window.Performance69=(()=>{
  const T=(pl,en,uk)=>loc312(pl,en,uk), key=localName+':performance69';
  const modes=['auto','maximum','balanced','economy'];
  const titles=[T('Automatyczny','Automatic','Автоматичний'),T('Maksymalny','Maximum','Максимальний'),T('Zrównoważony','Balanced','Збалансований'),T('Oszczędny','Economy','Економний')];
- const info=[T('Dopasowuje obciążenie do możliwości urządzenia.','Adapts to device capabilities.','Адаптує навантаження до пристрою.'),T('Bogatsze efekty i częstsze sprawdzanie chmury.','Richer effects and more frequent cloud checks.','Більше ефектів і частіші перевірки хмари.'),T('Mniej cząsteczek i krótsza aktywność w bezruchu.','Fewer particles and shorter idle activity.','Менше частинок і коротша активність у спокої.'),T('Minimalne efekty i rzadsze kontrole w tle.','Minimal effects and fewer background checks.','Мінімум ефектів і рідші перевірки.')];
+ const info=[T('Dopasowuje efekty do urządzenia.','Adjusts effects to your device.','Адаптує ефекти до пристрою.'),T('Więcej efektów i częstsze sprawdzanie chmury.','More effects and more frequent cloud checks.','Більше ефектів і частіші перевірки хмари.'),T('Mniej efektów i krótsze animacje w bezruchu.','Fewer effects. Animations stop sooner when idle.','Менше ефектів. Під час простою анімації зупиняються раніше.'),T('Minimum efektów i rzadsze kontrole w tle.','Minimal effects and fewer background checks.','Мінімум ефектів і рідші перевірки у фоновому режимі.')];
  let mode='auto',startup=null,renderLast147=null,renderAverage147=null,latencies=new Map();
  try{const saved=localStorage.getItem(key);if(modes.includes(saved))mode=saved}catch{}
  const reduced69=matchMedia('(prefers-reduced-motion: reduce)');
@@ -75,16 +75,21 @@ window.Performance69=(()=>{
    const h=document.createElement('div');h.className='row systemHead612';const title=document.createElement('b');title.id='perfTitle69';title.textContent=button.textContent;
    const close=document.createElement('button');close.className='close';close.textContent='×';close.setAttribute('aria-label',T('Zamknij','Close','Закрити'));close.onclick=()=>d.close();h.append(title,close);d.append(h);
    const options=document.createElement('div');options.className='perfModes69';
+   options.setAttribute('role','group');options.setAttribute('aria-label',T('Tryb wydajności','Performance mode','Режим продуктивності'));
    for(let i=0;i<modes.length;i++){
     const b=document.createElement('button');b.type='button';b.dataset.perf69=modes[i];
     const strong=document.createElement('b'),small=document.createElement('small');strong.textContent=titles[i];small.textContent=info[i];b.append(strong,small);b.onclick=()=>{choose(modes[i]);draw()};options.append(b)
    }
    const out=document.createElement('div');out.id='perfMetrics69';out.setAttribute('aria-live','polite');
    const refresh=document.createElement('button');refresh.textContent=T('Odśwież pomiary','Refresh measurements','Оновити вимірювання');refresh.onclick=draw;
-   const note=document.createElement('p');note.textContent=T('Ustawienie działa na tym urządzeniu. Tryb nie zmienia zapisywania godzin, kopii ani powiadomień. Licznik obejmuje aktywne animacje CSS, Web Animations i warstwy Living Art. Czas serwera pochodzi z ostatniego rzeczywistego zapytania.','Device setting. Does not change saved hours, backups or notifications. Counts CSS, Web Animations and Living Art layers; response time comes from the last real request.','Налаштування пристрою. Не змінює записи, копії та сповіщення. Лічильник CSS, Web Animations і шарів Living Art; час останнього реального запиту.');
-   d.append(options,out,refresh,note);document.body.append(d)
+   const note=document.createElement('p');note.textContent=T('Tryb działa na tym urządzeniu. Nie zmienia zapisywania godzin, kopii ani powiadomień.','This mode applies to this device only. It does not change time entries, backups or notifications.','Режим діє лише на цьому пристрої. Він не змінює збереження годин, копій чи сповіщень.');
+   const measures=document.createElement('details'),summary=document.createElement('summary'),help=document.createElement('p');
+   measures.id='perfDetails197';summary.textContent=T('Pomiary wydajności','Performance measurements','Показники продуктивності');
+   help.textContent=T('Licznik obejmuje animacje CSS, Web Animations i warstwy Living Art. Czas odpowiedzi pochodzi z ostatniego zapytania do serwera.','The count includes CSS animations, Web Animations and Living Art layers. Response times come from the most recent server requests.','Лічильник враховує анімації CSS, Web Animations і шари Living Art. Час відповіді взято з останніх запитів до сервера.');
+   measures.append(summary,out,refresh,help);measures.ontoggle=()=>{if(measures.open)draw()};
+   d.append(options,note,measures);document.body.append(d)
   }
-  window.System612?.decorate(d,'performance');if(!d.open)d.showModal();draw();requestAnimationFrame(()=>requestAnimationFrame(draw))
+  window.System612?.decorate(d,'performance');if(!d.open){d.showModal();d.scrollTop=0}draw();requestAnimationFrame(()=>requestAnimationFrame(draw))
  }
  function draw(){
   const d=$('performance69');if(!d?.open)return;

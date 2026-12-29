@@ -1104,7 +1104,7 @@ function setLayoutEdit626(on){
  stopDrag();const touch=layoutTouch631.matches;editingLayout626=!!on&&!safe&&!touch;layoutEdit626.hidden=safe||(touch&&!globalThis.Direct145);root.classList.toggle('editing626',editingLayout626);
  layoutEdit626.textContent=editingLayout626?T('✓ Zakończ edycję układu|✓ Done editing layout|✓ Завершити редагування'):T('⠿ Edytuj układ kafelków|⠿ Edit card layout|⠿ Редагувати картки');
  layoutEdit626.setAttribute('aria-pressed',String(editingLayout626));layoutHint626.hidden=safe||!!globalThis.Direct145||(!touch&&!editingLayout626);layoutHint626.classList.toggle('touchHint631',touch);
- layoutHint626.textContent=touch?T('Przytrzymaj i przesuń kafelki. Układ zapisuje się automatycznie.|Hold and drag cards. The layout is saved automatically.|Утримуйте й перетягуйте картки. Розкладка зберігається автоматично.'):T('Przeciągnij kafelki w nowe miejsce. Każde przesunięcie zapisuje układ. Kliknij Zakończ, aby wrócić do normalnego używania.|Drag cards to a new spot. Each move saves the layout. Click Done to use the cards normally.|Перетягуйте картки на нові місця. Кожне переміщення зберігає розкладку. Натисніть Завершити для звичайного користування.');
+ layoutHint626.textContent=touch?T('Przytrzymaj kafelek przez sekundę, aby zmienić układ. Zmiany nie zapisują się automatycznie.|Hold a card for one second to edit the layout. Changes are not saved automatically.|Утримуйте картку секунду, щоб змінити макет. Зміни не зберігаються автоматично.'):T('Przeciągnij kafelki w nowe miejsce. Każde przesunięcie zapisuje układ. Kliknij Zakończ, aby wrócić do normalnego używania.|Drag cards to a new spot. Each move saves the layout. Click Done to use the cards normally.|Перетягуйте картки на нові місця. Кожне переміщення зберігає розкладку. Натисніть Завершити для звичайного користування.');
  for(const n of root.querySelectorAll(':scope > [data-tile40]')){
   let grip=n.querySelector(':scope > .dragGrip626');
   if(editingLayout626&&!grip){grip=E('span','dragGrip626','⠿');grip.setAttribute('aria-hidden','true');n.append(grip)}
@@ -1162,14 +1162,23 @@ function activateDrag626(g){
 }
 function begin(e,p){
  if(globalThis.Direct145?.active?.()||safe||busy||drag||document.hidden||document.body?.classList?.contains?.('guarded')||document.querySelector('dialog[open]'))return;
- const n=e.target.closest('[data-tile40]');if(!n||n.parentNode!==root||e.target.closest('input,select,textarea,a,button:not([data-tile40]):not(.setGoal3),.directGrip145,.payActions656,.payToggle127,.calendarScan127,.plannerGear658,.plannerOpen658,.plannerAdd659,.plannerToggle660'))return;
+ const n=e.target.closest('[data-tile40]');if(!n||n.parentNode!==root)return;
+ if(e.target.closest('input,select,textarea,a,button:not([data-tile40]):not(.setGoal3),.directGrip145,.payActions656,.payToggle127,.calendarScan127,.plannerGear658,.plannerOpen658,.plannerAdd659,.plannerToggle660')&&!e.target.closest('#grid button,#wc14'))return;
  const instant=editingLayout626&&e.pointerType!=='touch'&&e.type==='pointerdown';
+ if(!instant&&Desk40.hold197&&!Desk40.hold197(n,true))return;
  const g=drag={n,x:p.clientX,y:p.clientY,sy:scrollY,rev:state.rev,instant,touch:e.type==='touchstart'||e.pointerType==='touch',pointerId:e.pointerId};
  if(instant){if(e.cancelable)e.preventDefault();return}
- g.timer=setTimeout(()=>activateDrag626(g),600)
+ // Older cached Desk40 builds only have the legacy hold-to-drag gesture.
+ if(!Desk40.hold197){g.timer=setTimeout(()=>activateDrag626(g),600);return}
+ g.timer=setTimeout(()=>{
+  if(drag!==g)return;
+  if(g.rev!==state.rev||Math.abs(scrollY-g.sy)>2||!Desk40.hold197(n)){stopDrag();return}
+  g.opened197=true;blockClick=Date.now()+450
+ },1000)
 }
 function updateDrag(e,p){
  const g=drag;if(!g)return;
+ if(g.opened197){if(e.cancelable)e.preventDefault();e.stopPropagation?.();return}
  const dx=p.clientX-g.x,dy=p.clientY-g.y;
  if(!g.active){
   if(g.instant&&Math.hypot(dx,dy)>=4){activateDrag626(g);if(!g.active)return}
@@ -1223,6 +1232,7 @@ function stopDrag(keep=false){
  if(keep!==true&&g.target&&g.orig.every(n=>n.parentNode===root))root.append(...g.orig)
 }
 function drop(e){
+ if(drag?.opened197){blockClick=Date.now()+450;if(e.cancelable)e.preventDefault();e.stopPropagation();stopDrag();return}
  const g=drag;if(!g?.active)return stopDrag();
  if(e.cancelable)e.preventDefault();
  stopDrag(!g.remove&&g.rev===state.rev&&!busy);
@@ -1245,6 +1255,7 @@ function drop(e){
 root.addEventListener('contextmenu',e=>{if(e.target.closest('[data-tile40]'))e.preventDefault()});
 root.addEventListener('click',e=>{if(editingLayout626&&e.target.closest('[data-tile40]')||drag?.active||Date.now()<blockClick){e.preventDefault();e.stopImmediatePropagation()}},true);
 root.addEventListener('touchstart',e=>e.touches.length===1?begin(e,e.touches[0]):stopDrag(),{passive:true,capture:true});
+ document.addEventListener('touchstart',e=>{if(drag?.touch&&e.touches.length>1)stopDrag()},{passive:true,capture:true});
 root.addEventListener('touchmove',e=>e.touches.length===1?queueMove147(e,e.touches[0]):stopDrag(),{passive:false,capture:true});
 root.addEventListener('touchend',e=>{if(drag?.active)e.stopPropagation();flushMove147();drop(e)},{passive:false,capture:true});
 root.addEventListener('touchcancel',stopDrag);
@@ -1255,7 +1266,7 @@ window.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'&&drag?.pointe
 window.addEventListener('pointercancel',e=>{if(drag?.pointerId===e.pointerId)stopDrag()});
 window.addEventListener('blur',()=>stopDrag());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(drag)stopDrag();else if(editingLayout626)setLayoutEdit626(false)}});
-window.addEventListener('scroll',()=>{if(drag&&!drag.active)stopDrag()},{passive:true});
+window.addEventListener('scroll',()=>{if(drag&&!drag.active&&!drag.opened197)stopDrag()},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDrag();hideUndo147();expand(false)}});
 // One frame per series of pointer events, not a FLIP animation for every touch sample.
 let frameMove147=0,pendingMove147=null,undoMove147=null,undoTimer147=0;

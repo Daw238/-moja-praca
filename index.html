@@ -44,7 +44,7 @@ body[data-wait13] main{visibility:hidden!important}
 <h3>Kopia zapasowa</h3><p>Kopie JSON zapisujesz samodzielnie. Regularnie zapisuj kopię w Plikach lub iCloud Drive.</p>
 <button id="backup">Pobierz kopię</button><button id="restore">Wczytaj kopię</button><small>Fajranto · <span data-version></span></small></dialog>
 <dialog id="tools"><div class="row"><b>Powiadomienia</b><button class="close" aria-label="Zamknij">×</button></div>
-<details id="arcade683"><summary>Fajranto Arcade</summary><div id="arcadeGames683"></div></details>
+<details id="arcade683"><summary>Fajranto Pets</summary><div id="arcadeGames683"></div></details>
 <details id="push31"><summary>Powiadomienia na telefon</summary><p id="pushStatus" role="status"></p><div id="pushOptions"></div></details>
 </dialog>
 <dialog id="backup617"><div class="row"><b></b><button class="close" aria-label="Zamknij">×</button></div>
@@ -94,7 +94,7 @@ body[data-wait13] main{visibility:hidden!important}
 </div>
 <button id="fromGuest" hidden>Kopiuj lokalne wpisy na konto</button>
 <button id="synchronize">Synchronizuj teraz</button><label><input id="wipe26" type="checkbox"> Usuń również pamięć offline tego konta</label><button id="logout">Wyloguj się</button>
-<p>Wylogowanie wraca do osobnego trybu lokalnego. Bez zaznaczenia opcji pamięć konta pozostanie na urządzeniu. Chmura nie zastępuje niezależnej kopii JSON.</p>
+<p>Po wylogowaniu wrócisz do trybu lokalnego. Jeśli nie zaznaczysz tej opcji, dane konta zostaną na urządzeniu. Niezależnie od synchronizacji wybierz „Utwórz kopię” i zapisz szyfrowany plik.</p>
 </div></dialog>
 <dialog id="privacy26" aria-labelledby="privacyTitle179">
 <div class="row privacyHead179"><b id="privacyTitle179" data-privacy179="title">Prywatność i bezpieczeństwo</b><button class="close" aria-label="Zamknij" autofocus>×</button></div>
@@ -108,7 +108,7 @@ body[data-wait13] main{visibility:hidden!important}
 <div class="privacyBio179"><h4 data-privacy179="bio">Odblokowanie urządzeniem</h4><p id="bioState"></p><button id="bio31"></button><p class="privacyHint179" data-privacy179="passkeyNote">Odłączenie klucza tutaj nie usuwa go z menedżera haseł.</p></div>
 <button id="removePin">Wyłącz PIN</button>
 </div>
-<p class="privacyHint179" data-privacy179="pinNote">PIN osłania widok, nie szyfruje danych ani plików. Nie obejmuje widżetu. Nie da się go odzyskać w aplikacji — zapisz najpierw kopię JSON.</p>
+<p class="privacyHint179" data-privacy179="pinNote">PIN chroni ekran aplikacji na tym urządzeniu. Nie szyfruje danych ani plików i nie obejmuje widżetu. Nie odzyskasz go w aplikacji. Zanim ustawisz PIN, wybierz „Utwórz kopię” i zapisz szyfrowany plik.</p>
 </div>
 <div class="privacySide179">
 <div class="privacyGroup179">
@@ -121,12 +121,12 @@ body[data-wait13] main{visibility:hidden!important}
 <div class="privacyStatus179"><span data-privacy179="storage">Tryb zapisu</span><p id="privacyStorage179" role="status"></p></div><div class="privacyStatus179"><span data-privacy179="cloudProtection">Szyfrowanie danych</span><p data-privacy179="cloudProtectionState">Brak E2EE dla bieżącego zapisu</p><p class="privacyHint179" data-privacy179="cloudProtectionNote">Administrator z uprawnieniami do bazy może odczytać synchronizowane dane. Możesz już zabezpieczyć osobno pobraną kopię hasłem.</p></div>
 <button id="privacyAccount179" type="button" data-privacy179="account">Konto i chmura</button>
 <button id="privacyBackup179" type="button" data-privacy179="backup">Kopie i odzyskiwanie danych</button>
-<p class="privacyHint179" data-privacy179="backupNote">Plik kopii JSON zawiera jawne dane. Przechowuj go w bezpiecznym miejscu.</p>
+<p class="privacyHint179" data-privacy179="backupNote">W sekcji „Utwórz kopię” wybierz szyfrowany plik. Hasła do kopii nie odzyskasz w aplikacji. JSON bez szyfrowania może przeczytać każdy, kto ma plik.</p>
 </div>
 </div></div>
 <details id="privacyInfo179" class="privacyDisclosure179"><summary>Jak aplikacja przetwarza dane?</summary>
 <p>Bez logowania historia zostaje w tej przeglądarce. Po zalogowaniu Google potwierdza tożsamość. Supabase obsługuje konto, e-mail i synchronizację dat, godzin, stawek, napiwków oraz ustawień wyglądu. Służą do obliczeń i odzyskania historii. Administrator projektu ma dostęp do danych. Nie ma szyfrowania od końca do końca.</p>
-<p>Na urządzeniu pozostają też kopie zmian, własne zdjęcie i przypomnienia. Wylogowanie z czyszczeniem usuwa lokalną bazę danego konta tutaj. Oddzielny tryb lokalny, inne urządzenia, widżet, kalendarz i wyeksportowane pliki wymagają osobnego usunięcia. Plik JSON zawiera jawne dane.</p>
+<p>Na urządzeniu pozostają też kopie zmian, własne zdjęcie i przypomnienia. Wylogowanie z czyszczeniem usuwa lokalną bazę danego konta tutaj. Oddzielny tryb lokalny, inne urządzenia, widżet, kalendarz i wyeksportowane pliki wymagają osobnego usunięcia. Każdy, kto ma plik JSON bez szyfrowania, może odczytać Twoje dane.</p>
 <p>Możesz edytować i eksportować wpisy. Konto i bieżąca historia pozostają w chmurze do usunięcia. Kopie usługodawcy mogą mieć osobny okres przechowywania. W sprawie danych skontaktuj się z osobą, która udostępniła aplikację.</p></details>
 <details id="danger26" class="privacyDisclosure179 privacyDanger179" hidden><summary data-privacy179="danger">Usuwanie konta i danych</summary>
 <p data-privacy179="dangerNote">Trwałe usunięcie konta i historii z chmury. Najpierw pobierz kopię danych. Oddzielne kopie i dane na innych urządzeniach wymagają osobnego usunięcia.</p><button id="delete26">Usuń konto i historię w chmurze</button><p>Wymaga aktywacji funkcji przez administratora oraz świeżego logowania. Nie usuwa konta Google.</p></details>
