@@ -451,7 +451,28 @@ window.Access8=(()=>{
  window.addEventListener('storage',e=>{if(ownerId&&!tmp&&e.key===storageKey()+'blocked'&&e.newValue==='yes')block('revoked')});
  setInterval(poll,5000);
  const admin=async(op,fields)=>{if(!ready()||!available())throw Error('locked');return call(op,fields)};
- return Object.freeze({fresh204,init,bind,reset,request,ready,approve,scan9,list,rpc,recover,partition,wipeRetired,
+ // Only this closure attaches the existing browser proof. Never expose it to games.
+ async function games222(op,fields,signal){
+  if(tmp||!ownerId||!api||blocked||stopped||exiting||fields.owner!==ownerId||
+   !['read','write','backup'].includes(op)||!['race','sunset'].includes(fields.game)||
+   document.body.classList.contains('guarded')||window.E2EE182?.locked||window.E2EE182?.running)throw Error('locked');
+  const stamp=epoch,client=api;
+  if(!(fields.game==='sunset'?window.GamesGate222?.lumoraCloud():window.GamesGate222?.cloudAllowed()))throw Error('locked');
+  const body={p_op:op,p:{...fields,proof:controllerProof||null}};
+  let reply,success=false;
+  try{
+  const task=client.rpc('games_cloud222',body);
+  const r=await (signal&&task.abortSignal?task.abortSignal(signal):task);
+  if(stamp!==epoch||ownerId!==fields.owner||client!==api||blocked||stopped||exiting)throw Error('locked');
+  reply=r?.data;
+  if(reply?.error==='paused')window.GamesGate222.suspend();
+  if(['denied','untrusted','invalid_session'].includes(reply?.error))window.GamesGate222.reset();
+  if(r.error||!reply||reply.error)throw Error('error');
+  success=true;
+  return reply
+  }finally{if(stamp===epoch&&ownerId===fields.owner&&client===api)window.GamesMeter222?.record(fields.game,op==='write'?'write':'read',body,reply,success)}
+ }
+ return Object.freeze({games222,fresh204,init,bind,reset,request,ready,approve,scan9,list,rpc,recover,partition,wipeRetired,
   afterOtp196(id){
    if(tmp||ownerId||!id||stopped)return;
    const key=localName+'|'+cfg.url+'|'+id+':access196:';

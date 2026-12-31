@@ -2371,8 +2371,9 @@ function smartQuick117(target,items=[]){
  ['sync','Czy dane są zapisane?|Are my records saved?|Чи збережені мої дані?','syncValue'],
  ['statistics','Pokaż statystyki|Show statistics|Покажи статистику',null],
  ['driver','Co z profilem kierowcy?|What about driver profile?|Що з профілем водія?',null],
- ['arcade','Co to jest Arcade?|What is Arcade?|Що таке Arcade?', null]
+ ['arcade','Gdzie znajdę Fajranto Games?|Where is Fajranto Games?|Де знайти Fajranto Games?', null]
  ];
+ if(!window.GamesGate222?.allowed?.()){const i=entries.findIndex(e=>e[0]==='arcade');if(i>=0)entries.splice(i,1)}
  if(target==='entries')return entries;
  const boost=p.context?smartContextRank134(items):{};
  if(target==='rows'){

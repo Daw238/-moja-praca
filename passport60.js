@@ -822,7 +822,7 @@ const original=['calendar','stats','goals','math'],icons={
  food:'M3 6q9-7 18 0L12 22zM5 9q7-5 14 0M11 11h.3M14 13h.3',
  driver:'M2 5h12v12H7M2 5v12h1m11-9h4l4 5v4h-2m-6 0h2M3 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M16 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0'
 };
-const names={scan:'Smart Scan',report:T('Rozliczenie|Pay statement|Розрахунок'),passport:'Passport',arcade:'Arcade',trophy:T('Odznaki|Badges|Нагороди'),diag:T('Diagnostyka|Diagnostics|Перевірка'),style:T('Wygląd|Style|Вигляд'),prefs:T('Ustawienia|Settings|Опції'),work:T('Praca|Work|Робота'),bell:T('Alarmy|Alerts|Сповіщення'),food:T('Dowozy|Food|Доставка'),driver:T('Kierowca|Driver|Водій')};
+const names={scan:'Smart Scan',report:T('Rozliczenie|Pay statement|Розрахунок'),passport:'Passport',arcade:'Fajranto Games',trophy:T('Odznaki|Badges|Нагороди'),diag:T('Diagnostyka|Diagnostics|Перевірка'),style:T('Wygląd|Style|Вигляд'),prefs:T('Ustawienia|Settings|Опції'),work:T('Praca|Work|Робота'),bell:T('Alarmy|Alerts|Сповіщення'),food:T('Dowozy|Food|Доставка'),driver:T('Kierowca|Driver|Водій')};
 for(const k of original)names[k]=$(k+'Btn').textContent.trim();
 const all=[...original,...Object.keys(icons)];
 const veil=E('div','veil60'),tray=E('div','tray60'),menu=E('div','menu60'),addLogo626=$('add');
@@ -860,14 +860,17 @@ function drawerGeometry628(content,barTop,logoTop,logoHeight,safeTop=0){
 }
 function getDrawerStops626(){
  const safeTop=parseFloat(getComputedStyle(bar).getPropertyValue('--drawerSafe628'))||0;
- const {cap,stops}=drawerGeometry628(menu.scrollHeight,bar.getBoundingClientRect().top,addLogo626.offsetTop,addLogo626.offsetHeight,safeTop);
+ const {cap,stops}=drawerGeometry628($('stackArc')?.offsetHeight??menu.scrollHeight,bar.getBoundingClientRect().top,addLogo626.offsetTop,addLogo626.offsetHeight,safeTop);
+ // Always show all tiles at the first stop. The second stop is for longer shortcut lists.
+ if($('quickLinksArc')?.hidden)stops[1]=stops[2];
  bar.style.setProperty('--drawerCap628',cap+'px');return stops
 }
 function renderDrawer626(height){
  bar.style.setProperty('--drawerLift628',Math.max(0,height)+'px')
 }
 function expand(v){
- if(v)hideHint33();
+ if(v)window.GamesGate222?.check?.();
+ if(v)hideHint33();else shortcutsArc(false);
  opened=!!v;drawerStage626=v===2?2:v?1:0;
  menuHint629.textContent=opened?T('Zwiń ↓|Close ↓|Згорнути ↓'):T('Menu ↑|Menu ↑|Меню ↑');
  const stops=getDrawerStops626();if(opened&&stops[1]===stops[2])drawerStage626=2;
@@ -879,27 +882,267 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened)expand(false
 addLogo626.addEventListener('keydown',e=>{
  if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const stops=getDrawerStops626();expand(e.key==='ArrowDown'&&drawerStage626===2&&stops[1]===stops[2]?0:Math.max(0,Math.min(2,drawerStage626+(e.key==='ArrowUp'?1:-1))))}
 });
-function arcadeCard636(drawer=false){
- const card=drawer?B('',()=>action('arcade'),'drawerArcade636'):E('div');
- card.classList.add('arcadeFeature636');
- card.append(E('span','arcadeBrand636','FAJRANTO ARCADE'),E('strong','arcadeGame636',drawer?'Pets · Drag Racing':'Drag Racing'),E('small','arcadeSub636',drawer?T('Wybierz grę|Choose a game|Обери гру'):T('Drag 402 m · Garaż|Drag 402 m · Garage|Дрег 402 м · Гараж')),E('small','arcadeState636',drawer?T('Otwórz Arcade ›|Open Arcade ›|Відкрити Arcade ›'):T('Demo techniczne|Tech demo|Технічне демо')));
- return card
-}
 function arcadeCenter639(){
+ if(!pilot222()||blockedArc())return;
  const url=new URL('racing/',location.href);
  url.searchParams.set('lang',appLang312);
  const q=get('frwQuality639','balanced');if(['eco','balanced','ultra'].includes(q))url.searchParams.set('quality',q);
  url.searchParams.set('sound',get('fdrSound641',true)!==false?'1':'0');
+ if(games222().muted){url.pathname+='quiet222.html';url.searchParams.set('quiet','1')}
+ if(window.GamesRace222?.open(url,()=>{if(!$('arcade60')?.open&&!blockedArc())expand(2)}))return;
  location.assign(url.href);
 }
-function arcadeHub675(){
- if(busy||exiting||document.body.classList.contains('guarded')||document.getElementById('arcade60')?.open)return;
- const dlg=sheet('Fajranto Arcade','arcade60'),pets=B('',()=>window.Pets675?.open(sheet)),race=B('',arcadeCenter639),copy=E('span','arcadePetsCopy675');
- pets.classList.add('arcadePets675');const art=window.Pets675?.art('luna');if(art)pets.append(art);else pets.disabled=true;pets.append(copy);
- copy.append(E('strong','','Fajranto Pets'),E('small','',T('Adoptuj swojego towarzysza|Adopt your companion|Прихисти свого товариша')),E('span','arcadeState636',T('Zagraj ›|Play ›|Грати ›')));
- race.classList.add('arcadeRace675');race.append(arcadeCard636());
- dlg.append(pets,race)
+function glyphArc(path){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');p.setAttribute('d',path);svg.append(p);return svg
 }
+function pilot222(){return window.GamesGate222?.allowed?.()===true}
+function gamesVisible222(){return window.GamesGate222?.lumora?.()===true}
+function blockedArc(){return !gamesVisible222()||busy||exiting||document.body.classList.contains('guarded')}
+// The game runs in its own document without navigating away from the work session.
+// The only data crossing this boundary is Sunset's local save, scoped like the navigation prefs.
+// The launcher stores compact metadata only. Never load a full game while drawing the calendar.
+const gameKeys222=['sun','pets','race'],gameNames222={sun:'Lumora',pets:'Pets',race:'Drag Racing'};
+const realms222=['sunset','aurora','ocean','sakura','inferno','royal','diamond'];
+let guestGames222=null;
+function games222(){
+ const raw=(window.Temp8?.enabled?(guestGames222?.scope===accountSuffix()?guestGames222.value:null):get('games222',null))||{};
+ const order=Array.isArray(raw.order)&&raw.order.length===3&&gameKeys222.every(id=>raw.order.includes(id))?[...raw.order]:[...gameKeys222];
+ const last=gameKeys222.includes(raw.last)?raw.last:null;
+ const stage=Number.isInteger(raw.stage)&&raw.stage>=1&&raw.stage<=70?raw.stage:0;
+ return {order,last,stage,auto:raw.auto!==false,muted:raw.muted===true,seen:raw.seen===true,resume:raw.resume===true,completed:raw.completed===true}
+}
+function saveGames222(update){
+ const value={...games222(),...update};
+ if(window.Temp8?.enabled){guestGames222={scope:accountSuffix(),value};return true}
+ return put('games222',value)
+}
+function orderGames222(p){
+ return p.auto&&p.last?[p.last,...p.order.filter(x=>x!==p.last)]:[...p.order]
+}
+function sunsetBadge222(value){
+ const trip=value?.trip,best=trip?.best;
+ let wins=0;
+ while(wins<70&&best?.[wins]?.stars>=1&&best[wins].stars<=3)wins++;
+ const n=value?.stageNumber,active=Number.isInteger(n)&&n>=0&&n<=Math.min(69,wins);
+ const board=active?trip?.slots?.[n]?.game?.state:value?.game?.state;
+ const won=Array.isArray(board?.fnd)&&board.fnd.length===4&&board.fnd.every(f=>f.length===13);
+ const resume=!!board&&!won&&(active||board.moves>0);
+ const stage=active&&resume?n+1:Math.min(wins+1,70);
+ return {stage,resume,completed:wins===70&&!(active&&resume)}
+}
+function refreshGames222(){
+ for(const id of ['stackArc','arcade60']){
+  const box=$(id)?.querySelector('.arcTiles');
+  if(box)fillGames222(box,id==='stackArc')
+ }
+ if(opened)renderDrawer626(getDrawerStops626()[drawerStage626])
+}
+function played222(id,extra={}){
+ saveGames222({last:id,...(id==='sun'?{seen:true}:{}),...extra});
+ refreshGames222()
+}
+function adjustGames222(){
+ if(blockedArc()||$('gamesLayout222'))return;
+ const scope=accountSuffix(),dlg=sheet('Fajranto Games','gamesLayout222');
+ const draft=games222();
+ draft.order=orderGames222(draft);
+ const old=currentNav(),wasVisible=old.pins.includes('arcade')||old.more.includes('arcade');
+ const options=E('div','arcOptions222');
+ function toggle(label,checked,id){
+  const b=B(label,()=>{b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'))},id);
+  b.classList.add('arcSwitch222');b.setAttribute('aria-pressed',String(checked));options.append(b);return b
+ }
+ const visible=toggle(T('Pokaż gry w nawigacji|Show games in navigation|Показувати ігри у навігації'),wasVisible,'showGames222');
+ const mute=toggle(T('Wycisz wszystkie gry|Mute all games|Вимкнути звук усіх ігор'),draft.muted,'muteGames222');
+ const automatic=toggle(T('Ostatnia gra na dużym kafelku|Feature last game|Остання гра на великій плитці'),draft.auto,'autoGames222');
+ const list=E('div','arcSort222'),rows={},status=E('small','arcStatus222');
+ const explain=E('p','arcExplain222',T('Przeciągnij grę lub użyj strzałek. Ręczna zmiana ustawia stałą kolejność.|Drag a game or use the arrows. Moving a game fixes the order.|Перетягни гру або скористайся стрілками. Порядок стане фіксованим.'));
+ status.setAttribute('role','status');
+ function layout(){
+  draft.order.forEach((id,i)=>{
+   const r=rows[id];r.row.style.order=i;r.up.disabled=i===0;r.down.disabled=i===2;
+   r.handle.setAttribute('aria-label',gameNames222[id]+' · '+(i+1)+' / 3');
+   r.handle.setAttribute('aria-posinset',String(i+1));
+  })
+ }
+ function shift(id,to){
+  const from=draft.order.indexOf(id);
+  if(from===to||to<0||to>2)return;
+  draft.order.splice(from,1);draft.order.splice(to,0,id);
+  automatic.setAttribute('aria-pressed','false');
+  layout();status.textContent=gameNames222[id]+' · '+(to+1)+' / 3'
+ }
+ let drag=null;
+ function stop(cancel){
+  if(!drag)return;
+  const {id,before,auto}=drag;
+  if(cancel){draft.order=before;automatic.setAttribute('aria-pressed',auto);layout();status.textContent=''}
+  rows[id].row.classList.remove('moving222');drag=null
+ }
+ for(const id of draft.order){
+  const row=E('div','arcRow222'),handle=B(gameNames222[id],()=>{}),up=B('',()=>shift(id,draft.order.indexOf(id)-1)),down=B('',()=>shift(id,draft.order.indexOf(id)+1));
+  rows[id]={row,handle,up,down};row.dataset.game=id;
+  handle.prepend(glyphArc('M5 8h14M5 12h14M5 16h14'));
+  up.append(glyphArc('m6 15 6-6 6 6'));down.append(glyphArc('m6 9 6 6 6-6'));
+  up.setAttribute('aria-label',gameNames222[id]+T(' w górę| move up| вгору'));
+  down.setAttribute('aria-label',gameNames222[id]+T(' w dół| move down| вниз'));
+  handle.onkeydown=e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();shift(id,draft.order.indexOf(id)+(e.key==='ArrowUp'?-1:1))}};
+  handle.onpointerdown=e=>{
+   if(e.button||drag||e.isPrimary===false)return;
+   const centers=draft.order.map(k=>{const r=rows[k].row.getBoundingClientRect();return r.top+r.height/2});
+   drag={id,p:e.pointerId,centers,before:[...draft.order],auto:automatic.getAttribute('aria-pressed')};
+   handle.setPointerCapture?.(e.pointerId);row.classList.add('moving222')
+  };
+  handle.onpointermove=e=>{
+   if(drag?.p!==e.pointerId||drag?.id!==id)return;
+   const c=drag.centers,y=e.clientY;
+   shift(id,y<(c[0]+c[1])/2?0:y<(c[1]+c[2])/2?1:2)
+  };
+  handle.onpointerup=e=>{if(drag?.p===e.pointerId)stop(false)};
+  handle.onpointercancel=handle.onlostpointercapture=e=>{if(drag?.p===e.pointerId)stop(true)};
+  row.append(handle,up,down);list.append(row)
+ }
+ layout();
+ const save=B(saveText,()=>{
+  if(scope!==accountSuffix()||blockedArc())return;
+  const on=b=>b.getAttribute('aria-pressed')==='true';
+  const next=on(visible),layout=currentNav();
+  if(next!==wasVisible){
+   const pins=layout.pins.filter(x=>x!=='arcade'),more=layout.more.filter(x=>x!=='arcade');
+   if(next)more.push('arcade');
+   if(!put('nav',{...layout,pins,more})){status.textContent=bad;return}
+  }
+  if(!saveGames222({order:draft.order,auto:on(automatic),muted:on(mute)})){
+   if(next!==wasVisible)put('nav',layout);
+   status.textContent=bad;return
+  }
+  dlg.close();
+  if(!next)$('arcade60')?.close();
+  drawNav();refreshGames222();
+  if(!$('arcade60')?.open){shortcutsArc(!next);expand(2);alignShortcutsArc(!next)}
+ },'saveGames222');
+ const foot=E('div','row head60 foot60');
+ foot.append(status,save);
+ const cloud=B('Fajranto Games Cloud',()=>window.GamesCloud222?.panel(sheet),'gamesCloudSettings222');
+ cloud.prepend(glyphArc('M7 18h10a5 5 0 0 0 1-10 7 7 0 0 0-13 2 4 4 0 0 0 2 8'));
+ dlg.append(cloud,options,explain,list,foot);
+ dlg.addEventListener('close',()=>stop(true))
+}
+async function sunsetArc(drawer){
+ if(blockedArc()||$('sunsetHostArc'))return;
+ const scope=accountSuffix(),primary=key('sunset07'),backup=primary+'.bak';
+ const same=()=>scope===accountSuffix()&&gamesVisible222()&&!exiting&&!document.body.classList.contains('guarded')&&!window.E2EE182?.locked;
+ const parse=x=>{try{const v=JSON.parse(x);return v&&validateSunset222(v)?v:null}catch{return null}};
+ try{
+  let previous=localStorage.getItem(primary),initial=parse(previous),accepted=!!initial;
+  if(!initial){
+   const bak=localStorage.getItem(backup);initial=parse(bak);
+   if((previous||bak)&&!initial)throw Error('Nie można odczytać zapisu. Sprawdź kopię w Games Cloud.')
+  }
+  await window.play14('sunset',initial,value=>{
+   if(!same()||previous!==localStorage.getItem(primary))return false;
+   const next=JSON.stringify(value);
+   if(next!==previous){
+    try{localStorage.setItem(primary,next)}catch(e){
+     if(!accepted||e.name!=='QuotaExceededError')throw e;
+     localStorage.removeItem(backup);localStorage.setItem(primary,next)
+    }
+    if(accepted&&previous)try{localStorage.setItem(backup,previous)}catch{}
+    previous=next;accepted=true;
+    const n=value.stageNumber,g=n>=0?value.trip?.slots?.[n]?.game:value.game;
+    window.GamesCloud222?.changed('sunset',g?.state?.fnd?.length===4&&g.state.fnd.every(x=>x.length===13))
+   }
+   const badge=sunsetBadge222(value),old=games222();
+   if(!old.seen||old.stage!==badge.stage||old.completed!==badge.completed||old.resume!==badge.resume)saveGames222({...badge,seen:true,last:'sun'});
+   return true
+  },()=>{if(same())saveGames222({last:'sun',seen:true,...(initial?sunsetBadge222(initial):{})})})
+ }catch(e){if(same())alert(e.message)}
+ finally{
+  if(same()){
+   refreshGames222();window.GamesCloud222?.exit('sunset');
+   if(drawer&&!blockedArc())expand(2);
+   $(drawer?'drawerSunsetArc':'hubSunsetArc')?.focus?.({preventScroll:true})
+  }
+ }
+}
+function gameTilesArc(drawer){
+ const tiles=E('div','arcTiles');
+ fillGames222(tiles,drawer);
+ return tiles
+}
+function fillGames222(tiles,drawer){
+ if(!gamesVisible222()){tiles.replaceChildren();return}
+ const prefs=games222(),order=orderGames222(prefs);
+ const arrow=()=>glyphArc('m9 5 7 7-7 7');
+ const ids=drawer?['drawerSunsetArc','drawerPets127','drawerRace127']:['hubSunsetArc','hubPetsArc','hubRaceArc'];
+ tiles.replaceChildren();
+ for(const id of order){
+  const idx=gameKeys222.indexOf(id),name=gameNames222[id];
+  const b=B('',()=>{
+   if((id!=='sun'&&!pilot222())||blockedArc())return;
+   if(id!=='pets'&&window.GamesCloud222?.before(id==='sun'?'sunset':'race',launch,sheet))return;
+   launch();
+   function launch(){
+   if((id!=='sun'&&!pilot222())||blockedArc())return;
+   if(drawer)expand(false);
+   if(id==='sun')return sunsetArc(drawer);
+   if(id==='pets'){
+    played222('pets');
+    if(drawer)arcadeHub675();
+    window.Pets675?.open(sheet);
+   }else{
+    played222('race');arcadeCenter639()
+   }
+   }
+  },ids[idx]);
+  b.classList.add('arcTile',['arcSun','arcPets','arcRace'][idx]);
+  b.dataset.game=id;
+  if(id===order[0])b.classList.add('arcLead222');
+  if(id==='sun'){
+   const fan=E('span','arcFan'),more=E('span','arcPreview',prefs.resume?T('Kontynuuj grę|Continue game|Продовжити гру'):T('Zagraj|Play|Грати'));
+   fan.setAttribute('aria-hidden','true');fan.append(E('i'),E('i'),E('i'));more.append(arrow());
+   const sub=T('Pasjans|Solitaire|Пасьянс');
+   const stage=prefs.completed?T('Ukończono|Complete|Завершено'):T('Etap |Stage |Етап ')+(prefs.stage||1)+'/70';
+   const label=E('span','arcType',prefs.seen?stage:sub);
+   b.append(fan,label,E('strong','arcName',name),more);
+   if(!prefs.seen)b.append(E('span','arcNew222',T('Nowość|New|Новинка')));
+   if(prefs.seen){
+    b.style.setProperty('--realm222','url("menu-arcade/realm-'+realms222[Math.floor(((prefs.stage||1)-1)/10)]+'.webp")');
+    b.setAttribute('aria-label',sub+' Lumora Solitaire · '+stage+' · '+more.textContent)
+   }
+   b.setAttribute('aria-haspopup','dialog')
+  }else{
+   if(!pilot222()){
+    b.disabled=true;b.classList.add('soon222');
+    b.append(E('strong','arcName',name),E('small','',T('W przygotowaniu|Coming soon|У розробці')))
+   }else b.append(E('strong','arcName',name),arrow());
+   if(pilot222()&&id==='pets')b.disabled=typeof window.Pets675?.open!=='function'
+  }
+  tiles.append(b)
+ }
+}
+function arcadeHub675(){
+ if(blockedArc()||$('arcade60')?.open)return;
+ const dlg=sheet('Fajranto Games','arcade60');
+ dlg.append(gameTilesArc(false),B(T('Ustawienia gier|Game settings|Налаштування ігор'),adjustGames222,'hubPrefs222'))
+}
+function shortcutsArc(show){
+ const panel=$('quickLinksArc'),toggle=$('navEdit60');
+ if(!panel||!toggle)return;
+ panel.hidden=!show;toggle.setAttribute('aria-expanded',String(show))
+}
+function toggleShortcutsArc(){
+ const show=$('quickLinksArc').hidden;
+ shortcutsArc(show);expand(2);alignShortcutsArc(show)
+}
+function alignShortcutsArc(show){
+ // Scroll only within this drawer. On short screens keep the toggle accessible.
+ const height=getDrawerStops626()[2]-menu.offsetTop;
+ menu.scrollTop=show?Math.max(0,Math.min($('navEdit60').offsetTop-4,$('stackArc').offsetHeight-height)):0
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshGames222()});
+window.addEventListener('storage',e=>{if(e.key===key('games222'))refreshGames222()});
 function action(k){
  expand(false);
  if(original.includes(k))return switch3(k);
@@ -921,15 +1164,15 @@ function navBtn(k){
 }
 function currentNav(){
  const x=get('nav',null);
- if(x)return drawerNav637(x);
- return defaultNav613()
+ return drawerNav637(x||defaultNav613())
 }
 function defaultNav613(a){
  return {pins:original.filter(k=>k==='calendar'||(a?a.u.on.includes(k):active3(k))),more:['scan','work','report','prefs','arcade']}
 }
 // Ignore the retired drawer link even in older saved layouts, without rewriting stored data.
 function drawerNav637(nav){
- return {...nav,more:nav.more.filter(k=>k!=='passport')}
+ const show=k=>k!=='arcade'||gamesVisible222();
+ return {...nav,pins:nav.pins.filter(show),more:nav.more.filter(k=>k!=='passport'&&show(k))}
 }
 function drawerLinks636(pins,more,page){
  const links=more.filter(k=>k!=='passport'&&k!=='arcade');
@@ -938,18 +1181,44 @@ function drawerLinks636(pins,more,page){
 }
 let nav69='';
 function drawNav(){
- const {pins,more}=currentNav(),signature=JSON.stringify([pins,more,page3,Work30.plannerEnabled()]);
+ const {pins,more}=currentNav(),signature=JSON.stringify([pins,more,page3,Work30.plannerEnabled(),gamesVisible222(),pilot222()]);
  if(nav69===signature){for(const k of original)$(k+'Btn').hidden=!pins.includes(k);if(opened&&!swipe)renderDrawer626(getDrawerStops626()[drawerStage626]);return}nav69=signature;
  bar.querySelectorAll(':scope > [data-link]').forEach(x=>x.remove());menu.replaceChildren();
  for(const k of original)$(k+'Btn').hidden=!pins.includes(k);
- pins.forEach((k,i)=>{const b=original.includes(k)?$(k+'Btn'):navBtn(k);b.style.order=i<Math.ceil(pins.length/2)?i:i+4;b.style.gridColumn=String(i<Math.ceil(pins.length/2)?i+3-Math.ceil(pins.length/2):i+4-Math.ceil(pins.length/2));if(!b.parentNode)bar.append(b)});
+ pins.forEach((k,i)=>{const b=original.includes(k)?$(k+'Btn'):navBtn(k);b.style.order=i<Math.ceil(pins.length/2)?i:i+4;b.style.gridColumn=String(i<Math.ceil(pins.length/2)?i+3-Math.ceil(pins.length/2):i+4-Math.ceil(pins.length/2));if(k==='arcade'){b.lastChild.textContent=T('Gry|Games|Ігри');b.setAttribute('aria-label',names.arcade)}if(!b.parentNode)bar.append(b)});
  $('add').style.order=4;
- const shortcuts=drawerLinks636(pins,more,page3);menu.append(E('h4','drawerTitle127','Fajrant!'));
- if(shortcuts.length){const grid=E('div','gridNav60 drawerGrid127');shortcuts.forEach(k=>grid.append(navBtn(k)));menu.append(grid)}
- if(more.includes('arcade')){const games=E('div','drawerGames127'),pets=B('',()=>{expand(false);if(!busy&&!exiting&&!document.body.classList.contains('guarded')){arcadeHub675();window.Pets675?.open(sheet)}},'drawerPets127'),race=B('',()=>{expand(false);if(!busy&&!exiting&&!document.body.classList.contains('guarded'))arcadeCenter639()},'drawerRace127');
-  pets.classList.add('drawerGame127','drawerPet127');race.classList.add('drawerGame127','drawerRace127');const art=window.Pets675?.art('luna');if(art)pets.append(art);pets.append(E('strong','','Pets'),E('span','','›'));race.append(E('strong','','Drag Racing'),E('span','','›'));games.append(pets,race);menu.append(E('h4','drawerArcadeTitle127','Arcade'),games)}
- menu.append(B(navTitle,()=>{expand(false);customNav()},'navEdit60'));expand(false)
+ const shortcuts=drawerLinks636(pins,more,page3),stack=E('div');stack.id='stackArc';menu.append(stack);
+ if(more.includes('arcade')){
+  const heading=E('h4','arcTitle','Fajranto Games');heading.prepend(glyphArc(icons.arcade));
+  if(window.GamesCloud222)heading.append(window.GamesCloud222.badge(sheet));
+  stack.append(heading,gameTilesArc(true))
+ }else if(!gamesVisible222()){
+  const info=E('section','gamesSoon222'),copy=E('div'),icon=glyphArc(icons.arcade);
+  info.id='gamesSoon222';icon.setAttribute('aria-hidden','true');
+  copy.append(E('strong','',T('Fajranto Games|Fajranto Games|Fajranto Games')),
+   E('span','',T('Połącz się z internetem i zaloguj na zaufanym urządzeniu, aby zagrać w Lumorę.|Connect and sign in on a trusted device to play Lumora.|Підключіться до мережі й увійдіть на довіреному пристрої для гри в Lumora.')));
+  info.append(icon,copy);stack.append(info)
+ }
+ const toggle=B(navTitle,toggleShortcutsArc,'navEdit60'),panel=E('div');
+ panel.id='quickLinksArc';panel.hidden=true;
+ toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');
+ toggle.prepend(glyphArc(icons.prefs));toggle.append(glyphArc('m5 9 7 7 7-7'));
+ if(shortcuts.length){
+  const grid=E('div','gridNav60 arcQuickGrid');shortcuts.forEach(k=>grid.append(navBtn(k)));panel.append(grid)
+ }
+ const edit=B(T('Edytuj układ|Edit layout|Змінити розташування'),()=>{expand(false);customNav()},'changeLayoutArc');
+ edit.prepend(glyphArc('m4 16 12-12 4 4-12 12-5 1z M14 6l4 4'));
+ const settings=B(T('Ustawienia gier|Game settings|Налаштування ігор'),adjustGames222,'gamesPrefs222');
+ settings.prepend(glyphArc(icons.arcade));
+ const actions=E('div','arcEdit222');actions.append(edit);if(gamesVisible222())actions.append(settings);else actions.style.gridTemplateColumns="1fr";panel.append(actions);stack.append(toggle,panel);expand(false)
 }
+window.addEventListener('games-gate222',()=>{
+ if(!gamesVisible222()){
+  for(const id of ['sunsetHostArc','raceHost222','pets675','arcade60','gamesLayout222','gamesCloud222','cloudOpening222']){const d=$(id);if(d?.open)d.close()}
+ }
+ const stage=drawerStage626;
+ if(!exiting&&$('add')){drawNav();if(stage)expand(stage)}
+});
 let swipe,swallow=0;
 function startDrawer626(e){
  if(e.button||e.isPrimary===false||swipe)return;
@@ -988,7 +1257,7 @@ window.addEventListener('pointerup',finishDrawer626);
 window.addEventListener('pointercancel',e=>finishDrawer626(e,true));
 bar.addEventListener('lostpointercapture',e=>finishDrawer626(e,true));
 window.addEventListener('blur',()=>finishDrawer626(null,true));
-window.addEventListener('resize',()=>{if(opened&&!swipe)renderDrawer626(getDrawerStops626()[drawerStage626])});
+window.addEventListener('resize',()=>{if(opened&&!swipe){renderDrawer626(getDrawerStops626()[drawerStage626]);alignShortcutsArc($('quickLinksArc')?.hidden===false)}});
 const motion61=()=>!reduced.matches&&document.body.dataset.motion!=='0'&&!safe;
 function flip61(nodes,change){
  if(!motion61()||document.body.dataset.power41==='eco'){change();return}
@@ -1000,7 +1269,7 @@ function flip61(nodes,change){
  }
 }
 function customNav(draft=null){
- const d=sheet(navTitle,'customNav60'),{pins,more}=structuredClone(drawerNav637(draft?.nav613===undefined?currentNav():draft.nav613??defaultNav613(draft))),groups=[pins,more,all.filter(k=>!pins.includes(k)&&!more.includes(k))];
+ const d=sheet(navTitle,'customNav60'),{pins,more}=structuredClone(drawerNav637(draft?.nav613===undefined?currentNav():draft.nav613??defaultNav613(draft))),groups=[pins,more,all.filter(k=>(k!=='arcade'||gamesVisible222())&&!pins.includes(k)&&!more.includes(k))];
  const labels=[T('Pasek · maks. 4|Bar · max 4|Панель · до 4'),T('Po rozwinięciu|Expanded|Розгорнуті'),T('Ukryte|Hidden|Приховані')];
  const box=E('div','navBox61'),tools=E('div','edit61'),nodes={},zones=[],center=E('div','center61'),logo=E('img');
  logo.src='fajranto-180.png';logo.alt='';center.append(logo,E('span','',$('word32').textContent||'Fajrant!'));
@@ -1075,6 +1344,7 @@ function customNav(draft=null){
  g.last={x:p.clientX,y:p.clientY};moveKey(g.k,j,i)
  }
  for(const k of all){
+ if(k==='arcade'&&!gamesVisible222())continue;
  const b=nodes[k]=navBtn(k);b.dataset.slot=k;
  b.onclick=()=>{if(Date.now()<ignore)return;picked=picked===k?null:k;draw();if(picked)tools.scrollIntoView({block:'nearest'})};
  b.oncontextmenu=e=>e.preventDefault();
@@ -1346,7 +1616,7 @@ const diagnostic=T('Centrum diagnostyczne|Diagnostics|Діагностика'),s
 function toggleSafe(){sessionStorage.setItem(localName+'safe60',safe?'0':'1');if(location.hash==='#safe60')history.replaceState(null,'',location.pathname+location.search);location.reload()}
 $('calendar26').prepend(B(safeText+' · '+T('Wyjdź|Exit|Вийти'),toggleSafe,'exitSafe60'));$('exitSafe60').hidden=!safe;
 $('prefs').append(B(diagnostic,diagnose,'diag60'));
-function synced(){put('sync',Date.now());try{window.System612?.checked()}catch{}}
+function synced(){window.GamesCloud222?.resumeOnce();put('sync',Date.now());try{window.System612?.checked()}catch{}}
 async function diagnose(){
  const d=sheet(diagnostic,'health60');d.classList.add('systemDialog612');d.dataset.system612='diagnostics';window.System612?.decorate(d,'diagnostics');const out=E('div'),msg=E('p'),ok='✓ OK',na='—',warn='⚠',history=E('details'),report=E('textarea'),desc=E('textarea');
  const dateStr=t=>t?new Date(t).toLocaleString(appLang312):na;
@@ -1439,7 +1709,7 @@ async function diagnose(){
  }
  out.append(E('p','',T('Uruchom kontrolę, aby sprawdzić dane i połączenie. Raport nie zawiera wpisów ani tokenów.|Run checks to inspect data and connection. The report excludes entries and tokens.|Запустіть перевірку даних і підключення. Звіт не містить записів чи токенів.')));
 }
-return {openArcade:arcadeHub675,openPets(){if(busy||exiting||document.body.classList.contains('guarded')||document.querySelector('dialog[open]')||!window.Pets675)return false;arcadeHub675();window.Pets675.open(sheet);return !!document.getElementById('pets675')?.open},validPassport621,badgeRewards672,showLevel635,editNav:customNav,commitNav(a){if(a.nav613===undefined)return;if(!put('nav',a.nav613))return alert(bad);drawNav();if(page3!=='calendar'&&!this.navHas(page3))switch3('calendar')},place62,styleSets144,diagnose,dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
+return {refreshCloud222(value){saveGames222({...sunsetBadge222(value),seen:true});refreshGames222()},gamesMuted:()=>games222().muted,openArcade:arcadeHub675,openPets(){if(!pilot222()||busy||exiting||document.body.classList.contains('guarded')||document.querySelector('dialog[open]')||!window.Pets675)return false;arcadeHub675();window.Pets675.open(sheet);return !!document.getElementById('pets675')?.open},validPassport621,badgeRewards672,showLevel635,editNav:customNav,commitNav(a){if(a.nav613===undefined)return;if(!put('nav',a.nav613))return alert(bad);drawNav();if(page3!=='calendar'&&!this.navHas(page3))switch3('calendar')},place62,styleSets144,diagnose,dismiss61,log,drawNav,navHas:k=>{const n=currentNav();return n.pins.includes(k)||n.more.includes(k)},paint,profileButton,method,remember,batch,reset,synced,safe,plain,get dragging(){return !!drag?.active}}
 })();
 
 // Size each row span from the actual card height. Keep the saved DOM order.

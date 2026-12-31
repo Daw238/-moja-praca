@@ -1,10 +1,20 @@
-/* Fajranto Drag Racing 0.6.44. Independent entry point; no work data access. */
+/* Fajranto Drag Racing 0.6.44. Private beta via Fajranto only. */
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory;else factory(root,root.document)})(typeof window==='undefined'?globalThis:window,function(window,document){
 'use strict';
 const url=new URL(window.location.href),params=url.searchParams;
+const bridge=window.frameElement?.raceBridge222||null;
+// The previous standalone route may still be bookmarked. Never start or load
+// the game engine there, even when the old HTML is restored from cache.
+if(!bridge?.allowed?.()&&!(typeof module==='object'&&module.exports&&!bridge)){
+ const text=({en:'Open this game from Fajranto.',uk:'Відкрий гру з Fajranto.'})[window.navigator?.language?.slice(0,2)]||'Otwórz grę z aplikacji Fajranto.';
+ const home=document.createElement('a');home.href='../';home.textContent=text;
+ home.style.cssText='display:block;color:white;text-align:center;padding:32px';
+ document.getElementById('racingApp642').replaceChildren(home);
+ return
+}
 const prefKey='fajranto:racing:'+new URL('.',url).pathname+':';
-function get(k,d){try{return JSON.parse(window.localStorage.getItem(prefKey+k))??d}catch{return d}}
-function put(k,v){try{window.localStorage.setItem(prefKey+k,JSON.stringify(v));return true}catch{return false}}
+function get(k,d){try{if(bridge)return bridge.pref(k,d);return JSON.parse(window.localStorage.getItem(prefKey+k))??d}catch{return d}}
+function put(k,v){try{if(bridge)return bridge.setPref(k,v);window.localStorage.setItem(prefKey+k,JSON.stringify(v));return true}catch{return false}}
 const langs=['pl','en','uk'],requested=params.get('lang'),stored=get('lang',null),browserLang=String(window.navigator?.language||'pl').slice(0,2);
 const language=langs.includes(requested)?requested:langs.includes(stored)?stored:langs.includes(browserLang)?browserLang:'pl';
 if(requested===language)put('lang',language);
@@ -13,7 +23,9 @@ document.documentElement.lang=language;
 const E=(tag,cls='',txt='')=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt)el.textContent=txt;return el};
 const B=(s,f,id)=>{const b=E('button','b60',s);b.type='button';b.onclick=f;if(id)b.id=id;return b};
 const q=params.get('quality');if(['eco','balanced','ultra'].includes(q)&&get('frwQuality639',null)===null)put('frwQuality639',q);
-const sound=params.get('sound');if(['0','1'].includes(sound)&&get('fdrSound641',null)===null)put('fdrSound641',sound==='1');
+const masterQuiet=params.get('quiet')==='1'||url.pathname.endsWith('/quiet222.html');
+const quietLabel=T('Wyciszono w Fajranto Games|Muted in Fajranto Games|Звук вимкнено у Fajranto Games');
+const sound=params.get('sound');if(!masterQuiet&&['0','1'].includes(sound)&&get('fdrSound641',null)===null)put('fdrSound641',sound==='1');
 let frwEngine639=null;
 function loadFrw639(){
  if(window.FDR644)return Promise.resolve(window.FDR644);
@@ -41,12 +53,22 @@ function frwCatalog639(){
 function arcadeCenter639(){
  const d=document.getElementById('racingApp642'),host=E('div','frwHost639'),catalog=frwCatalog639();
  const head=E('header','row head60'),brand=E('strong'),wallet=E('div','frwWallet639');
- const leave=button(T('Fajranto ↗|Fajranto ↗|Fajranto ↗'),()=>{dispose();window.location.assign('../')},'fdrLeave642');
+ const leave=button(T('Fajranto ↗|Fajranto ↗|Fajranto ↗'),()=>{dispose();if(bridge)bridge.leave();else window.location.assign('../')},'fdrLeave642');
  d.replaceChildren(head);head.append(brand,wallet,leave);
  brand.replaceChildren(E('span','frwBrand639','FAJRANTO'));const word=E('span','frwWord639');word.append(E('span','','DRAG '),E('em','','RACING'));brand.append(word);
- for(const [label,symbol] of [['Racing REP','★'],['Fajro Coins','FC'],['Spins','◉']]){const n=E('div','frwMetric639'),value=E('span','frwMetricValue643');value.append(E('small','',label),E('strong','','—'));n.append(E('span','frwMetricIcon643',symbol),value);n.setAttribute('aria-label',label+' · '+T('W przygotowaniu|In development|У розробці'));wallet.append(n)}
+ function records(x){
+  const best=x?(x.bestMs/1000).toFixed(3)+' s':'—';
+  wallet.replaceChildren();
+  for(const [label,symbol,text] of [[T('Rekord|Best|Рекорд'),'★',best],[T('Wygrane|Wins|Перемоги'),'✓',x?.wins||0],[T('Na mecie|Finishes|Фініші'),'◆',x?.races||0]]){
+   const n=E('div','frwMetric639'),value=E('span','frwMetricValue643');
+   value.append(E('small','',label),E('strong','',String(text)));n.append(E('span','frwMetricIcon643',symbol),value);
+   n.setAttribute('aria-label',label+' · '+text);wallet.append(n)
+  }
+ }
+ if(bridge)records(bridge.read());
+ else for(const [label,symbol] of [['Racing REP','★'],['Fajro Coins','FC'],['Spins','◉']]){const n=E('div','frwMetric639'),value=E('span','frwMetricValue643');value.append(E('small','',label),E('strong','','—'));n.append(E('span','frwMetricIcon643',symbol),value);n.setAttribute('aria-label',label+' · '+T('W przygotowaniu|In development|У розробці'));wallet.append(n)}
  const back=B('‹',()=>show('home'),'frwBack639');back.hidden=true;back.setAttribute('aria-label',T('Wróć do menu FDR|Back to FDR menu|Назад до меню FDR'));head.insertBefore(back,brand);
- let epoch=0,game=null,page='',fullElement=null,disposeViewport=null,quality=get('frwQuality639', 'balanced'),soundOn=get('fdrSound641',true)!==false;
+ let visualsController=null,released=false,epoch=0,game=null,page='',fullElement=null,disposeViewport=null,quality=get('frwQuality639', 'balanced'),soundOn=!masterQuiet&&get('fdrSound641',true)!==false;
  if(!['eco','balanced','ultra'].includes(quality))quality='balanced';
  d.append(host);
  // A single orientation transform covers the menu and race. Never rotate the race twice.
@@ -57,10 +79,21 @@ function arcadeCenter639(){
  watchOrientation();
  const nativeFullElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
  function exitNative(el){if(!el||nativeFullElement()!==el)return;try{window.screen?.orientation?.unlock()}catch{}try{const fn=document.exitFullscreen||document.webkitExitFullscreen;Promise.resolve(fn?.call(document)).catch(()=>{})}catch{}}
- function dispose(){epoch++;disposeViewport?.();disposeViewport=null;if(game){game.dispose();game=null}if(fullElement){const el=fullElement;fullElement=null;exitNative(el)}}
- window.addEventListener('pagehide',()=>{dispose();unwatchOrientation()});
- window.addEventListener('pageshow',e=>{if(e.persisted){watchOrientation();show('home')}});
- window.addEventListener('keydown',e=>{if(e.key==='Escape'&&page!=='home'&&!nativeFullElement()){e.preventDefault();show('home')}});
+ function dispose(){epoch++;visualsController?.abort();visualsController=null;disposeViewport?.();disposeViewport=null;if(game){game.dispose();game=null}if(fullElement){const el=fullElement;fullElement=null;exitNative(el)}}
+ function onLock(){if(page==='race'&&game){const phase=game.getState()?.phase;if(phase==='countdown'||phase==='race')game.pause(true)}}
+ function release(){
+  if(released)return;
+  released=true;dispose();unwatchOrientation();
+  for(const [name,fn] of hooks)window.removeEventListener?.(name,fn);
+  host.replaceChildren()
+ }
+ const hooks=[
+  ['games-lock222',onLock],['games-release222',release],
+  ['pagehide',e=>{if(e.persisted){dispose();unwatchOrientation()}else release()}],
+  ['pageshow',e=>{if(e.persisted&&!released){watchOrientation();show('home')}}],
+  ['keydown',e=>{if(e.key==='Escape'&&page!=='home'&&!nativeFullElement()){e.preventDefault();show('home')}}]
+ ];
+ for(const [name,fn] of hooks)window.addEventListener(name,fn);
  function button(label,fn,cls=''){const b=B(label,fn);if(cls)b.classList.add(cls);return b}
  // Small monochrome navigation icons, no image requests or runtime library.
  const glyphs={home:'M3 11 12 3l9 8v10h-6v-6H9v6H3z',race:'M5 21V3m0 1h14l-2 4 2 4H5m5-8v4h5v4M5 8h5',career:'M4 21V3m0 1h15l-2 4 2 4H4m5-8v4h5v4M4 8h5',garage:'M3 21V10l9-7 9 7v11M6 17l2-5h8l2 5v4m-12 0v-4h12M7 21h2m6 0h2',tuning:'M4 20 17 7m-2-3 2 3 3 1 1-4-1-2m-16 3 15 15M3 3l3 1 2 4-2 2-4-2zm1 17 2 2 3-3-2-2z',dealer:'M2 3h3l3 12h11l3-9H6m3 13v1m9-1v1',spins:'M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20zm0 0v20M2 12h20M5 5l14 14m0-14L5 19',events:'M4 5h16v16H4zm0 5h16M8 3v4m8-4v4m-4 5 1 2 3 1-2 2 1 2-3-1-2 1 1-2-2-2 2-1z',night:'M20 15a9 9 0 1 1-11-11 8 8 0 0 0 11 11zM18 3v6m-3-3h6',settings:'M10 3h4l1 3 3 1 3 1v4l-3 1-1 3-1 3h-4l-1-3-3-1-3-1v-4l3-1 1-3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'};
@@ -100,8 +133,8 @@ function arcadeCenter639(){
    b.dataset.quality=v;b.setAttribute('aria-pressed',String(quality===v));b.append(E('strong','',title),E('small','',sub));buttons.push(b);choices.append(b)
   }
   graphic.append(choices,E('small','',T('Docelowa płynność zależy od sprzętu.|Target frame rate depends on your device.|Частота кадрів залежить від пристрою.')),note);
-  const mute=button('',()=>{soundOn=!soundOn;put('fdrSound641',soundOn);soundLabel()},'frwOption643');
-  function soundLabel(){mute.textContent=soundOn?T('Dźwięk włączony|Sound on|Звук увімкнено'):T('Dźwięk wyłączony|Sound off|Звук вимкнено');mute.setAttribute('aria-pressed',String(soundOn))}soundLabel();
+  const mute=button('',()=>{if(masterQuiet)return;soundOn=!soundOn;put('fdrSound641',soundOn);soundLabel()},'frwOption643');
+  function soundLabel(){mute.disabled=masterQuiet;mute.textContent=masterQuiet?quietLabel:soundOn?T('Dźwięk włączony|Sound on|Звук увімкнено'):T('Dźwięk wyłączony|Sound off|Звук вимкнено');mute.setAttribute('aria-pressed',String(soundOn))}soundLabel();
   audio.append(E('h2','',T('Dźwięk|Sound|Звук')),mute);
   const langSelect=E('select');langSelect.setAttribute('aria-label',T('Język gry|Game language|Мова гри'));
   for(const [v,label] of [['pl','Polski'],['en','English'],['uk','Українська']]){const opt=E('option','',label);opt.value=v;langSelect.append(opt)}
@@ -123,10 +156,10 @@ function arcadeCenter639(){
   let requesting=false;
   const fullTarget=document.documentElement,fullRequest=fullTarget.requestFullscreen||fullTarget.webkitRequestFullscreen;
   const full=button('⛶',()=>{if(nativeFullElement()===fullTarget){exitNative(fullTarget);return}enterFull()},'fdrExit640');
-  const soundButton=button('♪',()=>{soundOn=!soundOn;put('fdrSound641',soundOn);game?.setSound?.(soundOn);setSoundLabel()},'fdrExit640');
+  const soundButton=button('♪',()=>{if(masterQuiet)return;soundOn=!soundOn;put('fdrSound641',soundOn);game?.setSound?.(soundOn);setSoundLabel()},'fdrExit640');
   function setSoundLabel(){
    soundButton.textContent=soundOn?'♪':'♪̸';soundButton.setAttribute('aria-pressed',String(soundOn));
-   soundButton.setAttribute('aria-label',soundOn?T('Wycisz dźwięk|Mute sound|Вимкнути звук'):T('Włącz dźwięk|Enable sound|Увімкнути звук'));
+   soundButton.disabled=masterQuiet;soundButton.setAttribute('aria-label',masterQuiet?quietLabel:soundOn?T('Wycisz dźwięk|Mute sound|Вимкнути звук'):T('Włącz dźwięk|Enable sound|Увімкнути звук'));
   }
   setSoundLabel();
   full.hidden=!fullRequest||document.fullscreenEnabled===false&&document.webkitFullscreenEnabled!==true;
@@ -183,8 +216,8 @@ function arcadeCenter639(){
   disposeViewport=()=>{observer?.disconnect();for(const [target,event,fn] of viewportListeners)target?.removeEventListener?.(event,fn)};
   updateViewport();enterFull();
   function showOverlay(title,body,label,fn){overlay.hidden=false;message.textContent=title;details.textContent=body;actionBtn.hidden=!fn;actionBtn.textContent=label||'';actionBtn.onclick=fn||(()=>{})}
-  let fallback=false;
-  function ready(){pause.disabled=true;cue.textContent='';showOverlay(T('402 M · Gotowy do wyścigu?|402 M · Ready to race?|402 М · Готові до перегонів?'),T('Ułóż telefon poziomo. Przytrzymaj gaz przy odliczaniu, zmieniaj biegi na zielonym polu. W/S · E/Q · Space.|Hold the phone sideways. Hold gas at countdown and shift in the green zone. W/S · E/Q · Space.|Тримайте телефон горизонтально. Утримуйте газ під час відліку, перемикайте передачі в зеленій зоні. W/S · E/Q · Space.')+(fallback?' '+T('Tryb awaryjny grafiki.|Fallback graphics.|Резервна графіка.') : ''),T('Start wyścigu|Start race|Почати перегони'),()=>{overlay.hidden=true;pause.disabled=false;game?.start();actionBtn.blur?.()})}
+  let fallback=false,recorded=false,receipt='';
+  function ready(){recorded=false;receipt='';pause.disabled=true;cue.textContent='';showOverlay(T('402 M · Gotowy do wyścigu?|402 M · Ready to race?|402 М · Готові до перегонів?'),T('Ułóż telefon poziomo. Przytrzymaj gaz przy odliczaniu, zmieniaj biegi na zielonym polu. W/S · E/Q · Space.|Hold the phone sideways. Hold gas at countdown and shift in the green zone. W/S · E/Q · Space.|Тримайте телефон горизонтально. Утримуйте газ під час відліку, перемикайте передачі в зеленій зоні. W/S · E/Q · Space.')+(fallback?' '+T('Tryb awaryjny grafiki.|Fallback graphics.|Резервна графіка.') : ''),T('Start wyścigu|Start race|Почати перегони'),()=>{overlay.hidden=true;pause.disabled=false;game?.start();actionBtn.blur?.()})}
   function fail(){if(token!==epoch||page!=='race')return;if(game){game.dispose();game=null}pause.disabled=true;showOverlay(T('Nie udało się uruchomić gry|Could not start the game|Не вдалося запустити гру'),T('Sprawdź połączenie lub spróbuj ponownie.|Check your connection or try again.|Перевірте з’єднання або спробуйте ще раз.'),T('Spróbuj ponownie|Retry|Повторити'),()=>show('race'))}
   function stats(s,info){
    const p=s.player;
@@ -194,16 +227,25 @@ function arcadeCenter639(){
    cue.textContent=s.phase==='countdown'?String(Math.max(1,Math.ceil(s.countdown))):s.phase==='race'&&p.feedbackTime>0?({launch:T('IDEALNY START|PERFECT LAUNCH|ІДЕАЛЬНИЙ СТАРТ'),weak:T('SŁABY START|SLOW LAUNCH|СЛАБКИЙ СТАРТ'),perfect:T('IDEALNA ZMIANA|PERFECT SHIFT|ІДЕАЛЬНА ПЕРЕДАЧА'),early:T('ZA WCZEŚNIE|TOO EARLY|ЗАРАНО'),late:T('ZA PÓŹNO|TOO LATE|ЗАПІЗНО'),down:T('REDUKCJA|DOWNSHIFT|ЗНИЖЕННЯ')})[p.feedback]||'':'';
    if(s.phase==='finished'&&s.result){
     const r=s.result,fmt=v=>v===null?'—':v.toFixed(3)+' s';
+    if(bridge&&r.player!==null&&!recorded&&token===epoch){
+     recorded=true;
+     const before=bridge.read(),x=bridge.finish(Math.round(r.player*1000),r.win);
+     if(x){
+      records(x);
+      if(!before||x.bestMs<before.bestMs)receipt=' · '+T('Nowy rekord!|Personal best!|Новий рекорд!');
+     }else receipt=' · '+T('Nie zapisano wyniku. Sprawdź zapis w menu gier.|Result not saved. Check saves in the games menu.|Результат не збережено. Перевірте запис у меню ігор.');
+    }
     pause.disabled=true;
-    showOverlay(r.tie?T('Remis|Draw|Нічия'):r.win?T('Wygrana!|Victory!|Перемога!'):r.player===null?T('Nie ukończono|Did not finish|Не фінішували'):T('Rywal wygrał|Rival wins|Суперник переміг'),T('Twój czas|Your time|Ваш час')+' '+fmt(r.player)+' · '+T('Rywal|Rival|Суперник')+' '+fmt(r.rival)+' · '+T('Idealne zmiany|Perfect shifts|Ідеальні перемикання')+ ' '+r.perfect+' · '+T('Meta|Finish|Фініш')+' '+(r.player===null?'—':r.speed+' km/h')+(r.zero100==null?'':' · 0–100: '+r.zero100.toFixed(2)+' s'),T('Jedź ponownie|Race again|Ще раз'),()=>{game?.reset();ready()})
+    showOverlay(r.tie?T('Remis|Draw|Нічия'):r.win?T('Wygrana!|Victory!|Перемога!'):r.player===null?T('Nie ukończono|Did not finish|Не фінішували'):T('Rywal wygrał|Rival wins|Суперник переміг'),T('Twój czas|Your time|Ваш час')+' '+fmt(r.player)+' · '+T('Rywal|Rival|Суперник')+' '+fmt(r.rival)+' · '+T('Idealne zmiany|Perfect shifts|Ідеальні перемикання')+ ' '+r.perfect+' · '+T('Meta|Finish|Фініш')+' '+(r.player===null?'—':r.speed+' km/h')+(r.zero100==null?'':' · 0–100: '+r.zero100.toFixed(2)+' s')+receipt,T('Jedź ponownie|Race again|Ще раз'),()=>{game?.reset();ready()})
    }
   }
   showOverlay(T('Ładowanie wyścigu…|Loading race…|Завантаження перегонів…'),'','',null);
   loadFrw639().then(async api=>{
    if(token!==epoch||page!=='race'||!stage.isConnected)return;
-   let assets=null;try{assets=await api.prepareVisuals?.(window)}catch{}
+   visualsController=typeof AbortController==='function'?new AbortController():null;
+   let assets=null;try{assets=await api.prepareVisuals?.(window,visualsController?.signal)}catch{}
    if(token!==epoch||page!=='race'||!stage.isConnected)return;
-   const opts={canvas,stage,preset:quality,sound:soundOn,assets,isActive:()=>page==='race'&&token===epoch&&stage.isConnected&&!document.hidden,
+   const opts={canvas,stage,preset:quality,sound:soundOn,assets,isActive:()=>page==='race'&&token===epoch&&stage.isConnected&&!document.hidden&&(!bridge||bridge.allowed()),
     onStats:stats,onPause:v=>{if(token!==epoch)return;const s=game?.getState();if(!s||s.phase==='ready'||s.phase==='finished')return;if(v)showOverlay(T('Wyścig wstrzymany|Race paused|Перегони призупинено'),'',T('Wznów|Resume|Продовжити'),()=>{game?.pause(false);actionBtn.blur?.()});else overlay.hidden=true},onError:fail};
    fallback=!assets;
    try{game=api.mount(opts)}catch(e){if(!assets)throw e;fallback=true;game=api.mount({...opts,assets:null})}
@@ -211,6 +253,7 @@ function arcadeCenter639(){
   }).catch(fail)
  }
  function show(k){
+  if(released)return;
   dispose();page=k;syncOrientation();d.dataset.frwPage=k;back.hidden=k==='home';host.replaceChildren();d.scrollTop=0;
   if(k==='home')home();else if(k==='race')driving();else if(k==='settings')settings();else preview(k);
  }
@@ -218,6 +261,7 @@ function arcadeCenter639(){
 }
 
 const app=arcadeCenter639();
-if(window.navigator?.serviceWorker)window.navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+bridge?.ready();
+if(!bridge?.temporary&&window.navigator?.serviceWorker)window.navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
 return {app,frwCatalog639};
 });

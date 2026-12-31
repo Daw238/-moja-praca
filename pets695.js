@@ -273,7 +273,7 @@
   function feedback(on){if(on)stage.dataset.contact700='true';else delete stage.dataset.contact700}
   function point(e){return {x:(e.clientX-rect.left)/rect.width,y:(e.clientY-rect.top)/rect.height}}
   function hint(k){status.textContent=T(instructions[k])}
-  function reduced(){return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.documentElement.hasAttribute('data-safe60')||['0','eco'].includes(document.body.dataset.power41)}
+  function reduced(){return !!stage.closest?.('[data-lite222]')||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.documentElement.hasAttribute('data-safe60')||['0','eco'].includes(document.body.dataset.power41)}
   function wake(){stopAuto();stopTravel();clearTimeout(timer);sleeping=false;autoNap=false;delete stage.dataset.pose695;if(atlasReady)useAtlas()}
   function wakeFromTap(){
    const wasInBed=stage.dataset.pose695==='sleep';wake();

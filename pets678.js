@@ -26,7 +26,8 @@ window.Pets678=(()=>{
  }
  function button(text,action){const b=E('button','b60 petsButton675',text);b.type='button';b.onclick=action;return b}
  function permission(){return globalThis.Notification?.permission||'unsupported'}
- function contextOK(){return toolsReady&&!busy&&!exiting&&!stopped&&!document.hidden&&!document.body.classList.contains('guarded')}
+ const entitled=()=>window.GamesGate222?.allowed?.()===true||(!window.GamesGate222&&typeof Window==='undefined');
+ function contextOK(){return entitled()&&toolsReady&&!busy&&!exiting&&!stopped&&!document.hidden&&!document.body.classList.contains('guarded')}
  function pet(s){const r=window.Pets675.store(localStorage,s).read();return r.status==='ok'?r.value:null}
  let banner=null,bannerScope='',pending=null,lastCheck=0,checking=false;
  function hide(){banner?.remove();banner=null;bannerScope=''}
@@ -73,6 +74,7 @@ window.Pets678=(()=>{
   }catch{}finally{checking=false}
  }
  function panel(arcade=false,first=false){
+  if(!entitled()){const hidden=E('span');hidden.hidden=true;return hidden}
   const s=scope(),wrap=E(arcade?'section':'details','petsNoticePanel678'),summary=arcade?E('h3','','Fajranto Pets'):E('summary','',T('🔔 Przypomnienia o pupilu|🔔 Pet reminders|🔔 Нагадування про улюбленця')),status=E('p','petsStatus675');
   wrap.append(summary);status.setAttribute('role','status');
   if(arcade)wrap.append(E('p','shared683',T('Te same ustawienia znajdziesz w salonie Pets na tym urządzeniu.|These settings are shared with the Pets lounge on this device.|Ці ж налаштування доступні у вітальні Pets на цьому пристрої.')));
@@ -153,6 +155,9 @@ window.Pets678=(()=>{
  // Ignore stale/deactivated tokens and never bypass app lock.
  const q=new URLSearchParams(location.search);
  if(q.has('petsNotice')){const t=q.get('petsNotice');q.delete('petsNotice');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash);if(tokenOK(t))pending=t}
+ window.addEventListener?.('games-gate222',()=>{
+  if(entitled())check(true);else{hide();pending=null;lastCheck=0}
+ });
  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='pets678')accept(e.data.token)});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();else check(true)});
  document.addEventListener('close',()=>check(true),true);

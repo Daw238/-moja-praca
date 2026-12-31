@@ -2,6 +2,7 @@
 // Fajranto Pets 0.6.80. Local progression, care, bond, economy and shop.
 window.Pets675=(()=>{
  const T=tr21,E=make21;
+ const entitled=()=>window.GamesGate222?.allowed?.()===true||(!window.GamesGate222&&typeof Window==='undefined');
  const species=[
   {id:'luna',name:'Luna',desc:'Kosmiczny kotek|Cosmic kitten|Космічне кошеня'},
   {id:'pyro',name:'Pyro',desc:'Ognisty lisek|Fire fox|Вогняне лисеня'},
@@ -263,17 +264,17 @@ window.Pets675=(()=>{
   try{Promise.resolve(orientation.lock('portrait')).then(()=>{locked=true;if(closed)unlock()}).catch(()=>{})}catch{}
  }
  function open675(sheet){
-  if(busy||exiting||document.body.classList.contains('guarded')||document.getElementById('pets675')?.open)return;
+  if(!entitled()||busy||exiting||document.body.classList.contains('guarded')||document.getElementById('pets675')?.open)return;
   const scope=scope675();let store;
   try{store=store675(localStorage,scope)}catch{store={read:()=>({status:'unavailable'}),write:()=>({status:'unavailable'})}}
   const dlg=sheet('Fajranto Pets','pets675'),body=E('section','petsBody675'),header=dlg.firstElementChild,back=header?.lastElementChild;
-  if(back?.tagName==='BUTTON'){back.textContent='‹';back.setAttribute('aria-label',T('Wróć do Arcade|Back to Arcade|Назад до Arcade'))}
+  if(back?.tagName==='BUTTON'){back.textContent='‹';back.setAttribute('aria-label',T('Wróć do Fajranto Games|Back to Fajranto Games|Назад до Fajranto Games'))}
   const headerCoins=E('span','petsHeaderCoins686'),settingsButton=button675('⚙',()=>{},'petsSettings687');
   settingsButton.setAttribute('aria-label',T('Ustawienia pupila|Pet settings|Налаштування улюбленця'));
   headerCoins.hidden=settingsButton.hidden=true;
   if(header&&back?.tagName==='BUTTON'){header.prepend(back);header.append(headerCoins,settingsButton)}
   dlg.append(body);portrait687(dlg,true);
-  const read=()=>store.read(),allowed=()=>dlg.open&&!exiting&&!busy&&!document.body.classList.contains('guarded')&&scope675()===scope;
+  const read=()=>store.read(),allowed=()=>dlg.open&&entitled()&&!exiting&&!busy&&!document.body.classList.contains('guarded')&&scope675()===scope;
   let cloud,record=read(),choice='luna',chosenName='Luna',view686='room',clearRoomFX=()=>{},resumeRoomFX=()=>{},roomPosition698=null,marketRevision702=0,roomRevision704=0;
   const marketFilter702={shop:'all',collection:'all'};
   const prefsKey=scope+':pets703:prefs';let prefs={room:'lounge',sound:true},sound703=null;
@@ -288,23 +289,78 @@ window.Pets675=(()=>{
    if(changed)roomPosition698={x:.70,b:.13};
    showRoom(T(roomLabel704(id)),undefined,0,prepare,changed)
   }
-  function stopSound703(){if(sound703){try{sound703.pause()}catch{}sound703=null}}
+  function stopSound703(){
+   if(!sound703)return;
+   const node=sound703;sound703=null;
+   try{node.pause();node.removeAttribute?.('src');node.load?.()}catch{}
+  }
   function playSound703(kind){
-   if(!prefs.sound||!allowed()||document.hidden||view686!=='room'||record.value?.pet.species!=='luna'||typeof window.Audio!=='function')return;
+   if(window.Hub60?.gamesMuted?.()||!prefs.sound||!allowed()||document.hidden||view686!=='room'||record.value?.pet.species!=='luna'||typeof window.Audio!=='function')return;
    const name={greet:'greet',food:'food',hygiene:'hygiene',joy:'joy',energy:'energy'}[kind];if(!name)return;
    stopSound703();try{const a=new window.Audio('pets703-'+name+'.mp3');sound703=a;a.volume=.35;const result=a.play();result?.catch?.(()=>{});}catch{}
   }
 
-  const suspendRoomFX=()=>{if(document.hidden){clearRoomFX();stopSound703()}else resumeRoomFX()};
-  document.addEventListener?.('visibilitychange',suspendRoomFX);
-  dlg.addEventListener?.('close',()=>{clearRoomFX();stopSound703();document.removeEventListener?.('visibilitychange',suspendRoomFX)},{once:true});
+  function cancelProbe(){
+   if(probe222)window.cancelAnimationFrame?.(probe222);
+   probe222=0
+  }
+  function stopRoom(){cancelProbe();clearRoomFX();stopSound703()}
+  const suspendRoomFX=()=>{
+   if(!entitled()||document.hidden||document.body.classList.contains('guarded'))stopRoom()
+   else if(allowed()){resumeRoomFX();probeRoom222()}
+  };
+  // Bounded sampling while a live room is visible. No permanent animation loop.
+  let probe222=0,stamp222=0,steps222=0,samples222=0,slow222=0;
+  function sample222(now){
+   probe222=0;
+   if(document.hidden||!allowed()||view686!=='room'||dlg.dataset.lite222)return;
+   if(stamp222&&now-stamp222>=700){
+    slow222=steps222*1000/(now-stamp222)<32?slow222+1:0;
+    steps222=0;stamp222=now;samples222++;
+    if(slow222>=2){dlg.dataset.lite222='1';return}
+   }
+   if(!stamp222)stamp222=now;
+   steps222++;
+   if(samples222<4)probe222=window.requestAnimationFrame(sample222)
+  }
+  function probeRoom222(){
+   if(!allowed()||view686!=='room'||document.hidden||probe222||!window.requestAnimationFrame||dlg.dataset?.lite222)return;
+   samples222=steps222=slow222=stamp222=0;probe222=window.requestAnimationFrame(sample222)
+  }
+  probeRoom222();
+  let locked222=document.body.classList.contains('guarded');
+  const lockWatch222=typeof MutationObserver==='function'?new MutationObserver(()=>{
+   const lock=document.body.classList.contains('guarded');
+   if(lock!==locked222){locked222=lock;suspendRoomFX();if(!lock)cloud?.resume?.()}
+  }):null;
+  lockWatch222?.observe(document.body,{attributes:true,attributeFilter:['class']});
+  dlg.addEventListener?.('close',()=>lockWatch222?.disconnect(),{once:true});
+  function accessChanged(){
+   // The hub may already have closed this parent dialog in the same event.
+   if(entitled()&&scope675()===scope)return;
+   stopRoom();
+   for(const id of ['petsProgress680','petsLevel680'])document.getElementById(id)?.close?.();
+   if(dlg.open)dlg.close()
+  }
+  const lifeHooks=[[document,'visibilitychange',suspendRoomFX],[window,'pagehide',stopRoom],
+   [window,'pageshow',suspendRoomFX],[window,'games-gate222',accessChanged]];
+  for(const [target,event,fn] of lifeHooks)target.addEventListener?.(event,fn);
+  dlg.addEventListener?.('close',()=>{
+   stopRoom();clearRoomFX=resumeRoomFX=()=>{};
+   for(const [target,event,fn] of lifeHooks)target.removeEventListener?.(event,fn)
+  },{once:true});
   function message(el,status){
    el.textContent=status==='conflict'?T('Zapis zmienił się w innej karcie. Wczytaj ponownie.|Another tab changed the save. Reload it.|Інша вкладка змінила збереження. Завантаж знову.'):T('Nie udało się zapisać pupila. Sprawdź pamięć urządzenia i spróbuj ponownie.|Could not save your pet. Check device storage and try again.|Не вдалося зберегти улюбленця. Перевір пам’ять пристрою й повтори.')
+  }
+  function notePausedSave(){
+   if(window.GamesGate222?.allowed?.()&&!window.GamesGate222.cloudAllowed()){
+    try{localStorage.setItem(scope+':pets681:queue222','1')}catch{}
+   }
   }
   function commit(value,status,notice,effect,levelResult){
    if(!allowed())return;
    const result=store.write(record.raw,value);
-   if(result.status==='ok'){record=result;showRoom(notice,effect);if(effect)playSound703(effect);cloud?.run();if(levelResult?.levels?.length)showLevelUp(levelResult);return}
+   if(result.status==='ok'){const adopted=record.status==='empty';notePausedSave();record=result;showRoom(notice,effect);if(effect)playSound703(effect);cloud?.run(adopted||!!levelResult?.levels?.length);if(levelResult?.levels?.length)showLevelUp(levelResult);return}
    message(status,result.status);
    if(result.status==='conflict')status.append(button675(T('Wczytaj zapis|Reload save|Перезавантаж збереження'),()=>{record=read();route()}))
   }
@@ -325,8 +381,9 @@ window.Pets675=(()=>{
    body.replaceChildren(E('p','petsNotice675',msg),button675(T('Spróbuj ponownie|Retry|Спробуй знову'),()=>{if(!allowed())return;record=read();route()}))
   }
   function localNote(){
+   if(window.Temp8?.enabled)return E('p','petsLocal675',T('Sesja tymczasowa. Po jej zakończeniu postęp zniknie.|Temporary session. Progress disappears when it ends.|Тимчасовий сеанс. Після завершення прогрес зникне.'));
    const guest=typeof ownerId==='undefined'||!ownerId;
-   return E('p','petsLocal675',T(guest?'Tryb lokalny. Pupil jest zapisany tylko na tym urządzeniu, poza kopią danych pracy.|Local mode. Your pet is saved only on this device, outside work backups.|Локальний режим. Улюбленець зберігається лише на цьому пристрої, окремо від резервних копій роботи.':'Kopia danych pracy nie zawiera pupila. Stan synchronizacji sprawdzisz w Pets Cloud.|Work backups exclude your pet. Check sync status in Pets Cloud.|Резервна копія роботи не містить улюбленця. Перевір стан синхронізації в Pets Cloud.'))
+   return E('p','petsLocal675',T(guest?'Tryb lokalny. Pupil jest zapisany tylko na tym urządzeniu, poza kopią danych pracy.|Local mode. Your pet is saved only on this device, outside work backups.|Локальний режим. Улюбленець зберігається лише на цьому пристрої, окремо від резервних копій роботи.':'Kopia danych pracy nie zawiera pupila. Stan synchronizacji sprawdzisz w Fajranto Games Cloud.|Work backups exclude your pet. Check sync status in Fajranto Games Cloud.|Резервна копія роботи не містить улюбленця. Перевір стан синхронізації в Pets Cloud.'))
   }
   function welcome(){
    const heroes=E('div','petsWelcomeArt675');for(const s of species)heroes.append(art675(s.id));
@@ -368,7 +425,7 @@ window.Pets675=(()=>{
     if(r.status!=='ok'){status.textContent=T(r.status==='funds'?'Za mało FC.|Not enough FC.|Недостатньо FC.':r.status==='capacity'?'Zapas jest pełny.|Stock is full.|Запас повний.':'Nie można wykonać tej akcji.|This action is unavailable.|Дія недоступна.');return}
     const result=store.write(seen,r.value);
     if(result.status!=='ok'){message(status,result.status);if(result.status==='conflict')status.append(button675(T('Wczytaj zapis|Reload save|Перезавантаж збереження'),()=>{if(!usable())return;record=read();route()}));return}
-    record=result;showRoom(success,undefined,panel.scrollTop);cloud?.run()
+    notePausedSave();record=result;showRoom(success,undefined,panel.scrollTop);cloud?.run()
    }
    const filters=E('div','petsMarketFilters702');
    const groups=[['supplies','Jedzenie|Food|Їжа'],['toy','Zabawki|Toys|Іграшки'],['decor','Oprawy|Frames|Рамки']].filter(([type])=>!collection||type!=='supplies');
@@ -563,16 +620,21 @@ window.Pets675=(()=>{
    profileHero.append(art675(s.id,'petsProfilePortrait702'),profileCopy);
    const inventoryTitle=E('h3','petsSectionTitle702',T('Ekwipunek|Inventory|Інвентар'));
    const soundToggle=button675('',()=>{if(!allowed())return;prefs.sound=!prefs.sound;savePrefs703();stopSound703();updateSound703()},'petsSoundToggle703');
-   function updateSound703(){soundToggle.textContent=T('Dźwięki pupila|Pet sounds|Звуки улюбленця')+' · '+T(prefs.sound?'Włączone|On|Увімкнено':'Wyłączone|Off|Вимкнено');soundToggle.setAttribute('aria-pressed',String(prefs.sound))}
+   function updateSound703(){
+    if(window.Hub60?.gamesMuted?.()){
+     soundToggle.disabled=true;soundToggle.setAttribute('aria-pressed','false');
+     soundToggle.textContent=T('Wyciszono w Fajranto Games|Muted in Fajranto Games|Звук вимкнено у Fajranto Games');return
+    }
+    soundToggle.textContent=T('Dźwięki pupila|Pet sounds|Звуки улюбленця')+' · '+T(prefs.sound?'Włączone|On|Увімкнено':'Wyłączone|Off|Вимкнено');soundToggle.setAttribute('aria-pressed',String(prefs.sound))}
    updateSound703();
    panel.append(profileHero,bond,progression,inventoryTitle,kit,wallet,soundToggle,refresh,...(!first&&reminders?[reminders]:[]),rename,note,localNote());
    function setView(view,scroll){
     if(!allowed())return;
-    if(view!=='room'){clearRoomFX();stopSound703()}
+    if(view!=='room')stopRoom();
     marketRevision702++;
     view686=view;dlg.dataset.view686=view;home.hidden=view!=='room';panel.hidden=view!=='profile';market.hidden=view!=='shop'&&view!=='collection';
     for(const key of ['room','shop','collection','profile'])tabs[key]?.setAttribute('aria-pressed',String(key===view));
-    if(view==='room')resumeRoomFX();
+    if(view==='room'){resumeRoomFX();probeRoom222()}
     if(!market.hidden){renderMarket702(market,view==='collection',scroll?undefined:notice);market.scrollTop=scroll?0:marketTop}
     else market.replaceChildren();
     if(scroll){dlg.scrollTop=0;if(view==='profile')panel.scrollTop=0}
@@ -594,11 +656,17 @@ window.Pets675=(()=>{
     if(prepare704==='energy')performCare('energy');else interactive.select?.(prepare704)
    }else if(arrival704&&roomAllowed())interactive?.arrive?.()
   }
-  route()
   cloud=window.Pets681?.connect(scope,dlg,r=>{
+   if(!allowed())return;
    record=r;
    for(const id of ['petsProgress680','petsLevel680']){const d=document.getElementById(id);if(d?.open)d.close()}
    showRoom()
+  })
+  // Do not invite a second adoption on a fresh device before checking cloud.
+  if(!cloud?.beforeOpen)route();
+  else cloud.beforeOpen().then(()=>{
+   if(!dlg.open||!entitled()||exiting||scope675()!==scope)return;
+   record=read();route()
   })
  }
  return {open:open675,erase:erase675,art:art675,valid:valid675,starter:starter675,store:store675,keyFor:keyFor675,advance:advance675,care:care675,greet:greet675,mood:mood675,bondStage:bondStage675,purchase:purchase679,equip:equip679,level:level680,threshold:threshold680}

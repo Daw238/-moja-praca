@@ -86,6 +86,7 @@ async function bootCloud(){
 }
 function startSync(){
  if(started)return;started=true;
+ window.GamesGate222?.check();
  $('syncLabel').disabled=false;
 
  $('who').textContent=ownerId?loc312("Konto · ","Account · ","Обліковий запис · ")+(email||ownerId):loc312("Tryb lokalny","Local mode","Локальний режим");

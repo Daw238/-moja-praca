@@ -166,11 +166,18 @@
   {x:20,y:49,w:1498,h:458,rims:[[326,384,89],[1231,386,89]],color:'#52acff'},
   {x:20,y:530,w:1498,h:462,rims:[[335,862,90],[1223,862,90]],color:'#ff9c51'}
  ];
- function prepareVisuals(env){
-  if(typeof env.Image!=='function')return Promise.resolve(null);
+ function prepareVisuals(env,signal){
+  if(signal?.aborted||typeof env.Image!=='function')return Promise.resolve(null);
   function load(src){return new Promise(resolve=>{
    let image=new env.Image(),done=false,timer;
-   function finish(ok){if(done)return;done=true;env.clearTimeout?.(timer);image.onload=image.onerror=null;resolve(ok?image:null)}
+   function finish(ok){
+    if(done)return;done=true;env.clearTimeout?.(timer);
+    image.onload=image.onerror=null;signal?.removeEventListener('abort',cancel);
+    if(!ok)image.removeAttribute?.('src');
+    resolve(ok?image:null)
+   }
+   function cancel(){finish(false)}
+   signal?.addEventListener('abort',cancel,{once:true});
    image.onload=()=>finish(image.naturalWidth>0);image.onerror=()=>finish(false);
    timer=env.setTimeout?.(()=>finish(false),7500);image.src=src;
   })}
@@ -354,13 +361,14 @@
  }
  function mount({canvas,stage,preset='balanced',sound=true,assets=null,isActive=()=>true,onStats=()=>{},onPause=()=>{},onError=()=>{}}){
   const doc=canvas.ownerDocument,env=doc.defaultView,view=assets?photoRenderer(canvas,assets):renderer(canvas),audio=soundEngine(env,sound);
+  let slowFrames222=0;
   let s=fresh(),quality=presets[preset]?preset:'balanced',raf=0,last=0,next=0,stopped=false,paused=false,blocked=false,frame=0,frameStart=0,fps=0,lastHUD=0;
   const keys=new Set(),pointers=new Map(),edges={up:false,down:false},map={KeyW:'gas',ArrowUp:'gas',KeyS:'brake',ArrowDown:'brake',KeyE:'up',KeyQ:'down',Space:'nitro'};
   function pressed(k){return [...keys].some(x=>map[x]===k)||[...pointers.values()].includes(k)}
   function inputs(){return {gas:pressed('gas'),brake:pressed('brake'),nitro:pressed('nitro'),up:edges.up,down:edges.down}}
   function refreshHeld(){for(const b of stage.querySelectorAll('[data-fdr-key]')){if(pressed(b.dataset.fdrKey))b.setAttribute('data-held','true');else b.removeAttribute('data-held')}}
   function release(){keys.clear();pointers.clear();edges.up=edges.down=false;refreshHeld()}
-  function stop(){if(raf)env.cancelAnimationFrame(raf);raf=last=next=frame=frameStart=0}
+  function stop(){if(raf)env.cancelAnimationFrame(raf);raf=last=next=frame=frameStart=slowFrames222=0}
   function canRun(){return !stopped&&!paused&&!blocked&&!doc.hidden&&isActive()&&stage.isConnected}
   function hud(){onStats(s,{fps,quality})}
   function paint(){view.render(s,inputs(),quality);hud()}
@@ -375,7 +383,10 @@
    edges.up=edges.down=false;
    try{view.render(s,inp,quality)}catch(e){blocked=true;release();stop();audio.pause();onError(e);return}
    audio.update(s,inp);
-   frame++;if(!frameStart)frameStart=t;if(t-frameStart>=1000){fps=Math.round(frame*1000/(t-frameStart));frame=0;frameStart=t}
+   frame++;if(!frameStart)frameStart=t;if(t-frameStart>=1000){fps=Math.round(frame*1000/(t-frameStart));frame=0;frameStart=t;
+    slowFrames222=fps<38?slowFrames222+1:0;
+    if(slowFrames222>=2&&quality!=='eco'){quality=quality==='ultra'?'balanced':'eco';next=0;slowFrames222=0}
+   }
    if(t-lastHUD>=48||s.phase==='finished'){lastHUD=t;hud()}
    if(s.phase==='finished'){release();stop();audio.finish(s.result?.win);return}schedule()
   }
@@ -393,7 +404,7 @@
   const dlg=stage.closest('dialog'),observer=typeof env.MutationObserver==='function'&&dlg?new env.MutationObserver(()=>{if(!isActive()||!stage.isConnected)pause(true)}):null;
   if(observer)observer.observe(dlg,{attributes:true,attributeFilter:['open'],childList:true});
   try{paint()}catch(e){for(const [el,k,f] of listeners)el.removeEventListener(k,f);observer?.disconnect();view.dispose();audio.dispose();throw e}
-  return {start(){if(s.phase!=='ready'||!canRun())return;audio.activate();start(s);audio.update(s,inputs());hud();schedule()},pause,reset(){release();stop();audio.reset();s=fresh();paused=false;fps=0;paint()},setQuality(q){if(presets[q]){quality=q;next=0;resize()}},setSound(value){audio.setEnabled(value)},refreshView:resize,dispose(){if(stopped)return;stopped=true;release();stop();audio.dispose();observer?.disconnect();for(const [el,k,f] of listeners)el.removeEventListener(k,f);view.dispose()},getState(){return s},get running(){return !!raf}};
+  return {start(){if(s.phase!=='ready'||!canRun())return;audio.activate();start(s);audio.update(s,inputs());hud();schedule()},pause,reset(){release();stop();audio.reset();s=fresh();paused=false;fps=0;paint()},setQuality(q){if(presets[q]){quality=q;next=0;slowFrames222=0;resize()}},setSound(value){audio.setEnabled(value)},refreshView:resize,dispose(){if(stopped)return;stopped=true;release();stop();audio.dispose();observer?.disconnect();for(const [el,k,f] of listeners)el.removeEventListener(k,f);view.dispose()},getState(){return s},get running(){return !!raf}};
  }
  return {LENGTH,LIMIT,SPEC,presets,fresh,start,shift,update,mount,soundEngine,prepareVisuals,photoRenderer};
 });

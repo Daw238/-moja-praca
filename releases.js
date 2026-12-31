@@ -1,14 +1,23 @@
 // Wersja bieżąca i archiwum tworzone przy pierwszym odczycie.
 self.fajrantoReleases=[
- {version:'0.6.221 Beta',
- date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
- intro:loc312("Lumi zamkniesz jednym dotknięciem","Close Lumi with one tap","Закрийте Lumi одним дотиком"),summary:loc312("Przycisk × jest zawsze obok Menu, także po przesunięciu Lumi.","The × stays next to Menu, even after moving Lumi.","Кнопка × завжди поруч із меню, навіть після переміщення Lumi."),tip:loc312("Możesz też wybrać „Zamknij Lumi” w menu.","You can also choose “Close Lumi” in the menu.","Також можна вибрати «Закрити Lumi» у меню."),kind:'better',topic:'smart',
- added:[loc312("Przycisk × jest widoczny w rozmowie i w menu.","The × is visible in the chat and the menu.","Кнопка × видима в чаті та меню.")],changed:[loc312("Pole wiadomości nie zasłania już pozycji w menu.","The message field no longer covers menu options.","Поле повідомлення більше не перекриває пункти меню.")],trial:loc312("Otwórz Lumi i dotknij × w prawym górnym rogu okna.","Open Lumi and tap × in the top right of the window.","Відкрийте Lumi й торкніться × у верхньому правому куті вікна."),fixed:[]}
+ {version:'0.6.222 Beta',
+ date:loc312("31 grudnia 2026","31 December 2026","31 грудня 2026"),
+ intro:loc312("Fajranto Games","Fajranto Games","Fajranto Games"),
+ summary:loc312("Lumora Solitaire ma 70 etapów w siedmiu krainach, tryb klasyczny i rozdanie dnia.","Lumora Solitaire brings 70 stages across seven realms, Classic and a daily deal.","Lumora Solitaire має 70 етапів у семи світах, класичний режим і щоденну роздачу."),
+ tip:loc312("W menu Fajrant! wybierz Lumorę. W Games Cloud sprawdzisz zapis. Pets i Drag Racing są jeszcze w przygotowaniu.","Open Lumora in Fajrant! Check saves in Games Cloud. Pets and Drag Racing are coming soon.","Відкрийте Lumora у Fajrant! Перевірте збереження в Games Cloud. Pets і Drag Racing ще в розробці."),
+ added:[loc312("Wspólny panel skrótów.","One place for shortcuts.","Спільна панель швидких дій.")],
+ changed:[loc312("Przyciski menu możesz układać w sekcji Dostosuj nawigację.","Arrange menu buttons under Customize navigation.","Змінюйте порядок кнопок у налаштуваннях навігації.")],
+ trial:loc312("Rozwiń menu Fajrant! i wybierz „Dostosuj nawigację”.","Expand Fajrant! and choose “Customize navigation”.","Відкрий меню Fajrant! та вибери налаштування навігації."),
+ fixed:[],kind:'new',topic:'history'}
 ];
 {
  const latest=self.fajrantoReleases[0];
  Object.defineProperty(self,'fajrantoReleases',{configurable:true,enumerable:true,get(){
   const all=[latest,
+ {version:'0.6.221 Beta',
+ date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
+ intro:loc312("Lumi zamkniesz jednym dotknięciem","Close Lumi with one tap","Закрийте Lumi одним дотиком"),summary:loc312("Przycisk × jest zawsze obok Menu, także po przesunięciu Lumi.","The × stays next to Menu, even after moving Lumi.","Кнопка × завжди поруч із меню, навіть після переміщення Lumi."),tip:loc312("Możesz też wybrać „Zamknij Lumi” w menu.","You can also choose “Close Lumi” in the menu.","Також можна вибрати «Закрити Lumi» у меню."),kind:'better',topic:'smart',
+ added:[loc312("Przycisk × jest widoczny w rozmowie i w menu.","The × is visible in the chat and the menu.","Кнопка × видима в чаті та меню.")],changed:[loc312("Pole wiadomości nie zasłania już pozycji w menu.","The message field no longer covers menu options.","Поле повідомлення більше не перекриває пункти меню.")],trial:loc312("Otwórz Lumi i dotknij × w prawym górnym rogu okna.","Open Lumi and tap × in the top right of the window.","Відкрийте Lumi й торкніться × у верхньому правому куті вікна."),fixed:[]},
  {version:'0.6.220 Beta',
  date:loc312('29 grudnia 2026','29 December 2026','29 грудня 2026'),
  intro:loc312("Powrót do funkcji 0.6.209","Back to the features of 0.6.209","Повернення до функцій 0.6.209"),summary:loc312("Wycofaliśmy zmiany z wersji 210–219. Zapisane wpisy pozostają w kalendarzu.","We rolled back versions 210–219. Saved entries stay in your calendar.","Ми скасували зміни версій 210–219. Збережені записи залишаються в календарі."),tip:loc312("Niezakończony pomiar Live Work nie tworzy wpisu. W razie potrzeby dodaj godziny ręcznie.","An unfinished Live Work timer does not create an entry. Add the hours manually if needed.","Незавершений таймер Live Work не створює запис. За потреби додайте години вручну."),kind:'better',topic:'smart',
