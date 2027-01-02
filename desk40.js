@@ -468,7 +468,11 @@ function terms(a,box){
  const mode=select('mode','Rozliczenie|Pay model|Вид оплати',W.modes,v=>{
   if(x.mode!==v){x.mode=v;x.rate=v==='piece'?0:NaN;rate.lastChild.value=v==='piece'?'0':'';if(v!=='sales'){x.pct=0;pct.lastChild.value='0'}if(!['fixed','sales'].includes(v)){delete x.salaryCycle168;delete x.partial168;delete x.salaryFrom168}if(v==='piece'){x.ot=0;x.night=0}refresh()}
  });
- const contract=select('contract','Rodzaj umowy|Contract type|Тип договору',{job:T('Umowa o pracę|Employment|Трудовий договір'),civil:T('Umowa zlecenie|Mandate|Доручення'),task:T('Umowa o dzieło|Specific work|Підряд')},v=>{x.contract=v;if(v!=='civil'){x.student=false;x.sick=false}if(v==='task'){x.ppk=false;x.young=false}refresh()});
+ const contract=select('contract','Rodzaj umowy|Contract type|Тип договору',{job:T('Umowa o pracę|Employment|Трудовий договір'),civil:T('Umowa zlecenie|Mandate|Доручення'),task:T('Umowa o dzieło|Specific work|Підряд')},v=>{if(v!==x.contract){
+   x.pit=0;x.student=x.young=x.ppk=x.sick=false;
+   delete x.kup236;delete x.highPit282;delete x.healthOnly282
+  }
+  x.contract=v;pit.value=String(x.pit);refresh()});
  const gross=select('gross','Rodzaj kwoty|Amount type|Тип суми',{false:'Netto',true:'Brutto'},v=>{x.gross=v==='true';refresh()});
  const rate=cash('rate','Stawka lub podstawa (zł)|Rate or base (PLN)|Ставка або оклад (зл)',9999999);
  const pct=cash('pct','Prowizja od sprzedaży (%)|Sales commission (%)|Комісія (%)',100);
@@ -477,7 +481,7 @@ function terms(a,box){
  const extra=section(box,T('Zaawansowane warunki|Advanced terms|Розширені умови'));
  const tax=E('div'),flags={};extra.append(tax);
  const pit=select('pit','PIT-2 (zł / mies.)|PIT-2 (PLN / month)|PIT-2 (зл / міс.)',{0:'0',100:'100',150:'150',300:'300'},v=>x.pit=+v,tax);
- for(const [k,s] of Object.entries({young:'Ulga do 26 lat|Under-26 relief|Пільга до 26 років',student:'Uczeń lub student do 26 lat|Student under 26|Студент до 26 років',sick:'Dobrowolne chorobowe|Optional sickness insurance|Добровільне страхування',ppk:'PPK|PPK|PPK'}))flags[k]=check(tax,T(s),!!x[k],v=>{x[k]=v;if(k==='student'&&v){x.sick=false;x.ppk=false}edit();refresh()},'setup40_'+k);
+ for(const [k,s] of Object.entries({healthOnly282:'Tylko zdrowotna · mam wymagany etat u innego pracodawcy i potwierdzenie płatnika|Health only · qualifying employment elsewhere, confirmed by payer|Лише медичний внесок · відповідна робота в іншого роботодавця, підтверджено платником',highPit282:'Zaliczka 32% na mój wniosek|32% advance at my request|Аванс 32% за моєю заявою',young:'Ulga do 26 lat|Under-26 relief|Пільга до 26 років',student:'Uczeń lub student do 26 lat|Student under 26|Студент до 26 років',sick:'Dobrowolne chorobowe|Optional sickness insurance|Добровільне страхування',ppk:'PPK|PPK|PPK'}))flags[k]=check(tax,T(s),!!x[k],v=>{x[k]=v;if(k==='student'&&v){x.young=true;delete x.healthOnly282}if((k==='student'||k==='healthOnly282')&&v){x.sick=false;x.ppk=false}edit();refresh()},'setup40_'+k);
  const cycle=select('cycle175','Podstawa pensji|Salary period|Період окладу',{month:T('Miesięcznie|Monthly|Щомісяця'),week:T('Co 7 dni|Every 7 days|Кожні 7 днів'),fortnight:T('Co 14 dni|Every 14 days|Кожні 14 днів')},v=>{if(v==='month')delete x.salaryCycle168;else{x.salaryCycle168=v;delete x.partial168}if(!Payroll.salaryAdvanced168(x))delete x.salaryFrom168;refresh()},extra);
  const partial=select('partial175','Niepełny miesiąc|Partial month|Неповний місяць',{manual:T('Rozliczenie ręczne|Manual review|Ручна перевірка'),calendar:T('Proporcja dni kalendarzowych|Calendar-day proportion|Пропорція календарних днів')},v=>{if(v==='manual')delete x.partial168;else x.partial168=v;if(!Payroll.salaryAdvanced168(x))delete x.salaryFrom168;refresh()},extra);
  const from=E('input');from.type='date';from.id='setup40_salaryFrom';from.value=x.salaryFrom168||'';from.oninput=()=>{if(from.value)x.salaryFrom168=from.value;else delete x.salaryFrom168;edit()};line('Pierwszy dzień naliczania (opcjonalnie)|First accruing day (optional)|Перший день нарахування (необов’язково)',from,extra);window.DateRoll667?.attach(from,true);
@@ -489,7 +493,7 @@ function terms(a,box){
   rate.hidden=x.mode==='piece';const titles={hour:'Stawka za godzinę (zł)|Hourly rate (PLN)|Ставка за годину (зл)',day:'Stawka za dzień lub zmianę (zł)|Daily or shift rate (PLN)|Денна ставка (зл)',fixed:'Podstawa pensji (zł)|Salary base (PLN)|Оклад (зл)',sales:'Podstawa pensji (zł, 0 przy samej prowizji)|Salary base (PLN, 0 for commission only)|Оклад (0 лише за комісію)'};
   rate.firstChild.textContent=T(titles[x.mode]||titles.hour);rate.lastChild.max=x.mode==='hour'?99999.99:9999999.99;
   pct.hidden=x.mode!=='sales';tax.hidden=!x.gross;
-  for(const [k,f] of Object.entries(flags)){f.checked=!!x[k];f.parentElement.hidden=x.contract==='task'||['student','sick'].includes(k)&&x.contract!=='civil'||['ppk','sick'].includes(k)&&x.contract==='civil'&&x.student}
+  for(const [k,f] of Object.entries(flags)){f.checked=!!x[k];f.parentElement.hidden=k==='highPit282'?x.contract==='job':k==='healthOnly282'?x.contract!=='civil'||x.student:x.contract==='task'||['student','sick'].includes(k)&&x.contract!=='civil'||['ppk','sick'].includes(k)&&x.contract==='civil'&&(x.student||!!x.healthOnly282)}
   cycle.parentElement.hidden=!fixed;cycle.value=x.salaryCycle168||'month';partial.parentElement.hidden=!fixed||cycle.value!=='month';partial.value=x.partial168||'manual';from.parentElement.hidden=!advanced;from.value=x.salaryFrom168||'';
   basis.parentElement.hidden=x.mode!=='day';basis.value=x.dayBasis167||(Payroll.term(a.w,x.day)?.mode==='day'?'calendar':'start');unit.parentElement.hidden=x.mode!=='piece';unit.value=x.payKind167||'job';
   note.textContent=T(({hour:'Stawki zapisanych zmian pozostają bez zmian.|Saved shift rates remain unchanged.|Ставки записаних змін не змінюються.',day:'Zasady dniówki wybierz w warunkach zaawansowanych.|Choose the daily basis in advanced terms.|Оберіть основу денної оплати в розширених умовах.',piece:'Kwoty za sztuki, zadania i projekty zapisujesz jako wpisy. Sam wybór modelu nie tworzy wypłat.|Record units, tasks and projects as entries. Choosing the model creates no payments.|Записуйте одиниці й завдання окремо. Вибір моделі не створює виплат.',sales:'Prowizję od wyników zapisujesz osobno. Progi i premie ustawisz w regułach wynagrodzenia.|Record commissions separately. Set tiers and bonuses in pay rules.|Комісії записуйте окремо. Пороги та премії налаштуйте у правилах.',fixed:'Ustaw podstawę za wybrany okres; wypłaty i nieobecności rozliczane są osobno.|Set the base for the selected period; payments and absences are tracked separately.|Установіть оклад за період; виплати й відсутність обліковуються окремо.'})[x.mode]);
@@ -519,7 +523,7 @@ function toggleCard197(a,k){
 function gallery61(a,box,update){
  const wrap=E('div','gallery61'),tabs=E('div','categories61'),grid=E('div','widgets61');
  const sample={summary:'2 840 zł',gross:'3 680 zł',bonus:'+ 240 zł',minus:'− 70 zł',advance:'500 zł',ot:'4 h 30 min',night:'12 h',sales:'8%',piece:'32 ×',correct:'+ 20 zł',paid:'2 000 zł',balance:'840 zł',forecast:'4 640 zł',report:'2 840 zł',history:'03.12 · 840 zł',tax:'36 → 28 zł',pdf:'PDF  ↓',latest:'10:00 – 18:00',shifts:'8 h · 224 zł',plan:'112 h',next:'08:00 – 16:00',leave:'8 / 26',free:'4',sick:'2',holiday:'1',payday:'10.01',goal:'68%',hours:'98 / 160 h',average:'224 zł',hourly:'28 zł',delta:'+ 12%',chart:'2 840 zł',best:'12 h',driver:'1 420 km',km:'346 km',jobs:'18',repair:'6',tow:'8',rental:'4',perkm:'1,80 zł',perhour:'34 zł',mileage:'152 406 km',lastBadge:'★  +100 XP',nextBadge:'84%',gift:'72%',timer:'03:42',food:'↗  8    🍕 12',mood:'64%'};
- const title={...names,plan:T('Planner w kalendarzu|Planner in calendar|Планер у календарі'),food:Delivery50.title,mood:Mood51.title};
+ const title={...names,plan:T('Grafik w kalendarzu|Schedule in calendar|Графік у календарі'),food:Delivery50.title,mood:Mood51.title};
  const cats=groups.map(([name,keys],i)=>[name,i===6?[...keys,'mood']:[...keys]]);
  cats.splice(1,0,[T('Dowozy|Food|Доставка'),['food']]);
  const all= cats.flatMap(c=>c[1]),recommended=box.closest('#desk40')?W.featureContext178(a.w,selected,a.driver).cards.filter(k=>all.includes(k)):[];
@@ -573,7 +577,7 @@ function screen62(a){
  if(k==='summary'){
  W.payCard655(copy,a.u,a.w);copy.hidden=false
  }
- if(k==='cal'){copy.hidden=false;const panel=copy.querySelector('#plannerCard658'),add=copy.querySelector('#plannerAdd659'),toggle=copy.querySelector('#plannerToggle660'),drawer=copy.querySelector('#plannerDrawer660'),enabled=a.v.on.includes('plan')&&!a.w.hidden?.includes('plan');if(panel){panel.hidden=true;panel.replaceChildren()}if(drawer){drawer.hidden=!enabled;drawer.dataset.expanded='false'}if(toggle){toggle.hidden=!enabled;toggle.setAttribute('aria-expanded','false');toggle.textContent=T('Rozwiń Planner|Expand Planner|Розгорнути планер')}if(add)add.hidden=enabled;copy.querySelector('.monthGrid660')?.remove();const grid=copy.querySelector('#grid');if(grid)grid.style.transform='';const viewport=copy.querySelector('#monthViewport660');if(viewport){viewport.style.minHeight='';delete viewport.dataset.sliding660;delete viewport.dataset.settle660}}
+ if(k==='cal'){copy.hidden=false;const panel=copy.querySelector('#plannerCard658'),add=copy.querySelector('#plannerAdd659'),toggle=copy.querySelector('#plannerToggle660'),drawer=copy.querySelector('#plannerDrawer660'),enabled=a.v.on.includes('plan')&&!a.w.hidden?.includes('plan');if(panel){panel.hidden=true;panel.replaceChildren()}if(drawer){drawer.hidden=!enabled;drawer.dataset.expanded='false'}if(toggle){toggle.hidden=!enabled;toggle.setAttribute('aria-expanded','false');toggle.textContent=T('Rozwiń grafik|Expand schedule|Розгорнути планер')}if(add)add.hidden=enabled;copy.querySelector('.monthGrid660')?.remove();const grid=copy.querySelector('#grid');if(grid)grid.style.transform='';const viewport=copy.querySelector('#monthViewport660');if(viewport){viewport.style.minHeight='';delete viewport.dataset.sliding660;delete viewport.dataset.settle660}}
  }else{
  copy=E('div','widget61');copy.dataset.widget=k;
  const model=gallery.querySelector('[data-widget="'+k+'"] .model61');
@@ -593,7 +597,7 @@ function plannerEditor658(a,box,update){
  let keys=[...(a.w.planCard658??['remaining','hours'])];
  const preview=E('div','plannerCard658 plannerPreview658'),choices=E('div','payOptions655'),hint=E('p','hint40');
  const initial=a.v.on.includes('plan')&&!a.w.hidden.includes('plan');
- const enabled=check(box,T('Pokaż Planner w kalendarzu|Show Planner in calendar|Показувати планер у календарі'),initial,on=>{a.plannerChoice659=on;set(a.v.on,'plan',on);if(on)set(a.w.hidden,'plan',false);draw();update()},'plannerToggle659');
+ const enabled=check(box,T('Pokaż grafik w kalendarzu|Show schedule in calendar|Показувати графік у календарі'),initial,on=>{a.plannerChoice659=on;set(a.v.on,'plan',on);if(on)set(a.w.hidden,'plan',false);draw();update()},'plannerToggle659');
  box.append(preview,hint,choices);
  function draw(){preview.hidden=hint.hidden=choices.hidden=!enabled.checked;W.plannerTile658(preview,keys,true);hint.textContent=T('Wybierz do 2 statystyk|Choose up to 2 metrics|Оберіть до 2 показників')+' · '+keys.length+'/2';
  for(const b of choices.children){const yes=keys.includes(b.dataset.metric);b.setAttribute('aria-pressed',String(yes));b.lastChild.textContent=yes?'✓':'＋';b.disabled=!yes&&keys.length>=2}}
@@ -826,7 +830,7 @@ function edit(tab='home',target){
  body.replaceChildren();nav.replaceChildren();update();
  const gallery=a.tab==='gallery';preview.hidden=true;nav.hidden=gallery||a.tab==='profiles'||a.tab==='pay'||a.tab==='planner';
  top.firstChild.textContent=gallery?T('Dodaj kafelki|Add cards|Додати картки'):$('personal').textContent;
- if(a.tab==='planner'){top.firstChild.textContent=T('Planner w kalendarzu|Planner in calendar|Планер у календарі');plannerEditor658(a,body,update);body.scrollTop=0;return}
+ if(a.tab==='planner'){top.firstChild.textContent=T('Grafik w kalendarzu|Schedule in calendar|Графік у календарі');plannerEditor658(a,body,update);body.scrollTop=0;return}
  if(a.tab==='pay'){top.firstChild.textContent=T('Wygląd karty wynagrodzenia|Pay card appearance|Вигляд картки зарплати');payEditor655(a,body,update,true);body.scrollTop=0;return}
  if(a.tab==='profiles'){
  top.firstChild.textContent=T('Profile pracy i skróty|Work profiles & shortcuts|Профілі й ярлики');

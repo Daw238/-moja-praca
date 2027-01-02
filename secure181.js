@@ -409,7 +409,7 @@ if(typeof window!=='undefined'){
   const stamp=iso(now)+'-'+[now.getHours(),now.getMinutes(),now.getSeconds()].map(x=>String(x).padStart(2,'0')).join('-');
   const emergency=Secure181.emergency.isEnvelope(result);
   a.download=emergency?'Fajranto-awaryjna-'+stamp+'.emergency.json':one?
-   'Fajranto-'+stamp+'.secure.json':'Fajranto-'+iso(now)+'.secure.json';
+   'Fajranto-'+stamp+'.secure.json':'Fajranto-'+stamp+'.secure.json';
   a.href=URL.createObjectURL(new Blob([JSON.stringify(result)],{type:'application/json'}));
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
@@ -448,7 +448,10 @@ if(typeof window!=='undefined'){
     // difference, but only record a verified backup for an exact match.
     const withoutProgress=x=>({...x,look:{...x.look,beta01:undefined}});
     if(sameSync158(withoutProgress(data),withoutProgress(live))){
-     return {reason:'passport',notice:loc312('Plik jest czytelny. Różni się tylko postęp w Passport. Utwórz aktualną kopię i wybierz nowy plik.','Only Passport progress differs. The first download can earn an achievement. Download and check a new backup to confirm a full match.','Відрізняється лише прогрес у Passport. Перше завантаження копії може додати досягнення. Завантажте й перевірте нову копію, щоб підтвердити повний збіг.')}
+     return {reason:'passport',notice:loc312(
+      'Plik jest czytelny. Dane pracy i rozliczenia są zgodne. Różni się tylko Passport. Pobranie kopii może odblokować osiągnięcie. Aby zachować też bieżący postęp, pobierz i sprawdź nowy plik.',
+      'Readable file. Work and pay match. Only Passport differs. Downloading can unlock an achievement. Download and check a new file to include current progress.',
+      'Файл читається. Робота й розрахунки збігаються. Відрізняється лише Passport. Завантаження може відкрити досягнення. Завантажте й перевірте новий файл для збереження поточного прогресу.')}
     }
     return {reason:'different',notice:loc312('Plik jest czytelny, ale dane różnią się od bieżących. Wybierz ostatnią kopię z tego konta lub utwórz nową. Niczego nie przywrócono.','Readable file. Data differs from the current data. Nothing restored.','Файл читається. Дані відрізняються від поточних. Нічого не відновлено.')}
    }

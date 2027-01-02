@@ -78,9 +78,44 @@ function glyphMemory(a){return Array.isArray(a)?a.filter(x=>x&&Number.isInteger(
 function learnGlyphs(old,groups,minutes){let a=glyphMemory(old);if(!Array.isArray(groups)||!Array.isArray(minutes)||groups.length!==minutes.length)return a;for(let i=0;i<groups.length;i++){let v=minutes[i],g=groups[i];if(!Number.isInteger(v)||v<0||v>=1440||!Array.isArray(g))continue;let h=Math.floor(v/60),m=v%60,hh=String(h),mm=String(m).padStart(2,'0'),t=g.length===4?hh.padStart(2,'0')+mm:hh+mm;if(g.length!==t.length||g.length<3||g.length>4)continue;for(let j=0;j<g.length;j++){let sig=g[j].grid;if(typeof sig==='string'&&/^[01]{192}$/.test(sig))a.unshift({d:+t[j],sig})}}return glyphMemory(a.filter((p,i)=>!a.slice(0,i).some(q=>q.d===p.d&&q.sig===p.sig)))}
 function fromLearned(ds,learned){if(![3,4].includes(ds.length)||!learned.length)return null;let text='';for(const d of ds){if(!d.grid){if(d.d===1&&d.score===.04){text+='1';continue}return null}let g=Array.from(d.grid,Number),scores=Array(10).fill(10);for(const p of learned)scores[p.d]=Math.min(scores[p.d],gridDist(g,Array.from(p.sig,Number)));let a=scores.map((s,d)=>({s,d})).sort((x,y)=>x.s-y.s);if(a[0].s>.085||a[1].s-a[0].s<.013)return null;text+=a[0].d}const h=+text.slice(0,-2),m=+text.slice(-2);return h<24&&m<60?h*60+m:null}
 function signature(m){m=clean(m);const cs=components(m,5);if(!cs.length)return null;const l=Math.min(...cs.map(c=>c.l)),r=Math.max(...cs.map(c=>c.r)),t=Math.min(...cs.map(c=>c.t)),b=Math.max(...cs.map(c=>c.b));if(r-l<5||b-t<5)return null;let cells=new Uint8Array(192);for(let y=0;y<12;y++)for(let x=0;x<16;x++){let hit=0,n=0;for(let yy=Math.floor(t+y*(b-t+1)/12);yy<Math.ceil(t+(y+1)*(b-t+1)/12);yy++)for(let xx=Math.floor(l+x*(r-l+1)/16);xx<Math.ceil(l+(x+1)*(r-l+1)/16);xx++){hit+=m.mask[yy*m.width+xx]||0;n++}cells[y*16+x]=+(hit/Math.max(1,n)>.13)}let hex='';for(let i=0;i<192;i+=4){let a=0;for(let j=0;j<4;j++)a=(a<<1)+cells[i+j];hex+=a.toString(16)}return /^(0+|f+)$/.test(hex)?null:hex}
+// A bare hour is a review option only, never a confirmed time or a full shift.
+// For OCR only. Preserve the original pixels for preview, learned signatures and corrections.
+function withoutRules246(src){
+ const {width:w,height:h,data}=src;
+ if(w<32||h<24)return src;
+ function edge(n,len,start,step,across){
+  let cut=0;
+  const limit=Math.min(8,Math.floor(n*.10));
+  for(let i=0;i<limit;i++){
+   let hits=0;
+   for(let j=0;j<len;j++){
+    const p=(start+i*step+j*across)*4;
+    if(data[p+3]>160&&data[p]+data[p+1]+data[p+2]<360)hits++
+   }
+   if(hits>=len*.9)cut=i+1;
+   else if(cut||i>=1)break
+  }
+  return cut
+ }
+ const l=edge(w,h,0,1,w),r=edge(w,h,w-1,-1,w),t=edge(h,w,0,w,1),b=edge(h,w,(h-1)*w,-w,1);
+ if(!(l||r||t||b))return src;
+ const width=w-l-r,height=h-t-b,pixels=new Uint8ClampedArray(width*height*4);
+ for(let y=0;y<height;y++){
+  const p=((y+t)*w+l)*4;
+  pixels.set(data.subarray(p,p+width*4),y*width*4)
+ }
+ return {width,height,data:pixels}
+}
+function reviewHour242(raw,m){
+ const text=String(raw||'').trim();
+ if(!/^(?:[01]?\d|2[0-3])$/.test(text))return null;
+ const marks=components(clean(m),7);
+ if(marks.length!==text.length||marks.some(c=>c.h<4||c.w>c.h*1.6))return null;
+ return Number(text)*60
+}
 function safeRaw(raw,m,result,parse){const v=parse(raw),s=String(raw).trim();if(v.kind==='off'&&components(clean(m),7).length!==1)return {kind:'unknown'};if(v.kind==='work'&&!/(?:\d{3,4}|\d{1,2}[:. ]\d{2})[\s/–—-]+(?:\d{3,4}|\d{1,2}[:. ]\d{2})/.test(s))return {kind:'unknown'};if(v.kind==='start'&&(result.parts?.length>1||(!/[:.]|\d{3,4}/.test(s)&&(result.digits?.[0]?.length!==2||s.length!==2))))return {kind:'unknown'};return v}
 function validBounds(a,n){return Array.isArray(a)&&a.length===n+1&&a[0]===0&&a[n]===1&&a.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=1&&(!i||v-a[i-1]>=.006))}
 function centerQuad(a,b,width,n=7){let dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(l<.12||dy<=0)return null;let x=width/2,y=dy/(2*Math.max(1,n-1)); // first/last day center, keep borders beyond their centers
  return [[a[0]-x,a[1]-y],[a[0]+x,a[1]-y],[b[0]+x,b[1]+y],[b[0]-x,b[1]+y]].map(p=>p.map(v=>clamp(v,0,1)))}
-return {crop,ink,components,clean,split,group,raster,cross,rowBounds,handwriting,digits,timeCandidate,gridDist,parts,compose,glyphMemory,learnGlyphs,fromLearned,validBounds,centerQuad,signature,safeRaw}
+return {crop,ink,components,clean,split,group,raster,cross,rowBounds,handwriting,digits,timeCandidate,gridDist,parts,compose,glyphMemory,learnGlyphs,fromLearned,validBounds,centerQuad,signature,safeRaw,reviewHour242,withoutRules246}
 });

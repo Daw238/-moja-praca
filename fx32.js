@@ -169,17 +169,24 @@ function decorate(){
  for(const b of $('grid').querySelectorAll('button')){
  const d=selected.slice(0,8)+pad(b.textContent);
  const partial=marks[d]===2&&typeof Leave121!=='undefined'&&Leave121.partial?.(window.Work30?.work(),d);const k=marks[d]===3?3:partial?2:days[d]?5:marks[d]||0;
- b.dataset.l4105Conflict=String(!!days[d]&&k===3);
- b.dataset.k=k;
- b.setAttribute('aria-label',d+(k===5?loc312(' — praca',' — work',' — робота'):k?' · '+kinds[k]+(days[d]&&(k===3||partial)?loc312(' · praca',' · work',' · робота'):''):''))
+ const conflict276=String(!!days[d]&&k===3);
+ if(b.dataset.l4105Conflict!==conflict276)b.dataset.l4105Conflict=conflict276;
+ if(b.dataset.k!==String(k))b.dataset.k=k;
+ const label276=d+(k===5?loc312(' — praca',' — work',' — робота'):k?' · '+kinds[k]+(days[d]&&(k===3||partial)?loc312(' · praca',' · work',' · робота'):''):'');
+ if(b.getAttribute('aria-label')!==label276)b.setAttribute('aria-label',label276)
  }
- $('mark').textContent=Number(selected.slice(-2))+' '+date(selected).toLocaleString(appLang312,{month:'short'})+'  ·  '+(marks[selected]===2&&typeof Leave121!=='undefined'&&Leave121.partial?.(window.Work30?.work(),selected)?loc312('Urlop częściowy','Partial leave','Часткова відпустка')+(days[selected]?loc312(' · praca',' · work',' · робота'):''):marks[selected]===3?'L4'+(days[selected]?loc312(' · praca',' · work',' · робота'):''):days[selected]?loc312('Praca','Work','Робота'):(marks[selected]===2&&typeof Leave121!=='undefined'&&typeof leaveLabels121!=='undefined'&&window.Work30?.work()?loc312(...leaveLabels121[Leave121.meta(window.Work30.work(),selected).type]):kinds[marks[selected]])||loc312('Oznacz dzień','Mark day','Позначити день'))+'   ›';
- $('legend').innerHTML=[loc312('Praca','Work','Робота'),...kinds.slice(1)].map((t,k)=>'<span data-k="'+(k||5)+'">'+t+'</span>').join('');
+ $('mark').textContent=Number(selected.slice(-2))+' '+(decorate.month276??=new Intl.DateTimeFormat(appLang312,{month:'short'})).format(date(selected))+'  ·  '+(marks[selected]===2&&typeof Leave121!=='undefined'&&Leave121.partial?.(window.Work30?.work(),selected)?loc312('Urlop częściowy','Partial leave','Часткова відпустка')+(days[selected]?loc312(' · praca',' · work',' · робота'):''):marks[selected]===3?'L4'+(days[selected]?loc312(' · praca',' · work',' · робота'):''):days[selected]?loc312('Praca','Work','Робота'):(marks[selected]===2&&typeof Leave121!=='undefined'&&typeof leaveLabels121!=='undefined'&&window.Work30?.work()?loc312(...leaveLabels121[Leave121.meta(window.Work30.work(),selected).type]):kinds[marks[selected]])||loc312('Oznacz dzień','Mark day','Позначити день'))+'   ›';
+ const legend276=[loc312('Praca','Work','Робота'),...kinds.slice(1)].map((t,k)=>'<span data-k="'+(k||5)+'">'+t+'</span>').join('');
+ if($('legend').last276!==legend276||!$('legend').childElementCount){$('legend').innerHTML=legend276;$('legend').last276=legend276}
 }
 let absenceRev119=-1,absenceYear119='',absenceSource119,absenceWorked119;
 function leaveWorked119(){if(absenceSource119!==state){absenceSource119=state;absenceWorked119=new Set(state.rows.flatMap(parts).map(p=>p.d))}return absenceWorked119}
 function leaveText119(pl,en,ua){return loc312(pl,en,ua)}
 function openMark(forceLeave=false){
+ if(!window.Work30?.absences264||window.Hub60?.safe||marks[selected]===4)return advanced264(forceLeave);
+ Work30.absences264(forceLeave===true)
+}
+function advanced264(forceLeave=false){
  if(forceLeave!==true&&marks[selected]===3&&window.L4105){window.L4105.open(selected);return}
  kind=forceLeave===true?2:marks[selected]||1;
  absenceRev119=state.rev;absenceYear119='';leaveYear121='';leaveDate121='';$('leaveMode119').value='all';
@@ -342,7 +349,7 @@ function finish32(sample){
  const dialog=$('finish'),full=mode==='full'&&!reduced.matches&&$('motion').value!=='0';
  const entries=days[selected]||[],fallback=sample&&!entries.length;
  const sum=k=>entries.reduce((n,p)=>n+p[k],0);
- const m=fallback?510:sum('n'),pay=fallback?29750:sum('pay'),tips=fallback?4200:sum('tip');
+ const m=fallback?510:sum('n'),pay=fallback?29750:sum('pay')+entries.reduce((s,p)=>s+(p.r.day===selected?p.r.bonus268||0:0),0),tips=fallback?4200:sum('tip');
  const key=period3(),goal=Driver15.fixedDay(selected)?0:state.look.goals?.[key]?.pay||0,total=byMonth(key).reduce((n,p)=>n+p.pay,0)+(fallback?pay:0),pct=goal?Math.round(total*100/goal):0;
  dialog.className=full?'animated':'still';
  $('finalArt').innerHTML=classic?classicArt33(+document.body.dataset.art):scene(theme,'finish');$('finalArt').hidden=classic&&document.body.dataset.art==='0';

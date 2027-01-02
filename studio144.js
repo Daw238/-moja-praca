@@ -38,7 +38,7 @@ window.Studio144=(()=>{
  const dense=E('label','check40',T('Wypełniaj luki (może zmienić kolejność)|Fill gaps (may change reading order)|Заповнювати проміжки (порядок може змінитися)'));const x=E('input');x.type='checkbox';x.checked=!!a.v.dense144;x.onchange=()=>change(()=>{a.v.dense144=x.checked});dense.append(x);presets.append(dense);
  const undo=button(T('↶ Cofnij układ|↶ Undo layout|↶ Скасувати макет'),()=>{const v=history.pop();if(v&&D.restore(a,v)){layoutDirty=JSON.stringify(D.snapshot(a))!==JSON.stringify(base);drawControls();drawPreview()}},'undo144');undo.disabled=!history.length;presets.append(undo);
  const inspector=group(Desk40.names[selectedKey]||T('Kafelek|Card|Картка'));inspector.classList.add('studioInspector144');const sizes=E('div','studioRow144');for(const [s,n] of [['S',T('S · połowa|S · half|S · половина')],['M',T('M · całość|M · full|M · повна')],['L',T('L · duży|L · large|L · велика')]]){const b=button(n,()=>change(()=>D.resize(a,selectedKey,s)));b.dataset.size144=s;b.disabled=!D.sizes(selectedKey).includes(s)||!active.includes(selectedKey);b.setAttribute('aria-pressed',String(D.size(a,selectedKey)===s));sizes.append(b)}inspector.append(sizes);const acts=E('div','studioRow144');const i=active.indexOf(selectedKey);for(const [delta,label] of [[-1,T('↑ Wyżej|↑ Up|↑ Вище')],[1,T('↓ Niżej|↓ Down|↓ Нижче')]]){const b=button(label,()=>change(()=>D.move(a,selectedKey,active[i+delta],delta>0)));b.disabled=i<0||!active[i+delta];acts.append(b)}const hide=button(active.includes(selectedKey)?T('Ukryj|Hide|Сховати'):T('Pokaż|Show|Показати'),()=>change(()=>D.toggle(a,selectedKey)));hide.disabled=!all.includes(selectedKey);acts.append(hide);inspector.append(acts);
- const list=group(T('Kafelki · wybierz|Cards · select|Картки · обрати'));const rows=E('div','studioList144');for(const k of [...new Set([...active,...all])]){const b=button((active.includes(k)?'✓ ':'＋ ')+Desk40.names[k]+' · '+D.size(a,k),()=>{selectedKey=k;drawControls();mark()});b.dataset.card144=k;b.setAttribute('aria-pressed',String(k===selectedKey));rows.append(b)}list.append(rows);controls.append(E('p','hint40',T('Planner, dodatkowe moduły i szczegóły karty wynagrodzenia mają dotychczasowe ustawienia.|Planner, extra modules and pay-card details keep their existing settings.|Планер, додаткові модулі й налаштування зарплати залишаються без змін.')));
+ const list=group(T('Kafelki · wybierz|Cards · select|Картки · обрати'));const rows=E('div','studioList144');for(const k of [...new Set([...active,...all])]){const b=button((active.includes(k)?'✓ ':'＋ ')+Desk40.names[k]+' · '+D.size(a,k),()=>{selectedKey=k;drawControls();mark()});b.dataset.card144=k;b.setAttribute('aria-pressed',String(k===selectedKey));rows.append(b)}list.append(rows);controls.append(E('p','hint40',T('Grafik, dodatkowe moduły i szczegóły karty wynagrodzenia mają dotychczasowe ustawienia.|Schedule, extra modules and pay-card details keep their existing settings.|Графік, додаткові модулі й налаштування зарплати залишаються без змін.')));
  }
  // Extend Hub60's existing style collection; no parallel storage or database schema.
  const styleKeys=['theme','art','color','pattern','radius','font','crop','pan','zoom','stretchX','stretchY','frames032','fx32','photo','wall32'];
@@ -49,8 +49,99 @@ window.Studio144=(()=>{
  const oldPane=pane32;pane32=function(k){oldPane(k);drawMode();drawControls();drawStyles();drawPreview()};
  // The existing theme controls still run appearance() and keep all Passport checks.
  const oldPreview=preview33;preview33=function(){oldPreview();queue()};
- $('done32').onclick=()=>{if(!B01.canSave()||busy)return;if($('paper').value==='own'&&!photoURL)return $('upload').click();if(+$('art').value===9&&!photo)return $('photo').click();if(!a||identity!==context()){say(T('Dane się zmieniły. Zamknij i otwórz Studio ponownie.|Data changed. Reopen Studio.|Дані змінилися. Відкрийте Studio знову.'));return}const l=compose33();if(layoutDirty&&!D.patch(a,l)){say(T('Układ nieaktualny. Otwórz ponownie.|Layout changed. Reopen Studio.|Макет змінився. Відкрийте знову.'));return}editing=false;drawMode();save({look:l},d)};
+ $('done32').onclick=()=>{if(!B01.canSave()||busy)return;if($('paper').value==='own'&&!photoURL)return $('upload').click();if(+$('art').value===9&&!photo)return $('photo').click();if(!a||identity!==context()){say(T('Dane się zmieniły. Zamknij i otwórz Studio ponownie.|Data changed. Reopen Studio.|Дані змінилися. Відкрийте Studio знову.'));return}const l=compose33();if(layoutDirty&&!D.patch(a,l)){say(T('Układ nieaktualny. Otwórz ponownie.|Layout changed. Reopen Studio.|Макет змінився. Відкрийте знову.'));return}editing=false;drawMode();const commit272=window.commitLayout272?.();save({look:l},d,selected,"",null,null,commit272)};
  d.onclose=()=>{if(frame)cancelAnimationFrame(frame);frame=0;clearDrag();a=null;identity=null;history=[];editing=isLive=cleanMode=false;cards?.replaceChildren();drawMode();oldClose()};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearDrag()});
  return {openLayout(){if(d.open)d.close();if($('prefs').open)$('prefs').close();window.Direct145?.start()},refresh:queue};
+})();
+
+;(()=>{
+const T=tr21,d=$('studio'),top=$('top33'),row=top.querySelector('.row'),nav=top.querySelector('.seg26'),layouts=Work30.layouts272;
+const el=(tag,id,t='')=>{const e=document.createElement(tag);e.id=id;e.textContent=t;return e};
+const btn=(id,t,fn)=>button33(t,fn,id);
+const title=T('Personalizacja|Personalization|Персоналізація');
+const back=row.querySelector('.close'),save=$('done32');
+back.textContent='‹';row.querySelector('b').textContent=title;save.textContent=T('Zapisz|Save|Зберегти');row.prepend(back);row.append(save);
+const stage=el('div','stage272'),left=el('div','old272'),right=el('div','new272'),range=el('input','split272'),line=el('span','line272','‹ ›');
+const zoom=btn('zoom272','',()=>expand(!d.classList.contains('large272')));
+const before=el('span','before272',T('Przed|Before|До')),after=el('span','after272',T('Po|After|Після'));
+left.inert=right.inert=true;
+range.type='range';range.min=0;range.max=100;range.setAttribute('aria-label',T('Porównaj wygląd|Compare appearance|Порівняти вигляд'));
+function split(){stage.style.setProperty('--cut',range.value+'%')}
+range.oninput=e=>{e.stopPropagation();split()};
+line.onpointerdown=e=>{line.setPointerCapture(e.pointerId)};line.onpointermove=e=>{if(line.hasPointerCapture(e.pointerId)){const box=stage.getBoundingClientRect();range.value=100*(e.clientX-box.left)/box.width;split()}};
+stage.append(left,right,zoom,range,line,before,after);row.after(stage);
+const tabs=el('div','tabs272'),screen=el('div','screen272'),sub=el('div','sub272');
+stage.after(tabs,sub,screen);
+const groups=[['themes'],['home','sets62'],['colors33','text33','walls'],['effects']];
+const labels=['Motywy|Themes|Теми','Ekran|Screen|Екран','Styl|Style|Стиль','Animacje|Motion|Рух'].map(x=>T(x));
+let current=0,mode,original,baseline,last='',raf;
+const oldPane=pane32;
+function activate(k){
+ current=groups.findIndex(g=>g.includes(k));
+ [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)));
+ screen.hidden=k!=='home';sub.hidden=current<0||groups[current].length<2;
+ sub.replaceChildren();
+ if(!sub.hidden)for(const id of groups[current]){
+ const b=btn('sub272_'+id,id==='home'?T('Układ|Layout|Макет'):nav.querySelector('[data-pane="'+id+'"]').textContent,()=>pane32(id));
+ b.setAttribute('aria-pressed',String(id===k));sub.append(b)
+ }
+ d.dataset.section272=k;d.scrollTop=0;queue()
+}
+pane32=k=>{oldPane(k);activate(k)};
+labels.forEach((s,i)=>tabs.append(btn('tab272_'+i,s,()=>pane32(groups[i][0]))));
+function mark(){for(const b of screen.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode))}
+for(const [id,name] of Object.entries(layouts.names)){
+ const b=btn('layout272_'+id,T(name),()=>{mode=id;mark();queue()});b.dataset.mode=id;screen.append(b)
+}
+window.commitLayout272=()=>{const id=mode,was=original;return ()=>{if(id&&id!==was)layouts.commit(id)}};
+const search=el('div','find272'),fav=btn('fav272','♡',()=>{filter33=filter33===3?0:3;$('category01').value='-1';drawGallery33();preview33();heart()});
+function heart(){fav.setAttribute('aria-pressed',String(filter33===3));fav.textContent=filter33===3?'♥':'♡'}
+fav.setAttribute('aria-label',T('Ulubione|Favorites|Обране'));
+const more=el('details','more272');more.append(el('summary','',T('Filtry i dopasowanie|Filters and framing|Фільтри й кадрування')));
+const themeBox=$('themes');themeBox.prepend(search);search.append($('search01'),fav);
+for(const c of [$('filters33'),themeBox.querySelector('.group01'),$('tog33'),$('fit032Box')])if(c)more.append(c);
+$('tiles').after(more);more.addEventListener('click',()=>queueMicrotask(heart));
+function expand(on){
+ d.classList.toggle('large272',on);back.setAttribute('aria-expanded',String(on));
+ zoom.setAttribute('aria-label',on?T('Zmniejsz|Collapse|Зменшити'):T('Powiększ podgląd|Enlarge preview|Збільшити перегляд'));
+ for(const h of [left,right])h.firstElementChild?.shadowRoot?.querySelector('main')?.classList.toggle('compact272',!on);resize();if(on)d.scrollTop=0
+}
+function collapse(e){if(d.classList.contains('large272')){e.preventDefault();e.stopImmediatePropagation();expand(false);zoom.focus()}}
+back.addEventListener('click',collapse,true);d.addEventListener('cancel',collapse,true);
+function resize(){stage.style.setProperty('--scale272',stage.clientWidth/390)}
+new ResizeObserver(resize).observe(stage);
+function signature(l,m){return JSON.stringify([m,l.theme,l.color,l.radius,l.font,l.art,l.fx32,l.frames032,l.pattern,l.crop,l.zoom,l.pan])}
+function draw(host,m,l){
+ const h=el('div','');Work30.preview272(h,m,l);
+ const root=h.shadowRoot,main=root.querySelector('main');
+ main.classList.toggle('compact272',!d.classList.contains('large272'));
+ const days=[...main.querySelectorAll('.cal div:not(.hd)')],week=Math.floor(Math.max(0,days.findIndex(c=>c.classList.contains('now')))/7);
+ days.forEach((c,j)=>c.classList.toggle('skip272',Math.floor(j/7)!==week));
+ const css=el('style','');css.textContent='main{transform:none!important}.bar{height:34px!important}.compact272.k6 .skyPay{height:128px;padding-top:0}.compact272.k6 .shift{margin-bottom:5px;padding:8px 13px}.compact272.k6 .lower{padding-top:2px}.compact272.k6 .grip,.compact272.k6 .cal .skip272,.compact272.k6 .cal small{display:none}.compact272.k6 .period{min-height:32px;font-size:16px}.compact272.k6 .cal{margin:0;gap:2px}.compact272.k6 .cal div:not(.hd){height:27px}.compact272.k6 .topArt{height:320px}.skin272>.framed032{transform:translate(var(--f32dx),var(--f32dy)) scale(var(--f32scale))}';root.append(css);
+ host.replaceChildren(h);host.dataset.layout=m
+}
+function queue(){
+ if(!d.open||!mode||raf)return;
+ raf=requestAnimationFrame(()=>{
+ raf=0;if(!d.open||!mode)return;
+ const l=compose33(),sig=signature(l,mode);if(sig===last)return;
+ const changed=sig!==baseline;d.classList.toggle('still272',l.fx32.motion==='0');
+ if(changed&&!stage.classList.contains('compare272')){range.value=50;split()}
+ stage.classList.toggle('compare272',changed);range.hidden=!changed;
+ if(changed){draw(right,mode,l);if(UI274.motion()&&l.fx32.motion!=='0')right.animate([{opacity:.55},{opacity:1}],{duration:185})}
+ else right.replaceChildren();
+ last=sig
+ })
+}
+const prev=preview33;preview33=function(){prev();queue()};
+$('studioBtn').addEventListener('click',()=>{
+ if(!d.open)return;
+ mode=original=layouts.mode;last='';mark();heart();more.open=false;expand(false);
+ baseline=signature(compose33(),mode);draw(left,mode,state.look);activate('themes');queue()
+});
+d.addEventListener('close',()=>{if(d.open)return;mode=null;left.replaceChildren();right.replaceChildren();expand(false);stage.classList.remove('compare272')});
+let start;tabs.addEventListener('touchcancel',()=>start=null,{passive:true});
+tabs.addEventListener('touchstart',e=>start=e.touches.length===1?e.touches[0]:null,{passive:true});
+tabs.addEventListener('touchend',e=>{if(!start)return;const t=e.changedTouches[0],x=t.clientX-start.clientX,y=t.clientY-start.clientY;start=null;if(Math.abs(x)>Math.max(32,Math.abs(y)*2))tabs.children[current+Math.sign(-x)]?.click()},{passive:true});
 })();

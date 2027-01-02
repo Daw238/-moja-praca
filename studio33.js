@@ -40,7 +40,7 @@ function drawGallery33(){
  const gallery=$('tiles');gallery.replaceChildren();
  let last=-1;
  for(const id of B01.order(order33)){
- if(!filter33&&$('sort31').value==='4'&&G31.group(id)!==last){
+ if(!filter33&&$('sort31').value==='4'&&G31.group(id)>=0&&G31.group(id)!==last){
  last=G31.group(id);const heading=document.createElement('h3');heading.className='section31';heading.textContent=G31.categories[last][0];gallery.append(heading)
  }
  const wrap=document.createElement('div');wrap.className='tile33';
@@ -170,7 +170,7 @@ hint33.lastElementChild.onclick=hideHint33;
 $('add').addEventListener('click',hideHint33);
 function offerHint33(){
  try{if(localStorage.getItem(hintKey33))return}catch{}
- if(document.querySelector('dialog[open]')||document.body.classList.contains('guarded')||$('add').disabled)return;
+ if(document.querySelector('dialog[open],main.has250,main[data-dock256]')||$('calendar26').hidden||document.body.classList.contains('guarded')||$('add').disabled||state.rows.length)return;
  hint33.hidden=false
 }
 document.addEventListener('close',()=>setTimeout(offerHint33,350),true);

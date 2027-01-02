@@ -49,7 +49,7 @@ function propose({work,rows,marks={},today,nowMinute=1439},entries,mode='plan',a
    else{const old=s.pending.find(x=>x.day===d);if(old&&eq(old,p))status='duplicate';else if(old&&mode!=='update')status='conflict';else if(!old&&s.pending.length>=366)status='limit';else{change('pending',old||null,p);status='pending'}}
   }else if(kind==='plan'||kind==='work'){
    const p={day:d,a:e.a,b:e.b};const actual=kind==='work',bucket=actual?'row':'plan',arr=arrays[bucket];
-   if(!shift(p)||actual&&!int(e.rate,9999999))status='invalid';
+   if(!shift(p)||offset233(p)===null||actual&&!int(e.rate,9999999))status='invalid';
    else if(actual&&(d>today||span(p)[1]>Date.parse(today)/60000+nowMinute))status='future';
    else if(actual&&marked(p,marks))status='conflict';
    else if(arr.some(x=>match(x,p))){clear(d);status='duplicate'}
@@ -59,7 +59,7 @@ function propose({work,rows,marks={},today,nowMinute=1439},entries,mode='plan',a
     const old=hits.length===1&&mode==='update'&&owned(bucket,hits[0])&&hits[0].day===d?hits[0]:null;
     const linked=actual&&old?w.plans.find(x=>x.actual651===old.id):null;
     if(hits.length&&(!old||hits.length!==1)||!actual&&old?.actual651!==undefined||linked)status='conflict';
-    else{const v=actual?{...p,id:old?.id??id++,rate:e.rate,tip:old?.tip??0}:{...p,note:'Smart Scan'};
+    else{const v=actual?timed233({...p,id:old?.id??id++,rate:e.rate,tip:old?.tip??0}):{...p,note:'Smart Scan'};
      change(bucket,old,v);clear(d);
      if(actual){const candidate=w.plans.filter(x=>x.day===d&&x.a===p.a&&x.actual651===undefined);if(candidate.length===1)change('plan',candidate[0],{...candidate[0],actual651:v.id})}
      status=old?'updated':'added';

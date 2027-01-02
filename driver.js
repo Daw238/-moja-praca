@@ -12,7 +12,7 @@ const ratesOk=r=>r&&['km','job','base','pct'].every(k=>integer(r[k],k==='pct'?10
 const types=['repair','tow','rental','other'],names=['Usprawnienie|Roadside repair|Ремонт на місці','Holowanie|Towing|Буксирування','Wynajem|Rental|Оренда','Bez kategorii|Uncategorized|Без категорії'].map(tr);
 const split=r=>r.counts?[...r.counts]:[0,0,0,r.n];
 const countSum=a=>a.reduce((x,y)=>x+y,0);
-const rowOk=r=>ratesOk(r)&&(r.counts===undefined||Array.isArray(r.counts)&&r.counts.length===4&&r.counts.every(n=>integer(n,9999))&&countSum(r.counts)===r.n)&&[r.a,r.b].every(v=>v===null||integer(v,99999999))&&(r.b===null||r.a!==null&&r.b>=r.a)&&integer(r.n,9999)&&integer(r.empty,(r.b??r.a)-r.a)&&['extra','value','fuel','cost'].every(k=>integer(r[k],999999999))&&typeof r.note==='string'&&r.note.length<=300;
+const rowOk=r=>ratesOk(r)&&(r.counts===undefined||Array.isArray(r.counts)&&r.counts.length===4&&r.counts.every(n=>integer(n,9999))&&countSum(r.counts)===r.n)&&[r.a,r.b].every(v=>v===null||integer(v,99999999))&&(r.b===null||r.a!==null&&r.b>=r.a)&&integer(r.n,9999)&&(r.distance268===undefined||r.b===null&&integer(r.distance268,99999999))&&integer(r.empty,r.distance268??((r.b??r.a)-r.a))&&['extra','value','fuel','cost'].every(k=>integer(r[k],999999999))&&typeof r.note==='string'&&r.note.length<=300;
 function valid(x){
  if(x===undefined)return true;
  if(!x||!Array.isArray(x.cars)||typeof x.on!=='boolean'||!x.logs||Array.isArray(x.logs)||typeof x.logs!=='object')return false;
@@ -25,7 +25,7 @@ function valid(x){
  return seen.has(x.active)&&Object.entries(x.logs).every(([k,r])=>{const [id,d]=k.split('_');return seen.has(id)&&validDate(d)&&k===key(id,d)&&rowOk(r)})
 }
 function amount(r){
- const km=r.b===null?0:r.b-r.a;
+ const km=r.distance268??(r.b===null?0:r.b-r.a);
  return {...Object.fromEntries(split(r).map((v,i)=>[types[i],v])),km,paid:km-r.empty,jobs:r.n,pay:(km-r.empty)*r.km+r.n*r.job+r.base+Math.round(r.pct*r.value/10000)+r.extra,fuel:r.fuel,cost:r.cost}
 }
 const salary=(x,d)=>{const m=Object.keys(x.salaries||{}).filter(k=>k<=d.slice(0,7)).sort().pop();return m?x.salaries[m]:0};
@@ -46,7 +46,12 @@ function totals(x,dateKey,id=''){
  const [car,d]=k.split('_');if(id&&car!==id||!d.startsWith(dateKey))continue;
  for(const [name,n] of Object.entries(amount(r)))s[name]+=n;s.count++
  }
- for(const row of state.rows)for(const p of parts(row))if(p.d.startsWith(dateKey)){s.hour+=p.pay;s.minutes+=p.n}
+ // Only an all-vehicles month can be combined with a workplace payslip.
+ if(!id&&dateKey.length===7){
+  const z=Work30.summary(dateKey);
+  s.hour=z.net;s.minutes=z.minutes;s.estimated=z.estimated;
+  s.net=afterFuel284(z.net,salary(x,dateKey)?0:s.pay,s.cost)
+ }
  return s
 }
 const find=x=>x.cars.find(c=>c.id===x.active);
@@ -155,6 +160,7 @@ function edit(d=selected,id=data().active){
  };
  const p=pair(content),a=field(p,'Stan początkowy|Start odometer|На початку',r.a,'a','i'),b=field(p,'Stan końcowy|End odometer|Наприкінці',r.b,'b','i');
  const counts=split(r);
+ if(r.distance268)content.append(el('small',tr('Dystans bez licznika|Distance without odometer|Відстань без одометра')+' · '+r.distance268+' km. '+tr('Podanie obu stanów licznika zastąpi dystans.|Entering both readings replaces the distance.|Обидва показники замінять відстань.')));
  if(!old&&r.a!==null)content.append(el('small',tr('Początek z ostatniego zapisu. Sprawdź licznik.|Start from the last entry. Check the odometer.|Початок з останнього запису. Перевірте одометр.')));
  const q=pair(content),empty=field(q,'Niepłatne km|Unpaid km|Неоплачені км',r.empty||'','empty','i'),kmText=el('p');q.append(kmText);
  const change=counters(content,counts,(j,i)=>{dirty=true;counts[j]+=i;change();update()});
@@ -172,6 +178,7 @@ function edit(d=selected,id=data().active){
  if(old)content.append(btn('Usuń dzień pojazdu|Delete vehicle day|Видалити день авто',()=>{if(confirm(tr('Usunąć ten wpis kierowcy?|Delete this driver entry?|Видалити запис водія?'))){delete x.logs[k];store(x,mod,undefined,d)}},'drvDelete'));
  function update(){
  const v={...r,...(fixed?{}:read()),a:num(a,true,true),b:num(b,true,true),empty:num(empty,true),counts:[...counts],n:countSum(counts),value:fixed?r.value:num(value),extra:fixed?r.extra:num(extra),fuel:num(fuel),cost:num(cost),note:note.value};
+ if(v.b!==null)delete v.distance268;
  const validRow=rowOk(v);ok.disabled=!validRow;
  kmText.textContent=validRow?amount(v).paid+' '+tr('km płatnych|paid km|оплачуваних км'):'';
  label.textContent=validRow&&fixed?amount(v).km+' km · '+jobs+' '+v.n:validRow?tr('Za jazdę i zlecenia · |Driver pay · |Дохід водія · ')+money(amount(v).pay):invalid;return validRow?v:null
@@ -186,11 +193,18 @@ function stats(parent,s,fixed=0){
  types.forEach((k,i)=>{if(i===3&&!s[k])return;const line=el('div');line.append(el('span',names[i]),el('b',String(s[k])));detail.append(line)});parent.append(detail)
 }
 const num15=n=>n.toLocaleString(appLang312,{maximumFractionDigits:1});
+function afterFuel284(net,trips,cost){return net==null?null:net+trips-cost}
+const netLabel284=tr('Wynagrodzenie netto|Net pay|Зарплата нетто');
+function net284(s,n){return s.estimated&&!masked?'≈ '+money(n):money(n)}
+function total284(s){
+ const label=s.cost?tr('Po odjęciu paliwa, bez napiwków|After fuel, excluding tips|Після пального, без чайових'):tr('Łącznie bez napiwków|Total excluding tips|Разом без чайових');
+ return label+' · '+net284(s,s.net)
+}
 function history(){
  const x=data(),m=selected.slice(0,7);show(monthLabel(m));
  const list=el('div'),sel=el('select');sel.add(new Option(all,''));for(const c of x.cars)sel.add(new Option(c.name,c.id));content.append(sel,list);
  function draw(){
- const id=sel.value,s=totals(x,m,id),prev=totals(x,move(m+'-01',-1).slice(0,7),id);list.replaceChildren();const fixed=salary(x,m);if(fixed&&!id)payPanel(list,s,fixed);stats(list,s,fixed);
+ const id=sel.value,s=totals(x,m,id),prev=totals(x,move(m+'-01',-1).slice(0,7),id);list.replaceChildren();const fixed=salary(x,m);if(fixed&&!id)payPanel(list,s,s.hour);stats(list,s,fixed);
  list.append(el('p',tr('Poprzedni miesiąc|Last month|Минулий місяць')+' · '+prev.km+' km · '+jobs+' '+prev.jobs+(fixed||salary(x,move(m+'-01',-1))?'':' · '+money(prev.pay))),el('p',tr('Paliwo|Fuel|Пальне')+' · '+s.fuel/100+' l · '+money(s.cost)));
  const daily=new Map();
  for(const [k,r] of Object.entries(x.logs)){const [v,d]=k.split('_');if(d.startsWith(m)&&(!id||v===id))daily.set(d,(daily.get(d)||0)+amount(r).pay)}
@@ -198,7 +212,8 @@ function history(){
  const best=[...daily].sort((a,b)=>b[1]-a[1])[0];
  list.append(el('p',tr('Średnio dziennie|Daily average|У середньому за день')+' · '+num15(s.km/daily.size)+' km · '+jobs+' '+num15(s.jobs/daily.size)));if(!fixed)list.append(el('p',tr('Najlepszy dzień za jazdę|Best driving day|Найкращий день водія')+' · '+best[0]+' · '+money(best[1])));
  }
- if(!id&&!fixed)list.append(el('p',tr('Godziny z Fajranto|Fajranto shifts|Зміни Fajranto')+' · '+money(s.hour)),el('b',tr('Łącznie bez napiwków|Total excluding tips|Разом без чайових')+' · '+money(s.pay+s.hour)));
+ if(!id&&!fixed)list.append(el('p',netLabel284+' · '+net284(s,s.hour)));
+ if(!id&&(!fixed||s.cost))list.append(el('b',total284(s)));
  for(const k of Object.keys(x.logs).filter(k=>k.split('_')[1].startsWith(m)).sort((a,b)=>b.split('_')[1].localeCompare(a.split('_')[1]))){
  const [car,d]=k.split('_');if(id&&car!==id)continue;const r=x.logs[k],v=amount(r);
  const row=btn('',()=>edit(d,car));row.textContent=d.slice(8)+' · '+x.cars.find(c=>c.id===car).name+' · '+v.km+' km · '+jobs+' '+v.jobs+(fixed?'':' · '+money(v.pay))+(!masked&&r.note?' — '+r.note:'');if(v.jobs)row.append(el('small',breakdown(v)));list.append(row)
@@ -222,13 +237,13 @@ function skin(){
 function home(){
  const x=data(),car=find(x);$('hero').querySelector('small').textContent=x.on?tr('Z GODZIN · BEZ NAPIWKÓW|HOURLY PAY · NO TIPS|ПОГОДИННО · БЕЗ ЧАЙОВИХ'):heroText;card.hidden=!x.on;card.replaceChildren();if(!x.on||!car)return;
  const d=selected,fixed=salary(x,d),k=key(car.id,d),r=x.logs[k]||blank(x,car,d),s=totals(x,d.slice(0,7)),line=el('div','','drvPicture');
- if(fixed){$('hero').querySelector('small').textContent=tr('STAŁA PENSJA NETTO|NET SALARY|ЧИСТА ЗАРПЛАТА');$('total').textContent=money(fixed)}
+ if(fixed){$('hero').querySelector('small').textContent=tr('STAŁA PENSJA NETTO|NET SALARY|ЧИСТА ЗАРПЛАТА');$('total').textContent=net284(s,s.hour)}
  image(line,state.look.truckPics15?.[car.id]);const name=el('div');name.append(el('b',car.name),el('small',date(d).toLocaleDateString(appLang312,{day:'numeric',month:'long'})));line.append(name,btn('⚙',()=>settings(),'drvConfig'));card.append(line);
  $('drvConfig').setAttribute('aria-label',title);skin();
  if(x.cars.length>1)choose(card,x,v=>{const copy=clone();copy.active=v;store(copy)});
  counters(card,split(r),(j,i)=>{
  if(busy)return;const copy=clone(),counts=split(r);counts[j]+=i;const n=countSum(counts);if(counts[j]<0||n>9999)return;
- if(!n&&r.a===null&&r.b===null&&!r.value&&!r.extra&&!r.note&&!r.fuel&&!r.cost&&!r.other215){
+ if(!n&&!r.distance268&&r.a===null&&r.b===null&&!r.value&&!r.extra&&!r.note&&!r.fuel&&!r.cost&&!r.other215){
  if(!fixed&&r.base&&!confirm(tr('Usunąć pusty dzień razem z dniówką?|Remove the empty day and daily pay?|Видалити порожній день з денною ставкою?')))return;
  delete copy.logs[k]
  }
@@ -236,8 +251,8 @@ function home(){
  });
  const today=amount(r);
  const open=btn('',()=>edit(),'drvDay');open.textContent=(x.logs[k]?today.km+' km · '+(fixed?'':money(today.pay)+' · '):'')+tr('Wpis dnia|Day entry|Запис дня')+' ›';card.append(open);
- const month=btn('',history,'drvMonth');month.textContent=monthLabel(d.slice(0,7))+' · '+all+' ›';card.append(month);if(fixed)payPanel(card,s,fixed);stats(card,s,fixed);
- if(!fixed)card.append(el('div',tr('Razem z godzinówką, bez napiwków|With hourly pay, excluding tips|З погодинною оплатою без чайових')+' · '+money(s.pay+s.hour),'drvTotal'))
+ const month=btn('',history,'drvMonth');month.textContent=monthLabel(d.slice(0,7))+' · '+all+' ›';card.append(month);if(fixed)payPanel(card,s,s.hour);stats(card,s,fixed);
+ if(!fixed||s.cost)card.append(el('div',total284(s),'drvTotal'))
 }
-return {history,fixedDay,salary,valid,home,totals,amount,skin,edit}
+return {afterFuel284,settings,blank,history,fixedDay,salary,valid,home,totals,amount,skin,edit}
 })();

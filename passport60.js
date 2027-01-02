@@ -35,18 +35,19 @@ function days60(){
 }
 function reset(r){chosen.clear();many.open=false;many.hidden=!!r;title.textContent=T('＋ Dodaj do kilku dni|＋ Add to multiple dates|＋ Додати до кількох днів')}
 many.ontoggle=()=>{if(many.open)days60()};$('date').addEventListener('change',()=>{chosen.clear();days60()});
-function batch(r){
+function batch(r,look268){
  if(editing||!chosen.size)return false;
  const w=Work30.work(),dates=[r.day,...[...chosen].filter(d=>d!==r.day)].sort(),used=new Set(state.rows.flatMap(x=>parts(x).map(p=>p.d)));
  const rows=dates.map((day,i)=>{
  const term=Payroll.term(w,day),fixed=Driver15.fixedDay(day)||term&&term.mode!=='hour';
  const rate=day===r.day?r.rate:fixed?0:term?.rate??r.rate;
- const x={...r,day,tip:day===r.day?r.tip:0,id:r.id+i,rate};
+ const x=timed233({...r,day,tip:day===r.day?r.tip:0,id:r.id+i,rate});
+ if(day!==r.day){delete x.bonus268;delete x.stop268}
  if(parts(x).some(p=>used.has(p.d)||state.look.marks32?.[p.d]))throw Error(day+' · '+T('Dzień zajęty. Nic nie zapisano.|Occupied day. Nothing saved.|День зайнятий. Нічого не збережено.'));
  return x});
- const change={rows:state.rows.concat(rows),rate:$('rate').disabled||Payroll.term(w,r.day)?state.rate:r.rate};
+ const change={...(look268?{look:look268}:{}),rows:state.rows.concat(rows),rate:$('rate').disabled||Payroll.term(w,r.day)?state.rate:r.rate};
  validate({...state,...change});
- if(confirm(T('Zapisać zmiany? |Save shifts? |Зберегти зміни? ')+dates.length+' × '+duration((r.b-r.a+1440)%1440)+'\n'+dates.join(', ')+'\n'+T('Napiwki tylko dla |Tips only for |Чайові тільки за ')+r.day))save(change,$('edit'),r.day);
+ if(confirm(T('Zapisać zmiany? |Save shifts? |Зберегти зміни? ')+dates.length+' · '+duration(rows.reduce((n,x)=>n+length233(x),0))+'\n'+dates.join(', ')+'\n'+T('Napiwki tylko dla |Tips only for |Чайові тільки за ')+r.day))save(change,$('edit'),r.day);
  return true
 }
 const styleName=T('Zestawy wyglądu|Saved styles|Набори стилів'),profileName=T('Moje zestawy ekranu i skrótów|My screen & shortcut sets|Мої набори екрана та ярликів');
@@ -553,7 +554,7 @@ function levelExperience635(from,to,p,d){
  return {from,to,milestone,tier,rewards}
 }
 function showLevel635(from,to){
- if(busy||exiting||document.hidden||document.body.classList.contains('guarded')||document.querySelector('dialog[open]'))return false;
+ if(busy||exiting||document.hidden||document.body.classList.contains('guarded')||!$('passport60')?.open||document.querySelector('dialog[open]:not(#passport60)'))return false;
  const {p,d,v}=currentPassport621();if(to>p.level||from>=to)return false;
  const event=levelExperience635(from,to,p,d),dlg=sheet(T('Nowy poziom!|Level up!|Новий рівень!'),'levelUp635');
  const hero=E('section','levelHero635');hero.dataset.tier635=String(event.tier);
@@ -759,7 +760,7 @@ function xpHistory664(){
 }
 function workSummary621(profiles){
  let first='',minutes=0,longest=0,shifts=0;const daySet=new Set();
- for(const rows of profiles)for(const r of rows){const n=(r.b-r.a+1440)%1440;shifts++;minutes+=n;longest=Math.max(longest,n);if(!first||r.day<first)first=r.day;daySet.add(r.day);if(r.b<r.a&&r.b>0)daySet.add(move(r.day,1))}
+ for(const rows of profiles)for(const r of rows){const n=length233(r);shifts++;minutes+=n;longest=Math.max(longest,n);if(!first||r.day<first)first=r.day;daySet.add(r.day);if(r.b<r.a&&r.b>0)daySet.add(move(r.day,1))}
  return {first,minutes,longest,shifts,days:daySet.size}
 }
 function passport(){
@@ -771,12 +772,13 @@ function drawPassport625(d){
  let profileCard=card621(v,p,daily,{animate:true});d.append(profileCard);
  if(fullPremium6112(v,p,daily)){const replay=B(T('Animacja pełnego kompletu|Full set animation|Анімація повного набору'),()=>{const next=card621(v,p,daily,{animate:true});profileCard.replaceWith(next);profileCard=next;window.Energy41?.queue()});replay.classList.add('premiumReplay6112');d.append(replay)}
  const logoTap=B('',()=>B01.logoTap621(),'passportLogo621'),logo=E('img');logo.src='fajranto-180.png';logo.alt='';logoTap.append(logo);logoTap.setAttribute('aria-label','Fajranto');d.querySelector('.head60')?.prepend(logoTap);
+ const notices=B01.rewards280(d,passportChild625);
  const tools=E('div','passportActions621');
  const actionTile=(icon,title,sub,fn)=>{const b=B('',fn);b.append(E('span','passportActionIcon622',icon),E('b','',T(title)),E('small','',sub));return b};
  const upcoming=rewardCatalog634(p,daily).next;
  tools.append(actionTile('◆','Centrum nagród|Reward Center|Центр нагород',upcoming?T('Następny próg · LVL |Next reward · LVL |Наступна нагорода · LVL ')+upcoming.level:T('Wszystkie poziomy zdobyte|All level rewards earned|Усі рівні здобуто'),()=>passportChild625(d,'rewardCenter634',rewardsPassport634)),actionTile('✧','Kolekcja i wygląd|Collection & appearance|Колекція й вигляд',collectionCount621(p,daily)+' / '+collectionTotal623(),()=>passportChild625(d,'collection621',collectionPassport621)),
- actionTile('☀','Codzienne nagrody|Daily rewards|Щоденні нагороди',String(daily.current)+' · '+T('Seria dni|Day streak|Серія днів'),()=>passportChild625(d,'daily619',()=>B01.showDaily619(true,true))),
- actionTile('♜','Osiągnięcia|Achievements|Досягнення',p.count+' / '+p.total,()=>passportChild625(d,'album01',()=>B01.openAlbum())),
+ actionTile('☀','Codzienne nagrody|Daily rewards|Щоденні нагороди',(notices.dailyXP?'+'+notices.dailyXP+' XP · ':'')+String(daily.current)+' · '+T('Seria dni|Day streak|Серія днів'),()=>passportChild625(d,'daily619',()=>B01.showDaily619(true,true))),
+ actionTile('♜','Osiągnięcia|Achievements|Досягнення',(notices.unread&&!notices.badges?T('Nowe|New|Нові')+' · ':'')+p.count+' / '+p.total,()=>passportChild625(d,'album01',()=>B01.openAlbum())),
  actionTile('⚡','Wyzwania|Challenges|Виклики',(p.challenges?.current.filter(c=>c.done).length||0)+' / 6',()=>passportChild625(d,'challenges623',challengesPassport623)),
  actionTile('✦','Sezony|Seasons|Сезони',(p.seasons?.unlocked.length||0)+' / 4',()=>passportChild625(d,'seasons625',seasonsPassport625)));d.append(tools);
  const xpLink=actionTile('✦','Historia XP|XP history|Історія XP',p.xp.toLocaleString(appLang312)+' XP · '+T('Zobacz, za co zdobywasz punkty|See where your points come from|Переглянь, за що отримуєш бали'),()=>passportChild625(d,'xpHistory664',xpHistory664));xpLink.classList.add('xpEntry664');d.append(xpLink);
@@ -827,7 +829,7 @@ for(const k of original)names[k]=$(k+'Btn').textContent.trim();
 const all=[...original,...Object.keys(icons)];
 const veil=E('div','veil60'),tray=E('div','tray60'),menu=E('div','menu60'),addLogo626=$('add');
 tray.append(menu);bar.before(veil);bar.append(tray);
-let opened=false,drawerStage626=0;
+let dock256,opened=false,drawerStage626=0;
 menu.id='menu626';addLogo626.setAttribute('aria-controls','menu626');addLogo626.setAttribute('aria-keyshortcuts','ArrowUp ArrowDown');
 const drawerHelp628=T('Kliknij logo, aby dodać wpis, lub napis Menu, aby otworzyć menu. Przeciągnij całe logo w górę lub w dół, aby sterować menu. Klawiatura: strzałki góra i dół.|Click the logo to add an entry, or Menu to open the drawer. Drag the entire logo up or down to control the menu. Keyboard: up and down arrows.|Натисніть логотип, щоб додати запис, або Меню, щоб відкрити панель. Потягніть увесь логотип угору або вниз для керування меню. Клавіатура: стрілки вгору й униз.');
 addLogo626.title=drawerHelp628;addLogo626.setAttribute('aria-description',drawerHelp628);
@@ -869,6 +871,8 @@ function renderDrawer626(height){
  bar.style.setProperty('--drawerLift628',Math.max(0,height)+'px')
 }
 function expand(v){
+ if(dock256?.active()&&v)return dock256.show();
+ if(!v)dock256?.hide();
  if(v)window.GamesGate222?.check?.();
  if(v)hideHint33();else shortcutsArc(false);
  opened=!!v;drawerStage626=v===2?2:v?1:0;
@@ -880,6 +884,7 @@ function expand(v){
 veil.onclick=()=>expand(false);expand(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened)expand(false)});
 addLogo626.addEventListener('keydown',e=>{
+ if(dock256?.active()&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();dock256.show(e.key==='ArrowUp');return}
  if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const stops=getDrawerStops626();expand(e.key==='ArrowDown'&&drawerStage626===2&&stops[1]===stops[2]?0:Math.max(0,Math.min(2,drawerStage626+(e.key==='ArrowUp'?1:-1))))}
 });
 function arcadeCenter639(){
@@ -1181,6 +1186,7 @@ function drawerLinks636(pins,more,page){
 }
 let nav69='';
 function drawNav(){
+ dock256?.sync();
  const {pins,more}=currentNav(),signature=JSON.stringify([pins,more,page3,Work30.plannerEnabled(),gamesVisible222(),pilot222()]);
  if(nav69===signature){for(const k of original)$(k+'Btn').hidden=!pins.includes(k);if(opened&&!swipe)renderDrawer626(getDrawerStops626()[drawerStage626]);return}nav69=signature;
  bar.querySelectorAll(':scope > [data-link]').forEach(x=>x.remove());menu.replaceChildren();
@@ -1210,7 +1216,7 @@ function drawNav(){
  edit.prepend(glyphArc('m4 16 12-12 4 4-12 12-5 1z M14 6l4 4'));
  const settings=B(T('Ustawienia gier|Game settings|Налаштування ігор'),adjustGames222,'gamesPrefs222');
  settings.prepend(glyphArc(icons.arcade));
- const actions=E('div','arcEdit222');actions.append(edit);if(gamesVisible222())actions.append(settings);else actions.style.gridTemplateColumns="1fr";panel.append(actions);stack.append(toggle,panel);expand(false)
+ const actions=E('div','arcEdit222');actions.append(edit);if(gamesVisible222())actions.append(settings);else actions.style.gridTemplateColumns="1fr";panel.append(actions);stack.append(toggle,panel);if(!dock256?.active())expand(false)
 }
 window.addEventListener('games-gate222',()=>{
  if(!gamesVisible222()){
@@ -1221,6 +1227,7 @@ window.addEventListener('games-gate222',()=>{
 });
 let swipe,swallow=0;
 function startDrawer626(e){
+ if(dock256?.active())return;
  if(e.button||e.isPrimary===false||swipe)return;
  swallow=0;if(!addLogo626.contains(e.target))return;
  swipe={pointerType:e.pointerType,x:e.clientX,y:e.clientY,id:e.pointerId,stage:drawerStage626,at:performance.now(),stops:getDrawerStops626(),startHeight:tray.getBoundingClientRect().height,source:addLogo626,moved:false}
@@ -1247,6 +1254,7 @@ function finishDrawer626(e,cancelled=false){
  expand(stage)
 }
 bar.addEventListener('click',e=>{
+ if(dock256?.active()&&addLogo626.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();dock256.toggle(e);return}
  if(Date.now()<swallow){e.stopImmediatePropagation();e.preventDefault();return}
  if(menuHint629.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();expand(opened?0:1);return}
  if(!tray.contains(e.target))expand(false)
@@ -1259,6 +1267,279 @@ bar.addEventListener('lostpointercapture',e=>finishDrawer626(e,true));
 window.addEventListener('blur',()=>finishDrawer626(null,true));
 window.addEventListener('resize',()=>{if(opened&&!swipe){renderDrawer626(getDrawerStops626()[drawerStage626]);alignShortcutsArc($('quickLinksArc')?.hidden===false)}});
 const motion61=()=>!reduced.matches&&document.body.dataset.motion!=='0'&&!safe;
+dock256=(()=>{
+ const btn=addLogo626,host=E('div'),brand=E('span','brand256'),title=T('Fajrant!|Fajrant!|Fajrant!');
+ host.id='fajrant256';host.hidden=true;bar.before(host);
+ const shadow=host.attachShadow({mode:'open'}),q=s=>shadow.querySelector(s),a=k=>q('[data-a="'+k+'"]');
+ const paths=['M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4M8 15h2m4 0h2','M5 20V10m7 10V4m7 16v-7','M16 4a9 9 0 1 0 4 4M15 8a5 5 0 1 0 1 2M12 12l9-9m-3 3V3m0 3h3','M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2M8 7h8M8 12h1m3 0h.1m3.9 0h.1M8 17h1m3 0h.1m3.9 0h.1','M12 3a9 9 0 1 0 9 9M12 7v5l3 2M19 2v6m-3-3h6','M3 7h18v14H3ZM7 4v5m10-5v5M7 14h4m2 3h4','M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4M2 12h20M8 8h8m-8 8h8','M2 12Q8-5 22 12Q16 10 12 12Q7 10 2 12ZM12 12v7q0 4-4 1M12 3v2','M3 6h16v4H3v10h17V9M20 13h-6v4h6M3 6l12-3v3','M5 3h14v18l-3-2-4 2-4-2-3 2ZM9 8h6m-6 4h6m-6 4h3','M6 6l12 12m0-12L6 18','M3 12l6 6L21 6']
+const icon=i=>'<svg viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'
+const logo='<svg viewBox="0 0 48 48" style="stroke-width:1.6"><path fill="#ffe17f" stroke="white" d="M7 30a17 17 0 1 1 34 0L25 39Z"/><path stroke="#451431" stroke-width="3" d="M14 15l10 8 10-8"/><path fill="#ff685c" stroke="white" d="M1 34l13-7 12 8 11-7 10 6v5l-10-6-11 8-12-9-13 7Z"/></svg>'
+paths.push('M4 7h16q2 0 2 2v10H2V9q0-2 2-2ZM8 7V4h8v3M2 12q10 3 20 0M12 12v3','M7 6h10q4 0 5 10 0 6-5 0H7q-5 6-5 0Q3 6 7 6ZM6 11h4m-2-2v4m7-1h.3M18 10h.3','M4 4h3v16H4zM10 4h3v16h-3zM16 5l3-1 3 15-3 1Z','M12 2l2 7 7 2-7 2-2 8-2-8-7-2 7-2ZM19 2v4m-2-2h4')
+ brand.innerHTML='<i>'+logo+icon(10)+'</i><span>Fajrant!</span>';brand.setAttribute('aria-hidden','true');btn.append(brand);
+ const caption=brand.lastChild,help=T('Menu Fajrant! · Dotknij lub przesuń w górę|Fajrant! menu · Tap or swipe up|Меню Fajrant! · Торкніться або проведіть вгору');
+ const oldLabel=btn.getAttribute('aria-label'),settings=T('Ustawienia|Settings|Налаштування'),done=T('Gotowe|Done|Готово'),workLabel=T('Praca|Work|Робота');
+ const active=()=>main.classList.contains('has250')&&!safe;
+ const locked=()=>!active()||!state||busy||exiting||btn.disabled||document.body.matches('.locked191,.guarded')||!!document.querySelector('dialog[open]');
+ const motion=()=>motion61()&&UI274.motion();
+ shadow.innerHTML='<style>'+"button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer;letter-spacing:inherit}button:focus-visible{outline:2px solid #ffbc88;outline-offset:-2px}\n[hidden]{display:none!important}.inside{padding:10px 0 16px;position:relative;isolation:isolate}\n.inside:before{content:\"\";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 86% 4%,#60489b,#332652 49%,#211735);opacity:var(--g,0)}\n.grip{margin-bottom:8px}.title{margin:0 17px 12px}.title button{color:#ffcca2;font-size:13px;font-weight:550;letter-spacing:-.2px;padding:6px 0}\n.tabs{position:relative;display:flex;margin:0 17px 15px;background:#1a102975;border-radius:16px;padding:4px;height:48px}\n.tabs button{position:relative;width:50%;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:610;color:#d9cbe5}\n.tabs svg{width:20px;height:20px}.tabs button[aria-pressed=true]{color:white}\n.pill{position:absolute;height:40px;width:calc(50% - 4px);border:1px solid #ffffff24;border-radius:13px;background:#865465;box-shadow:0 3px 8px #17051440}\n.track{display:flex;width:100%;will-change:transform}.page{flex:0 0 100%;min-width:0;padding:0 17px}\n.play{height:151px;overflow:hidden;border-radius:18px;background:linear-gradient(90deg,#140c29f0,#230c3850 62%,transparent),url(menu-arcade/wide.webp) center/cover;position:relative;padding:23px 16px;box-shadow:inset 0 0 0 1px #fff3}\n.play small{color:#f0d7ff;font-size:12px;font-weight:530}.play strong{display:block;font-size:21px;letter-spacing:-.85px;margin:6px 0 15px}\n.play button{display:inline-flex;align-items:center;gap:8px;border-radius:15px;background:#fbc28c;color:#280c24;font-weight:660;font-size:13px;padding:10px 15px}\n.play i{position:absolute;right:47px;top:31px;width:63px;height:94px;border-radius:7px;background:url(menu-arcade/back.webp) center/cover;box-shadow:0 5px 12px #1105269c;transform:rotate(-12deg)}\n.play i+i{right:18px;top:37px;background-image:url(menu-arcade/SA.webp);transform:rotate(12deg)}\n.line{display:flex;align-items:center;width:100%;padding:18px 3px;gap:12px;font-weight:570;border-bottom:1px solid #fff2}\n.line svg{color:#d8b8ff}.line:last-child{border:0}.line b{margin-left:auto;font-size:18px;font-weight:450;color:#dbc1fa}\n#settings{position:absolute;right:53px;top:15px;width:43px;height:42px}\n#prefs{padding:0 18px}.switch{width:46px;height:27px;border-radius:27px;background:#84728f;display:block;padding:3px;margin-left:auto}\n.switch:after{content:'';display:block;width:21px;height:21px;background:white;border-radius:50%}\n[aria-checked=true] .switch{background:#ff9863}[aria-checked=true] .switch:after{margin-left:19px}\n#prefs p,.guest p{line-height:1.55;color:#e3cfe8;font-size:13px}.guest{text-align:center;padding:35px 20px}.guest svg{display:block;margin:0 auto 15px;width:44px;height:44px;color:#e9c3ff}\n:host{--p:#ffb77f;--line:#ffffff21;color:#fff8fc;font:14px I,system-ui,sans-serif;letter-spacing:-.3px}\n*{box-sizing:border-box}\n.shade{position:absolute;inset:0;pointer-events:auto;touch-action:none;background:linear-gradient(#14061d12,#14061d88 50%,#160718d6)}\n.menu{pointer-events:auto;position:absolute;overflow:hidden;background:linear-gradient(130deg,#654262fc,#3d2547fc 60%,#472235ff);border-radius:27px;box-shadow:inset 0 0 0 1px #ffdcfa3d,0 8px 22px #12051e38;touch-action:none;user-select:none;-webkit-user-select:none}\n.menu.short{touch-action:pan-y}.grip,.tabs,.title{touch-action:none}\n.inside{padding:10px 0 16px;position:relative;isolation:isolate}\n.grip{width:44px;background:#ffefff70;height:5px;border-radius:8px;margin:0 auto 8px;cursor:grab}\n.title{display:flex;align-items:center;font-size:21px;font-weight:720;letter-spacing:-.7px;justify-content:space-between}\n.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}\n.item{display:flex;align-items:center;gap:9px;padding:15px 11px;border-radius:16px;font-size:13px;font-weight:580;background:#ffffff12;border:1px solid #ffffff14;text-align:left;overflow-wrap:anywhere}\n.item svg{color:var(--tone);width:21px;height:21px}\n.all{width:100%;text-align:center;color:var(--p);font-weight:600;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}\n.main{display:flex;align-items:center;width:100%;border-radius:17px;background:linear-gradient(105deg,#ffbd87,#ffa17a);color:#2e1024;padding:15px;gap:13px;font-size:16px;font-weight:700;text-align:left}.main small{display:block;font-size:12px;font-weight:520;margin-top:3px}.main b{margin-left:auto;font-size:20px}\nh3{font-size:12px;color:var(--p);margin:17px 0 10px;font-weight:580}\nsvg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}\n.scroll{overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin}\n.track{overflow:visible}\nbutton:active{filter:brightness(.91)}\n.play{display:block;width:100%;text-align:left;color:#fff}\n.play .cta{display:inline-flex;align-items:center;border-radius:15px;background:#fbc28c;color:#280c24;font-weight:660;font-size:13px;padding:10px 15px}\n.play.pets{background-image:linear-gradient(90deg,#140c29f0,transparent),url(menu-arcade/pets.webp)}\n.play.race{background-image:linear-gradient(90deg,#140c29f0,transparent),url(menu-arcade/drag.webp)}\n:host([light]) .menu{color:#351935;background:#fff7f9;--p:#913e07;--line:#35103222}\n:host([light]) .inside:before{background:linear-gradient(#e4d7ff,#fff6fd)}\n:host([light]) .title button,:host([light]) .line b,:host([light]) #prefs p,:host([light]) .guest p{color:#683b54}\n:host([light]) .item,:host([light]) .tabs,:host([light]) .grip{background:#49194416}\n:host([light]) .tabs button:not([aria-pressed=true]),:host([light]) :is(.item,.line,.guest) svg{color:#6b3565}\n:host([light]) .line{border-color:#391f3d20}\n@media(max-width:365px){.page{padding:0 11px}.item{font-size:12px;padding:12px 6px;gap:5px}.main{font-size:14px;padding:11px}.play strong{font-size:17px}.play{padding-left:12px}.play i{width:49px;height:76px}.play i+i{right:12px}}\n@media(max-height:500px){.inside{padding:7px 0}.title{font-size:16px;margin-bottom:4px}.tabs{margin-bottom:5px;height:38px}.pill{height:30px}.grip{margin-bottom:2px}}\n@media(max-height:500px) and (min-width:640px){\n .main{padding:9px 13px}.item{padding:9px 8px}h3{margin:8px 0}.all{margin-top:7px;padding-top:7px}.line{padding:10px 4px}.play{height:125px;padding-top:13px}.play i{top:12px}.play i+i{top:18px}\n}\n"+'</style><div class="shade"></div><section class="menu" aria-label="Fajrant!" role="region"><div class="inside"><div class="grip"></div><div class="title"><span></span><button data-a="prefs"></button></div><div class="tabs"><div class="pill"></div><button data-a="work">'+icon(12)+workLabel+'</button><button data-a="games">'+icon(13)+' Games</button></div><div class="scroll"><div class="track"><div class="page"></div><div class="page"></div></div><div id="prefs" hidden></div></div></div></section>';
+ const panel=q('.menu'),inside=q('.inside'),track=q('.track'),workPage=track.firstChild,games=track.lastChild,scroll=q('.scroll'),tabs=q('.tabs'),pill=q('.pill'),shade=q('.shade'),prefs=q('#prefs');
+ let pos=0,x=0,height=0,gap=0,base=0,width=0,vertical=0,horizontal=0,drag=null,mode='',target=0,scope='',snapshot=null,date='',hiddenMoney=false,visible=true,last='',shown=false,guestPref=true,suppress=0;
+ const readVisible=()=>{
+  if(window.Temp8?.enabled)return guestPref;
+  const n=get('nav',null);return !n||n.pins.includes('arcade')||n.more.includes('arcade')
+ };
+ const clean=()=>!locked()&&scope===accountSuffix()&&snapshot===state&&date===selected&&hiddenMoney===masked;
+ const button=(k,s,cls='',i=-1)=>{const b=E('button',cls,s);b.type='button';b.dataset.a=k;if(i>=0)b.insertAdjacentHTML('afterbegin',icon(i));return b};
+ const row=(k,s,i)=>{const b=button(k,s,'line',i);b.append(E('b','','›'));return b};
+ function renderWork(){
+  workPage.replaceChildren();
+  const labels={shift:T('Dodaj pracę|Add shift|Додати зміну'),plan:T('Dodaj grafik|Plan shift|Додати графік'),scan:'Smart Scan',absence:T('Nieobecność|Absence|Відсутність'),report:T('Sprawdź rozliczenie|Check pay|Перевірити оплату')};
+  const label=k=>labels[k]||Work30.name(k);
+  const keys=Work30.quickKeys146(),z=Work30.summary(),w=Work30.work(),today=iso(new Date()),planned=keys.includes('plan')&&w.plans.some(p=>p.day===selected),logged=z.pieces.some(p=>p.d===selected);
+  let k='shift',heading=labels.shift,desc=selected;
+  if(masked){heading=labels.shift}
+  else if(planned&&!logged&&!state.look.marks32?.[selected]&&selected<=today){k='confirm';heading=T('Uzupełnij godziny|Confirm hours|Додати години')}
+  else if(keys.includes('report')&&(z.days.size||z.net||z.payrollIncomplete167)){
+   k='report';heading=labels.report;
+   const balance=z.balance<0?T('nadpłaty|overpaid|переплати'):T('do wypłaty|due|до виплати');
+   const count=z.pieces.length;
+   desc=z.payrollIncomplete167?T('Sprawdź brakujące dane|Review missing data|Перевірте дані'):(appLang312==='pl'?count+' '+(count===1?'zmiana':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'zmiany':'zmian'):T('Wpisy|Entries|Записи')+' '+count)+' · '+(z.estimated?'≈ ':'')+money(Math.abs(z.balance)).replace(/[.,]00(?=\s)/,'').replace(/(\d)(?=\d{3}\s)/g,'$1 ')+' '+balance
+  }else if(keys.includes('plan')&&selected>today){k='plan';heading=labels.plan}
+  const next268=window.MyWork268?.shortcut();
+  if(next268){k='mine268';heading=next268.heading;desc=next268.desc}
+  const hero=button(k,'','main',k==='report'?9:k==='plan'?5:4),copy=E('span','',heading);
+  copy.append(E('small','',desc));hero.append(copy,E('b','','›'));workPage.append(hero);
+  const grid=E('div','grid'),defaults=['shift','plan','scan','absence'],available=[...defaults,...keys.filter(t=>!defaults.includes(t)&&t!=='config')].filter(t=>t==='scan'||keys.includes(t));
+  const order=window.Interface146?.menu256(available)||available;
+  for(const t of [...new Set(order)].filter(t=>t!==k&&!(k==='confirm'&&t==='shift')).slice(0,4)){
+   const i=defaults.indexOf(t),b=button(t,label(t),'item',i<0?9:i+4);
+   b.style.setProperty('--tone',['#ffbb86','#9cead7','#c8aeff','#ff9daa'][i]||'#f8d990');grid.append(b)
+  }
+  workPage.append(E('h3','',T('Najczęściej używane|Frequently used|Часті дії')),grid,button('all',T('Wszystkie funkcje|All features|Усі функції')+'　›','all'))
+ }
+ function renderGames(){
+  games.replaceChildren();last='';
+  if(!visible)return;
+  if(!gamesVisible222()){
+   const info=E('div','guest');info.append(glyphArc(icons.arcade),E('strong','','Fajranto Games'),E('p','',T('Gry w przygotowaniu. Dostępne gry zobaczysz po zalogowaniu na zaufanym urządzeniu.|Games coming soon. Sign in on a trusted device to see available games.|Ігри готуються. Увійдіть на довіреному пристрої, щоб побачити доступні ігри.')));
+   games.append(info);return
+  }
+  const p=games222();
+  last=p.last&&(p.last==='sun'||pilot222())?p.last:'sun';
+  const recent=p.last===last,sun=last==='sun',b=button('launch','','play '+last);
+  b.append(E('small','',recent?T('Ostatnio grane|Recently played|Остання гра'):'Fajranto Games'),E('strong','',sun?T('Pasjans Lumora|Lumora Solitaire|Пасьянс Lumora'):gameNames222[last]),E('span','cta','▶　'+(sun&&p.resume?T('Kontynuuj|Continue|Продовжити'):T('Zagraj|Play|Грати'))));
+  if(sun)b.append(E('i'),E('i'));
+  games.append(b,row('library',T('Biblioteka gier|Game library|Бібліотека ігор'),14),row('news',T('Nowości i wydarzenia|News and events|Новини та події'),15))
+ }
+ function settingsPage(){
+  prefs.replaceChildren();
+  const sw=button('visible',T('Pokaż Games w menu|Show Games in menu|Показати Games у меню'),'line');
+  sw.setAttribute('role','switch');sw.setAttribute('aria-checked',String(visible));sw.append(E('i','switch'));prefs.append(sw,row('layout',navTitle,12));
+  if(visible&&gamesVisible222())prefs.append(row('gamePrefs',T('Ustawienia gier|Game settings|Налаштування ігор'),13));
+  prefs.append(row('options',T('Ustawienia aplikacji|App settings|Налаштування застосунку'),14))
+ }
+ function allPage(){
+  prefs.replaceChildren();
+  const entries=drawerLinks636(currentNav().pins,currentNav().more,page3);
+  prefs.append(row('quick',T('Dodaj wpis|Add entry|Додати запис'),4),row('centre',T('Centrum pracy|Work centre|Центр роботи'),12));
+  if(!masked&&Work30.plannerEnabled())prefs.append(row('schedule266',T('Grafik|Schedule|Графік'),5));
+  if(!masked)prefs.append(row('settle266',T('Rozliczenia|Settlements|Розрахунки'),9));
+  for(const k of new Set(entries))if(names[k]&&!['centre','plan','quick'].includes(k))prefs.append(row('link-'+k,k==='report'?T('Raport miesięczny|Monthly report|Місячний звіт'):k==='work'?T('Narzędzia pracy|Work tools|Робочі інструменти'):names[k],k==='scan'?6:9));
+  prefs.append(row('layout',navTitle,14))
+ }
+ function position(){
+  const r=bar.getBoundingClientRect(),top=parseFloat(getComputedStyle(bar).getPropertyValue('--drawerSafe628'))||0;
+  base=innerHeight-r.top-(r.height>55?25:20);gap=r.height>55?61:36;
+  width=Math.min(r.width-6,410);panel.style.width=width+'px';panel.style.left=(r.x+(r.width-width)/2)+'px';
+  const room=Math.max(100,innerHeight-base-gap-top-9);
+  scroll.style.maxHeight=Math.max(52,room-scroll.offsetTop-(innerHeight<=500?7:16))+'px';
+  height=inside.offsetHeight;panel.classList.toggle('short',scroll.scrollHeight>scroll.clientHeight+1);
+  panel.style.bottom=base+gap+'px';panel.style.height=height+'px';
+  paint(pos)
+ }
+ function view(next){
+  mode=next;scroll.scrollTop=0;tabs.hidden=!!mode||!visible;track.hidden=!!mode;prefs.hidden=!mode;
+  q('.title span').textContent=mode==='prefs'?T('Ustawienia menu|Menu settings|Налаштування меню'):mode==='all'?T('Wszystkie funkcje|All features|Усі функції'):title;
+  a('prefs').textContent=mode?done:settings;
+  if(mode==='prefs')settingsPage();else if(mode==='all')allPage();
+  cancelAnimationFrame(horizontal);page(0);position()
+ }
+ function paint(v){
+  pos=Math.min(1,Math.max(0,v));const p=String(pos);
+  // Slide a fixed-size panel and clip the hidden portion without relayout.
+  const rest=1-pos;
+  panel.style.opacity=Math.min(1,pos*6);
+  panel.style.clipPath=rest?'inset(0 0 '+(rest*100)+'% 0 round 27px)':'none';
+  panel.style.transform=rest?'translate3d(0,'+((height+gap)*rest)+'px,0) scaleX('+(1-.46*rest**3)+')':'none';shade.style.opacity=p;
+  btn.style.setProperty('--p256',p);const label=pos>.5?close:title;
+  if(caption.textContent!==label){caption.textContent=label;btn.setAttribute('aria-label',pos>.5?close+' · '+title:help)}
+ }
+ function page(v){
+  x=visible&&!mode?Math.min(1,Math.max(0,v)):0;
+  track.style.transform='translate3d('+(-100*x)+'%,0,0)';pill.style.transform='translateX('+100*x+'%)';
+  pill.style.background='rgb('+[134-14*x,84+7*x,101+74*x].join(',')+')';
+  inside.style.setProperty('--g',x);
+  if(a('work').getAttribute('aria-pressed')===String(x<.5))return;
+  a('work').setAttribute('aria-pressed',x<.5);a('games').setAttribute('aria-pressed',x>=.5);
+  workPage.inert=x>=.5;games.inert=x<.5
+ }
+ function animate(axis,dest){
+  const h=axis==='x',start=h?x:pos,set=h?page:paint;
+  cancelAnimationFrame(h?horizontal:vertical);
+  const t=performance.now(),duration=motion()&&dest!==start?(h?320:275):0;
+  function tick(now){
+   const f=duration?Math.min(1,Math.max(0,(now-t)/duration)):1;set(start+(dest-start)*(1-(1-f)**3));
+   if(f<1){const id=requestAnimationFrame(tick);if(h)horizontal=id;else vertical=id}
+   else if(!h&&!dest)hide()
+  }
+  tick(t)
+ }
+ function prepare(){
+  if(locked())return false;
+  if(shown)return clean();
+  scope=accountSuffix();snapshot=state;date=selected;hiddenMoney=masked;visible=readVisible();
+  if(visible)window.GamesGate222?.check();
+  renderWork();renderGames();shown=true;host.hidden=false;host.toggleAttribute('light',main.dataset.cards43==='light');
+  main.setAttribute('data-dock256','');view('');return true
+ }
+ function show(v=true){
+  if(v&&!prepare()){hide();return}
+  if(!shown)return;
+  target=+!!v;btn.setAttribute('aria-expanded',String(!!v));panel.inert=!v;
+  if(v)hideHint33();animate('y',target)
+ }
+ function hide(){
+  if(!shown)return;
+  cancelAnimationFrame(vertical);cancelAnimationFrame(horizontal);if(drag?.frame)cancelAnimationFrame(drag.frame);drag=null;
+  shown=false;host.hidden=true;target=0;main.removeAttribute('data-dock256');
+  if(shadow.activeElement&&active()&&!document.querySelector('dialog[open]'))btn.focus({preventScroll:true});
+  btn.setAttribute('aria-expanded','false');paint(0);snapshot=null;last='';scope='';
+  workPage.replaceChildren();games.replaceChildren();prefs.replaceChildren()
+ }
+ function check(){
+  if(!shown)return;
+  if(!active()||!state||exiting||btn.disabled||document.body.matches('.locked191,.guarded')||document.querySelector('dialog[open]')||scope!==accountSuffix()||date!==selected||hiddenMoney!==masked){hide();return}
+  if(snapshot!==state){
+   snapshot=state;renderWork();position()
+  }
+ }
+ function sync(){
+  check();const enabled=active();
+  if(btn.getAttribute('aria-controls')===(enabled?host.id:menu.id))return;
+  btn.setAttribute('aria-controls',enabled?host.id:menu.id);btn.setAttribute('aria-label',enabled?help:oldLabel);btn.title=enabled?help:drawerHelp628;btn.setAttribute('aria-description',btn.title)
+ }
+ function run(k){
+  if(!clean()){hide();return}
+  if(k==='prefs'||k==='all'){view(mode?'':k);return}
+  if(k==='visible'){
+   if(window.Temp8?.enabled)guestPref=!visible;
+   else {
+    const n=get('nav',null)||defaultNav613(),pins=n.pins.filter(k=>k!=='arcade'),more=n.more.filter(k=>k!=='arcade');
+    if(!visible)more.push('arcade');
+    if(!put('nav',{...n,pins,more})){alert(bad);return}
+    drawNav()
+   }
+   visible=!visible;if(visible)window.GamesGate222?.check();renderGames();view('prefs');a('visible').focus({preventScroll:true});return
+  }
+  if(k==='games'||k==='work'){scroll.scrollTop=0;animate('x',+(k==='games'));return}
+  const id=last;hide();
+  if(['library','launch','news','gamePrefs'].includes(k)){
+   if(!visible||blockedArc())return;
+   if(k==='library')return arcadeHub675();
+   if(k==='gamePrefs')return adjustGames222();
+   if(k==='news'){
+    const d=sheet(T('Nowości i wydarzenia|News and events|Новини та події'),'gamesNews256');
+    const info=self.fajrantoReleases.find(r=>r.version==='0.6.222 Beta');
+    if(info)d.append(E('strong','',info.intro+' · '+info.date),E('p','',info.summary));
+    d.append(B(T('Biblioteka gier|Game library|Бібліотека ігор'),()=>{d.close();arcadeHub675()}),B(T('Historia aktualizacji|Update history|Історія оновлень'),()=>{d.close();showNews(true)}));return
+   }
+   if(!id||id!=='sun'&&!pilot222())return;
+   // Reuse the launcher including game-specific grants and the cloud conflict check.
+   return gameTilesArc(true).querySelector('[data-game="'+id+'"]')?.click()
+  }
+  if(k==='layout')return customNav();
+  if(k==='options')return $('options').click();
+  if(k.startsWith('link-'))return action(k.slice(5));
+  if(k==='shift')return Work30.quickOpen146(k);
+  if(masked)return alert(T('Odkryj kwoty ikoną oka.|Show amounts with the eye icon.|Відкрийте суми значком ока.'));
+  if(k==='mine268')return MyWork268.enter(btn,true);
+  if(k==='report')return Work30.statement256(btn);
+  if(k==='scan')return Work30.openScan();
+  if(k==='confirm')return Work30.pick253();
+  if(k==='quick')return Work30.shortcuts253();
+  if(k==='centre')return Work30.openCentre130();
+  if(k==='schedule266')return Work30.schedule266();
+  if(k==='settle266')return Work30.settle266();
+  if(k==='plan')return Work30.plan256();
+  Work30.quickOpen146(k)
+ }
+ function down(e){
+  if(!active()||e.button||!e.isPrimary||drag||locked())return;
+  suppress=0;
+  const fromLogo=btn.contains(e.target);
+  if(!fromLogo&&!shown)return;
+  drag={time:performance.now(),id:e.pointerId,x:e.clientX,y:e.clientY,h:x,v:pos,axis:'',fromLogo,source:e.target};
+ }
+ function movePointer(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const d=drag,dx=d.x-e.clientX,dy=d.y-e.clientY;
+  if(!d.axis){
+   if(Math.max(Math.abs(dx),Math.abs(dy))<6)return;
+   d.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+   if(d.axis==='x'&&(d.fromLogo||mode||!visible||!panel.contains(d.source)))d.axis='ignore';
+   if(d.axis==='y'&&!d.v&&dy<0)d.axis='ignore';
+   if(d.axis==='y'&&panel.classList.contains('short')&&scroll.contains(d.source))d.axis='ignore';
+   if(d.axis==='ignore')return;
+   if(!prepare()){hide();drag=null;return}
+   cancelAnimationFrame(d.axis==='x'?horizontal:vertical);
+   try{(d.fromLogo?btn:panel).setPointerCapture(e.pointerId)}catch{}
+  }
+  if(d.axis==='ignore')return;
+  if(e.cancelable)e.preventDefault();
+  d.value=d.axis==='x'?d.h+dx/width:d.v+dy/(height+gap);
+  if(!d.frame)d.frame=requestAnimationFrame(()=>{d.frame=0;if(drag===d)flush276(d)})
+ }
+ function flush276(d){
+  if(d.value==null)return;
+  if(d.axis==='x')page(d.value);else paint(d.value);
+  d.value=null
+ }
+ function up(e,cancel=false){
+  if(!drag||e&&drag.id!==e.pointerId)return;
+  cancelAnimationFrame(drag.frame);flush276(drag);
+  const d=drag;drag=null;if(!d.axis)return;
+  suppress=Date.now()+400;
+  const snap=(p,start,delta)=>cancel?Math.round(start):Math.abs(delta)>35&&(performance.now()-d.time)<210?+(delta>0):Math.round(p);
+  if(d.axis==='y')show(snap(pos,d.v,e?d.y-e.clientY:0));
+  if(d.axis==='x')animate('x',snap(x,d.h,e?d.x-e.clientX:0))
+ }
+ btn.addEventListener('pointerdown',down);shadow.addEventListener('pointerdown',down);
+ window.addEventListener('pointermove',movePointer,{passive:false});
+ window.addEventListener('pointerup',e=>up(e));window.addEventListener('pointercancel',e=>up(e,true));
+ window.addEventListener('blur',()=>up(null,true));
+ window.addEventListener('resize',()=>{if(shown){up(null,true);position()}});
+ shadow.addEventListener('click',e=>{
+  if(Date.now()<suppress&&e.detail)return;
+  if(e.target===shade)return show(false);
+  const b=e.target.closest('button[data-a]');if(b)run(b.dataset.a)
+ });
+ document.addEventListener('keydown',e=>{
+  if(!shown||e.defaultPrevented)return;
+  if(e.key==='Escape'){e.preventDefault();if(mode)view('');else show(false)}
+  else if(['ArrowLeft','ArrowRight'].includes(e.key)&&!mode&&visible){e.preventDefault();const k=e.key==='ArrowRight'?'games':'work';a(k).focus();run(k)}
+  else if(e.key==='Tab'){
+   const list=[btn,...[...shadow.querySelectorAll('button')].filter(b=>b.offsetWidth&&!b.closest('[inert]'))],i=list.indexOf(shadow.activeElement||document.activeElement);
+   e.preventDefault();list[(i+(e.shiftKey?-1:1)+list.length)%list.length].focus({preventScroll:false})
+  }
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)hide()});
+ document.addEventListener('toggle',e=>{if(e.target.tagName==='DIALOG'&&e.target.open)hide()},true);
+ window.addEventListener('games-gate222',()=>{if(!gamesVisible222()&&$('gamesNews256')?.open)$('gamesNews256').close();check();if(shown){renderGames();if(mode==='prefs')settingsPage();position()}});
+ new MutationObserver(sync).observe(main,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(check).observe(document.body,{attributes:true,attributeFilter:['class']});
+ return {check,sync,active,show,hide,toggle(e){if(!e.detail||Date.now()>=suppress)show(!target)}}
+})();
+
 function flip61(nodes,change){
  if(!motion61()||document.body.dataset.power41==='eco'){change();return}
  const pos=new Map(nodes.map(n=>[n,n.getBoundingClientRect()]));change();
@@ -1418,6 +1699,7 @@ function place62(v=ui3().desk40){
  }
 }
 function paint(){
+ dock256?.check();
  hints61();
  stopDrag();drawNav();
  for(const n of root.querySelectorAll('.extra3'))n.dataset.tile40=n.dataset.key40;
@@ -1606,7 +1888,7 @@ function tileMenu198(n){
   b.prepend(icon);d.append(b)
  }
  const settings={summary:()=>Desk40.edit('pay'),cal:()=>Desk40.edit('planner'),driver:()=>$('driverSetup').click(),goal:()=>switch3('goals'),hours:()=>switch3('goals')}[k];
- if(settings)option('tileSettings198',({cal:'Ustawienia planera|Planner settings|Налаштування планувальника',goal:'Cele|Goals|Цілі',hours:'Cele|Goals|Цілі'})[k]||'Ustawienia kafelka|Card settings|Налаштування картки','M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',settings);
+ if(settings)option('tileSettings198',({cal:'Ustawienia grafiku|Schedule settings|Налаштування планувальника',goal:'Cele|Goals|Цілі',hours:'Cele|Goals|Цілі'})[k]||'Ustawienia kafelka|Card settings|Налаштування картки','M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',settings);
  option('tileAll198','Kafelki i kolejność|Cards and order|Картки та порядок','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',()=>Desk40.edit('tiles197',k));
  option('tileHide198','Ukryj kafelek|Hide card|Сховати картку','M3 3l18 18M10 5q7-1 12 7l-3 4M6 6q-2 2-4 6 6 10 15 6M9 9a4 4 0 0 0 6 6',()=>hideTile198(k))
 }

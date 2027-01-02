@@ -320,7 +320,17 @@
   document.getElementById('syncLabel')?.after(bar);
   document.getElementById('delete26')?.setAttribute('disabled','');
   const offline=document.getElementById('offline');
-  if(offline)offline.textContent='Brak internetu. Po 90 sekundach bez kontaktu z serwerem, także w tle, sesja wygaśnie i stracisz niewysłane zmiany. Połącz się ponownie.';
+  if(offline){
+   const status=()=>{
+    if(ended)return;
+    const t=typeof loc312==='function'?loc312:pl=>pl;
+    const warning=t('Po 90 sekundach bez kontaktu z serwerem sesja wygasa, również w tle. Niewysłane zmiany przepadają.','After 90 seconds without server contact the session expires, even in the background. Unsent changes are lost.','Через 90 секунд без зв’язку із сервером сеанс закінчиться навіть у фоні. Ненадіслані зміни буде втрачено.');
+    const info=navigator.onLine?t('Sesja tymczasowa wymaga internetu.','A temporary session requires internet access.','Для тимчасового сеансу потрібен інтернет.'):t('Brak internetu. Połącz się ponownie.','You are offline. Reconnect.','Немає інтернету. Відновіть з’єднання.');
+    offline.textContent=info+' '+warning
+   };
+   status();
+   for(const event of ['online','offline','pageshow'])window.addEventListener(event,status)
+  }
   document.addEventListener('click',e=>{
    if(e.target.closest?.('#logout,#delete26')){
     e.preventDefault();e.stopImmediatePropagation();requestEnd()

@@ -1074,7 +1074,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
  function showSetup(sid){
   wizardProgress(1);
   const h=add('h2',T('Zaszyfruj historię w chmurze|Encrypt your cloud history|Зашифруйте історію у хмарі'),'title182');h.tabIndex=-1;
-  add('p',T('Szyfrowanie jest opcjonalne. Możesz nadal dodawać i zmieniać godziny. Wrócisz tu przez ikonę kłódki.|Encryption is optional. You can still add and edit work hours. Use the lock icon to return to setup.|Шифрування необов’язкове. Ви зможете додавати й змінювати години роботи. Щоб повернутися до налаштування, натисніть значок замка.'));
+  add('p',T('Szyfrowanie jest opcjonalne. Wrócisz tu przez suwaki i status konta na dole panelu.|Encryption is optional. To return, tap the sliders and the account status below.|Шифрування необов’язкове. Щоб повернутися, відкрийте повзунки й торкніться стану облікового запису внизу.'));
   add('p',T('Najpierw zaktualizuj i zsynchronizuj Fajranto na wszystkich używanych urządzeniach. Sprawdź kopię w sekcji „Kopie i odzyskiwanie danych”.|First update and sync Fajranto on every device you use. Check your backup in Backups & recovery.|Спершу оновіть і синхронізуйте Fajranto на всіх своїх пристроях. Перевірте копію в розділі резервного копіювання й відновлення.'));
   const plan=add('ol','','plan5');
   for(const item of [T('Utwórz klucz odzyskiwania|Create your recovery key|Створіть ключ відновлення'),T('Zapisz go w menedżerze haseł|Save it in your password manager|Збережіть його в менеджері паролів'),T('Potwierdź klucz i włącz szyfrowanie|Confirm the key and enable encryption|Підтвердьте ключ і ввімкніть шифрування')])node191(plan,'li',item);
@@ -1167,7 +1167,7 @@ if(typeof window!=='undefined')window.E2EE182=(()=>{
    add('h2',missing?restore:!rotating?T('Potwierdź zapisany klucz|Confirm your saved key|Підтвердьте збережений ключ'):T('Sprawdź zapisany klucz|Verify your saved key|Перевірте збережений ключ'),'title182');
    if(missing){
     if(access196){
-    add('p',T('Logowanie zakończone. Aby otworzyć zaszyfrowaną historię, zatwierdź dostęp na zaufanym telefonie. Porównaj cyfry na obu ekranach lub pod kłódką wybierz „Skanuj kod QR”.|You’re signed in. To open encrypted history, approve access on your trusted phone. Compare the numbers on both screens or select Scan QR code under the lock icon.|Ви ввійшли. Щоб відкрити зашифровану історію, підтвердьте доступ на довіреному телефоні. Порівняйте цифри на обох екранах або виберіть «Сканувати QR-код» під значком замка.'));
+    add('p',T('Zalogowano. Na zaufanym urządzeniu porównaj cyfry i zatwierdź dostęp lub zeskanuj kod QR. Możesz też użyć zapisanego klucza odzyskiwania na własnym urządzeniu.|Signed in. Compare the digits and approve on your trusted device or scan the QR code. On your own device you can also use your recovery key.|Вхід виконано. Звірте цифри та схваліть доступ на довіреному пристрої або відскануйте QR-код. На власному пристрої можна використати ключ відновлення.'));
     const link=action(T('Połącz z zaufanym urządzeniem|Link with a trusted device|З’єднатися з довіреним пристроєм'),async()=>{
      if(running||link.disabled)return;
      link.disabled=true;

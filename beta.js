@@ -414,11 +414,10 @@ const album=dialog('album01','🏆 '+prefs),toast=dialog('prize01',prefs),dailyD
 dailyDialog619.setAttribute('aria-label',T('Codzienna nagroda','Daily reward','Щоденна нагорода'));
 let noticed619='';
 function dailyEnabled619(){return get('daily619')!=='no'}
-function blocked619(){return !started01||window.Setup20?.starting||window.E2EE182?.resumingSetup4||busy||stopped||exiting||conflictRow||document.hidden||document.querySelector('dialog[open]')||document.body.classList.contains('guarded')||!$('thanks').hidden}
 function showDaily619(manual=false,fromPassport=false){
- if(manual?document.hidden||document.querySelector(fromPassport?'dialog[open]:not(#passport60)':'dialog[open]')||document.body.classList.contains('guarded'):blocked619())return false;
+ if(!manual||busy||stopped||exiting||document.hidden||document.body.classList.contains('guarded')||
+    document.querySelector(fromPassport?'dialog[open]:not(#passport60)':'dialog[open]'))return false;
  const now=today(),s=daily619(read(),now),key=accountSuffix()+'|'+now,dayXP=activityXP618('visits',now);
- if(!manual&&(!dailyEnabled619()||!s.claimed||noticed619===key||get('dailySeen619')===now))return false;
  dailyDialog619.replaceChildren(dailyDialog619.firstChild);
  const hero=node('div','dailyHero619'),icon=node('div','dailyMedal619',s.weeklyToday?'🏆':'✦');
  icon.setAttribute('aria-hidden','true');
@@ -438,7 +437,7 @@ function showDaily619(manual=false,fromPassport=false){
  dailyDialog619.append(hero,grid,note,node('p','dailyNote619',T('Od 27.12.2026 pierwsze otwarcie dnia: 25 XP (wcześniej 10 XP). Co 7 dni serii: dodatkowe 100 XP. Dni bez pracy też się liczą.','From 27 Dec 2026 first daily visit: 25 XP (previously 10 XP). Every 7 consecutive days: an extra 100 XP. Days off count too.','З 27.12.2026 перший вхід дня: 25 XP (раніше 10 XP). Кожні 7 днів поспіль: ще 100 XP. Вихідні теж враховуються.')));
  const close=btn(fromPassport?T('Wróć do Passport','Back to Passport','Назад до Passport'):T('Kontynuuj','Continue','Продовжити'),()=>dailyDialog619.close());close.className='primary';dailyDialog619.append(close);
  const power=document.body.dataset.power41;
- if(!manual&&s.claimed&&!reduced.matches&&power!=='0'&&power!=='eco'&&$('motion').value!=='0'){
+ if(get('celebration620')!=='no'&&s.claimed&&!reduced.matches&&power!=='0'&&power!=='eco'&&$('motion').value!=='0'){
   hero.classList.add('celebrate619');
   if(s.weeklyToday)for(let i=0;i<12;i++){const conf=node('i','conf01');conf.setAttribute('aria-hidden','true');conf.style.cssText='left:'+i*8+'%;animation-delay:'+i%4*.1+'s;background:var(--a)';hero.append(conf)}
  }
@@ -516,15 +515,66 @@ function notify(ids,mode,previous){
  if(window.Setup20?.starting)ids=ids.filter(i=>i!==22);
  if(mode==='remote'){synced=false;if(readLevelNotice635()?.pending||unseenChallenges623().length||dailyEnabled619()&&get('dailySeen619')!==today()){clearTimeout(timer);timer=setTimeout(announce,550)}return;}
  if(album.open)draw();
+ if(scope280!==accountSuffix()){queue=[];scope280=accountSuffix()}
  if(ids.length&&get('alerts')!=='no'){queue.push(...ids);put('unread','1');badge();systemAlert(ids)}
  if(readLevelNotice635()?.pending||queue.length||unseenChallenges623().length||dailyEnabled619()&&get('dailySeen619')!==today()){clearTimeout(timer);timer=setTimeout(announce,550)}
 }
+// Rewards are already committed. Show a mark on Passport and let the user
+// choose when to view the details. Never take focus from a work screen.
+let lit280=false,scope280='';
+function pending280(){
+ const scope=accountSuffix(),z=read(),now=today();
+ if(scope280!==scope){scope280=scope;queue=[]}
+ queue=get('alerts')==='no'?[]:[...new Set(queue)].filter(i=>Object.hasOwn(z.won||{},i));
+ const n=readLevelNotice635(),level=get('levelAlerts635')!=='no'&&n?.pending&&n.pending.to<=progress618(z).level?n.pending:null;
+ const daily=dailyEnabled619()&&noticed619!==scope+'|'+now&&get('dailySeen619')!==now&&daily619(z,now).claimed;
+ const dailyXP=daily?activityXP618('visits',now)+(daily619(z,now).weeklyToday?100:0):0;
+ return {dailyXP,level,badges:queue.length,unread:get('alerts')!=='no'&&get('unread')==='1',challenges:unseenChallenges623().length}
+}
+function decorate280(){
+ const host=$('shell250'),label=T('Nowe nagrody','New rewards','Нові нагороди');
+ const lit=lit280&&scope280===accountSuffix()&&!document.body.classList.contains('guarded');
+ const home=host?.shadowRoot?.querySelector('[data-act=passport]'),legacy=$('profileButton621');
+ for(const el of [home,legacy]){
+  if(!el)continue;
+  el.toggleAttribute('data-new280',lit);
+  const title='Fajranto Passport'+(lit?' · '+label:'');
+  if(el.getAttribute('aria-label')!==title)el.setAttribute('aria-label',title)
+ }
+}
 function announce(){
- if(blocked619())return;
- if(showDaily619())return;
- if(showChallenges623())return;
- if(showLevel635())return;
+ if(!started01||exiting||stopped||document.hidden||document.body.classList.contains('guarded'))return;
+ const n=pending280();
+ lit280=!!(n.dailyXP||n.level||n.challenges||n.badges||n.unread);
+ decorate280()
+}
+function rewards280(parent,child){
+ const n=pending280(),scope=accountSuffix();
+ const group=node('section','newRewards280');
+ const add=(text,id,open)=>{
+  const button=btn(text+' ›',()=>{
+   if(!parent.open||scope!==accountSuffix()||busy||stopped||exiting||document.hidden||
+      document.body.classList.contains('guarded')||document.querySelector('dialog[open]:not(#passport60)'))return;
+   child(parent,id,open);
+   announce()
+  });
+  button.dataset.details280=id;group.append(button)
+ };
+ if(n.level)add(T('Awans','Level up','Підвищення')+' · LVL '+n.level.to,'levelUp635',showLevel635);
+ if(n.challenges)add(T('Ukończone wyzwania','Completed challenges','Завершені виклики')+' · '+n.challenges,'challengeToast623',showChallenges623);
+ if(n.badges)add(T('Nowe odznaki','New badges','Нові відзнаки')+' · '+n.badges,'prize01',showBadges280);
+ if(group.childElementCount){
+  const title=T('Nowe w Passport','New in Passport','Нове в Passport');
+  group.setAttribute('aria-label',title);group.prepend(node('strong','',title));
+  parent.append(group)
+ }
+ if(n.dailyXP){const now=today();noticed619=scope+'|'+now;put('dailySeen619',now)}
+ if(!n.badges&&n.unread){put('unread','0');badge()}
+ announce();return n
+}
+function showBadges280(){
  if(!queue.length||get('alerts')==='no')return;
+ put('unread','0');badge();
  const ids=[...new Set(queue.splice(0))];toast.replaceChildren(toast.firstChild);
  const tier=Math.max(...ids.map(rarity620)),total=ids.reduce((sum,i)=>sum+badgeXP620(i),0);
  const hero=node('div','awardHero620 tier620-'+tier),medal=badgeArt632(ids.find(i=>rarity620(i)===tier));medal.classList.add('medal620');
@@ -610,13 +660,13 @@ const flags=node('div','flags01'),levelFlags617=node('div','flags01'),badges615=
 function controls(){
  flags.replaceChildren();levelFlags617.replaceChildren();
  function toggle(container,k,title,on,change){
- const lab=node('label','check01'),box=node('input');box.type='checkbox';box.checked=on;box.id='opt01'+k;box.onchange=()=>{change(box.checked);badge()};lab.append(box,node('span','',title));container.append(lab)
+ const lab=node('label','check01'),box=node('input');box.type='checkbox';box.checked=on;box.id='opt01'+k;box.onchange=()=>{change(box.checked);badge();announce()};lab.append(box,node('span','',title));container.append(lab)
  }
  toggle(flags,'alerts',T('Powiadomienia o osiągnięciach','Achievement alerts','Сповіщення про досягнення'),get('alerts')!=='no',v=>{if(v)requestAlerts();else{queue=[];put('alerts','no')}});
- toggle(flags,'levelAlerts635',T('Okno awansu na poziom','Level-up window','Вікно підвищення рівня'),get('levelAlerts635')!=='no',v=>{put('levelAlerts635',v?'yes':'no');if(!v){const n=readLevelNotice635();if(n)writeLevelNotice635({...n,pending:null})}});
+ toggle(flags,'levelAlerts635',T('Awanse w Passport','Level updates in Passport','Нові рівні в Passport'),get('levelAlerts635')!=='no',v=>{put('levelAlerts635',v?'yes':'no');if(!v){const n=readLevelNotice635();if(n)writeLevelNotice635({...n,pending:null})}});
  toggle(flags,'celebration620',T('Animowane fanfary osiągnięć','Animated achievement celebrations','Анімовані святкування досягнень'),get('celebration620')!=='no',v=>put('celebration620',v?'yes':'no'));
- toggle(flags,'challengeAlerts623',T('Okno ukończonego wyzwania lub sezonu','Challenge or season completion window','Вікно завершеного виклику або сезону'),get('challengeAlerts623')!=='no',v=>put('challengeAlerts623',v?'yes':'no'));
- toggle(flags,'daily619',T('Okno codziennej nagrody','Daily reward window','Вікно щоденної нагороди'),dailyEnabled619(),v=>{put('daily619',v?'yes':'no')});
+ toggle(flags,'challengeAlerts623',T('Ukończone wyzwania i sezony w Passport','Completed challenges and seasons in Passport','Завершені виклики й сезони в Passport'),get('challengeAlerts623')!=='no',v=>put('challengeAlerts623',v?'yes':'no'));
+ toggle(flags,'daily619',T('Codzienna nagroda w Passport','Daily reward in Passport','Щоденна нагорода в Passport'),dailyEnabled619(),v=>{put('daily619',v?'yes':'no')});
  if(get('alerts')==='yes'&&globalThis.Notification?.permission!=='granted')flags.append(node('p','',info.textContent));
  if(get('alerts')!=='yes'||globalThis.Notification?.permission!=='granted')flags.append(btn(T('Zezwól na telefonie','Allow on device','Дозволити на пристрої'),()=>{requestAlerts();controls()}));
  toggle(levelFlags617,'level',T('Pokaż poziom','Show level','Показувати рівень'),get('level')==='1',v=>{put('level',v?'1':'0');if(album.open)draw()})
@@ -629,7 +679,7 @@ album.insertBefore(levelFlags617,body);
 album.onclose=()=>{levelFlags617.hidden=true};
 let filter=0,categoryFilter620=0,rarityFilter620=-1;
 function openAlbum(){
- queue=[];put('unread','0');badge();draw();album.showModal();album.scrollTop=0
+ queue=[];put('unread','0');badge();announce();draw();album.showModal();album.scrollTop=0
 }
 function draw(){
  const z=read(),won=z.won||{},n=count(),level=progress618(z).level;
@@ -686,9 +736,13 @@ function order(src){
  if(filter33!==0&&sort.value==='4'){sort.dataset.restore='yes';sort.value='0'}
  else if(!filter33&&sort.dataset.restore){sort.value='4';delete sort.dataset.restore}
  const q=search.value.trim().toLocaleLowerCase(appLang312),c=+category.value;
- let list=src.filter(i=>(filter33===1?match(i,0):filter33===2?match(i,8):filter33===3?favorites33.includes(i)&&(G31.active(i)||match(i,0)||match(i,8)):G31.active(i)&&(c<0||G31.group(i)===c))&&titles33[i].toLocaleLowerCase(appLang312).includes(q));
+ let list=src.filter(i=>(filter33===1?match(i,0):filter33===2?match(i,8):filter33===3?favorites33.includes(i)&&(G31.active(i)||match(i,0)||match(i,8)):(c<0?(G31.active(i)||match(i,0)||match(i,8)):G31.group(i)===c))&&titles33[i].toLocaleLowerCase(appLang312).includes(q));
  if(sort.value==='4')list.sort((a,b)=>G31.group(a)-G31.group(b));if(sort.value==='1')list.reverse();if(sort.value==='2')list.sort((a,b)=>b-a);
  if(sort.value==='3'){const ids=read().ids||[];list.sort((a,b)=>ids.lastIndexOf(b)-ids.lastIndexOf(a))}
+ if(!filter33&&c<0&&sort.value==='4'){
+ const first=[18,76,77,19,88,85];
+ list.sort((a,b)=>(first.includes(a)?first.indexOf(a):99)-(first.includes(b)?first.indexOf(b):99))
+ }
  return list
 }
 function lockedId(i){const v=$('paper').value;return locked(i)?i:/^\d+$/.test(v)&&locked(+v+26)?+v+26:0}
@@ -840,5 +894,5 @@ function history664(z=read(),now=today()){
  for(const c of season625(z).done)add(c.day,T('Sezon: ','Season: ','Сезон: ')+c.name,c.xp,'seasons');
  return {today:now,days:[...days.keys()].sort().reverse().map(day=>{const items=days.get(day);return {day,items,total:items.reduce((sum,x)=>sum+x.xp,0)}})}
 }
-return {suspiciousRate663,logoTap621,playFanfare635:fanfare620,levelMotion635:()=>get('celebration620')!=='no',levelThreshold618,rewardPath634,badgeArt632,badgeInfo621:i=>({name:badgeName620(i),rarity:rarity620(i),xp:badgeXP620(i),earned:!!read().won?.[i]}),rewards621:()=>bonus.map((_,j)=>({name:rewardName619(j),id:rewardIds620[j],unlocked:condition(j)})),passport:()=>({count:count(),won:read().won||{},total:badgeTotal620,all:bonus.length,...progress618(read())}),history618,history664,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
+return {rewards280,decorate280,suspiciousRate663,logoTap621,playFanfare635:fanfare620,levelMotion635:()=>get('celebration620')!=='no',levelThreshold618,rewardPath634,badgeArt632,badgeInfo621:i=>({name:badgeName620(i),rarity:rarity620(i),xp:badgeXP620(i),earned:!!read().won?.[i]}),rewards621:()=>bonus.map((_,j)=>({name:rewardName619(j),id:rewardIds620[j],unlocked:condition(j)})),passport:()=>({count:count(),won:read().won||{},total:badgeTotal620,all:bonus.length,...progress618(read())}),history618,history664,daily619:()=>daily619(read()),showDaily619,mergeProgress618,progress40,openAlbum,alertsOn:()=>get("alerts")!=="no",setAlerts(v){put("alerts",v?"yes":"no");if(!v)queue=[];controls();announce()},valid,ready,start,award,event,notify,order,locked,lockInfo,canSave,home,leave}
 })();

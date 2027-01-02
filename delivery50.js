@@ -179,8 +179,8 @@ function toggle(on){
 }
 function openTime(r){
  hh.value=r?.only50?Math.floor(r.b/60):'';mm.value=r?.only50?r.b%60:0;
- note.textContent=cfg()?.on?t('Tutaj wpisz tylko dodatkowe napiwki spoza kafelka dostaw.|Only enter tips not logged on the delivery card.|Тут лише чайові, не записані в доставках.'):'';
- toggle(r?!!r.only50:(window.Hub60?.method()??!!cfg()?.on))
+ note.textContent=cfg()?.on&&!state.look.work30?.fields268?t('Tutaj wpisz tylko dodatkowe napiwki spoza kafelka dostaw.|Only enter tips not logged on the delivery card.|Тут лише чайові, не записані в доставках.'):'';
+ toggle(r?!!r.only50:(window.Hub60?.method()??(!state.look.work30?.fields268&&!!cfg()?.on)))
 }
 function durationRow(r){
  if(!simple)return;
@@ -188,5 +188,5 @@ function durationRow(r){
  if(!integer(h,23)||!integer(m,59)||!h&&!m)throw Error(t('Wpisz czas od 1 min do 23 h 59 min.|Enter 1 min to 23 h 59 min.|Введіть від 1 хв до 23 год 59 хв.'));
  r.a=0;r.b=h*60+m;r.only50=true
 }
-return {title,defaults,options,valid,month,paint,details,line,openTime,durationRow}
+return {sum,blank,settings,title,defaults,options,valid,month,paint,details,line,openTime,durationRow}
 })();

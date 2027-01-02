@@ -384,7 +384,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  panel.append(summary,stamp,label,checkBtn,history,status);$('newsHistory').replaceWith(panel);
  function last(){stamp.textContent=get('last')?t('Ostatnie sprawdzenie · |Last checked · |Остання перевірка · ')+new Date(+get('last')).toLocaleString(appLang312):''}
  last();
- if(!sw){status.textContent=t('Aktualizacje offline są niedostępne.|Offline updates unavailable.|Офлайн-оновлення недоступні.');checkBtn.disabled=auto.disabled=true;return}
+ if(!sw||window.Temp8?.enabled){status.textContent=t('Aktualizacje offline są niedostępne.|Offline updates unavailable.|Офлайн-оновлення недоступні.');checkBtn.disabled=auto.disabled=true;return}
  const banner=node('aside','ready52'),icon=node('img',''),line=node('div',''),copy=node('div','');
  icon.src='fajranto-180.png';icon.alt='';icon.width=icon.height=46;
  const ver=node('small','version52'),heading=node('b','',t('Aktualizacja gotowa|Update ready|Оновлення готове'));
@@ -395,135 +395,261 @@ window.addEventListener('DOMContentLoaded',()=>{
  const actions=node('div','');actions.append(later,now);banner.append(line,info,actions);
  const main=document.querySelector('main');
  const wait=t('Zakończ edycję i poczekaj na zapis.|Finish editing and wait for the save.|Завершіть редагування й дочекайтеся збереження.');
- let ready='',checking=false,deferred=false,dirty=false,lastCheck=0,reg,loading=false;
- main.addEventListener('input',e=>{if(e.target.matches('input,textarea,select')&&!e.target.closest('dialog'))dirty=true});
- function safe(){
- return !busy&&!syncing&&!conflictRow&&!document.hidden&&!document.body.classList.contains('guarded')&&!document.querySelector('dialog[open]:not(#prefs):not(#health60):not(#about617)')&&!document.activeElement?.matches('input,textarea,select')
- }
- function reload(manual=false){
- if(!ready||loading)return;
- if(!safe()||dirty&&!manual){info.textContent=wait;display();return}
- if($('health60')?.open&&Array.from($('health60').querySelectorAll('textarea')).some(e=>!e.readOnly&&e.value.trim())&&!confirm(t('Przeładowanie usunie opis problemu. Kontynuować?|Reloading clears your issue description. Continue?|Оновлення видалить опис проблеми. Продовжити?')))return;
- if(dirty&&!confirm(t('Odświeżenie wyczyści niezapisane pola. Kontynuować?|Reloading clears unsaved fields. Continue?|Незбережені поля буде очищено. Продовжити?')))return;
- loading=true;now.disabled=true;now.textContent=t('Odświeżam…|Reloading…|Оновлення…');
- location.reload()
- }
+ let ready='',pending='',reg,checking=false,loading=false,deferred=false,dirty=false,networkError=false,lastCheck=0;
  const readyTitle=heading.textContent,readyInfo=info.textContent,checkTitle=checkBtn.textContent;
  const retry=t('Ponów pobieranie|Retry download|Повторити завантаження');
  const server=node('p','server66');stamp.after(server);
- let pending='',networkError=false;
- function newer(v,base){
- if(!/^\d+\.\d+\.\d+ Beta$/.test(v))return false;
- const a=v.split(' ')[0].split('.').map(Number),b=base.split(' ')[0].split('.').map(Number);
- const i=a.findIndex((x,j)=>x!==b[j]);return i>=0&&a[i]>b[i]
+ const rescue='0.6.279 Recovery',normal='0.6.284 Beta';
+ const activate=t('Ponów aktywację|Retry activation|Повторити активацію');
+ const waitingText=t('Pliki są gotowe. Zapisz pracę i zamknij pozostałe karty Fajranto. Jeśli to nie pomoże, zamknij aplikację i otwórz ją ponownie. Nie usuwaj danych.|Files are ready. Save your work and close other Fajranto tabs. If needed, close and reopen the app. Do not clear data.|Файли готові. Збережіть роботу й закрийте інші вкладки Fajranto. За потреби перезапустіть застосунок. Не видаляйте дані.');
+ const error=t('Nie udało się sprawdzić wersji. Spróbuj ponownie online.|Could not check the version. Retry online.|Не вдалося перевірити версію. Спробуйте онлайн.');
+ const unsupported=t('Nie można bezpiecznie otworzyć tej wersji. Zachowaj dane i poczekaj na zgodną aktualizację.|Cannot safely open this version. Keep your data and wait for a compatible update.|Цю версію не можна безпечно відкрити. Збережіть дані та зачекайте на сумісне оновлення.');
+ const path=new URL('./sw.js',document.baseURI).href;
+ const known=w=>w?.scriptURL===path;
+ const observed=new WeakSet(),retried=new WeakSet(),observedRegs283=new WeakSet();
+ const offline283=()=>t('Brak połączenia. Możesz nadal pracować.|Offline. You can keep working.|Немає зв’язку. Можна працювати далі.')+
+  (auto.checked||retryOnline283?' '+t('Sprawdzę wersję po powrocie sieci.|I’ll check again on reconnection.|Перевірю версію після відновлення мережі.'):'');
+ const verifying283=t('Sprawdzam pliki przed odświeżeniem…|Checking files before reloading…|Перевіряємо файли перед оновленням…');
+ const scope283=new URL('./',document.baseURI).href;
+ const ours283=r=>!!r&&(!r.scope||r.scope===scope283)&&[r.active,r.waiting,r.installing].filter(Boolean).every(known);
+ let prefsDraft283=false,current283=false,postponed283='',retryOnline283=false;
+ // A matching local worker cannot by itself attest to the latest version on the server.
+ const deep283=v=>{const [major,minor,patch]=v.split(' ')[0].split('.').map(Number);return v.endsWith(' Beta')&&(major>0||minor>6||minor===6&&patch>=283)};
+ function bounded283(p,ms=12000){
+  let timer;
+  return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Update check timed out')),ms)})]).finally(()=>clearTimeout(timer))
  }
- function progress66(){
- if(!pending||ready)return;
- const downloading=!networkError&&(checking||reg?.installing||reg?.waiting);
- heading.textContent=t('Dostępna aktualizacja|Update available|Доступне оновлення');
- ver.textContent='Fajranto  ·  '+pending;
- info.textContent=downloading?t('Pobieranie plików…|Downloading files…|Завантаження файлів…'):t('Nowa wersja jest na serwerze. Pobieranie jeszcze się nie zakończyło.|Published, but the download is incomplete.|Нову версію опубліковано. Завантаження ще не завершено.');
- now.textContent=retry;now.disabled=checking;status.textContent=info.textContent;display()
+ let waiting=null,active=null,watchdog,slow=false,seq=0,edits=0;
+ function accepts(v){
+  if(v===currentVersion)return false;
+  if(v===rescue)return currentVersion===normal;
+  if(v===normal&&currentVersion===rescue)return true;
+  if(typeof v!=='string'||!/^\d+\.\d+\.\d+ Beta$/.test(v))return false;
+  const a=v.split(' ')[0].split('.').map(Number),b=currentVersion.split(' ')[0].split('.').map(Number);
+  const i=a.findIndex((x,j)=>x!==b[j]);return i>=0&&a[i]>b[i]
  }
- async function remote66(){
- const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),9000);
- try{
- const r=await fetch('./sw.js?check66='+Date.now(),{cache:'no-store',signal:ctl.signal});
- if(!r.ok)throw Error();
- const v=(await r.text()).match(/cache\s*=\s*root\s*\+\s*['"]v(\d+\.\d+\.\d+)-beta['"]/)?.[1];
- if(!v)throw Error();
- return v+' Beta'
- }finally{clearTimeout(timer)}
+ function edit283(e){
+  edits++;
+  const path=e.composedPath?.()||[];
+  if(!path.includes(auto)&&path.includes($('prefs'))&&path.some(n=>n.matches?.('input,textarea,select,[contenteditable]')))prefsDraft283=true
+ }
+ $('prefs').addEventListener('close',()=>{prefsDraft283=false});
+ for(const type of ['input','change'])document.addEventListener(type,edit283,true);
+ // Resuming in a different context must not complete an old reload request.
+ window.addEventListener('pagehide',()=>{edits++});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)edits++});
+ for(const type of ['input','change'])main.addEventListener(type,e=>{
+  const nodes=e.composedPath();
+  if(nodes.some(n=>n.matches?.('input,textarea,select,[contenteditable]'))&&!nodes.some(n=>n.matches?.('dialog')))dirty=true
+ });
+ function safe(){
+  let focus=document.activeElement;
+  while(focus?.shadowRoot?.activeElement)focus=focus.shadowRoot.activeElement;
+  return !busy&&!syncing&&!conflictRow&&!recovering645&&!stopped&&!exiting&&toolsReady&&!document.hidden&&
+    !window.E2EE182?.running&&!window.E2EE182?.pending&&!window.E2EE182?.locked&&
+    !document.body.classList.contains('guarded')&&!document.querySelector('dialog[open]:not(#prefs):not(#health60):not(#about617)')&&
+    !focus?.matches('input,textarea,select')&&!focus?.isContentEditable
+ }
+ function ask(w,message,timeout=2000){
+  if(!known(w))return Promise.resolve();
+  return new Promise(resolve=>{
+   const channel=new MessageChannel();
+   const done=v=>{clearTimeout(timer);channel.port1.close();resolve(v)};
+   const timer=setTimeout(()=>done(),timeout);
+   channel.port1.onmessage=e=>{if(e.data!=='repairing245')done(e.data)};
+   try{w.postMessage(message,[channel.port2])}catch{done()}
+  })
  }
  function display(){
- if(!ready&&!pending)return;
- const prefs=$('prefs').open;
- const diagnostic=$('health60');
- if(diagnostic?.open&&$('updateResult67')){
- if(banner.parentNode!==diagnostic)$('updateResult67').after(banner)
- }else if($('about617').open){
- if(banner.parentNode!==$('about617'))$('updates52').before(banner)
- }else if(prefs){
- if(banner.parentNode!==$('prefs'))$('prefs').prepend(banner)
- }else if(banner.parentNode!==document.body)document.body.append(banner);
- banner.hidden=deferred||document.hidden||!!document.querySelector('dialog[open]:not(#prefs):not(#health60):not(#about617)')||document.body.classList.contains('guarded');
- checkBtn.textContent=ready?nowText:checkTitle;
+  if(!ready&&!pending&&!waiting){banner.hidden=true;checkBtn.textContent=checkTitle;return}
+  const prefs=$('prefs').open,diagnostic=$('health60');
+  if(diagnostic?.open&&$('updateResult67')){
+   if(banner.parentNode!==diagnostic)$('updateResult67').after(banner)
+  }else if($('about617').open){
+   if(banner.parentNode!==$('about617'))$('updates52').before(banner)
+  }else if(prefs){
+   if(banner.parentNode!==$('prefs'))$('prefs').prepend(banner)
+  }else if(banner.parentNode!==document.body)document.body.append(banner);
+  banner.hidden=deferred||document.hidden||!!document.querySelector('dialog[open]:not(#prefs):not(#health60):not(#about617)')||document.body.classList.contains('guarded');
+  checkBtn.textContent=ready?nowText:waiting?activate:checkTitle;
  }
- function report(v){
- if(!newer(v,ready||currentVersion))return;
- heading.textContent=readyTitle;info.textContent=readyInfo;now.textContent=nowText;now.disabled=false;
- pending='';
- ready=v;deferred=false;ver.textContent='Fajranto  ·  '+v;status.textContent=heading.textContent;
-
- display()
+ function renderUpdate(){
+  const target=ready||pending;
+  if(!target&&!waiting){display();return}
+  const isRecovery=target===rescue,back=currentVersion===rescue;
+  ver.textContent=target?'Fajranto  ·  '+target:'Fajranto';
+  if(ready){
+   heading.textContent=isRecovery?t('Tryb awaryjny gotowy|Recovery mode ready|Аварійний режим готовий'):back?t('Powrót do zwykłej wersji|Return to standard mode|Повернення до звичайної версії'):readyTitle;
+   info.textContent=isRecovery||back?t('Zapisz pracę przed przełączeniem. Nadal korzystasz z tej samej historii i ustawień.|Save your work before switching. Your history and settings stay in place.|Перед перемиканням збережіть роботу. Історія та налаштування залишаться.'):readyInfo;
+   now.textContent=isRecovery||back?t('Przełącz teraz|Switch now|Перемкнути зараз'):nowText
+  }else if(waiting){
+   heading.textContent=t('Oczekiwanie na aktywację|Waiting for activation|Очікування активації');
+   info.textContent=slow?waitingText:t('Pliki pobrane. Czekam na uruchomienie wersji.|Files downloaded. Waiting for activation.|Файли завантажено. Очікуємо активацію.');
+   now.textContent=activate
+  }else{
+   heading.textContent=t('Dostępna aktualizacja|Update available|Доступне оновлення');
+   info.textContent=!networkError&&(checking||reg?.installing)?t('Pobieranie plików…|Downloading files…|Завантаження файлів…'):t('Nie ukończono pobierania. Możesz nadal pracować.|Download incomplete. You can continue working.|Завантаження не завершено. Можна працювати далі.');
+   now.textContent=retry
+  }
+  now.disabled=checking||loading;status.textContent=ready?heading.textContent:info.textContent;display()
  }
- function version(){
- const controller=sw.controller;
- if(!controller)return Promise.resolve();
- return new Promise(resolve=>{
- const mc=new MessageChannel(),done=v=>{clearTimeout(timer);mc.port1.close();if(controller===sw.controller)report(v);resolve(v)};
- const timer=setTimeout(()=>done(),1800);
- mc.port1.onmessage=e=>done(e.data);
- try{controller.postMessage('version52',[mc.port2])}catch{done()}
- })
+ async function reload(){
+  if(!ready||loading||checking)return;
+  if(!safe()){info.textContent=status.textContent=wait;display();return}
+  deferred=false;postponed283='';
+  const target=ready,worker=active,confirmedEdits=edits;
+  if(!worker||sw.controller!==worker){probe();return}
+  const notes=$('health60')?.open&&Array.from($('health60').querySelectorAll('textarea')).some(e=>!e.readOnly&&e.value.trim());
+  if((dirty||notes||prefsDraft283&&$('prefs').open)&&!confirm(t('Odświeżenie wyczyści niezapisane pola. Kontynuować?|Reloading clears unsaved fields. Continue?|Незбережені поля буде очищено. Продовжити?')))return;
+  loading=true;now.disabled=checkBtn.disabled=true;
+  info.textContent=status.textContent=verifying283;
+  let v,complete;
+  try{
+   const deep=deep283(target);
+   [v,complete]=await Promise.all([ask(worker,'version52'),ask(worker,deep?'verify283':'offline240',deep?45000:10000)])
+  }catch{complete=false}
+  if(target!==ready||sw.controller!==worker){
+   loading=false;now.disabled=checkBtn.disabled=false;
+   await probe();return
+  }
+  const unchanged=edits===confirmedEdits&&safe();
+  if(v!==target||complete!==true||worker.state!=='activated'||!unchanged){
+   loading=false;now.disabled=checkBtn.disabled=false;
+   if(deferred&&!unchanged)return;
+   info.textContent=status.textContent=unchanged?t('Nie potwierdzono kompletu plików. Spróbuj ponownie. Dane pozostają na urządzeniu.|Could not verify the files. Retry. Data stays on this device.|Не вдалося перевірити файли. Спробуйте ще раз. Дані на пристрої.'):wait;
+   return
+  }
+  location.reload()
  }
- function probe64(){
- version().then(v=>{if(!v&&!ready&&!document.hidden)setTimeout(version,2200)})
+ async function probe(){
+  const w=sw.controller,ticket=++seq;
+  if(active!==w){ready='';active=null;display()}
+  const v=await ask(w,'version52');
+  if(ticket!==seq||!v||w!==sw.controller||w.state!=='activated')return;
+  if(v===currentVersion){
+   if(navigator.onLine===false&&!pending&&!ready&&!waiting)status.textContent=offline283();
+   else if(current283&&!networkError&&!checking&&!reg?.waiting&&!reg?.installing&&!pending)status.textContent=t('Masz aktualną wersję.|You’re up to date.|У вас остання версія.');
+   return v
+  }
+  if(!accepts(v)){ready=pending='';status.textContent=unsupported;display();return}
+  if(ready!==v&&postponed283!==v)deferred=false;
+  clearTimeout(watchdog);waiting=null;pending='';active=w;ready=v;renderUpdate();return v
  }
- sw.addEventListener('controllerchange',probe64);
- sw.addEventListener('message',e=>{if(e.data?.active64&&e.source?.scriptURL===sw.controller?.scriptURL)probe64()});
+ async function retryActivation(w,manual=false){
+  if(!known(w)||w!==reg?.waiting||w.state!=='installed')return;
+  const v=await ask(w,'version52');
+  if(w!==reg?.waiting||w.state!=='installed')return;
+  if(!accepts(v)){
+   if(!v){
+    if(retried.has(w)&&!manual)return;
+    waiting=w;active=null;ready=pending='';slow=true;renderUpdate();return
+   }
+   if(waiting===w)waiting=null;
+   pending='';display();
+   if(v!==currentVersion)status.textContent=unsupported;
+   return
+  }
+  if(waiting!==w){waiting=w;slow=false;if(postponed283!==v)deferred=false}
+  ready='';active=null;pending=v;renderUpdate();
+  if(!manual&&retried.has(w))return;
+  retried.add(w);
+  try{w.postMessage({activate279:v})}catch{}
+  clearTimeout(watchdog);
+  watchdog=setTimeout(()=>{
+   if(waiting!==w)return;
+   if(w.state==='activated')return probe();
+   slow=true;renderUpdate()
+  },5500)
+ }
  function watch(w){
- if(!w)return;
- const change=()=>{if(w.state==='activated')probe64();if(w.state==='redundant'&&!ready&&pending){networkError=true;progress66();return}if(w.state==='redundant'&&!ready)status.textContent=t('Nie udało się pobrać aktualizacji. Spróbuj ponownie.|Download failed. Try again.|Помилка завантаження. Спробуйте ще раз.')};
- w.addEventListener('statechange',change);change()
+  if(!known(w)||observed.has(w))return;
+  observed.add(w);
+  const change=()=>{
+   if(w.state==='installed'){
+    retryActivation(w);
+    if(reg?.waiting!==w)setTimeout(()=>{if(!retried.has(w))retryActivation(w)},350)
+   }
+   if(w.state==='activated')probe();
+   if(w.state==='redundant'&&!ready){
+    if(waiting===w)waiting=null;
+    networkError=true;renderUpdate()
+   }
+  };
+  w.addEventListener('statechange',change);change()
+ }
+ async function remote66(){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),9000);
+  try{
+   const r=await fetch('./sw.js?check66='+Date.now(),{cache:'no-store',redirect:'error',signal:ctl.signal});
+   if(!r.ok||r.redirected)throw Error();
+   const m=(await r.text()).match(/cache\s*=\s*root\s*\+\s*['"]v(\d+\.\d+\.\d+)-(beta|recovery)['"]/);
+   if(!m)throw Error();
+   return m[1]+(m[2]==='beta'?' Beta':' Recovery')
+  }finally{clearTimeout(timer)}
+ }
+ function attach283(r){
+  if(!ours283(r))throw Error('Different service worker');
+  reg=r;watch(r.installing);watch(r.waiting);
+  if(!observedRegs283.has(r)){
+   observedRegs283.add(r);
+   r.addEventListener('updatefound',()=>{if(reg===r)watch(r.installing)})
+  }
  }
  async function check(manual=false){
- if(ready&&manual){deferred=false;display();reload(true);return}
- if(checking||document.hidden||!manual&&(!auto.checked||Date.now()-lastCheck<8000))return;
- const error=t('Nie udało się sprawdzić wersji. Spróbuj ponownie online.|Could not check. Retry online.|Не вдалося перевірити. Спробуйте онлайн.');
- if(!navigator.onLine){status.textContent=error;return}
- checking=true;checkBtn.disabled=true;lastCheck=Date.now();status.textContent=t('Sprawdzam…|Checking…|Перевірка…');
- try{
- networkError=false;
- if(manual)deferred=false;
- const start69=performance.now();const online=await remote66().catch(()=>null);if(online)window.Performance69?.response(performance.now()-start69,'updates');
- server.textContent=t('Serwer · |Server · |Сервер · ')+(online||t('brak odpowiedzi|unavailable|недоступний'));
- if(online){
- put('last',Date.now());last();
- if(!ready&&newer(online,pending||currentVersion)){pending=online;deferred=false;progress66()}
+  if(manual){deferred=false;postponed283=''}
+  if(checking||loading||document.hidden||!manual&&(!auto.checked||Date.now()-lastCheck<8000))return;
+  if(waiting&&waiting!==reg?.waiting){waiting=null;clearTimeout(watchdog)}
+  if(reg?.waiting){await retryActivation(reg.waiting,manual);return}
+  current283=false;
+  if(navigator.onLine===false){
+   retryOnline283||=manual;
+   status.textContent=offline283();server.textContent='';return
+  }
+  retryOnline283=false;
+  checking=true;checkBtn.disabled=true;lastCheck=Date.now();networkError=false;
+  status.textContent=t('Sprawdzam…|Checking…|Перевірка…');
+  try{
+   const start=performance.now(),online=await bounded283(remote66(),10000).catch(()=>null);
+   if(online)window.Performance69?.response(performance.now()-start,'updates');
+   server.textContent=t('Serwer · |Server · |Сервер · ')+(online||t('brak odpowiedzi|unavailable|недоступний'));
+   if(!online){networkError=true;status.textContent=navigator.onLine===false?offline283():error;return}
+   put('last',Date.now());last();
+   if(online!==currentVersion&&!accepts(online)){pending='';status.textContent=unsupported;return}
+   if(!ready)pending=online===currentVersion?'':online;
+   const registration=await bounded283(sw.getRegistration());
+   attach283(registration||await bounded283(sw.register('./sw.js',{updateViaCache:'none'})));
+   if(reg.waiting)await retryActivation(reg.waiting,manual);
+   else if(!reg.installing)await bounded283(reg.update(),20000);
+   watch(reg.installing);watch(reg.waiting);
+   current283=navigator.onLine!==false&&online===currentVersion;
+   const local=await probe();
+   if(!pending&&!ready&&!waiting)status.textContent=navigator.onLine===false?offline283():local===currentVersion&&current283?
+    t('Masz aktualną wersję.|You’re up to date.|У вас остання версія.'):local?unsupported:error
+  }catch{networkError=true;if(!ready)status.textContent=error}
+  finally{checking=false;checkBtn.disabled=loading;renderUpdate()}
  }
- reg=await sw.getRegistration()||reg;
- if(!reg)reg=await sw.register('./sw.js',{updateViaCache:'none'});
- if(!reg.installing)await reg.update();
- const active=await version();
- if(ready)status.textContent=readyTitle;
- else if(!pending)status.textContent=reg.installing||reg.waiting?t('Pobieranie aktualizacji…|Downloading…|Завантаження…'):online===currentVersion&&active===currentVersion?t('Masz aktualną wersję.|You’re up to date.|У вас остання версія.'):error
- }catch{networkError=true;if(!ready)status.textContent=error}
- finally{checking=false;checkBtn.disabled=false;progress66()}
- }
- now.onclick=()=>ready?reload(true):check(true);later.onclick=()=>{deferred=true;banner.hidden=true;status.textContent=pending?retry:t('Nowa wersja przy następnym uruchomieniu.|Update on next launch.|Оновлення під час наступного запуску.')};
- window.checkInPlace67=()=>{
- deferred=false;
- if(ready){status.textContent=readyTitle;display();return}
- if(pending)display();
- if(!navigator.onLine)server.textContent=t('Serwer · offline|Server · offline|Сервер · офлайн');
- return check(true)
- };
- checkBtn.onclick=()=>ready?reload(true):window.checkInPlace67();auto.oninput=e=>e.stopPropagation();auto.onchange=()=>{put('auto',auto.checked?'on':'off');if(auto.checked)check()};
- const observer=new MutationObserver(display);observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+ now.onclick=()=>ready?reload():check(true);
+ later.onclick=()=>{edits++;postponed283=ready||pending;deferred=true;banner.hidden=true;status.textContent=waiting?waitingText:ready?t('Nowa wersja przy następnym uruchomieniu.|Update on next launch.|Оновлення під час наступного запуску.'):retry};
+ window.checkInPlace67=()=>{deferred=false;if(ready){renderUpdate();return}return check(true)};
+ checkBtn.onclick=()=>ready?reload():window.checkInPlace67();
+ auto.oninput=e=>e.stopPropagation();auto.onchange=()=>{put('auto',auto.checked?'on':'off');if(auto.checked)check()};
+ new MutationObserver(display).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
  new MutationObserver(display).observe(document.body,{attributes:true,attributeFilter:['class']});
- sw.ready.then(r=>{reg=r;watch(r.installing);r.addEventListener('updatefound',()=>watch(r.installing));version();if(!r.installing)check()});
+ sw.addEventListener('controllerchange',probe);
+ sw.addEventListener('message',e=>{if(e.data?.active64&&e.source===sw.controller)probe()});
+ sw.ready.then(r=>{
+  attach283(r);
+  if(!r.waiting)probe();
+  if(!r.installing&&!r.waiting)check()
+ }).catch(()=>{if(!ready&&!pending&&!waiting)status.textContent=error});
  window.Performance69?.repeat(()=>{if(auto.checked&&!ready)check()},300000);
  function resume64(){
- if(document.hidden)return;
- display();probe64();check()
+  if(document.hidden)return;
+  display();if(!reg?.waiting)probe();if(!ready)check(retryOnline283&&navigator.onLine!==false)
  }
+ window.addEventListener('offline',()=>{current283=false;if(!ready&&!pending&&!waiting){status.textContent=offline283();server.textContent=''}});
  window.addEventListener('online',()=>{lastCheck=0;resume64()});
  window.addEventListener('pageshow',resume64);
  window.addEventListener('focus',resume64);
- document.addEventListener('visibilitychange',()=>{
- if(document.hidden)return;
- if(deferred&&ready&&!$('health60')?.open){deferred=false;if(safe()&&!dirty&&!$('prefs').open&&!$('about617').open){reload();return}}
- resume64()
- });
+ document.addEventListener('visibilitychange',resume64);
 });

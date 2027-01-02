@@ -6,17 +6,25 @@ const L4106=(()=>{
  function months(x){const result={};for(const d of days(x)){const k=d.slice(0,7);(result[k]??=[]).push(d)}return result}
  // Isolated estimate only. Inputs for unused relief/costs must be confirmed
  // by the user; no automatic assumption of eligibility or tax allowance.
- function estimate(wage,benefit,rate,opts={}){
+ function calculateEstimate(wage,benefit,rate,opts,readingSaved){
   if(!amount(wage)||!amount(benefit)||!amount(wage+benefit)||![12,32].includes(rate)||!opts||typeof opts!=='object')return;
   const {exempt=0,costs=0,relief=0}=opts;
   if(!amount(exempt)||exempt>wage||!amount(costs)||costs>wage-exempt||costs>30000||!amount(relief)||relief>30000)return;
-  const health=Math.round(wage*9/100),pit=Math.max(0,Math.round((Math.round((wage-exempt+benefit-costs)/100)*rate/100-relief/100))*100);
+  // Art. 63 § 1 Ordynacji podatkowej. Subtract relief in grosze before
+  // rounding PIT to whole PLN. Older clients verify the stored estimate by
+  // recomputing it in floating point. Never write a record they would reject.
+  const health=Math.round(wage*9/100),tax=Math.round((wage-exempt+benefit-costs)/100)*rate;
+  const pit=Math.max(0,Math.round((tax-relief)/100)*100);
+  const legacyPit=Math.max(0,Math.round(tax/100-relief/100)*100);
+  if(pit!==legacyPit&&!readingSaved)return;
+  if(readingSaved)return {net:Math.max(0,wage+benefit-health-legacyPit),health,pit:legacyPit};
   return {net:Math.max(0,wage+benefit-health-pit),health,pit};
  }
+ function estimate(wage,benefit,rate,opts={}){return calculateEstimate(wage,benefit,rate,opts,false)}
  function validEstimate(r,x,k){
   if(r.estimate===undefined)return true;
   const e=r.estimate;if(!e||x.mode!=='auto')return false;
-  const result=estimate(e.wage,e.benefit,e.rate,e);
+  const result=calculateEstimate(e.wage,e.benefit,e.rate,e,true);
   if(!result||r.net!==result.net)return false;
   if(e.wageDays!==undefined||e.benefitDays!==undefined||e.splitBasis!==undefined){const sp=splitGross(e.splitBasis,x.pct,months(x)[k].length,e.wageDays,e.benefitDays);if(!sp||sp.wage!==e.wage||sp.benefit!==e.benefit)return false}
   return true;
@@ -53,7 +61,13 @@ const L4106=(()=>{
   const wanted=new Set(ds),map=new Map();
   const add=(d,a,b)=>{if(wanted.has(d)&&!worked.has(d)&&b>a)(map.get(d)||map.set(d,[]).get(d)).push([a,b])};
   for(const p of plans){if(p.b>p.a)add(p.day,p.a,p.b);else{add(p.day,p.a,1440);if(p.b>0)add(new Date(Date.parse(p.day+'T00:00Z')+dayMs).toISOString().slice(0,10),0,p.b)}}
-  let minutes=0;for(const intervals of map.values()){let until=0;for(const [a,b] of intervals.sort((x,y)=>x[0]-y[0])){minutes+=Math.max(0,b-Math.max(a,until));until=Math.max(until,b)}}return minutes;
+  let minutes=0;
+  for(const [d,intervals] of map){
+   const span=union238(d,intervals);
+   if(span.uncertain)return 0;
+   minutes+=span.minutes
+  }
+  return minutes;
  }
  function month(data,k,worked=new Set()){
   const z={days:0,net:0,external:0,received:0,netDeduction:0,grossDeduction:0,autoDays:0,pending:0,blocked:0};
@@ -78,26 +92,40 @@ const L4106=(()=>{
   }return z;
  }
  // Only a regular fixed gross salary on an employment contract is eligible for automatic deduction.
+ const lastDay=k=>new Date(Date.UTC(+k.slice(0,4),+k.slice(5),0)).toISOString().slice(0,10);
+ const partialMonth=(t,k)=>t.expired167||t.day>k+'-01'||t.salaryFrom168>k+'-01'||t.end167&&t.end167<lastDay(k);
  function automatic(z,k,first,driverFixed,list,terms){
   if(!z.autoDays)return 0;
-  if(driverFixed||first.salaryCycle168&&first.salaryCycle168!=='month'||first.partial168==='calendar'||first.mode!=='fixed'||!first.gross||first.contract!=='job'||terms.some(t=>t.day.startsWith(k)&&!t.day.endsWith('-01'))){z.blocked++;return 0}
+  // § 11 Dz.U. 2017 poz. 927. Do not mix an incomplete month or conflicting
+  // reductions with a partial automatic reduction on the same monthly salary.
+  if(z.blocked||z.days!==undefined&&z.days!==z.autoDays||!first||partialMonth(first,k)||driverFixed||first.salaryCycle168&&first.salaryCycle168!=='month'||first.partial168==='calendar'||first.mode!=='fixed'||!first.gross||first.contract!=='job'||terms.some(t=>t.day.startsWith(k)&&!t.day.endsWith('-01'))){z.blocked++;return 0}
   const [y,m]=k.split('-').map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate();
   if(z.autoDays===n&&!list.length)return first.rate;
   // 30 absence days in a 31-day month with logged work need individual verification.
   if(z.autoDays>=30){z.blocked++;return 0}
   return Math.min(first.rate,Math.round(first.rate*z.autoDays/30));
  }
+ // Art. 45 of the sickness benefits act. The fraction of a full-time job is
+ // unknown. Withhold an ambiguous suggestion, never raise a part-time basis.
+ function needsBasisReview(k,b,P){
+  const y=Number(k.slice(0,4)),minimum=P.rules236?.(y)?.minimum??(y===2026?480600:null);
+  return minimum?b<minimum-Math.round(minimum*1371/10000):y>=2027;
+ }
  function basisCandidate(start,w,rows,driver,marks,Payroll,move,n=12){
-  // Suggest only when all 12 months have a complete regular gross salary, no recorded absences
-  // or variable components. User still confirms the payroll history matches actual paid wages.
+  // Art. 36, 43. Only full months, no variable components. The user still
+  // confirms the selected insurance period and actual amounts from payroll.
   if(driver?.on||!Number.isInteger(n)||n<1||n>12)return;
-  const book=Payroll.book(w,rows,driver);let k=start.slice(0,7),sum=0;
+  const active=Payroll.term(w,start),month=start.slice(0,7);
+  if(!active||active.contract!=='job'||active.expired167||active.end167&&active.end167<start||active.day>month+'-01'||active.salaryFrom168>start||
+     Object.entries(marks||{}).some(([d,v])=>d.startsWith(month)&&d<start&&v===3))return;
+  const book=Payroll.book(w,rows,driver);let k=month,sum=0;
   for(let i=0;i<n;i++){
    k=move(k+'-01',-1).slice(0,7);
-   const t=Payroll.term(w,k+'-01');if(!t||Payroll.config170?.(w,k)?.enabled||t.salaryCycle168&&t.salaryCycle168!=='month'||t.partial168==='calendar'||!t.gross||t.contract!=='job'||!['fixed','hour','day'].includes(t.mode)||!t.rate||w.terms.some(x=>x.day.startsWith(k)&&!x.day.endsWith('-01'))||Object.entries(marks||{}).some(([d,v])=>d.startsWith(k)&&(v===2||v===3)))return;
+   const t=Payroll.term(w,k+'-01');if(!t||partialMonth(t,k)||Payroll.config170?.(w,k)?.enabled||t.salaryCycle168&&t.salaryCycle168!=='month'||t.partial168==='calendar'||!t.gross||t.contract!=='job'||!['fixed','hour','day'].includes(t.mode)||!t.rate||w.terms.some(x=>x.day.startsWith(k)&&!x.day.endsWith('-01'))||Object.entries(marks||{}).some(([d,v])=>d.startsWith(k)&&(v===2||v===3)))return;
    const z=book.get(k);if(z.payrollIncomplete167||!z.gross40||z.items.length||z.extra||z.tax.zus<=0||t.mode==='fixed'&&z.gross40!==t.rate||t.mode!=='fixed'&&(!z.pieces.length||z.pieces.some(p=>!p.gross)))return;sum+=z.gross40-z.tax.zus;
   }
-  return Math.round(sum/n);
+  const candidate=Math.round(sum/n);
+  if(amount(candidate)&&candidate>0&&!needsBasisReview(month,candidate,Payroll))return candidate;
  }
  // The quick path never invents entitlement, uses net history only as a labelled custom estimate,
  // and leaves complex salary reductions / overlaps for the full settlement editor.
@@ -114,6 +142,7 @@ const L4106=(()=>{
  function conditions114(w,k,P,driver){
   if(driverSalary114(driver,k)>0)return 'fixed';
   const terms=[P.term(w,k+'-01')||P.defaults,...w.terms.filter(t=>t.day.startsWith(k))];
+  if(terms.some(t=>t?.expired167||t?.end167&&t.end167<lastDay(k)))return 'contract';
   if(terms.some(t=>!t||!['hour','day'].includes(t.mode)))return 'fixed';
   if(terms.some(t=>t.contract!=='job'))return 'contract';
  }
@@ -136,7 +165,7 @@ const L4106=(()=>{
   if(days(x).some(d=>worked.has(d)))return {reason:'collision'};
   for(const k of Object.keys(groups)){const reason=conditions114(w,k,P,driver);if(reason)return {reason}}
   const b=c.source==='basis'?c.basis:c.mode==='simple'?historyNet113(x.start,w,rows,driver,marks,P,move,c.n):basisCandidate(x.start,w,rows,driver,marks,P,move,c.n);
-  if(!amount(b)||!b)return {reason:'basis'};
+  if(!amount(b)||!b||c.mode==='auto'&&c.source==='history'&&Object.keys(groups).some(k=>needsBasisReview(k,b,P)))return {reason:'basis'};
   const finance={months:{},...(c.mode==='auto'?{basis:b}:{})};
   for(const [k,ds] of Object.entries(groups)){
    let net,extra={};
@@ -157,7 +186,7 @@ const L4106=(()=>{
   if(r.autoEstimate115===undefined)return true;
   const e=r.autoEstimate115,n=months(x)[k]?.length;
   return !!e&&x.mode==='simple'&&!r.estimate&&!r.smartEstimate113&&amount(e.rate)&&e.rate>0&&
-   (e.source==='schedule'&&Number.isInteger(e.minutes)&&e.minutes>0&&e.minutes<=n*1440&&r.net===simple('plan',e.rate,x.pct,n,e.minutes)||
+   (e.source==='schedule'&&Number.isInteger(e.minutes)&&e.minutes>0&&e.minutes<=n*1440+(months(x)[k]||[]).reduce((s,d)=>s+Math.max(0,change233(d)),0)&&r.net===simple('plan',e.rate,x.pct,n,e.minutes)||
     e.source==='prior'&&x.pct===100&&typeof e.ref==='string'&&e.ref.length<=64&&r.net===simple('day',e.rate,100,n,0));
  }
  function propose115(x,ctx){
@@ -170,10 +199,13 @@ const L4106=(()=>{
   const pct=!x.legacy&&['simple','auto'].includes(x.mode)?x.pct:settings&&['auto','simple'].includes(settings.mode)?settings.pct:80;
   if(pct===0)return {reason:'manual'};
   const candidate=(mode,pc,finance,source)=>{const entry={id:x.id,start:x.start,end:x.end,mode,pct:pc,finance};return valid(entry)?{entry,source}:{reason:'basis'}};
-  if(settings&&['auto','simple'].includes(settings.mode)&&validSmart113(settings)){
+  const method=x.legacy?settings?.mode:x.mode;
+  if(settings&&method===settings.mode&&['auto','simple'].includes(settings.mode)&&validSmart113(settings)){
    // Saved basis and parameters are only a new proposal, never a confirmation of current rights.
    const c={...settings,pct};const r=quick113(x,c,ctx);if(r.finance)return candidate(c.mode,c.pct,r.finance,c.mode==='auto'?'statutory':c.source==='basis'?'basis':'history');
   }
+  // A net shift rate cannot replace an unconfirmed statutory basis.
+  if(method==='auto')return {reason:'basis'};
   // Prefer known scheduled hours only if every day with planned minutes has the same usable hourly net rate in that month.
   const scheduled={months:{}},ext=settings?.external===true;
   let all=true;

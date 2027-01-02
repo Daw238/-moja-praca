@@ -21,7 +21,7 @@ function values26(k){
 function fmt26(n,i){
  if(i===1)return Math.floor(n/60)+loc312(" h"," h"," год")+(n%60?' '+n%60+loc312(" min"," min"," хв"):'');
  if(i===2)return String(n);
- if(masked)return loc312("•••• zł","•••• PLN","•••• зл");return (n/100).toLocaleString(loc312("pl-PL","en-GB","uk-UA"),{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/^(\d)(\d{3}),/,'$1 $2,')+loc312(" zł"," PLN"," зл");
+ if(masked)return loc312("•••• zł","•••• PLN","•••• зл");return (fmt26.formatter??=new Intl.NumberFormat(loc312('pl-PL','en-GB','uk-UA'),{minimumFractionDigits:2,maximumFractionDigits:2})).format(n/100).replace(/^(\d)(\d{3}),/,'$1 $2,')+loc312(" zł"," PLN"," зл");
 }
 // Stats 2.0: on-demand payroll per workplace and per requested month. Keep totals26 for dashboard.
 const S665=s=>loc312(...s.split('|')),statFields665=[
@@ -100,6 +100,7 @@ function renderStats665(){
  if(mode665==='year')drawAnnual();else if(mode665==='compare')drawCompare();else drawMonth665()
 }
 function open26(){
+ stats260.reset();
  const k=selected.slice(0,7);
  month665=k;yr26=Number(k.slice(0,4));focus26=Number(k.slice(5))-1;day665=selected;
  right26=k;left26=k==='1900-01'?'1900-02':move(k+'-01',-1).slice(0,7);
@@ -108,6 +109,7 @@ function open26(){
  $('calendarBtn').setAttribute('aria-pressed','false');$('statsBtn').setAttribute('aria-pressed','true');draw26();
 }
 function home26(){
+ $('stats26').replaceChildren();
  if(typeof closeWrapped160==='function')closeWrapped160();
  $('calendar26').hidden=false;$('stats26').hidden=true;
  $('calendarBtn').setAttribute('aria-pressed','true');$('statsBtn').setAttribute('aria-pressed','false');
@@ -120,6 +122,7 @@ function draw26(){
  if(typeof closeWrapped160==='function')closeWrapped160();
  if($('stats26').hidden)return;
  source665();if(!tiles665)tiles665=getTiles665();
+ if(masked||!window.Hub60?.safe&&!stats260.classic)return stats260.draw();
  const root=$('stats26'),seg=el665('div','','seg26'),view=el665('div');view.id='view26';view.dataset.mode665=mode665;
  for(const [k,label] of [['month','Miesiąc|Month|Місяць'],['year','Rok|Year|Рік'],['compare','Porównanie|Compare|Порівняння']]){
   const b=b665(S665(label),()=>{if(k===mode665)return;if(mode665==='year')month665=key26(yr26,focus26);else if(mode665==='compare')month665=right26;if(k==='year'){yr26=Number(month665.slice(0,4));focus26=Number(month665.slice(5))-1}if(k==='compare'){right26=month665;left26=month665==='1900-01'?'1900-02':move(month665+'-01',-1).slice(0,7)}mode665=k;compare26=k==='compare';draw26()});b.id=k==='year'?'annual':k==='compare'?'compare':'monthStats665';b.setAttribute('aria-pressed',String(mode665===k));seg.append(b)
@@ -127,7 +130,9 @@ function draw26(){
  const scope=el665('select');scope.id='scope665';scope.setAttribute('aria-label',S665('Miejsce pracy|Workplace|Місце роботи'));
  scope.add(new Option(S665('Aktywne miejsce pracy|Current workplace|Поточна робота')+' · '+profiles665[0].name,'active'));
  if(profiles665.length>1){scope.add(new Option(S665('Wszystkie miejsca pracy|All workplaces|Усі місця роботи'),'all'));profiles665.slice(1).forEach((p,i)=>scope.add(new Option(p.name,String(i+1))))}
- scope.value=scope665;scope.onchange=()=>{scope665=scope.value;renderStats665()};root.replaceChildren(seg,scope,view);renderStats665()
+ scope.value=scope665;scope.onchange=()=>{scope665=scope.value;renderStats665()};root.replaceChildren(seg,scope,view);
+ if(!window.Hub60?.safe)root.prepend(b665(S665('‹ Panorama|‹ Panorama|‹ Панорама'),()=>open26(),'primary'));
+ renderStats665()
 }
 function tileValue665(m,k){
  const value={hours:()=>fmt26(m.n,1),days:()=>fmt26(m.days.size,2),tips:()=>fmt26(m.tips,3),hourly:()=>m.n?fmt26(Math.round((m.workPay120??m.pay)*60/m.n),0):'—',daily:()=>m.days.size?fmt26(Math.round((m.workPay120??m.pay)/m.days.size),0):'—',paid:()=>fmt26(m.paid,0),balance:()=>fmt26(m.balance,0),overtime:()=>fmt26(m.ot,1),l4days:()=>fmt26(m.l4days.size,2),l4net:()=>(m.l4estimated&&!masked?'≈ ':'')+fmt26(m.l4net,0)};
@@ -171,9 +176,9 @@ function weekdays671(m,k,today){
 function planForecast671(p,z,k,today,minute,P){
  const w=p.work;
  // Same remaining-schedule projection as the calendar and pay calculator.
- const rows=P.forecastRows171(w,p.rows,p.marks,today,minute,p.rate,p.leave).filter(x=>x.day.startsWith(k)||x.b<x.a&&x.b>0&&move(x.day,1).startsWith(k));
- if(!rows.length)return null;
- const projected=P.book(w,p.rows.concat(rows),p.driver,p.leave,p.marks).get(k);
+ if(!w.plans.length)return null;
+ const projected=P.forecast(w,p.rows,p.driver,k,p.marks,p.leave,today,minute,p.rate);
+ if(projected.review235)return {kind:'review',projected};
  return projected.minutes>z.minutes?{kind:'plan',net:projected.net,estimated:projected.estimated,extraMinutes:projected.minutes-z.minutes,projected}:null
 }
 function profileForecast671(p,z,k,today,minute,P){
@@ -191,20 +196,21 @@ function profileForecast671(p,z,k,today,minute,P){
 function insightModel671(profiles,m,prev,k,today,minute,P){
  const incomplete=!!m.finance159?.incomplete,comparison=comparison671(m,prev,k,today),week=incomplete?null:weekdays671(m,k,today);
  const hour=m.n&&m.exists?Math.round(m.pay*60/m.n):null;
- let forecast=null,goal=null;
+ let forecast=null,goal=null,review235=false;
  if(k===today.slice(0,7)){
   const projections=profiles.map(p=>{const z=p.get(k);return {p,z,f:incomplete?null:profileForecast671(p,z,k,today,minute,P)}});
-  if(projections.length&&projections.every(x=>x.f)){
+  review235=projections.some(x=>x.f?.kind==="review");
+  if(!review235&&projections.length&&projections.every(x=>x.f)){
    const types=[...new Set(projections.map(x=>x.f.kind))];forecast={kind:types.length===1?types[0]:'mixed',net:projections.reduce((sum,x)=>sum+x.f.net,0),estimated:projections.some(x=>x.f.estimated),extraMinutes:types.includes('pace')?null:projections.reduce((sum,x)=>sum+x.f.extraMinutes,0)}
   }
-  if(projections.length===1){const {p,z,f}=projections[0],target=p.goals[k]?.pay;
+  if(!review235&&projections.length===1){const {p,z,f}=projections[0],target=p.goals[k]?.pay;
    if(target>0){const projected=f?.kind==='plan'?f.projected:z;
     const guide=P.goalGuide652(p.work,k,p.goals[k],z,projected,p.rate,today);
     goal={target,actual:z.net,projected:projected.net,estimated:z.estimated||projected.estimated||incomplete,remaining:Math.max(0,target-z.net),gap:guide.pay.gap,extra:incomplete?null:guide.extra,remainingCalendarMinutes:(new Date(+k.slice(0,4),+k.slice(5),0).getDate()-+today.slice(8))*1440+1440-minute,hasPlan:f?.kind==='plan'}
    }
   }
  }else if(profiles.length===1&&k<today.slice(0,7)){const target=profiles[0].goals[k]?.pay;if(target>0&&m.exists)goal={target,actual:m.pay,projected:m.pay,estimated:m.estimated,remaining:Math.max(0,target-m.pay),gap:Math.max(0,target-m.pay),extra:null,hasPlan:false,past:true}}
- return {comparison,week,hour,forecast,goal,estimated:m.estimated||incomplete,incomplete,partial:k===today.slice(0,7),scopeCount:profiles.length}
+ return {comparison,week,hour,forecast,goal,review235,estimated:m.estimated||incomplete,incomplete,partial:k===today.slice(0,7),scopeCount:profiles.length}
 }
 function getInsights671(m){
  const now=new Date(),today=iso(now),minute=now.getHours()*60+now.getMinutes(),key=scope665+'|'+month665+'|'+today+'|'+minute;
@@ -253,7 +259,8 @@ function insightsCard671(m){
    tile('Najwyższa średnia godzinowa|Highest average hourly pay|Найвище середнє за годину',x.week.hourlyTies.map(i=>names[i]).join(', ')+' · '+fmt26(x.week.hourly.hourly,0),S665('Porównywane dni tygodnia mają co najmniej po 2 wpisane dni pracy.|Compared weekdays have at least 2 recorded workdays each.|Порівнювані дні тижня мають щонайменше по 2 записані робочі дні.'))
   }else if(m.exists)tile('Najbardziej dochodowe dni|Highest earning days|Найприбутковіші дні','—',S665('Potrzebne jednoznaczne dzienne kwoty i co najmniej dwa dni pracy dla każdego z dwóch dni tygodnia.|Requires attributable daily pay and at least two workdays for each of two weekdays.|Потрібні однозначні денні суми та щонайменше два робочі дні для кожного з двох днів тижня.'));
   if(x.partial){
-   if(x.forecast){const f=x.forecast,text={plan:'Zapisane godziny + pozostałe niekolidujące zmiany; bez nieznanych przyszłych prowizji i dodatków.|Logged hours plus remaining non-overlapping shifts; excludes unknown future commissions and extras.|Записані години + решта змін без перетинів; без майбутніх невідомих комісій і доплат.',fixed:'Zapisane rozliczenie pensji; bez przyszłych nieznanych dodatków.|Recorded salary statement; excludes unknown future extras.|Записаний розрахунок зарплати; без невідомих майбутніх доплат.',pace:'Szacunek przy utrzymaniu dotychczasowego tempa w przeliczeniu na dni kalendarzowe.|Estimate if the current calendar-day pace continues.|Оцінка за збереження поточного темпу за календарними днями.',mixed:'Suma dostępnych prognoz wybranych miejsc pracy; metody mogą się różnić.|Sum of available projections for selected workplaces; methods may differ.|Сума доступних прогнозів вибраних робіт; методи можуть різнитися.'}[f.kind];
+   if(x.review235)tile('Prognoza netto|Net forecast|Прогноз нетто','—',S665('Niepełna prognoza. Sprawdź nakładające się wpisy w grafiku.|Incomplete forecast. Review schedule overlaps.|Неповний прогноз. Перевірте перетини в графіку.'));
+   else if(x.forecast){const f=x.forecast,text={plan:'Zapisane godziny + pozostałe niekolidujące zmiany; bez nieznanych przyszłych prowizji i dodatków.|Logged hours plus remaining non-overlapping shifts; excludes unknown future commissions and extras.|Записані години + решта змін без перетинів; без майбутніх невідомих комісій і доплат.',fixed:'Zapisane rozliczenie pensji; bez przyszłych nieznanych dodatków.|Recorded salary statement; excludes unknown future extras.|Записаний розрахунок зарплати; без невідомих майбутніх доплат.',pace:'Szacunek przy utrzymaniu dotychczasowego tempa w przeliczeniu na dni kalendarzowe.|Estimate if the current calendar-day pace continues.|Оцінка за збереження поточного темпу за календарними днями.',mixed:'Suma dostępnych prognoz wybranych miejsc pracy; metody mogą się różnić.|Sum of available projections for selected workplaces; methods may differ.|Сума доступних прогнозів вибраних робіт; методи можуть різнитися.'}[f.kind];
     tile('Prognoza netto na koniec miesiąca|Month-end net projection|Прогноз нетто на кінець місяця',approx(f.net,true),S665(text)+(f.extraMinutes>0?' · '+fmt26(f.extraMinutes,1):''))
    }else tile('Prognoza netto na koniec miesiąca|Month-end net projection|Прогноз нетто на кінець місяця','—',S665('Za mało danych lub brak odpowiedniego grafiku. Nie szacujemy nieznanych prowizji ani wynagrodzenia brutto z tempa.|Insufficient data or suitable schedule. Unknown commissions and gross pay are not extrapolated by pace.|Недостатньо даних або відповідного графіка. Невідомі комісії та брутто не екстраполюються за темпом.'));
   }
@@ -426,3 +433,331 @@ function drawCompare(){
  $('swap26').onclick=()=>{[left26,right26]=[right26,left26];renderStats665()};
 }
 $('statsBtn').onclick=open26;$('calendarBtn').onclick=home26;
+
+const stats260=(()=>{
+const T=S665,mo=d=>d.slice(0,7),first=k=>k+'-01',end=k=>iso(new Date(+k.slice(0,4),+k.slice(5),0)),shift=(k,n)=>{let d=date(first(k));d.setMonth(d.getMonth()+n);return mo(iso(d))};
+const weekday=d=>(date(d).getDay()+6)%7,daysBetween=(a,b)=>Math.round((date(b)-date(a))/86400000)+1;
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const cash=n=>n==null?'—':fmt26(n,0).replace(/[.,]00(?= )/,''),time=n=>fmt26(n,1),date276=new Intl.DateTimeFormat(appLang312,{day:'numeric',month:'short'}),short=d=>date276.format(date(d)),stamp=d=>date(d).toLocaleDateString(appLang312);
+const names=[T('Przegląd|Overview|Огляд'),T('Dni|Days|Дні'),T('Porównaj|Compare|Порівняй'),T('Trendy|Trends|Тренди'),T('Raporty|Reports|Звіти')];
+const kinds={month:T('Miesiąc|Month|Місяць'),week:T('Tydzień|Week|Тиждень'),year:T('Rok|Year|Рік'),range:T('Własny zakres|Custom dates|Свій період')};
+const metric={pay:T('Netto|Net|Нетто'),n:T('Godziny|Hours|Години'),tips:T('Napiwki|Tips|Чайові')};
+const dowNames=Array.from({length:7},(_,i)=>date(move('2027-01-04',i)).toLocaleDateString(appLang312,{weekday:'short'}));
+const btn=(a,t,c='')=>'<button type="button" class="'+c+'" data-op="'+a+'">'+t+'</button>',unit=(m,n)=>n==null?'—':m==='n'?time(n):cash(n);
+const ic=(k)=>'<svg class="ic" viewBox="0 0 24 24"><path d="'+({prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',down:'M6 9l6 6 6-6',spark:'M10 3Q9 11 2 12Q9 13 10 21Q11 13 18 12Q11 11 10 3ZM19 2v6m-3-3h6',case:'M3 7h18v13H3zM8 7V4h8v3M3 12h18m-9-1v3',clock:'M12 3a9 9 0 1 0 .1 0M12 7v5l3 2'}[k])+'"/></svg>'
+const split=(a,b,c='')=>'<div class="split '+c+'">'+a+b+'</div>',h=x=>'<h2>'+x+'</h2>',sm=x=>'<small>'+x+'</small>',b=x=>'<b>'+x+'</b>',box=(x,c='')=>'<div class="box '+c+'">'+x+'</div>',chip=s=>'<div class="chip">'+s+ic('down')+'</div>',badge=s=>'<div class="badge">'+s+'</div>',dot=c=>'<i class="dot" style="--c:var(--'+c+')"></i>',metrics=(...arr)=>'<div class="metrics">'+arr.map(([k,v])=>'<div>'+sm(k)+b(v)+'</div>').join('')+'</div>',tip=t=>'<div class="tip">'+ic('spark')+'<span>'+t+'</span></div>',bar=(p,c='a',q=0)=>'<div class="bar"><i style="width:'+p+'%;background:var(--'+c+')"></i>'+(q?'<i style="width:'+q+'%;background:var(--v)"></i>':'')+'</div>'
+let range,tab,chosen,calendar,classic,chart,other,opened,settings;
+function bounds(kind,d){
+ const k=mo(d),y=d.slice(0,4);
+ if(kind==='week'){let a=move(d,-weekday(d));return {kind,a,b:move(a,6)}}
+ if(kind==='year')return {kind,a:y+'-01-01',b:y+'-12-31'};
+ return {kind:'month',a:first(k),b:end(k)}
+}
+function adjacent(r,n){
+ if(r.kind==='range'||r.kind==='week'){let span=daysBetween(r.a,r.b)*n;return {kind:r.kind,a:move(r.a,span),b:move(r.b,span)}}
+ return bounds(r.kind,first(shift(mo(r.a),n*(r.kind==='year'?12:1))))
+}
+const valid=r=>validDate(r.a)&&validDate(r.b)&&r.a<=r.b;
+const prefKey=()=>tileKey665()+':panorama260';
+function reset(){
+ range=bounds('month',selected);tab=0;chosen='';calendar=mo(range.a);classic=false;chart='pay';other=opened=null;settings={wallet:true,lumi:true,heading:'shifts'};
+ try{const p=JSON.parse(localStorage.getItem(prefKey()));if(p&&['shifts','days','avg'].includes(p.heading))settings={wallet:p.wallet!==false,lumi:p.lumi!==false,heading:p.heading}}catch{}
+}
+const title=r=>r.kind==='year'?r.a.slice(0,4):r.kind==='month'?monthLabel(mo(r.a)):stamp(r.a)+' – '+stamp(r.b);
+function collect(r,profiles){
+ const m={pay:0,tips:0,n:0,ot:0,advance:0,paid:0,balance:0,work:0,days:new Map(),shifts:[],leave:new Set(),sick:new Set(),off:new Set(),estimated:false,incomplete:false,whole:true,dailyPay:true,dailyTips:true,months:[],drivers:[]};
+ const between=d=>d>=r.a&&d<=r.b;
+ const spans=new Map();
+ for(let k=mo(r.a);k<=mo(r.b);k=shift(k,1)){
+  const a=getMonth665(k),full=first(k)>=r.a&&end(k)<=r.b;
+  m.whole&&=full;m.dailyPay&&=a.dailyPay;m.dailyTips&&=a.dailyTips;
+  m.estimated||=a.estimated;m.incomplete||=!!a.finance159?.incomplete;
+  let pm=0,tm=0,nm=0;
+  for(const [d,v] of a.daily)if(between(d)){m.days.set(d,v);pm+=v.pay;tm+=v.tips;nm+=v.n}
+  m.pay+=full?a.pay:pm;m.tips+=full?a.tips:tm;m.n+=full?a.n:nm;
+  m.work+=full?a.workPay120:pm;
+  m.months.push({d:k,pay:full?a.pay:a.dailyPay?pm:null,n:full?a.n:nm,tips:full?a.tips:a.dailyTips?tm:null});
+  if(!full&&!a.dailyPay)m.pay=null;
+  if(!full&&!a.dailyTips)m.tips=null;
+  if(full){m.paid+=a.paid;m.balance+=a.balance;m.ot+=a.ot}
+  for(const p of profiles){
+   if(k>mo(iso(new Date()))&&!p.recordedMonths.has(k))continue;
+   const z=p.get(k);if(full)m.advance+=z.advance||0;
+   for(const x of z.pieces)if(between(x.d)){
+    if(!full)m.ot+=x.ot||0;
+    if(!spans.has(x.r))spans.set(x.r,{d:x.d,n:0,pay:0,tips:0,parts:[],r:x.r});
+    const v=spans.get(x.r);v.n+=x.n;v.pay+=x.value;v.tips+=x.tip;v.parts.push(x)
+   }
+  }
+  if(k==='2099-12')break
+ }
+ if(m.months.some(v=>v.pay===null))m.pay=null;
+ if(m.months.some(v=>v.tips===null))m.tips=null;
+ m.shifts=[...spans.values()].sort((a,b)=>a.d.localeCompare(b.d)||a.r.a-b.r.a);
+ for(const p of profiles){
+  for(const [d,v] of Object.entries(p.marks))if(between(d))({1:m.off,2:m.leave,3:m.sick})[v]?.add(d);
+  if(p.driver?.on){
+   let km=0,cost=0,earn=0,fixed=false;
+   for(const [key,value] of Object.entries(p.driver.logs)){
+    const d=key.split('_')[1];if(!between(d))continue;
+    const a=Driver15.amount(value);km+=a.km;cost+=a.cost;if(!Driver15.salary(p.driver,mo(d)))earn+=a.pay
+   }
+   for(const v of m.months)if(Driver15.salary(p.driver,v.d))fixed=true;
+   const net=profiles.length===1?Driver15.afterFuel284(m.pay,earn,cost):null;
+   m.drivers.push({name:p.name,km,cost,earn,net,fixed})
+  }
+ }
+ m.total=m.pay==null||m.tips==null?null:m.pay+m.tips;
+ m.effective=m.n&&m.total!=null?Math.round((m.work+m.tips)*60/m.n):null;
+ m.rankable=m.dailyPay&&m.dailyTips&&!m.incomplete;
+ return m
+}
+function draw(){
+ const host=$('stats26');if(!range)reset();
+ const source=state,now=new Date(),today=iso(now),key=mo(range.a),profiles=scopeProfiles665(profiles665,scope665);
+ const mount=document.createElement('div');mount.dataset.stats260='';host.replaceChildren(mount);
+ const root=mount.attachShadow({mode:'open'}),q=s=>root.querySelector(s),each=(s,f)=>root.querySelectorAll(s).forEach(f);
+ const style=document.createElement('style');style.textContent="*{box-sizing:border-box}\n:host{display:block;color:#fffbff;font:14px I,system-ui;letter-spacing:-.3px;--a:#ffb579;--m:#94ead9;--d:#d8c6df;--l:#ffffff17;--v:#c5abff}\nmain{width:390px;height:844px;background:linear-gradient(#2c1432 20%,#180d20 91%);overflow:hidden;position:relative;isolation:isolate}\n.land{position:absolute;top:-35px;width:390px;height:356px;left:0;z-index:-1}\nheader{height:61px}\nsection{padding:10px 21px 0;height:160px}\nh1,h2,p{margin:0}h1{font-size:23px;letter-spacing:-.9px;line-height:30px}\n.scope{display:inline-flex;font-size:12px;gap:6px;align-items:center;font-weight:540;background:#260e2552;border:1px solid #fff3;border-radius:20px;padding:7px 10px}\n.row,.split,.tabs,.date,.scope,.pills,.legend,.line,.tip{display:flex;align-items:center}\n.split,.line,.date{justify-content:space-between}\n.small,small{font-size:12px;color:var(--d);font-weight:480;line-height:1.45}\nstrong{font-size:39px;font-weight:750;line-height:1.22;letter-spacing:-1.6px}\nstrong span{font-size:24px;letter-spacing:-1px}\n.head{font-weight:530;font-size:13px;margin:17px 0 2px;color:#ffe4e4}\n.sub{font-size:12px;color:#ffe0e4;margin-top:3px;font-weight:530}\n.good{color:var(--m)}.accent{color:var(--a)}\n.content{background:linear-gradient(#341e3b,#22132b 82%,#180d20);border-top:1px solid #ffdcfd33;border-radius:27px 27px 0 0;padding:0 15px;height:623px}\n.tabs{background:#1b102591;border-radius:15px;padding:4px;gap:3px;font-size:13px;font-weight:550;color:var(--d)}\n.tabs div{text-align:center;flex:1;padding:9px 0;border-radius:12px}\n.tabs .active{color:#fff7f9;font-weight:660;background:#734a67;box-shadow:0 2px 6px #0002,inset 0 1px #ffffff18}\n.date{height:52px;font-weight:650;font-size:16px;letter-spacing:-.5px}\n.date b{width:36px;height:34px;border-radius:16px;display:grid;place-items:center}\nsvg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}\n.date i{font-style:normal;font-weight:450;color:var(--d)}\n.box{padding:15px;border-radius:21px;background:linear-gradient(125deg,#ffffff0f,#f8bfd008);border:1px solid #ffedf41c;margin-top:12px}\nh2{font-size:16px;letter-spacing:-.55px;font-weight:670}\n.chip{display:inline-flex;align-items:center;padding:6px 10px;gap:5px;font-weight:570;background:#ffffff0e;color:#ffe6db;border-radius:12px;font-size:12px}\n.chip svg,.scope svg{width:14px;height:14px}\n.legend{gap:16px;font-size:11.5px;color:var(--d)}\n.dot{background:var(--c);display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%}\n.metrics{display:flex;text-align:left;gap:0}\n.metrics>div{flex:1;padding-left:13px;border-left:1px solid #ffffff1a}\n.metrics>div:first-child{padding-left:0;border-left:none}\n.metrics b{display:block;font-size:18px;letter-spacing:-.65px;margin-top:4px}\n.metrics small{font-size:11.5px}\n.tip{margin:14px 0 0;gap:10px;width:302px;font-size:13px;font-weight:510;line-height:1.45;color:#ebddee}\n.tip svg{color:var(--a);flex:none;width:24px;height:24px}\n.line{padding:11px 0;border-top:1px solid var(--l);font-size:13px}\n.line b{font-size:15px}\n.plot{display:block;width:100%;margin-top:6px}\n.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:9px 0 12px}\n.grid span{display:grid;place-items:center;height:32px;border-radius:10px;font-size:13px;background:#ffffff08}\n.grid small,.grid i{text-align:center;line-height:20px;font-style:normal}\n.grid .quiet{color:#ac94b5}\n.grid .h{background:hsl(22 97% var(--light));font-weight:690;color:#33132a}\n.grid .pick{box-shadow:0 0 0 2px #351e35,0 0 0 3px #ffd7ae}\n.scale{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--d)}\n.scale i{background:linear-gradient(90deg,#ca5f53,#ffb378);width:48px;height:7px;border-radius:6px}\n.badge{font-size:12px;font-weight:590;background:#93e5d019;color:var(--m);border-radius:11px;padding:5px 9px}\n.donut{width:146px;height:146px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--a) 0 90.9%,#382139 90.9% 91.6%,var(--m) 91.6% 99.3%,#382139 99.3%)}\n.donut div{display:grid;place-content:center;text-align:center;width:120px;height:120px;border-radius:50%;background:#351f3b}\n.donut b{font-size:23px;letter-spacing:-.8px}\n.slice{width:156px}.slice>div{padding:9px 0}.slice b{display:block;margin:4px 0 0 14px;font-size:18px;letter-spacing:-.6px}\n.bar{height:9px;background:#ffffff0d;overflow:hidden;border-radius:12px;display:flex;gap:3px}\n.bar i{display:block;height:100%;border-radius:9px}\n.cmp{margin-top:17px}.cmp .split{margin-bottom:6px;font-size:13px}.cmp .bar{margin:5px 0;height:7px}\n.cmp small{font-size:11px}\n.week{display:flex;align-items:end;justify-content:space-between;height:143px;margin:12px 0 0}\n.week>div{display:grid;justify-items:center;gap:7px;flex:1;font-size:11.5px;font-weight:590}\n.week i{width:23px;background:linear-gradient(#ffaa78,#c55d7477);border-radius:8px 8px 4px 4px}\n.week .best i{background:linear-gradient(#9bead6,#49a4a0)}\n.days{width:32px;height:32px;display:grid;place-items:center;font-size:13px;border-radius:11px;color:var(--a);font-weight:650;background:#ffbc7614;margin-right:10px}\n.orb{background:url(fajranto-180.png) center/cover;width:34px;height:34px;border-radius:11px}\n.advice{background:linear-gradient(112deg,#71365580,#51326f60);border-color:#ffb2b840}\n.advice p{line-height:1.55;font-size:14px;margin:10px 0 14px}\n.cta{background:var(--a);color:#281426;padding:12px 14px;border-radius:15px;font-weight:660;font-size:14px}\n.v4 .week{height:121px;margin-top:8px}.v4 .line{padding:7px 0}.v4 .box{padding:12px 15px}.v4 .tip{margin-top:8px}.v4 .week i{max-height:91px}\n.head,.sub,.scope{text-shadow:0 1px 5px #1c0b21b0}\n.scope{background:#260e2580}\n.scale i{background:linear-gradient(90deg,hsl(22 97% 56%),hsl(22 97% 76%))}\nbutton{color:inherit;background:none;border:0;padding:0;cursor:pointer;font:inherit;letter-spacing:inherit;-webkit-tap-highlight-color:transparent}\n.tabs{position:relative;gap:0;overflow:hidden}\n.tabs button{position:relative;flex:1;height:35px;font-size:12px}\n.tabs button[aria-pressed=true]{color:white;font-weight:650}\n.tabs i{position:absolute;left:4px;width:calc(25% - 2px);height:35px;border-radius:12px;background:#744961;box-shadow:inset 0 1px #ffffff22,0 1px 5px #0002}\n.date{height:46px;font-size:15px}\n.content{padding:0 15px}\n#rail{display:flex;will-change:transform;margin:0 -15px}\n.page{width:390px;flex-shrink:0;padding:0 15px}\n.box{margin-top:11px;padding:13px 15px}\n.plot{height:115px;margin:6px auto 0;overflow:visible}\n#big{display:block;font-size:39px;line-height:1.21;letter-spacing:-1.6px}\n#plot{width:100%;text-align:left;position:relative;display:block}\n#plot .hint{font-size:11.5px;color:var(--d)}\n#plot .hint.sel{color:var(--m);font-weight:600}\n#plot circle{transition:r .2s}\n#plot .focus{r:7;fill:#9eead6}\n#plot path.reveal{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.15s ease-out forwards}\n@keyframes draw{to{stroke-dashoffset:0}}\n#stack{display:flex;flex-direction:column;gap:0}\n#stack .box{overflow:hidden;position:relative}\n#stack button{width:100%;text-align:left}\n#stack .wallet{display:flex;align-items:center;gap:12px}\n.donut{width:62px;height:62px;flex-shrink:0}\n.donut div{width:47px;height:47px;color:var(--a)}\n.donut svg{width:23px;height:23px}\n.info{flex:1}\n.info b{display:block;letter-spacing:-.5px;font-size:18px;margin-top:3px}\n#stack .ic{flex-shrink:0}\n.advice{background:linear-gradient(112deg,#71365580,#51326f60)}\n.advice .row{gap:9px}\n.advice .orb{width:30px;height:30px}\n#stack .advice p{margin:8px 0 0;font-size:13px;line-height:1.42}\n#stack .advice b{font-size:16px}\n#stack .advice .split{gap:8px}\n#stack .advice .good{white-space:nowrap}\n#stack .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .33s ease;opacity:0}\n#stack .more>div{overflow:hidden}\n#stack .wide .more{grid-template-rows:1fr;opacity:1}\n#stack .wide .ic:last-child{transform:rotate(180deg)}\n#stack .line{padding:10px 0}\n#stack .line:first-child{margin-top:12px}\n#stack .line b{font-size:14px}\n#stack .line small{font-size:12.5px}\n#stack .mini{font-size:12px;margin:5px 0 0;color:var(--d);line-height:1.45}\n.chartcase{display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s ease,opacity .28s}\n.chartcase>div{overflow:hidden}\n#stack.expanded .chartcase{grid-template-rows:0fr;opacity:0}\n#stack.expanded .chartcase button{visibility:hidden}\n.grid{margin:11px 0 14px}\n.grid span{height:34px}\n.grid .h{cursor:pointer}\n#daydata .line{padding-bottom:7px}\n#daydata>div:first-child{margin-top:0}\n.tip{width:350px;color:#dfcfe4;gap:11px;font-size:13px;margin:14px 4px 0}\n.week{height:132px}\n.cmp{margin-top:20px}\n.cmp .split{margin-bottom:8px}\n.cmp .bar{margin:6px 0}\n.cmp .bar i{transform-origin:left}\n.view{position:relative;overflow:hidden;isolation:isolate;background:#240e2b;color:white;min-height:calc(100dvh - 150px);overflow-wrap:anywhere}\n.land{top:-96px;width:100%;height:356px}section{height:160px;padding:10px 20px}\n.scope{max-width:49%;min-width:0}.scope span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scope svg{width:15px;flex-shrink:0;height:15px}\n.content{height:auto;min-height:calc(100dvh - 305px);padding-bottom:34px}.date{height:46px}.date .row,.row{gap:7px}.date .row{font-weight:620}.arr{width:38px;height:40px;font-size:23px}\n[data-op=prefs].arr{font-size:13px;color:var(--d)}\n.tabs i{width:calc(20% - 1.6px)}.tabs button{font-size:12px;min-width:0}.tabs{gap:0}\n#rail{touch-action:pan-y pinch-zoom;align-items:flex-start;user-select:none;display:flex}\n.page{flex:0 0 100%;width:100%;min-width:0}.inactive{height:0;pointer-events:none}\n#stack .wallet.box{display:block}#stack button.wallet{display:flex;align-items:center;gap:12px}#stack .info{min-width:0}.info b{font-size:16px}\n#stack .row{display:flex;align-items:center}#stack .advice p{margin-bottom:0}#stack .actions{display:flex;gap:8px;margin-top:12px}#stack .actions button,.chip{justify-content:center;min-height:36px;width:auto}\n#stack .chip,.chip{padding:9px 11px}.chip{margin:9px 5px 0 0}#stack .chip{margin:0}\n#stack [data-op=metric]{display:flex;align-items:center;font-size:15px;font-weight:650;width:auto;gap:3px}#plot .hint{text-align:right}#stack .box#plot{padding:11px 14px}\n#plot .plot{touch-action:none;-webkit-touch-callout:none;height:118px}\n#big.long{font-size:26px}.date .ic{width:16px}\n.grid button{height:34px;border-radius:10px;background:#ffffff09;font-size:13px}.grid .marked{color:var(--v);background:#ab89ff29}.grid button:disabled{opacity:.22}\n.grid button.h{background:hsl(22 97% var(--light));color:#31132a}.tip{max-width:96%;margin-inline:auto}\n#daydata{border-top:1px solid var(--l);padding:11px 0 1px}#daydata>.split+.split{margin-top:7px}\n.periods{gap:10px;font-size:12px}.previous{color:var(--v);font-weight:600}.week{height:126px}.week>div{min-width:0}\n.desc{line-height:1.45;color:var(--d);font-size:13px;margin:9px 0}.box h2+.line{margin-top:13px}.line{gap:12px}.line b{text-align:right}\n.foot{width:100%;margin-top:12px;padding:14px 8px;border-radius:16px;background:linear-gradient(95deg,#ffbb7a,#ff9981);color:#311527;font-weight:680}\ndialog{background:transparent;padding:12px;border:0;width:min(410px,100%);color:white;max-height:92dvh}dialog::backdrop{background:#100717ad;backdrop-filter:blur(6px)}.sheet{border-radius:24px;padding:18px;background:#321f3a;max-height:80dvh;overflow:auto}\n.sheet label,.choice{display:block;padding:14px 0;border-top:1px solid #ffffff20;width:100%;text-align:left}.sheet input:not([type=checkbox]),.sheet select{border:1px solid #fff3;border-radius:12px;padding:10px;width:100%;font-size:16px;background:#251428;color:white;margin-top:6px;min-width:0}.sheet input[type=checkbox]{accent-color:#ffb579;width:18px;height:18px;vertical-align:middle}\n.light .content{background:#fff5ee;color:#331e36;--d:#664960;--l:#37112222;--m:#137366;--a:#933c15;--v:#6542a1}\n.light .box,.light .chip,.light .tabs{background:#f7e5df;color:#331e36}.light .box{border-color:#e8cdd5}.light .tabs button[aria-pressed=true]{color:white}.light .tip,.light .grid .quiet{color:#684360}.light .grid button,.light .bar{background-color:#54203510}.light .grid .h{background:hsl(22 97% var(--light))}.light .donut div{background:#fff0e7}\n@media(max-width:365px){.tabs button{font-size:10.5px}.date .row{font-size:13px}.page .box{padding:11px}.info b{font-size:14px}#stack button.wallet{gap:7px}.grid button{height:30px}.week i{width:17px}#big{font-size:32px}.donut{width:48px;height:48px}.donut div{width:38px;height:38px}}\n@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#plot path.reveal{stroke-dashoffset:0}}\n";
+ style.textContent+=UI274.shared;const main=document.createElement('div');main.className='view'+(host.closest('main')?.dataset.cards43==='light'?' light':'');root.append(style,main);
+ if(masked){main.innerHTML=box(h(T('Statystyki|Statistics|Статистика'))+tip(T('Pokaż dane ikoną oka.|Use the eye icon to reveal data.|Покажіть дані значком ока.')));return}
+ const active=()=>mount.isConnected&&source===state&&!masked&&page3==='stats'&&!host.hidden;
+ month665=key;yr26=Number(key.slice(0,4));focus26=Number(key.slice(5))-1;mode665=range.kind==='year'?'year':'month';
+ const m=collect(range,profiles),one=range.kind==='month',local=scope665==='active',scope=scope665==='all'?T('Wszystkie prace|All jobs|Усі роботи'):profiles[0].name;
+ const f=one?getInsights671(getMonth665(key)):null;
+ const line=(a,v)=>split(a,b(v),'line'),txt=t=>'<p class="desc">'+t+'</p>',foot=(a,t)=>btn(a,t,'foot'),hint=T('Brak wpisów|No entries|Немає записів'),limited=T('Kwoty miesięczne nie są dzielone na dni.|Monthly amounts are not split by day.|Місячні суми не розбиваються за днями.');
+ const aggregate=m.months.length>1&&m.whole,keys=['pay','n','tips'].filter(s=>s==='n'||(aggregate||s==='pay'&&m.dailyPay||s==='tips'&&m.dailyTips)&&m[s]!=null);
+ if(!keys.includes(chart))chart='n';
+ const daily=[...m.days].sort(([a],[b])=>a.localeCompare(b)).map(([d,v])=>({d,...v}));
+ const label=d=>d.length===7?monthLabel(d):short(d);
+ let points=[];
+ function plot(){
+ let run=0,items=aggregate?m.months:daily;
+ const top=Math.max(1,...items.map(a=>run+=a[chart]));run=0;
+ const vals=items.map(v=>run+=v[chart]),low=Math.min(0,...vals),y=v=>107-91*(v-low)/(top-low);
+ const until=!aggregate&&range.kind!=='range'&&today>=range.a&&today<range.b&&!items.some(v=>v.d>today)?today:range.b;
+ const spanDays=daysBetween(range.a,until)-1;
+ const ticks=spanDays>=9?[1,2].map(j=>'<text x="'+(12+j*100)+'" y="129" text-anchor="middle">'+short(move(range.a,Math.round(j*spanDays/3)))+'</text>').join(''):'';
+ const origin=aggregate?0:Date.parse(range.a),span=aggregate?Math.max(1,items.length-1):Math.max(1,Date.parse(until)-origin);
+ points=items.map((v,j)=>({...v,x:12+300*((aggregate?j:Date.parse(v.d))-origin)/span,y:y(vals[j]),sum:vals[j]}));
+ const path='M12 '+y(0)+points.map(v=>' H'+v.x+' V'+v.y).join('')+' H312';
+ return '<div class="box" id="plot">'+split(btn('metric',(chart==='pay'?T('Zarobki narastająco|Cumulative net|Дохід наростаючим'):metric[chart])+ic('down'),'row'),'<span class="hint">'+(points.length?T('Przytrzymaj punkt|Hold a point|Утримайте точку'):hint)+'</span>')+
+ '<svg class="plot" role="slider" tabindex="0" aria-label="'+metric[chart]+'" aria-valuemin="0" aria-valuemax="'+Math.max(0,points.length-1)+'" aria-valuenow="0" viewBox="0 0 324 132" preserveAspectRatio="none"><defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#ff9957" stop-opacity=".32"/><stop offset="1" stop-color="#ff9957" stop-opacity="0"/></linearGradient></defs>'+
+ [18,47,77,107].map(y=>'<path d="M12 '+y+'H312" stroke="currentColor" opacity=".14" stroke-dasharray="3 5"/>').join('')+
+ (points.length?'<path fill="url(#wash)" d="'+path+' L312 108 H12Z"/><path d="'+path+'" stroke="#ffb675" stroke-width="2.4" fill="none" class="reveal" pathLength="1"/>'+points.filter((_,j)=>j%Math.ceil(points.length/40)===0).map(v=>'<circle cx="'+v.x+'" cy="'+v.y+'" r="3.3" fill="#ffb675" stroke="#432035"/>').join(''):'')+
+ '<circle id="focus" r="5" fill="#97f6de" opacity="0"/><g fill="currentColor" font-size="11"><text x="12" y="129">'+short(range.a)+'</text>'+ticks+(spanDays?'<text x="312" y="129" text-anchor="end">'+short(until)+'</text>':'')+'</g></svg></div>'
+ }
+ const due=T('Do rozliczenia|Balance due|До виплати'),amount=T('Z napiwkami|With tips|З чайовими'),received=T('Wypłaty|Payments|Виплати'),advance=T('Zaliczki|Advances|Аванси'),goal=T('Cel netto|Net goal|Ціль нетто');
+ const info=(a,v)=>'<div class="info">'+sm(a)+b(v)+'</div>';
+ const donut='<div class="donut" style="background:conic-gradient(var(--m) '+(m.total>0?Math.min(100,m.tips*100/m.total):0)+'%,var(--a) 0)"><div>'+ic('case')+'</div></div>';
+ const card=(id,head,more,cls='')=>box(btn(id,head,cls)+'<div class="more"><div>'+more+'</div></div>',id+(id==='future'?' advice':''));
+ const wallet=card('wallet',donut+info(metric.tips,cash(m.tips))+(m.whole?info(due,cash(m.balance)):info(amount,cash(m.total)))+ic('down'),(m.whole?line(advance,cash(m.advance))+line(received,cash(m.paid))+line(amount,cash(m.total)):'')+line(T('Z napiwkami / h|With tips / h|З чайовими / год'),cash(m.effective)),'wallet');
+ const proj=f?.forecast,warning=m.incomplete||f?.review235,goalValue=profiles.length===1&&['month','year'].includes(range.kind)?profiles[0].goals[one?key:key.slice(0,4)]?.pay:0;
+ const projected=proj?.net??m.pay,remaining=goalValue&&projected!=null?projected-goalValue:null;
+ let planInfo='',planLabel='';
+ if(!warning&&proj?.kind==='plan'&&profiles.length===1){
+ const p=profiles[0],rows=Payroll.forecastRows171(p.work,p.rows,p.marks,today,now.getHours()*60+now.getMinutes(),p.rate,p.leave).filter(r=>mo(r.day)===key).sort((a,b)=>a.day.localeCompare(b.day));
+ if(rows.length){
+ planLabel=T('Zmiany z grafiku|Scheduled shifts|Зміни за графіком')+' · '+rows.length;
+ planInfo=sm(rows.slice(0,6).map(r=>short(r.day)).join(', ')+(rows.length>6?' …':''));
+ }
+ const delta=proj.net-m.pay;
+ planInfo+=line(T('Wpływ grafiku na netto|Schedule impact on net|Вплив графіка на нетто'),(delta>0?'+':'')+cash(delta))
+ }
+ const note=warning?T('Sprawdź grafik i kompletność rozliczeń.|Check schedule and payroll data.|Перевірте графік і розрахунки.'):remaining!=null?
+ (remaining===0?T('Cel osiągnięty|Goal reached|Ціль досягнуто'):remaining>0?T('Ponad cel|Above target|Понад ціль'):T('Do celu brakuje|Still needed|До цілі бракує'))+' · '+cash(Math.abs(remaining)):
+ !m.dailyPay?limited:!daily.length?hint:proj?.kind==='plan'?T('Prognoza według grafiku, bez napiwków.|Schedule forecast without tips.|Прогноз за графіком без чайових.'):proj?.kind==='pace'?T('Szacunek według dotychczasowego tempa.|Based on the current pace.|Оцінка за поточним темпом.'):T('Średnio na dzień pracy|Average per workday|У середньому за день')+' · '+cash(m.total==null?null:Math.round((m.work+m.tips)/daily.length));
+ const advice=card('future',split('<div class="row"><i class="orb"></i>'+b(proj?T('Prognoza Lumi|Lumi forecast|Прогноз Lumi'):'Lumi')+'</div>',(proj&&!warning&&proj.net!==m.pay?'<b class="good">'+(proj.estimated?'≈ ':'')+cash(proj.net)+'</b>':'')+ic('down'))+txt(note),
+ (goalValue?(local&&one&&active3('goals')?btn('goals',goal+' · '+cash(goalValue)+' ›','foot'):line(goal,cash(goalValue))):'')+(proj?.extraMinutes?line(planLabel||T('Z grafiku|Scheduled|За графіком'),time(proj.extraMinutes)):'')+
+ planInfo+(proj?.kind==='pace'?sm(T('Według tempa pracy|Current pace|За темпом роботи')):'')+
+ '<div class="actions">'+(local&&one&&!goalValue&&active3('goals')?btn('goals',T('Cele|Goals|Цілі'),'chip'):'')+(local&&one&&active3('math')?btn('math',T('Kalkulator|Calculator|Калькулятор'),'chip'):'')+(local&&one&&proj?.kind==='plan'&&Work30.plannerEnabled()?btn('schedule266',T('Grafik|Schedule|Графік'),'chip'):'')+btn('chat','Lumi ›','chip')+'</div>');
+ const overview='<div id="stack"><div class="chartcase"><div>'+plot()+'</div></div>'+(settings.wallet?wallet:'')+(settings.lumi?advice:'')+'</div>';
+ function map(){
+ if(calendar<key||calendar>mo(range.b))calendar=key;
+ const max=Math.max(1,...daily.map(v=>v.n)),len=Number(end(calendar).slice(8)),start=weekday(first(calendar));
+ if(!chosen||mo(chosen)!==calendar||chosen<range.a||chosen>range.b)chosen=daily.filter(x=>mo(x.d)===calendar).at(-1)?.d||[range.a,first(calendar)].sort()[1];
+ const v=m.days.get(chosen),detail=v?split(b(stamp(chosen)),b(time(v.n)))+split(sm((m.dailyPay?cash(v.pay):'')+(m.dailyTips?' · '+metric.tips+' '+cash(v.tips):'')),m.rankable?b(cash(v.pay+v.tips)):''):split(b(stamp(chosen)),b(m.sick.has(chosen)?'L4':m.leave.has(chosen)?T('Urlop|Leave|Відпустка'):m.off.has(chosen)?T('Wolne|Day off|Вихідний'):hint));
+ return box(split(h(T('Mapa godzin|Hours map|Карта годин')),'<div class="scale">0 h<i></i>'+time(max)+'</div>')+(key===mo(range.b)?'':split(btn('calPrev','‹','arr'),b(monthLabel(calendar)),btn('calNext','›','arr')))+
+ '<div class="grid">'+dowNames.map(sm).join('')+'<i></i>'.repeat(start)+Array.from({length:len},(_,j)=>{
+ const d=calendar+'-'+pad(j+1),v=m.days.get(d),mark=m.sick.has(d)||m.leave.has(d)||m.off.has(d);
+ return '<button data-op="day'+d+'" '+(d<range.a||d>range.b?'disabled':'')+' class="'+(v?'h':mark?'marked':'quiet')+(chosen===d?' pick':'')+'" style="--light:'+(48+28*(v?.n||0)/max)+'%" aria-pressed="'+(chosen===d)+'">'+(j+1)+'</button>'
+ }).join('')+'</div><div id="daydata">'+detail+'</div>')+tip(!m.dailyPay||!m.dailyTips?limited:T('Dotknij dnia, aby sprawdzić wpis.|Tap a day for details.|Торкніться дня для деталей.'))
+ }
+ const prev=other||adjacent(range,-1);
+ function comparison(){
+ if(!valid(prev))return tip(hint);
+ let a=range,before=prev;
+ if(!other&&range.a<=today&&today<range.b&&range.kind!=='range'&&!daily.some(v=>v.d>today)){
+ a={...range,b:today};
+ const until=move(prev.a,daysBetween(range.a,today)-1);
+ before={...prev,b:until>prev.b?prev.b:until}
+ }
+ const x=a===range?m:collect(a,profiles),y=collect(before,profiles);
+ const period=r=>short(r.a)+(r.a.slice(0,4)!==r.b.slice(0,4)?' '+r.a.slice(0,4):'')+' – '+short(r.b)+' '+r.b.slice(0,4);
+ const delta=(key,v,u)=>{
+ const peak=Math.max(1,Math.abs(v),Math.abs(u)),diff=v==null||u==null?null:v-u;
+ return '<div class="cmp">'+split(h(metric[key]),badge(diff==null?'—':(diff>0?'+':diff<0?'−':'')+unit(key,Math.abs(diff))))+
+ bar(100*Math.abs(v)/peak)+bar(100*Math.abs(u)/peak,'v')+split(sm(dot('a')+unit(key,v)),sm(dot('v')+unit(key,u)))+'</div>'
+ };
+ const text=x.pay!=null&&y.pay!=null&&x.n!==y.n&&(x.pay-y.pay)*(x.n-y.n)<0?
+ (x.n<y.n?T('Krótszy czas pracy i wyższe zarobki.|Less time worked and higher pay.|Менше часу та більший дохід.'):T('Więcej godzin i niższe zarobki.|More hours and lower pay.|Більше годин і менший дохід.')):
+ x.pay==null||y.pay==null?limited:x.incomplete||y.incomplete?T('Niepełne dane|Incomplete data|Неповні дані'):y.pay>0?metric.pay+' · '+((x.pay-y.pay)*100/y.pay).toFixed(1)+'%':T('Brak dodatniej podstawy do porównania procentowego.|No positive base for a percentage.|Немає бази для відсотків.');
+ return box(split(b(dot('a')+period(a)),btn('against',dot('v')+period(before)+' ›','previous'),'periods')+['pay','n','tips'].map(k=>delta(k,x[k],y[k])).join(''))+tip(text)+(other?btn('auto',T('Poprzedni okres|Previous period|Попередній період'),'chip'):'')
+ }
+ const rateTitle=T('Średnio z napiwkami / h|Average with tips / h|З чайовими / год'),perDay=T('Średnia na dzień|Daily average|Середнє за день');
+ function trends(){
+ if(!daily.length)return tip(hint);
+ const byDay=Array.from({length:7},()=>[]),bands=Array.from({length:24},()=>({n:0,pay:0}));let streak=0,run=0,last;
+ for(const v of daily){byDay[weekday(v.d)].push(v);run=last&&move(last,1)===v.d?run+1:1;streak=Math.max(streak,run);last=v.d}
+ const avg=arr=>arr.length?Math.round(arr.reduce((s,v)=>s+(m.rankable?v.pay+v.tips:v.n),0)/arr.length):null,vals=byDay.map(avg),peak=Math.max(1,...vals);
+ const best=box(split(h(perDay),sm(m.rankable?amount+' · PLN':metric.n))+'<div class="week">'+vals.map((v,j)=>'<div class="'+(v===peak?'best':'')+'">'+(v==null?'–':m.rankable?Math.round(v/100):+(v/60).toFixed(1))+'<i style="height:'+Math.max(2,88*v/peak)+'px"></i>'+sm(dowNames[j])+'</div>').join('')+'</div>');
+ const shifts=m.shifts.slice().sort((a,b)=>m.rankable?b.pay+b.tips-a.pay-a.tips:b.n-a.n);
+ const rank=(s,t)=>line(t+' · '+short(s.d)+(s.r.only50?'':' '+clock(s.r.a)),m.rankable?cash(s.pay+s.tips):time(s.n));
+ if(!shifts.length)return best;
+ const ranking=box(h(m.rankable?T('Zmiany z napiwkami|Shifts with tips|Зміни з чайовими'):metric.n)+rank(shifts[0],m.rankable?T('Najwyższa|Highest|Найбільше'):T('Najdłuższa|Longest|Найдовша'))+(shifts.length>1?rank(shifts.at(-1),m.rankable?T('Najniższa|Lowest|Найменше'):T('Najkrótsza|Shortest|Найкоротша')):'')+line(T('Średnio na zmianę|Average per shift|Середнє за зміну'),m.rankable?cash(Math.round(m.total/shifts.length)):time(Math.round(m.n/shifts.length)))+line(rateTitle,cash(m.effective)));
+ if(m.rankable)for(const s of shifts)for(const x of s.parts){
+ if(x.r.only50||x.r.dst233||x.mode!=='hour'||!x.n||x.ot||x.night)continue;
+ for(let j=0;j<24;j++){const v=Math.max(0,Math.min(x.b,60*j+60)-Math.max(x.a,j*60));bands[j].n+=v;bands[j].pay+=v*x.value/x.n}
+ }
+ const hourly=bands.map((v,j)=>({j,value:v.n?Math.round(v.pay*60/v.n):0})).filter(v=>v.value>0).sort((a,b)=>b.value-a.value);
+ const sum=arr=>arr.flat().reduce((s,v)=>s+(m.rankable?v.pay+v.tips:v.n),0),u=v=>m.rankable?cash(v):time(v);
+ return best+ranking+box(h(m.rankable?amount:metric.n)+line(T('Poniedziałek – piątek|Monday – Friday|Пн – Пт'),u(sum(byDay.slice(0,5))))+line(T('Weekend|Weekend|Вихідні'),u(sum(byDay.slice(5))))+line(T('Najdłuższa seria dni pracy|Longest streak|Серія робочих днів'),streak))+
+ (hourly.length?box(h(T('Stawka według godziny|Rate by hour|Ставка за годиною'))+txt(T('Zwykłe zmiany godzinowe, bez napiwków i dodatków.|Regular hourly shifts, excluding tips and premiums.|Звичайні погодинні зміни без доплат.'))+hourly.map(v=>line(clock(v.j*60)+' – '+clock((v.j+1)*60%1440),cash(v.value)+'/h')).join('')):'')+(!m.dailyPay?tip(limited):'')
+ }
+ const count=T('Zmiany|Shifts|Зміни'),workdays=T('Dni pracy|Workdays|Робочі дні'),overtime=T('Nadgodziny|Overtime|Понаднормові'),leave=T('Dni urlopu|Leave days|Дні відпустки'),free=T('Oznaczone wolne|Marked days off|Позначені вихідні'),distance=T('Przebieg|Distance|Пробіг'),fuel=T('Koszt paliwa|Fuel cost|Вартість пального'),after=T('Po odjęciu paliwa|After fuel|Після пального');
+ const summary=[...(settings.heading==='shifts'?[]:[[count,m.shifts.length]]),...(settings.heading==='days'?[]:[[workdays,daily.length]]),[overtime,time(m.ot)],[free,m.off.size],[leave,m.leave.size],['L4',m.sick.size]];
+ const driverRows=d=>[[distance,d.km+' km'],[fuel,cash(d.cost)],[T('Za kursy poza pensją|Trip pay outside salary|Рейси поза зарплатою'),cash(d.earn)],[after,cash(d.net)],['Netto / km',cash(d.km&&d.net!=null?Math.round(d.net/d.km):null)]];
+ function reports(){
+ return box(h(T('Ewidencja pracy|Work record|Облік роботи'))+summary.map(v=>line(...v)).join(''))+
+ m.drivers.map(d=>box(h(T('Kierowca|Driver|Водій')+' · '+esc(d.name))+driverRows(d).map(v=>line(...v)).join('')+txt(T('Bez napiwków. Koszty obejmują tylko wpisane paliwo.|Excludes tips. Only recorded fuel is deducted.|Без чайових. Враховано лише записане пальне.')))).join('')+
+ foot('csv',T('Pobierz raport CSV|Download CSV|Завантажити CSV'))+
+ (local&&one?foot('report',T('Rozliczenie i PDF|Pay details and PDF|Розрахунок і PDF')):'')+
+ btn('prefs',T('Personalizacja|Customize|Налаштування'),'chip')+btn('classic',T('Klasyczne statystyki|Classic statistics|Класична статистика'),'chip')
+ }
+ function exportCsv(){
+ if(!active())return;
+ const rows=[[T('Okres|Period|Період'),range.a,range.b],[metric.pay,cash(m.pay)],[metric.tips,cash(m.tips)],[amount,cash(m.total)],[metric.n,time(m.n)],[rateTitle,cash(m.effective)],...(settings.heading==='shifts'?[[count,m.shifts.length]]:settings.heading==='days'?[[workdays,daily.length]]:[]),...summary];
+ if(m.whole)rows.push([advance,cash(m.advance)],[received,cash(m.paid)],[due,cash(m.balance)]);
+ if(m.estimated||m.incomplete)rows.push([T('Dane szacunkowe lub niepełne|Estimated or incomplete data|Орієнтовні або неповні дані')]);
+ for(const d of m.drivers)rows.push([T('Kierowca|Driver|Водій'),d.name],...driverRows(d));
+ rows.push([],[T('Data|Date|Дата'),metric.n+' (min)',metric.pay+' (PLN)',metric.tips+' (PLN)']);
+ const num=n=>(n/100).toFixed(2).replace('.',appLang312==='en'?'.':',');
+ for(const v of daily)rows.push([v.d,v.n,m.dailyPay?num(v.pay):'',m.dailyTips?num(v.tips):'']);
+ if(!m.dailyPay||!m.dailyTips)rows.push([limited]);
+ const data=rows.map(r=>r.map(v=>'"'+String(v).replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(';')).join('\r\n');
+ const link=document.createElement('a');link.download='Fajranto-'+range.a+'_'+range.b+'.csv';link.href=URL.createObjectURL(new Blob(['\uFEFF',data],{type:'text/csv;charset=utf-8'}));document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ }
+ const headline=m.pay==null?metric.n:T('Netto bez napiwków|Net excluding tips|Нетто без чайових');
+ const sub=[m.pay==null?'':time(m.n),settings.heading==='avg'?cash(m.effective)+'/h':settings.heading==='days'?workdays+' · '+daily.length:count+' · '+m.shifts.length].filter(Boolean).join('　·　');
+ const amountTop=m.pay==null?time(m.n):cash(m.pay);
+ const pages=[overview,'','','',''];
+ main.innerHTML=Work30.refresh250.art258()+'<section>'+split('<h1>'+T('Statystyki|Statistics|Статистика')+'</h1>',btn('scope',ic('case')+'<span>'+esc(scope)+'</span>'+ic('down'),'scope'))+
+ '<div class="head">'+headline+(m.incomplete?' · '+T('Niepełne|Incomplete|Неповні'):'')+'</div><strong id="big" class="'+(amountTop.length>12?'long':'')+'">'+(m.estimated?'≈ ':'')+amountTop.replace(/ (zł|PLN|зл)$/, ' <span>$1</span>')+'</strong><div class="sub">'+sub+'</div></section><div class="content">'+
+ '<div class="date">'+btn('prev','‹','arr')+btn('period',title(range)+ic('down'),'row')+btn('next','›','arr')+btn('prefs','•••','arr')+'</div>'+
+ '<div class="tabs"><i></i>'+names.map((n,j)=>'<button data-tab="'+j+'">'+n+'</button>').join('')+'</div><div id="rail">'+pages.map(s=>'<div class="page">'+s+'</div>').join('')+'</div></div><dialog><div class="sheet"></div></dialog>';
+ const rail=q('#rail'),stack=q('#stack'),sheet=q('.sheet'),dlg=q('dialog'),reduced=!UI274.motion();
+ let pressed276,x=tab,raf,drag,hold,blocked=false;
+ const load=i=>{const el=rail.children[i];if(el&&!el.hasChildNodes()&&i>0)el.innerHTML=[null,map,comparison,trends,reports][i]()};
+ function display(v){
+ x=Math.min(4,Math.max(0,v));load(Math.floor(x));load(Math.ceil(x));rail.style.transform='translate3d('+(-100*x)+'%,0,0)';q('.tabs i').style.transform='translateX('+100*x+'%)';
+ if(pressed276!==Math.round(x)){pressed276=Math.round(x);each('[data-tab]',(el,i)=>el.setAttribute('aria-pressed',pressed276===i))}
+ }
+ function go(i){
+ cancelAnimationFrame(raf);const from=x,t=performance.now();tab=Math.max(0,Math.min(4,i));load(tab);
+ each('.page',(el,j)=>{el.inert=tab!==j;el.classList.toggle('inactive',el.inert)});
+ function frame(now){if(!mount.isConnected)return;const p=reduced||from===tab?1:Math.max(0,Math.min(1,(now-t)/320));display(from+(tab-from)*(1-(1-p)**3));if(p<1)raf=requestAnimationFrame(frame)}
+ frame(t)
+ }
+ function expand(k){
+ opened=k;stack.classList.toggle('expanded',!!k);
+ each('#stack .more',el=>{const on=el.parentNode.classList.contains(k);el.parentNode.classList.toggle('wide',on);el.inert=!on;el.previousElementSibling.setAttribute('aria-expanded',on)});
+ q('.chartcase').inert=!!k
+ }
+ go(tab);expand(opened);
+ const plotEl=q('.plot'),defaultHint=q('.hint').textContent;
+ function inspect(px,index){
+ if(!points.length)return;
+ const r=plotEl.getBoundingClientRect(),at=(px-r.left)*324/r.width;
+ const j=index??points.reduce((best,p,i)=>Math.abs(p.x-at)<Math.abs(points[best].x-at)?i:best,0),v=points[j];
+ q('.hint').textContent=label(v.d)+' · '+unit(chart,v[chart])+' · Σ '+unit(chart,v.sum);q('.hint').classList.add('sel');
+ plotEl.setAttribute('aria-valuenow',j);plotEl.setAttribute('aria-valuetext',q('.hint').textContent);
+ const dot=q('#focus');dot.setAttribute('cx',v.x);dot.setAttribute('cy',v.y);dot.setAttribute('opacity','1')
+ }
+ function clear(){q('.hint').textContent=defaultHint;q('.hint').classList.remove('sel');q('#focus').setAttribute('opacity','0')}
+ rail.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ blocked=false;clearTimeout(hold);const onPlot=e.target.closest('.plot');drag={id:e.pointerId,x:e.clientX,y:e.clientY,v:x,start:performance.now(),onPlot};
+ if(onPlot)hold=setTimeout(()=>{if(drag&&!drag.axis){drag.axis='read';blocked=true;inspect(e.clientX)}},240)
+ };
+ rail.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const dx=drag.x-e.clientX,dy=e.clientY-drag.y;
+ if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>6){clearTimeout(hold);drag.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';blocked=true;cancelAnimationFrame(raf);rail.setPointerCapture(e.pointerId)}
+ if(drag.axis==='x')display(drag.v+dx/rail.clientWidth);
+ if(drag.axis==='read')inspect(e.clientX);
+ if(drag.axis==='y'&&opened&&tab===0)stack.style.transform='translateY('+Math.min(50,Math.max(0,dy*.4))+'px)'
+ };
+ rail.onpointerup=rail.onpointercancel=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ clearTimeout(hold);const d=drag,dx=d.x-e.clientX,up=e.type==='pointerup';drag=null;
+ if(d.onPlot&&(!d.axis||d.axis==='read')){if(up)inspect(e.clientX);hold=setTimeout(clear,1750)}
+ if(up&&d.axis==='y'&&opened&&tab===0&&e.clientY-d.y>44)expand(null);
+ stack.style.transform='';
+ if(d.axis==='x')go(up&&(Math.abs(dx)>65||Math.abs(dx)>35&&performance.now()-d.start<220)?Math.round(d.v)+Math.sign(dx):tab)
+ };
+ main.onkeydown=e=>{
+ if(dlg.open)return;
+ const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+ if(d){e.preventDefault();if(e.target===plotEl)inspect(0,Math.max(0,Math.min(points.length-1,Number(plotEl.getAttribute('aria-valuenow'))+d)));else go(tab+d)}
+ if(e.key==='Escape')expand(null)
+ };
+ function modal(t,html){sheet.innerHTML=split(h(t),btn('close','×','arr'))+html;dlg.showModal()}
+ function change(r,compare=false){
+ if(!valid(r))return;
+ if(compare)other=r;else{range=r;calendar=mo(r.a);chosen='';other=null;opened=null}
+ if(dlg.open)dlg.close();draw();window.scrollTo(0,0)
+ }
+ function period(compare){
+ const r=compare&&valid(prev)?prev:range;
+ modal(compare?names[2]:T('Okres|Period|Період'),'<form><select name="kind">'+Object.entries(kinds).map(([v,n])=>'<option value="'+v+'" '+(r.kind===v?'selected':'')+'>'+n+'</option>').join('')+'</select><label>'+T('Data początkowa|Start date|Дата початку')+'<input required type="date" name="start" min="1900-01-01" max="2099-12-31" value="'+r.a+'"></label><label>'+T('Do|To|До')+'<input type="date" name="end" min="1900-01-01" max="2099-12-31" value="'+r.b+'"></label><p role="alert"></p><button class="foot">'+T('Zastosuj|Apply|Застосувати')+'</button></form>');
+ const form=q('form'),el=form.elements;
+ el.kind.onchange=()=>{el.end.parentNode.hidden=el.end.disabled=el.kind.value!=='range'};el.kind.onchange();
+ form.onsubmit=e=>{e.preventDefault();const kind=el.kind.value,a=el.start.value,t=kind==='range'?{kind,a,b:el.end.value}:bounds(kind,a);
+ if(!valid(t)){q('[role=alert]').textContent=T('Sprawdź daty.|Check dates.|Перевірте дати.');return}
+ change(t,compare)}
+ }
+ const prefs=T('Personalizacja|Customize|Налаштування');
+ function configure(){
+ modal(prefs,'<form><label>'+T('Pod kwotą|Below the amount|Під сумою')+'<select name="heading">'+[['shifts',count],['days',workdays],['avg',rateTitle]].map(([v,a])=>'<option value="'+v+'" '+(settings.heading===v?'selected':'')+'>'+a+'</option>').join('')+'</select></label>'+['wallet','lumi'].map((k,i)=>'<label><input type="checkbox" name="'+k+'" '+(settings[k]?'checked':'')+'> '+(i?'Lumi':T('Portfel|Wallet|Гаманець'))+'</label>').join('')+sm(T('Ustawienia na tym urządzeniu|Preferences on this device|Налаштування на пристрої'))+'<button class="foot">'+T('Zapisz|Save|Зберегти')+'</button></form>');
+ q('form').onsubmit=e=>{e.preventDefault();const o=e.target.elements;settings={wallet:o.wallet.checked,lumi:o.lumi.checked,heading:o.heading.value};try{localStorage.setItem(prefKey(),JSON.stringify(settings))}catch{alert(T('Tylko w tej sesji|Only for this session|Лише на цей сеанс'))}opened=null;dlg.close();draw()}
+ }
+ main.onclick=e=>{
+ if(!active()||busy)return;
+ if(e.target===dlg){dlg.close();return}
+ const el=e.target.closest('button');if(!el||blocked&&e.detail&&rail.contains(el))return;
+ if(el.dataset.tab!=null)return go(+el.dataset.tab);
+ const a=el.dataset.op;if(!a)return;
+ if(a==='close')dlg.close();
+ if(a==='prev'||a==='next')return change(adjacent(range,a==='prev'?-1:1));
+ if(a==='period'||a==='against')return period(a==='against');
+ if(a==='prefs')return configure();
+ if(a==='scope')return modal(T('Miejsce pracy|Workplace|Робота'),profiles665.map((p,j)=>btn('scope:'+ (j||'active'),esc(p.name),'choice')).join('')+(profiles665.length>1?btn('scope:all',T('Wszystkie prace|All jobs|Усі роботи'),'choice'):''));
+ if(a.startsWith('scope:')){scope665=a.slice(6);dlg.close();opened=null;chosen='';draw();return}
+ if(a==='metric')return modal(T('Wykres narastająco|Cumulative chart|Накопичувальний графік'),keys.map(k=>btn('metric:'+k,metric[k]+(k===chart?' ✓':''),'choice')).join('')+(keys.length<3?txt(limited):''));
+ if(a.startsWith('metric:')){chart=a.slice(7);dlg.close();draw();return}
+ if(a==='wallet'||a==='future')expand(opened===a?null:a);
+ if(a.startsWith('day')||a==='calPrev'||a==='calNext'){
+ if(a.startsWith('day'))chosen=a.slice(3);else{const k=shift(calendar,a==='calPrev'?-1:1);if(k<key||k>mo(range.b))return;calendar=k}
+ rail.children[1].innerHTML=map();if(!reduced)q('#daydata').animate?.([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:225})
+ }
+ if(a==='auto'){other=null;draw()}
+ if(a==='classic'){classic=true;mode665='month';draw26();window.scrollTo(0,0)}
+ if(a==='chat')Work30.lumi260();
+ if(a==='csv')exportCsv();
+ if(local&&one&&['goals','math','report','schedule266'].includes(a)){
+ if(mo(selected)!==key){selected=first(key);render()}
+ if(a==='schedule266')Work30.schedule266();else if(a==='report')Work30.report260();else switch3(a)
+ }
+ }
+}
+return {draw,reset,get classic(){return classic}}
+})();

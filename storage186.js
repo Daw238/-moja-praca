@@ -3,7 +3,7 @@
 window.Local186=(()=>{
  const meta='local186',format='fajranto-local-v1',enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});
  const dbs=new WeakMap(),T=s=>loc312(...s.split('|'));
- const covered=k=>typeof k==='string'&&(/^(all|settings|undo|live212|profiles60|styles60|conflict645|start2[345]|previous[0-4]|daily41-[0-6])$/.test(k)||k.startsWith('damaged645-'));
+ const covered=k=>typeof k==='string'&&(/^(all|beforeRecovery279|beforeReturn279|upgrade277|settings|undo|live212|profiles60|styles60|conflict645|start2[345]|previous[0-4]|daily41-[0-6])$/.test(k)||k.startsWith('damaged645-'));
  const encrypted=x=>x?.format===format;
  const fail=()=>{throw Error('Local data unavailable')};
  function params(name,k,iv){return {name:'AES-GCM',iv,tagLength:128,additionalData:enc.encode(JSON.stringify([format,name,k]))}}
@@ -61,24 +61,40 @@ window.Local186=(()=>{
  // Keep an unreadable main record available to the existing, explicit
  // recovery flow. No auto-reset or cloud sync is allowed on authentication failure.
  function damaged(box){
+  // Keep the entire unreadable envelope, including unexpected fields, under
+  // the existing record encryption when the user confirms a restoration.
+  function preserve(x,depth=0){
+   if(depth>96)fail();
+   if(x instanceof ArrayBuffer||ArrayBuffer.isView(x))return {bytes:encode(x instanceof ArrayBuffer?x:new Uint8Array(x.buffer,x.byteOffset,x.byteLength)),type:x.constructor.name};
+   if(x&&typeof x==='object'){
+    if(Array.isArray(x))return x.map(y=>preserve(y,depth+1));
+    if(Object.getPrototypeOf(x)!==Object.prototype)fail();
+    return Object.fromEntries(Object.entries(x).map(([k,y])=>[k,preserve(y,depth+1)]))
+   }
+   if(x==null||['boolean','string'].includes(typeof x)||Number.isFinite(x))return x;
+   fail()
+  }
   const encode=data=>{
    const bytes=new Uint8Array(data);let raw='';
    for(let i=0;i<bytes.length;i+=16384)raw+=String.fromCharCode(...bytes.subarray(i,i+16384));
    return btoa(raw)
   };
-  return {unreadable186:format,iv:encode(box.iv),ciphertext:encode(box.body)}
+  if(encrypted(box)&&box.iv instanceof Uint8Array&&box.body instanceof ArrayBuffer&&Object.keys(box).length===3)
+   return {unreadable186:format,iv:encode(box.iv),ciphertext:encode(box.body)};
+  return {unreadable186:format,original278:preserve(box)}
  }
  function bind(raw){
   const handle={
    name:raw.name,close:()=>raw.close(),
    set onversionchange(fn){raw.onversionchange=fn},
-   transaction(name,mode='readonly'){
+   transaction(name,mode='readonly',options={}){
     if(name!=='data')fail();
     const tx=raw.transaction(['data',meta],mode),store=tx.objectStore('data'),queue=[];
-    let key=null,index=0,stopped=false;
+    let key=null,index=0,stopped=false,writeError278;
     const abort=()=>{if(!stopped){stopped=true;try{tx.abort()}catch{}}};
     const view={transaction:null};
-    const out={objectStore:n=>n==='data'?view:fail(),abort};
+    const allowed=()=>!options.current||options.current();
+    const out={get error(){return writeError278||tx.error},objectStore:n=>n==='data'?view:fail(),abort};
     view.transaction=out;
     for(const event of ['oncomplete','onabort','onerror'])Object.defineProperty(out,event,{set(fn){tx[event]=fn}});
     for(const method of ['get','put','delete'])view[method]=(...args)=>{
@@ -86,19 +102,37 @@ window.Local186=(()=>{
     };
     function run(){
      if(stopped||index>=queue.length)return;
+     if(!allowed())return abort();
      const {method,args,req}=queue[index++],k=method==='put'?args[1]:args[0];
      function ok(result){req.result=result;req.onsuccess?.({target:req});run()}
-     function bad(){abort();req.onerror?.({target:req})}
+     function bad(kind){if(kind==='key')req.keyError278=true;abort();req.onerror?.({target:req})}
      function issue(data){
+      try{issue278(data)}catch(e){writeError278=e;bad()}
+     }
+     function issue278(data){
+      if(!allowed())return abort();
+      if(method!=='get'&&(k==='upgrade277'||!options.transition279&&['beforeRecovery279','beforeReturn279','mode279'].includes(k)))return bad();
+      if(k==='all'&&method==='put')tx.objectStore(meta).put(true,'hadData277');
       const r=method==='put'?store.put(data,k):store[method](k);
-      r.onerror=bad;
+      r.onerror=()=>{writeError278=r.error;bad()};
       r.onsuccess=()=>{
        const v=r.result;
+       if(method==='get'&&k==='all'&&v===undefined){
+        const flag=tx.objectStore(meta).get('hadData277');
+        flag.onsuccess=()=>ok(flag.result?{missing277:true}:undefined);return
+       }
        if(method!=='get'||!covered(k)||v===undefined)return ok(v);
-       if(!key)return encrypted(v)?bad():ok(v);
+       if(!key)return encrypted(v)?bad('key'):ok(v);
        wait(store,open(key,raw.name,k,v),ok,()=>{
-        if(k==='all'&&encrypted(v))return ok(damaged(v));
-        if(mode==='readonly'&&/^(conflict645|start2[345]|previous[0-4]|daily41-[0-6])$/.test(k))return ok(undefined);
+        if(k==='all'||(options.current&&(k==='settings'||k==='start25'))){
+         let copy;try{copy=damaged(v)}catch{return bad()}
+         req.corrupt278=true;return ok(copy)
+        }
+        // Do not overwrite an unreadable initial snapshot on startup.
+        if(options.startup&&k==='start25')return ok({unreadable186:format});
+        if(options.startup&&k==='settings'){req.corrupt278=true;return ok(undefined)}
+        if(mode==='readonly'&&k==='undo')return ok(undefined);
+        if(mode==='readonly'&&/^(beforeRecovery279|beforeReturn279|upgrade277|conflict645|start2[345]|previous[0-4]|daily41-[0-6])$/.test(k))return ok(undefined);
         bad()
        })
       }
@@ -107,16 +141,64 @@ window.Local186=(()=>{
      else issue(args[0])
     }
     const metaRead=tx.objectStore(meta).get('protection');
-    metaRead.onsuccess=()=>{try{key=material(metaRead.result)}catch{abort();for(const x of queue)x.req.onerror?.();return}run()};
+    metaRead.onsuccess=()=>{try{key=material(metaRead.result)}catch{abort();for(const x of queue){x.keyError278=true;x.req.onerror?.()}return}
+     if(options.current&&!!key!==options.protected){abort();return}
+     out.encrypted278=!!key;run()};
     return out
    }
   };
   dbs.set(handle,raw);return handle
  }
+  // A versionchange transaction is exclusive. The previous database remains
+ // usable if any write, decryption or comparison fails, including quota errors.
+ function checkpoint277(req){
+  const tx=req.transaction,raw=req.result,store=tx.objectStore('data'),m=tx.objectStore(meta);
+  const stop=kind=>{req.failure278=kind||'checkpoint';try{tx.abort()}catch{}};
+  tx.addEventListener('abort',()=>{if(tx.error?.name==='QuotaExceededError')req.failure278='quota'});
+  const guard=fn=>v=>{try{fn(v)}catch(e){stop(e?.name==='QuotaExceededError'?'quota':'checkpoint')}};
+  const protection=m.get('protection'),live=store.get('all');
+  live.onsuccess=guard(()=>{
+   if(live.result===undefined){
+    const keys=store.getAllKeys();
+    keys.onsuccess=guard(()=>{
+     if(keys.result.some(k=>covered(k)))m.put(true,'hadData277')
+    });
+    return
+   }
+   let key;try{key=material(protection.result)}catch{return stop('key')}
+   const decode=(k,v)=>key?open(key,raw.name,k,v):Promise.resolve(v);
+   if(!key&&encrypted(live.result))return stop('key');
+   wait(store,decode('all',live.result),guard(data=>{
+    const stamp=Date.now(),before=pack(data);
+    const copy={at:stamp,data,upgrade277:true,release278:true};
+    const encoded=key?seal(key,raw.name,'upgrade277',copy):Promise.resolve(copy);
+    wait(store,encoded,guard(value=>{
+     store.add(value,'upgrade277').onsuccess=guard(()=>{
+      const previous=store.get('upgrade277'),current=store.get('all');
+      current.onsuccess=guard(()=>{
+       wait(store,Promise.all([decode('upgrade277',previous.result),decode('all',current.result)]),guard(([saved,after])=>{
+        if(!saved.upgrade277||saved.at!==stamp||pack(saved.data)!==before||pack(after)!==before)return stop();
+        m.put(true,'hadData277')
+       }),stop)
+      })
+     })
+    }),stop)
+   }),()=>stop('primary'))
+  })
+ }
+ // A failed decryption is the only migration error eligible for this
+ // read-only preview. Never bypass quota or checkpoint verification failures.
+ function recoveryOpen(req){
+  if(req.failure278!=='primary'||req.old278!==2)return null;
+  const previous=indexedDB.open(req.name278,req.old278);
+  previous.onupgradeneeded=()=>previous.transaction.abort();
+  return previous
+ }
  function request(name){
-  const req=indexedDB.open(name,2);
-  req.onupgradeneeded=()=>{
-   for(const s of ['data',meta])if(!req.result.objectStoreNames.contains(s))req.result.createObjectStore(s)
+  const req=indexedDB.open(name,3);
+  req.onupgradeneeded=e=>{
+   for(const s of ['data',meta])if(!req.result.objectStoreNames.contains(s))req.result.createObjectStore(s);
+   if(e.oldVersion){req.old278=e.oldVersion;req.name278=name;checkpoint277(req)}
   };
   return req
  }
@@ -225,5 +307,5 @@ window.Local186=(()=>{
   block.ontoggle=()=>{if(block.open)refresh()};
   $('privacyBtn').addEventListener('click',refresh);refresh()
  }
- return Object.freeze({request,bind,mount})
+ return Object.freeze({request,bind,mount,recoveryOpen,same278:(a,b)=>pack(a)===pack(b)})
 })();

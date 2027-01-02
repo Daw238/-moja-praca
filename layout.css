@@ -454,3 +454,16 @@ body:has(#clash:not([hidden])) main #syncLabel::after{
 #e2ee182 #confirm182:disabled{opacity:.82}
 #cloudProof6{display:flex;align-items:center;justify-content:center;gap:10px;max-width:min(100%,520px);margin:8px auto 12px;padding:12px 14px;background:var(--card,#261c31);color:var(--ink,#fff);border:1px solid var(--a);border-radius:16px;line-height:1.35;font-size:.95em;font-weight:650}
 #cloudProof6 svg{flex:none;padding:3px;background:#08774d;color:white;border-radius:50%;width:24px;height:24px}
+
+#recovery278{overflow:auto;overscroll-behavior:contain;max-height:88dvh;overflow-wrap:anywhere}
+#recovery278 h2{margin:0 0 .6em}
+#recovery278 p{margin:10px 0;line-height:1.45}
+#recovery278 [role=status]{font-weight:700}
+#recovery278 button{width:100%;height:auto;min-height:46px;white-space:pre-line;line-height:1.4;padding:12px;margin:4px 0;border-radius:16px}
+#recovery278 section{padding:0;margin:0 0 8px;border:0;background:none}
+#recovery278 section:empty{display:none}
+#recovery278>button:first-of-type{background:var(--a);color:var(--on)}
+#recovery278 section button{background:var(--line);font-size:max(14px,.91em);color:var(--ink);border:1px solid var(--line);text-align:left}
+#recovery278 details{margin-top:12px}
+#recovery278 summary{cursor:pointer;padding:12px 0}
+#recovery278 [role=alert]:not(:empty){border-left:3px solid var(--a);padding-left:12px}

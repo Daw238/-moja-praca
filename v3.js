@@ -57,7 +57,7 @@ function valid3(l){
  const set=(a,allowed)=>Array.isArray(a)&&a.length<=allowed.length&&new Set(a).size===a.length&&a.every(k=>allowed.includes(k));
  return Object.keys(sliders).every(k=>l[k]===undefined||(k==='pan'?integer(l[k],100):integer(l[k],300)&&l[k]>=100))&&
  (u===undefined||(u&&Desk40.valid(u.desk40)&&Payroll.validSmart661(u.smart661)&&set(u.on,Object.keys(labels))&&set(u.order,order3)&&u.order.length===order3.length&&integer(u.day,31)&&u.day&&typeof u.mask==='boolean'&&(u.smart654===undefined||typeof u.smart654==='boolean')&&(u.planner659===undefined||typeof u.planner659==='boolean')))&&
- (g===undefined||(g&&typeof g==='object'&&!Array.isArray(g)&&Object.entries(g).every(([k,v])=>/^((19|20)\d\d)(-(0[1-9]|1[0-2]))?$/.test(k)&&v&&integer(v.pay,999999999)&&integer(v.n,527040))));
+ (g===undefined||(g&&typeof g==='object'&&!Array.isArray(g)&&Object.entries(g).every(([k,v])=>/^((19|20)\d\d)(-(0[1-9]|1[0-2]))?$/.test(k)&&v&&integer(v.pay,999999999)&&integer(v.n,527040)&&(v.tip258===undefined||integer(v.tip258,999999999))&&(v.jars258===undefined||Array.isArray(v.jars258)&&v.jars258.length<=50&&v.jars258.every(a=>a&&typeof a.name==='string'&&a.name.trim()&&a.name.length<=48&&integer(a.target,999999999)&&a.target>0&&integer(a.saved,999999999))))));
 }
 function saveUI(u,dialog,onSaved,onFailed){save({look:{...state.look,ui:u}},dialog,selected,'',null,null,onSaved,onFailed)}
 $('eye').onclick=()=>saveUI({...ui3(),mask:!masked});
@@ -154,17 +154,20 @@ function sort3(){
 $('saveUI').onclick=()=>{if(!integer(draft.day,31)||!draft.day){tab21=0;draft.on=[...new Set([...draft.on,'payday'])];buildControls();$('payDay').focus();return alert(loc312("Wybierz dzień od 1 do 31.","Choose a day from 1 to 31.","Виберіть день від 1 до 31."))}saveUI(draft,$('arrange'))};
 let page3='calendar',yearly=false;
 function switch3(k){
+ if(k!=='calendar')returnToday280?.(null);
  window.Calendar660?.reset();page3=k;home26();
  if(k==='stats')open26();
  $('calendar26').hidden=k!=='calendar';window.Work30?.refreshSmart654?.();window.Work30?.refreshPlanner658?.();
  for(const key of ['calendar','stats','goals','math']){
  $(key+'Btn').setAttribute('aria-pressed',String(k===key));
  if(['goals','math'].includes(key))$(key+'3').hidden=k!==key;
+ if(key==='math'&&k!=='math')$('math3').replaceChildren();
  }
  if(k==='goals')drawGoals();
  if(k==='math')calculator();
  if(['stats','goals','math'].includes(k))window.Work30?.learnVisit134?.(k);
  window.Hub60?.drawNav();
+ window.Work30?.refresh250?.();
  window.scrollTo(0,0)
 }
 for(const k of ['calendar','stats','goals','math'])$(k+'Btn').onclick=()=>switch3(k);
@@ -211,7 +214,7 @@ function dashboard(mins,pay,tips,u=ui3()){
  if(k==='payday'){if(key!==cur)continue;value(due===today?loc312("Dzisiaj","Today","Сьогодні"):(offset(due)-offset(today))/1440+loc312(" dni · "," days · "," дн. · ")+due.slice(8)+'.'+due.slice(5,7))}
  if(k==='average')value(num?money(Math.round(pay/num)):'—');
  if(k==='forecast'){
- if(state.look.work30||Driver15.fixedDay(selected)){value(money(Work30.forecast().net));s.append(make21('p','',tr21('Z wpisów i grafiku|From entries and schedule|За записами й графіком')))}else{
+ if(state.look.work30||Driver15.fixedDay(selected)){const pred235=Work30.forecast();value(money(pred235.net));s.append(make21('p','',pred235.review235?tr21('Niepełna prognoza · sprawdź grafik|Incomplete forecast · check schedule|Неповний прогноз · перевірте графік'):tr21('Z wpisów i grafiku|From entries and schedule|За записами й графіком')))}else{
  if(key!==cur)continue;
  const earned=Object.entries(days).filter(([d])=>d<=today).flatMap(([,a])=>a).reduce((sum,p)=>sum+p.pay,0);
  value(money(Math.round(earned/now.getDate()*last(now.getFullYear(),now.getMonth()))));s.innerHTML+=loc312("<p>Na podstawie średniej za dzień kalendarzowy do dziś.</p>","<p>Based on the average per calendar day so far.</p>","<p>На основі середнього заробітку за календарний день до сьогодні.</p>")
@@ -220,8 +223,8 @@ function dashboard(mins,pay,tips,u=ui3()){
  if(k==='latest'){
  const dates=Object.keys(days).sort().reverse().slice(0,3);if(!dates.length)continue;
  s.innerHTML=loc312("<b>Ostatnie wpisy</b>","<b>Recent entries</b>","<b>Останні записи</b>");for(const d of dates){
- const btn=document.createElement('button');btn.className='row';btn.innerHTML='<span>'+Number(d.slice(8))+' '+date(d).toLocaleString(loc312("pl","en","uk"),{month:'short'})+' · '+fmt26(days[d].reduce((n,p)=>n+p.n,0),1)+'</span><b>'+Work30.dayValue(d)+'</b>';
- btn.onclick=()=>{selected=d;render();Work30.dayMenu()};s.append(btn)
+ const btn=document.createElement('button');btn.className='row';btn.innerHTML='<span>'+Number(d.slice(8))+' '+(dashboard.month276??=new Intl.DateTimeFormat(loc312('pl','en','uk'),{month:'short'})).format(date(d))+' · '+fmt26(days[d].reduce((n,p)=>n+p.n,0),1)+'</span><b>'+Work30.dayValue(d)+'</b>';
+ btn.onclick=()=>{Day254.from(btn,()=>{selected=d;render();Work30.pick253()})};s.append(btn)
  }}
  if(k==='delta'){
  const prev=map.get(move(key+'-01',-1).slice(0,7));value(prev?(!masked&&pay>prev.pay?'+':'')+money(pay-prev.pay):loc312("Brak danych","No data","Немає даних"))
@@ -235,6 +238,7 @@ function dashboard(mins,pay,tips,u=ui3()){
  }
 }
 function drawGoals(){
+ if(window.Work30?.goals258){Work30.goals258();return}
  const k=yearly?selected.slice(0,4):period3(),g=state.look.goals?.[k]||{pay:0,n:0};
  let pay=0,n=0;for(const p of state.rows.flatMap(parts))if(p.d.startsWith(k)){pay+=p.pay;n+=p.n}
  pay=yearly?Array.from({length:12},(_,i)=>Work30.summary(k+'-'+pad(i+1)).net).reduce((a,b)=>a+b,0):Work30.summary(k).net;
@@ -242,10 +246,11 @@ function drawGoals(){
  box.innerHTML=loc312("<h2>Cele · ","<h2>Goals · ","<h2>Цілі · ")+(yearly?k:monthLabel(k))+'</h2><div class="seg26"><button aria-pressed="'+!yearly+loc312("\">Miesiąc</button><button aria-pressed=\"","\">Month</button><button aria-pressed=\"","\">Місяць</button><button aria-pressed=\"")+yearly+loc312("\">Rok</button></div><section>","\">Year</button></div><section>","\">Рік</button></div><section>")+progress3(loc312("Na rękę bez napiwków","Net pay excluding tips","На руки без чайових"),pay,g.pay,money)+(g.pay?'<p>'+(pay>=g.pay?loc312("Cel osiągnięty!","Goal reached!","Цілі досягнуто!"):loc312("Brakuje ","Remaining ","Залишилося ")+money(g.pay-pay))+'</p>':'')+'</section><section>'+progress3(loc312("Godziny","Hours","Години"),n,g.n,duration)+(g.n?'<p>'+(n>=g.n?loc312("Cel osiągnięty!","Goal reached!","Цілі досягнуто!"):loc312("Brakuje ","Remaining ","Залишилося ")+duration(g.n-n))+'</p>':'')+loc312("</section><section><p>Okres wybierzesz w kalendarzu. Pozostaw pole puste, aby wyłączyć dany cel.</p>","</section><section><p>Choose the period in Calendar. Leave a field blank to turn off that goal.</p>","</section><section><p>Виберіть період у календарі. Залиште поле порожнім, щоб вимкнути ціль.</p>")+(masked?loc312("Odkryj kwoty ikoną oka, aby edytować cele.","Tap the eye to show amounts and edit goals.","Натисніть значок ока, щоб показати суми й редагувати цілі."):loc312("<form><label>Cel na rękę (zł)<input id=\"gpay\" type=\"number\" step=\".01\" min=\"0\" max=\"9999999\" value=\"","<form><label>Net pay goal (PLN)<input id=\"gpay\" type=\"number\" step=\".01\" min=\"0\" max=\"9999999\" value=\"","<form><label>Ціль на руки (зл)<input id=\"gpay\" type=\"number\" step=\".01\" min=\"0\" max=\"9999999\" value=\"")+(g.pay/100||'')+loc312("\"></label><label>Godziny<input id=\"ghours\" type=\"number\" step=\".01\" min=\"0\" max=\"","\"></label><label>Hours<input id=\"ghours\" type=\"number\" step=\".01\" min=\"0\" max=\"","\"></label><label>Години<input id=\"ghours\" type=\"number\" step=\".01\" min=\"0\" max=\"")+(yearly?8784:744)+'" value="'+(Number((g.n/60).toFixed(2))||'')+loc312("\"></label><button class=\"primary\">Zapisz cele</button></form>","\"></label><button class=\"primary\">Save goals</button></form>","\"></label><button class=\"primary\">Зберегти цілі</button></form>"))+'</section>';
  if(!yearly){const card=Work30.goalCard652('goals');if(card){const sections=box.querySelectorAll(':scope > section');sections[0]?.remove();sections[1]?.remove();box.querySelector('.seg26').after(card)}}
  box.querySelectorAll('.seg26 button').forEach((b,i)=>b.onclick=()=>{yearly=!!i;drawGoals()});
- const form=box.querySelector('form');if(form)form.onsubmit=e=>{e.preventDefault();const goals={...state.look.goals,[k]:{pay:Math.round(100*$('gpay').value),n:Math.round(60*$('ghours').value)}};save({look:{...state.look,goals}})}
+ const form=box.querySelector('form');if(form)form.onsubmit=e=>{e.preventDefault();const goals={...state.look.goals,[k]:{...g,pay:Math.round(100*$('gpay').value),n:Math.round(60*$('ghours').value)}};save({look:{...state.look,goals}})}
 }
 let mode3=0;
 function calculator(){
+ if(window.Work30?.math259&&!window.Hub60?.safe&&!masked)return Work30.math259();
  const box=$('math3');
  if(masked){
   box.oninput=null;

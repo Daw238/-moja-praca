@@ -1,13 +1,18 @@
 'use strict';
 const Payroll=(()=>{
 const round=Math.round,mo=d=>d.slice(0,7),monthOK=k=>validDate(k+'-01'),same=(d,k)=>mo(d)===k;
-const defaults={mode:'hour',rate:0,gross:false,contract:'job',student:false,young:false,ppk:false,sick:false,pit:300,ot:0,mult:150,night:0,start:1320,end:360,norm:160,pct:0};
+const defaults={mode:'hour',rate:0,gross:false,contract:'job',student:false,young:false,ppk:false,sick:false,pit:300,otBasis234:"start",ot:0,mult:150,night:0,start:1320,end:360,norm:160,pct:0};
 const blank=name=>({name,terms:[],items:[],plans:[],hidden:[],others:[]});
 const dayBases167=['calendar','start','shift'],units167=['job','item','order','km','task','project','stage','manual','time'];
 const scope167=w=>w.scope167??w.name;
 const term=(w,d)=>{if(d.endsWith('-31'))d=monthLast167(d.slice(0,7));const t=w.terms.filter(t=>t.day<=d).sort((a,b)=>b.day.localeCompare(a.day))[0];return t?.end167&&d>t.end167?{...t,mode:'piece',rate:0,pct:0,ot:0,night:0,payKind167:'time',expired167:true}:t};
 const monthLast167=k=>k+'-'+pad(new Date(+k.slice(0,4),+k.slice(5),0).getDate());
-const validTerm167=t=>(t.modern167===undefined||typeof t.modern167==='boolean')&&(t.dayBasis167===undefined||dayBases167.includes(t.dayBasis167))&&(t.payKind167===undefined||units167.includes(t.payKind167))&&(!t.end167||validDate(t.end167)&&t.end167>=t.day);
+// A small-contract flat tax only applies to a single confirmed contract in the calculator.
+// It must never become an automatic rule for all future pay at a workplace.
+const validTax282=t=>t.flat282===undefined&&['healthOnly282','highPit282'].every(k=>t[k]===undefined||typeof t[k]==='boolean')
+ &&(!t.healthOnly282||t.contract==='civil'&&!t.student&&!t.ppk&&!t.sick)
+ &&(!t.highPit282||t.contract==='civil'||t.contract==='task');
+const validTerm167=t=>validTax282(t)&&(t.kup236===undefined||t.contract==='job'&&[250,300].includes(t.kup236))&&(t.otBasis234===undefined||dayBases167.includes(t.otBasis234))&&(t.modern167===undefined||typeof t.modern167==='boolean')&&(t.dayBasis167===undefined||dayBases167.includes(t.dayBasis167))&&(t.payKind167===undefined||units167.includes(t.payKind167))&&(!t.end167||validDate(t.end167)&&t.end167>=t.day);
 const formula167=x=>x.qtyMilli168!==undefined?validQty168(x):x.kind==='piece'?integer(x.qty,99999)&&x.qty>0&&integer(x.price,999999999)&&x.price>0&&x.amount===x.qty*x.price:x.kind==='sales'?integer(x.sales,999999999)&&x.sales>0&&integer(x.price,10000)&&x.price>0&&x.amount===round(x.sales*x.price/10000):true;
 const validItem167=x=>(x.formula167===undefined||typeof x.formula167==='boolean')&&(!x.formula167||formula167(x))&&(x.unit167===undefined||units167.includes(x.unit167))&&(x.receipt167===undefined||['transfer','cash','other'].includes(x.receipt167));
 // Explicit user-configured calendar allocation, not statutory payroll deductions.
@@ -88,7 +93,7 @@ function nextPay168(w,today,legacyDay,lead=3,skip=null){
  const next=candidates.filter(x=>x.due>=today&&delta168(today,x.due)<=lead).sort((a,b)=>a.due.localeCompare(b.due)||a.focus.localeCompare(b.focus)).find(x=>!(x.advanced&&skip?.(x)));if(!next)return null;
  const days=delta168(today,next.due);return days<=lead?{kind:'payday',due:next.due,days,...(next.advanced?{focus:next.focus,issue:'payPlan168'}:{})}:null
 }
-const taxKey167=t=>JSON.stringify([t.contract,t.student,t.young,t.ppk,t.sick,t.pit]);
+const taxKey167=t=>JSON.stringify([t.contract,t.student,t.young,t.ppk,t.sick,t.pit,!!t.healthOnly282,!!t.highPit282,t.contract==='job'?(t.kup236??250):0]);
 const color649=c=>['accent','violet','blue','green'].includes(c);
 const validTemplate649=t=>!!t&&typeof t.name==='string'&&t.name.trim().length>0&&t.name.length<=40&&integer(t.a,1439)&&integer(t.b,1439)&&t.a!==t.b&&color649(t.color);
 const cardMetrics655=['minutes','count','tips','hourly','daily','dailyTips','premium','total','base','ot','paid','forecast','goal','l4days','l4net','leaveDays','leaveNet','balance','due','workNet','commission','payday'];
@@ -133,9 +138,16 @@ function plannerDashboard658(w,rows,marks,k,today,minute,month=planMonth(w,k)){
  }
  return {suggestion,nextMinute:recent.nextMinute,remaining,hours:month.minutes,confirmed:month.plans.filter(p=>confirmed.has(p)).length,pending:month.plans.filter(p=>!confirmed.has(p)).length,count:month.plans.length}
 }
+function validHistory259(h){
+ const sim=a=>Array.isArray(a)&&a.length===4&&a.every((n,i)=>integer(n,[31,1440,9999999,99999999][i])&&(i>=2||n>0));
+ return h===undefined||Array.isArray(h)&&h.length<=30&&h.every(o=>o&&integer(o.at,8640000000000000)&&integer(o.tab,2)&&typeof o.month==='string'&&monthOK(o.month)&&
+ (o.tab===0?sim(o.data):o.tab===1?Array.isArray(o.data)&&o.data.length===2&&o.data.every(sim):
+ Array.isArray(o.data)&&o.data.length===3&&integer(o.data[0],10000)&&integer(o.data[1],9999999)&&integer(o.data[2],1440)&&o.data[2]>0&&Number.isSafeInteger(o.result)))
+}
 function valid(w,child=false){
+ if(!w||!validHistory259(w.history259))return false;
  const num=n=>integer(n,999999999),str=s=>typeof s==='string'&&s.length<=200;
- return w&&(w.smart131===undefined||typeof SmartSchedule131!=='undefined'&&SmartSchedule131.valid(w.smart131))&&(w.scan126===undefined||typeof SmartScan126!=='undefined'&&SmartScan126.valid(w.scan126))&&(w.engine124===undefined||typeof WorkEngine124!=='undefined'&&WorkEngine124.valid(w.engine124))&&(w.engine123===undefined||typeof WorkEngine123!=='undefined'&&WorkEngine123.valid(w.engine123))&&(w.leaveInterrupted123===undefined||typeof WorkEngine123!=='undefined'&&WorkEngine123.validHistory(w.leaveInterrupted123))&&validPlanCard658(w.planCard658)&&validCard655(w.card655)&&(w.leave122===undefined||typeof Leave122!=='undefined'&&Leave122.valid(w.leave122))&&(w.leave121===undefined||typeof Leave121!=='undefined'&&Leave121.valid(w.leave121))&&(w.leave120===undefined||typeof Leave120!=='undefined'&&Leave120.valid(w.leave120))&&(!w.delivery50||Delivery50.valid(w.delivery50))&&str(w.name)&&validRules170(w.payRules170)&&validPlan168(w.payPlans168)&&validTargets169(w.payTargets169)&&(w.scope167===undefined||str(w.scope167)&&!!w.scope167)&&['terms','items','plans','hidden','others'].every(k=>Array.isArray(w[k])&&w[k].length<=50000)
+ return w&&(w.fields268===undefined||Array.isArray(w.fields268)&&w.fields268.length<=7&&new Set(w.fields268).size===w.fields268.length&&w.fields268.every(k=>['jobs','km','stop','bonus','trips','orders','tip'].includes(k)))&&(w.smart131===undefined||typeof SmartSchedule131!=='undefined'&&SmartSchedule131.valid(w.smart131))&&(w.scan126===undefined||typeof SmartScan126!=='undefined'&&SmartScan126.valid(w.scan126))&&(w.engine124===undefined||typeof WorkEngine124!=='undefined'&&WorkEngine124.valid(w.engine124))&&(w.engine123===undefined||typeof WorkEngine123!=='undefined'&&WorkEngine123.valid(w.engine123))&&(w.leaveInterrupted123===undefined||typeof WorkEngine123!=='undefined'&&WorkEngine123.validHistory(w.leaveInterrupted123))&&validPlanCard658(w.planCard658)&&validCard655(w.card655)&&(w.leave122===undefined||typeof Leave122!=='undefined'&&Leave122.valid(w.leave122))&&(w.leave121===undefined||typeof Leave121!=='undefined'&&Leave121.valid(w.leave121))&&(w.leave120===undefined||typeof Leave120!=='undefined'&&Leave120.valid(w.leave120))&&(!w.delivery50||Delivery50.valid(w.delivery50))&&str(w.name)&&validRules170(w.payRules170)&&validPlan168(w.payPlans168)&&validTargets169(w.payTargets169)&&(w.scope167===undefined||str(w.scope167)&&!!w.scope167)&&['terms','items','plans','hidden','others'].every(k=>Array.isArray(w[k])&&w[k].length<=50000)
  &&w.hidden.every(str)&&new Set(w.terms.map(x=>x.day)).size===w.terms.length&&w.terms.every(t=>validTerm167(t)&&validSalary168(t)&&validDate(t.day)&&['hour','fixed','day','piece','sales'].includes(t.mode)&&['job','civil','task'].includes(t.contract)&&num(t.rate)&&(t.mode!=='hour'||t.rate<=9999999)&&['student','young','ppk','sick','gross'].every(k=>typeof t[k]==='boolean')&&integer(t.ot,1440)&&integer(t.mult,1000)&&t.mult>=100&&num(t.night)&&integer(t.start,1439)&&integer(t.end,1439)&&integer(t.norm,744)&&t.norm>0&&integer(t.pct,10000)&&[0,100,150,300].includes(t.pit))
  &&w.items.every(x=>validSale170(x)&&validItem167(x)&&validQty168(x)&&(x.due168===undefined||x.kind==='paid'&&validDate(x.due168))&&['bonus','minus','advance','paid','piece','sales','correct'].includes(x.kind)&&num(x.amount)&&validDate(x.day)&&monthOK(x.month)&&(!x.until||monthOK(x.until))&&str(x.note)&&integer(x.type,20)&&['gross','negative','repeat'].every(k=>typeof x[k]==='boolean')&&Array.isArray(x.settled)&&x.settled.every(monthOK))
  &&(w.templates649===undefined||Array.isArray(w.templates649)&&w.templates649.length<=24&&w.templates649.every(validTemplate649))
@@ -143,27 +155,64 @@ function valid(w,child=false){
  &&new Set(w.plans.filter(p=>p.actual651!==undefined).map(p=>p.actual651)).size===w.plans.filter(p=>p.actual651!==undefined).length
  &&(!child||!w.others.length)&&w.others.every(o=>valid(o.w,true)&&num(o.rate)&&Array.isArray(o.rows)&&o.rows.every(r=>validDate(r.day)&&integer(r.a,1439)&&integer(r.b,1439)&&r.a!==r.b&&num(r.rate)&&num(r.tip)&&integer(r.id,Number.MAX_SAFE_INTEGER)))
 }
-// Grosze. M.P. 2026 poz. 1098. Other assumptions follow the 2026 estimator.
-const capYear=year=>Number(year)>=2027?2027:2026;
-const pensionCap=year=>capYear(year)===2027?30099000:28260000;
+// Monthly advances for one payer. Monetary inputs in grosze, PIT bases and PIT-2 in PLN.
+// PIT arts 27, 30(1)(5a), 32, 41 and 41a. 2027: M.P. 2026/1098, Dz.U. 2026/1213.
+// Reference years are shown explicitly for dates outside this supported range.
+const capYear=y=>Number(y)>=2027?2027:2026;
+const tables282={
+ 2026:{cap:28260000,minimum:null,hourly:null,threshold:120000,low:12,high:32,free:8552800},
+ 2027:{cap:30099000,minimum:495000,hourly:3230,threshold:120000,low:12,high:32,free:8552800}
+};
+const pensionCap=year=>tables282[capYear(year)].cap;
+function rules236(year){
+ const y=capYear(year),r=tables282[y],exact=Number(year)===y;
+ return {cap:r.cap,capYear:y,pitYear:y,minimum:exact?r.minimum:null,hourly:exact?r.hourly:null}
+}
 function tax(g,t,prior={}){
- const civil=t.contract==='civil',task=t.contract==='task',insured=!(task||civil&&t.student);
- const cap=Math.min(g,Math.max(0,pensionCap(prior.year)-(prior.z||0)));
- const zus=insured?round(cap*.0976)+round(cap*.015)+(civil&&!t.sick?0:round(g*.0245)):0;
- const health=insured?round((g-zus)*.09):0,ppk=insured&&t.ppk?round(g*.02):0,employer=insured&&t.ppk?round(g*.015):0;
- const exempt=!task&&t.young?Math.min(g+employer,Math.max(0,8552800-(prior.free||0))):0;
- const income=Math.max(0,g+employer-exempt-round(zus*(g?Math.max(0,g-exempt)/g:0)));
- const base=Math.max(0,round((income-(civil||task?round(income*.2):25000))/100));
- const low=Math.min(base,Math.max(0,120000-(prior.base||0)));
- const pit=100*Math.max(0,round((low*12+(base-low)*32)/100-t.pit));
- return {gross:g,zus,health,ppk,pit,net:g-zus-health-ppk-pit,base,free:exempt,z:insured?cap:0}
+ const rules=tables282[capYear(prior.year)],civil=t.contract==='civil',task=t.contract==='task',job=!civil&&!task;
+ const student=civil&&t.student,healthOnly=civil&&!student&&!!t.healthOnly282;
+ const insured=!(task||student||healthOnly),inPPK=insured&&t.ppk;
+ const flat=!!(t.flat282&&!job&&!inPPK&&g<=20000);
+ const cap=insured?Math.max(0,Math.min(g,rules.cap-(prior.z||0))):0;
+ // Voluntary sickness insurance has a monthly 2.5 × average cap, distinct from the annual 30 × limit.
+ const sickness=insured&&(!civil||t.sick)?round((civil?Math.min(g,rules.cap/12):g)*245/10000):0;
+ const zus=round(cap*976/10000)+round(cap*15/1000)+sickness;
+ const ppk=inPPK?round(g*2/100):0,employer=inPPK?round(g*15/1000):0;
+ const kup=t.kup236===300?30000:25000;
+ const standardHealth=insured||healthOnly?round((g-zus)*9/100):0;
+ // Health Act art. 83. Typical employee, hypothetical 2021 advance before health credit.
+ const hypothetical=job?Math.max(0,round(Math.max(0,g+employer-zus-kup)/100)*17-(t.pit?4376:0)):0;
+ const health=job?Math.min(standardHealth,hypothetical):standardHealth;
+ const exempt=!flat&&!task&&t.young?Math.min(g+employer,Math.max(0,rules.free-(prior.free||0))):0;
+ const deductible=exempt&&g?round(zus*(Math.max(0,g-exempt)/g)):zus;
+ const income=flat?0:Math.max(0,g+employer-exempt-deductible);
+ const costs236=job?Math.min(income,kup):round(income/5);
+ const base=round((income-costs236)/100);
+ // Only wages from this employer use an automatic split in the threshold month.
+ const low=job?Math.min(base,Math.max(0,rules.threshold-(prior.base||0))):t.highPit282?0:base;
+ const pit=100*(flat?round(round(g/100)*rules.low/100):Math.max(0,round((low*rules.low+(base-low)*rules.high)/100)-(t.pit||0)));
+ return {gross:g,zus,health,ppk,pit,costs236,net:g-zus-health-ppk-pit,base,free:exempt,z:cap,
+  jobBase282:job?base:0,flat282:flat,review282:!!t.flat282&&!flat,healthOnly282:healthOnly,
+  healthLimit282:standardHealth-health,highBase282:base-low,employer282:employer,contract282:t.contract}
+}
+// A separate cash-flow calculation. Never infer tax/insurance from invoice revenue
+// or create an employment record, and retain negative results.
+function business282(revenue,expenses,social,health,incomeTax,otherNet){
+ if(![revenue,expenses,social,health,incomeTax,otherNet].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=999999999))return null;
+ const spent=expenses+social+health+incomeTax,left=revenue-spent;
+ return {spent,left,combined:left+otherNet}
 }
 function inverse(n,t,prior){
  if(!n)return tax(0,t,prior);
- let a=0,b=n*4+10000;
+ let a=0,b=t.flat282?20000:n*4+10000;
  while(b-a>1){const mid=Math.floor((b+a)/2);if(tax(mid,t,prior).net<n)a=mid;else b=mid}
  let best=tax(b,t,prior);
- for(let i=-6;i<=6;i++){const r=tax(Math.max(0,b+i),t,prior);if(Math.abs(r.net-n)<Math.abs(best.net-n))best=r}
+ // Rounding can move the closest net a few grosze either side of the crossing.
+ for(let i=-6;i<=6&&best.net!==n;i++){
+  const g=b+i;if(g<0||t.flat282&&g>20000)continue;
+  const r=tax(g,t,prior);if(Math.abs(r.net-n)<Math.abs(best.net-n))best=r
+ }
+ if(t.flat282&&best.net!==n)best.review282=true;
  return best
 }
 // Read-only context for navigation; payment calculations and visibility preferences are untouched.
@@ -203,7 +252,16 @@ function prep(rows,w){
  for(const r of rows)for(const p of parts(r)){
  const k=mo(p.d);if(!months.has(k))months.set(k,[]);months.get(k).push(p)
  }
- for(const v of months.values())v.sort((a,b)=>a.d.localeCompare(b.d)||a.a-b.a);
+ // Count elapsed minutes before each slice independently of the order in which months are opened.
+ const started=new Map();
+ for(const key of [...months.keys()].sort()){
+  const v=months.get(key);v.sort((a,b)=>a.d.localeCompare(b.d)||a.a-b.a);
+  for(const p of v){
+   p.beforeStart234=started.get(p.r.day)||0;
+   p.beforeShift234=p.d===p.r.day?0:length233(p.r)-p.n;
+   started.set(p.r.day,p.beforeStart234+p.n)
+  }
+ }
  return months
 }
 function calc(k,w,list,driver,prior={},leave,marks,at=d=>term(w,d)){
@@ -225,23 +283,31 @@ function calc(k,w,list,driver,prior={},leave,marks,at=d=>term(w,d)){
  if(!fixed)for(const x of changes)if(x!==explicitStart174&&(salaryMode(first)||salaryMode(x))&&salarySignature(x)!==salarySignature(first))issue('salaryChange174',x.day,true);
  if(fixed)add('base',fixed);
  else if(['fixed','sales'].includes(first.mode)){if(advanced){z.salaryDays168=salaryDays168(first,k);salaryBase=Object.values(z.salaryDays168).reduce((n,v)=>n+v,0);z.salaryCycle168=first.salaryCycle168||'month';if(first.gross)issue('salaryEstimate',k+'-01',false)}add('base',salaryBase,first.gross,first);if(!advanced&&first.end167&&first.end167<monthLast167(k))issue('partial',first.end167,true)}
- let last='',worked=0;
+ let last='',worked=0,calendar234=0;
  for(const p of list){
+ if(p.r.uncertain233||!p.r.dst233&&offset233(p.r)!==0)issue('clock233',p.d,true);
  const s=at(p.d)||defaults,h=s.mode==='hour'?p.r.rate:s.mode==='day'?s.rate/8:['fixed','sales'].includes(s.mode)?(advanced?salaryBase:s.rate)/s.norm:0;
- if(p.d!==last){last=p.d;worked=0}
+ if(p.d!==last){last=p.d;worked=0;calendar234=0}
  const ineligible=advanced&&p.d<(first.salaryFrom168||first.day);if(ineligible)issue('salaryAbsence',p.d,true);
- const ot=s.ot&&!ineligible?Math.max(0,worked+p.n-Math.max(worked,s.ot)):0;
- const night=s.night&&!ineligible&&!p.r.only50?(s.start<s.end?overlap(p.a,p.b,s.start,s.end):overlap(p.a,p.b,s.start,1440)+overlap(p.a,p.b,0,s.end)):0;
+ // Existing terms without an explicit basis keep their calendar-day accounting.
+ const origin=at(p.r.day)||defaults,policy=origin.otBasis234||'calendar';
+ const before=policy==='start'?p.beforeStart234:policy==='shift'?p.beforeShift234:calendar234;
+ if(policy==='calendar')calendar234+=p.n;
+ const rule=policy==='calendar'?s:origin;
+ if(p.d!==p.r.day&&policy!=='calendar'&&(origin.ot||s.ot)&&(origin.mode!==s.mode||origin.gross!==s.gross||s.expired167||origin.expired167))issue('shiftTerms174',p.r.day,true);
+ const ot=rule.ot&&!ineligible&&!s.expired167?Math.max(0,before+p.n-Math.max(before,rule.ot)):0;
+ const night=s.night&&!ineligible&&!p.r.only50?(s.start<s.end?overlap(p.a,p.b,s.start,s.end):overlap(p.a,p.b,s.start,1440)+overlap(p.a,p.b,0,s.end))+night233(p,s.start,s.end):0;
  if(s.expired167&&p.n)issue('expired',p.d,true);
- const origin=at(p.r.day)||defaults,basis=origin.mode==='day'?origin.dayBasis167||'calendar':'calendar';
+ const basis=origin.mode==='day'?origin.dayBasis167||'calendar':'calendar';
  let daily=s.mode==='day'&&!worked?s.rate:0;
  if(basis!=='calendar'){daily=p.d===p.r.day&&(basis==='shift'||!daySeen.has(p.r.day))?origin.rate:0;daySeen.add(p.r.day)}
  else if(s.mode==='day'&&p.d!==p.r.day)issue('legacyDay',p.r.day);
  // The start/shift basis belongs to the originating shift, even when midnight changes the model.
  const base=fixed?0:basis!=='calendar'?daily:s.mode==='hour'?p.pay:daily;
  if(p.d!==p.r.day&&(origin.mode!==s.mode||origin.gross!==s.gross||taxKey167(origin)!==taxKey167(s))&&(origin.mode==='day'||s.mode==='day'))issue('shiftTerms174',p.r.day,true);
- const overtimePay=round(ot*(fixed?fixed/s.norm:h)*(s.mult/100-(s.mode==="hour"&&!fixed?1:0))/60),nightPay=round(night*s.night/60),extra=overtimePay+nightPay;
+ const overtimePay=round(ot*(fixed?fixed/s.norm:h)*(rule.mult-(s.mode==="hour"&&!fixed?100:0))/6000),nightPay=round(night*s.night/60),extra=overtimePay+nightPay;
  add('base',base,s.gross,s);add('overtimePay',overtimePay,!fixed&&s.gross,s);add('nightPay',nightPay,s.gross,s);
+ if(bonus284(p))add('premium',bonus284(p));
  z.minutes+=p.n;z.tips+=p.tip;z.days.add(p.d);z.ot+=ot;z.night+=night;
  z.pieces.push({...p,value:base+extra,gross:s.gross,mode:s.mode,ot,night});
  worked+=p.n
@@ -280,10 +346,11 @@ function calc(k,w,list,driver,prior={},leave,marks,at=d=>term(w,d)){
  }
  if(vacation?.days){
   if(advanced)issue('salaryAbsence',k+'-01',true);
-  const hasDeduction=!!(vacation.deductionGross||vacation.deductionNet),cfg122=typeof Leave122!=='undefined'?Leave122.month(w,k):{},conflict=hasDeduction&&(advanced||!['fixed','sales'].includes(first.mode)||fixed||!(typeof Leave122!=='undefined'&&Leave122.otherAllowed(w,k))&&z.items.some(x=>['minus','correct'].includes(x.kind)));
+  const hasDeduction=!!(vacation.deductionGross||vacation.deductionNet),cfg122=typeof Leave122!=='undefined'?Leave122.month(w,k):{},stale=hasDeduction&&vacation.deductionSnapshots?.some(d=>d.gross!==first.gross||d.salary!==undefined&&d.salary!==first.rate||d.norm!==undefined&&d.norm!==cfg122.norm);
+  const conflict=hasDeduction&&(stale||vacation.deductionGross>sums.base[1]||vacation.deductionNet>sums.base[0]||advanced||!['fixed','sales'].includes(first.mode)||fixed||!(typeof Leave122!=='undefined'&&Leave122.otherAllowed(w,k))&&z.items.some(x=>['minus','correct'].includes(x.kind)));
   vacation.appliedGross=conflict?0:Math.min(sums.base[1],vacation.deductionGross||0);vacation.appliedNet=conflict?0:Math.min(sums.base[0],vacation.deductionNet||0);
   vacation.blocked=Number(vacation.appliedGross!==(vacation.deductionGross||0)||vacation.appliedNet!==(vacation.deductionNet||0));
-  if(hasDeduction&&vacation.deductionSnapshots?.some(d=>d.gross!==first.gross||d.salary!==undefined&&d.salary!==first.rate||d.norm!==undefined&&d.norm!==cfg122.norm))vacation.blocked++;
+  if(stale)vacation.stale282=true;
   sums.base[1]-=vacation.appliedGross;sums.base[0]-=vacation.appliedNet;
   sums.vacationPay=[vacation.net,vacation.gross];if(vacation.gross)contexts.set(taxKey167(first),first);z.vacation=vacation
  }
@@ -340,7 +407,7 @@ function book(w,rows,driver,leave,marks){
  for(let i=1;i<=Number(k.slice(5));i++){
  const m=k.slice(0,5)+pad(i);
  if(!cache.has(m))cache.set(m,calc(m,w,partsByMonth.get(m)||[],driver,prior,leave,marks?marksByMonth.get(m)||{}:undefined,at));
- const y=cache.get(m).tax;prior.base+=y.base;prior.z+=y.z;prior.free+=y.free
+ const y=cache.get(m).tax;prior.base+=y.jobBase282;prior.z+=y.z;prior.free+=y.free
  }
  }
  return cache.get(k)
@@ -370,7 +437,8 @@ function planProjection(plans,rows=[]){
  // A clipped plan retains its original start-date rate, just like an overnight shift.
  const day=new Date(start*60000).toISOString().slice(0,10);
  const minute=n=>((n%1440)+1440)%1440;
- future.push({...p,day,a:minute(start),b:minute(b),rate:p.rate??0,tip:0})
+ const slot={...p,day,a:minute(start),b:minute(b),rate:p.rate??0,tip:0};
+ if(offset233(slot)===null){future.push({...slot,uncertain233:true})}else future.push(timed233(slot))
  }
  return {rows:future,blocked,confirmed};
 }
@@ -431,30 +499,87 @@ function planBatch650(w,rows,dates,shift){
  const add=[],blocked=[];let cursor=0;
  for(const day of unique){
   const p={day,a:shift.a,b:shift.b,note:shift.note,color649:shift.color649},next=p.b<p.a&&p.b>0?move(day,1):null;
-  if(next&&!validDate(next)){blocked.push({day,reason:'boundary'});continue}
+  if(offset233(p)===null||next&&!validDate(next)){blocked.push({day,reason:'boundary'});continue}
   const [a,b]=range(p);while(cursor<merged.length&&merged[cursor][1]<=a)cursor++;
   if(untimed.has(day)||next&&untimed.has(next)||cursor<merged.length&&merged[cursor][0]<b){blocked.push({day,reason:'conflict'});continue}
   add.push(p)
  }
  return {add,blocked,full:w.plans.length+add.length>50000}
 }
+// A shift bonus is net and belongs only to the day the shift began.
+// Keep it out of piece.value: the monthly ledger already books it as premium.
+function bonus284(p){return p.d===p.r.day?p.r.bonus268||0:0}
+function piecePay284(p){return p.value+(p.gross?0:bonus284(p))}
 function planMonth(w,k){
  const plans=w.plans.filter(p=>p.day.startsWith(k)||p.b<p.a&&p.b>0&&move(p.day,1).startsWith(k));
  const pieces=planProjection(plans).rows.flatMap(parts).filter(p=>p.d.startsWith(k));
- return {plans,minutes:pieces.reduce((n,p)=>n+p.n,0),days:new Set(pieces.map(p=>p.d))}
+ return {plans,pieces,minutes:pieces.reduce((n,p)=>n+p.n,0),days:new Set(pieces.map(p=>p.d))}
 }
 function forecastMarks174(marks,leave){
  if(!leave?.entries?.length||typeof L4106==='undefined')return marks||{};
  const effective={...marks};for(const e of leave.entries)for(const ds of Object.values(L4106.months(e)))for(const d of ds)effective[d]=3;
  return effective
 }
-function forecastRows171(w,rows,marks,asOf,minute=0,fallback=typeof state!=='undefined'?state.rate:0,leave){
+function schedule235(w,rows,marks,asOf,minute=0,fallback=typeof state!=='undefined'?state.rate:0,leave){
  marks=forecastMarks174(marks,leave);
  const plans=w.plans.filter(p=>(!asOf||range(p)[1]>offset(asOf)+minute)&&marks?.[p.day]!==1&&!(p.b<p.a&&p.b>0&&marks?.[move(p.day,1)]===1)).map(p=>typeof Leave121!=='undefined'&&Leave121.forecastPlan?Leave121.forecastPlan(w,p,marks):![2,3].includes(marks?.[p.day])&&!(p.b<p.a&&p.b>0&&[2,3].includes(marks?.[move(p.day,1)]))?p:null).filter(Boolean).map(p=>({...p,rate:term(w,p.day)?.rate??fallback}));
- return planProjection(plans,rows).rows;
+ return planProjection(plans,rows);
 }
-function forecast(w,rows,driver,k,marks,leave,asOf,minute=0){
- return book(w,rows.concat(forecastRows171(w,rows,marks,asOf,minute,undefined,leave)),driver,leave,marks).get(k)
+// Expose uncovered parts of conflicting plans without booking speculative work.
+// Compare civil intervals first. Only convert remaining intervals to elapsed minutes once.
+function review235(projection,rows,k){
+ if(!projection.blocked.size)return null;
+ const split=(r,add)=>{
+  if(same(r.day,k))add(r.day,r.a,r.b<r.a?1440:r.b);
+  if(r.b<r.a&&r.b){const d=move(r.day,1);if(same(d,k))add(d,0,r.b)}
+ };
+ const slots=new Map();
+ for(const p of projection.blocked)split(p,(d,a,b)=>{
+  if(!slots.has(d))slots.set(d,{want:[],have:[],unknown:false});
+  slots.get(d).want.push([a,b])
+ });
+ if(!slots.size)return null;
+ for(const list of [rows,projection.rows])for(const r of list)split(r,(d,a,b)=>{
+  const slot=slots.get(d);if(!slot)return;
+  if(r.only50)slot.unknown=true;else slot.have.push([a,b])
+ });
+ function union(a){
+  const out=[];for(const [l,h] of a.sort((x,y)=>x[0]-y[0])){
+   const last=out.at(-1);if(last&&l<=last[1])last[1]=Math.max(last[1],h);else out.push([l,h])
+  }return out
+ }
+ const gaps=[];let minutes=0,unknown=false;
+ for(const [day,slot] of slots){
+  const have=union(slot.have);let i=0;
+  function add(a,b){
+   if(b<=a)return;
+   const shift={day,a,b:b===1440?0:b},delta=slot.unknown?null:offset233(shift);
+   const n=delta===null?null:b-a+delta;
+   if(n===null)unknown=true;else minutes+=n;
+   gaps.push({day,a,b,minutes:n})
+  }
+  for(const [l,h] of union(slot.want)){
+   let start=l;
+   while(i<have.length&&have[i][1]<=l)i++;
+   while(i<have.length&&have[i][0]<h){
+    const [a,b]=have[i];add(start,a);start=Math.max(start,b);
+    if(b>=h)break;i++
+   }
+   add(start,h)
+  }
+ }
+ if(!gaps.length)return null;
+ gaps.sort((a,b)=>a.day.localeCompare(b.day)||a.a-b.a);
+ return {minutes:unknown?null:minutes,gaps}
+}
+function flagged235(z,review){
+ if(!review)return z;
+ return {...z,review235:review,payrollIncomplete167:true,estimated:true,settlement168:null}
+}
+function forecastRows171(...args){return schedule235(...args).rows}
+function forecast(w,rows,driver,k,marks,leave,asOf,minute=0,fallback){
+ const projection=schedule235(w,rows,marks,asOf,minute,fallback,leave);
+ return flagged235(book(w,rows.concat(projection.rows),driver,leave,marks).get(k),review235(projection,rows,k))
 }
 // Isolated scenario: no generated records are written to the workplace, estimates share Payroll.
 function scenario171(w,rows,driver,k,marks={},leave,options={}){
@@ -462,8 +587,8 @@ function scenario171(w,rows,driver,k,marks={},leave,options={}){
  if(!monthOK(k)||typeof o.includePlan!=='boolean'||!integer(o.baseRate??0,9999999)||o.asOf!==undefined&&!validDate(o.asOf)||!integer(o.minute??0,1439))return fail('input');
  const baseRate=o.baseRate??0,shifts=o.shifts??[],max=999999999;
  if(!Array.isArray(shifts)||shifts.length>31||shifts.some(p=>!p||!validDate(p.day)||!same(p.day,k)||!integer(p.a,1439)||!integer(p.b,1439)||p.a===p.b||p.b<p.a&&p.b>0&&!same(move(p.day,1),k)))return fail('shift');
- const projectedRows=o.includePlan?forecastRows171(w,rows,marks,o.asOf,o.minute??0,baseRate,leave):[],baseRows=rows.concat(projectedRows);
- const baseline=book(w,baseRows,driver,leave,marks).get(k),first=term(w,k+'-01')||{...defaults,rate:baseRate};
+ const projection235=o.includePlan?schedule235(w,rows,marks,o.asOf,o.minute??0,baseRate,leave):null,projectedRows=projection235?.rows||[],baseRows=rows.concat(projectedRows);
+ const baseline=flagged235(book(w,baseRows,driver,leave,marks).get(k),projection235&&review235(projection235,rows,k)),first=term(w,k+'-01')||{...defaults,rate:baseRate};
  let sw=w,scenarioRows=baseRows;
  if(o.rate!==undefined){
   if(!integer(o.rate,first.mode==='hour'?9999999:max)||first.expired167||first.mode==='piece'||driver?.on||salaryAdvanced168(first)||first.salaryFrom168||first.end167&&first.end167<monthLast167(k)||w.terms.some(t=>t.day>k+'-01'&&same(t.day,k))||Object.entries(marks).some(([d,v])=>same(d,k)&&[2,3].includes(v))||baseline.l4?.days||baseline.vacation?.days)return fail('rate');
@@ -478,7 +603,7 @@ function scenario171(w,rows,driver,k,marks={},leave,options={}){
   if(t?.expired167||next&&term(sw,next)?.expired167)return fail('terms');
   if([2,3].includes(effective[p.day])||next&&[2,3].includes(effective[next]))return fail('absence');
   const [a,b]=range(p);if(untimed.has(p.day)||next&&untimed.has(next)||spans.some(([x,y])=>x<b&&y>a))return fail('collision');
-  spans.push([a,b]);added.push({day:p.day,a:p.a,b:p.b,rate:t?.rate??baseRate,tip:0})
+  spans.push([a,b]);if(offset233(p)===null)return fail('shift');added.push(timed233({day:p.day,a:p.a,b:p.b,rate:t?.rate??baseRate,tip:0}))
  }
  const extras=[],entry=(kind,amount,gross,extra={})=>({kind,amount,gross,day:k+'-01',month:k,note:'',type:0,negative:false,repeat:false,settled:[],...extra});
  if(o.sales!==undefined){
@@ -489,9 +614,9 @@ function scenario171(w,rows,driver,k,marks={},leave,options={}){
  if(o.units!==undefined){const x=o.units;if(!x||!integer(x.qtyMilli,99999999)||!x.qtyMilli||!integer(x.price,max)||!x.price||typeof x.gross!=='boolean')return fail('units');const amount=qtyAmount168(x.qtyMilli,x.price);if(!integer(amount,max))return fail('units');extras.push(entry('piece',amount,x.gross,{qty:x.qtyMilli/1000,qtyMilli168:x.qtyMilli,price:x.price,unit167:'item'}))}
  if(o.bonus!==undefined){const x=o.bonus;if(!x||!integer(x.amount,max)||!x.amount||typeof x.gross!=='boolean')return fail('bonus');extras.push(entry('bonus',x.amount,x.gross))}
  if(extras.length)sw={...sw,items:sw.items.concat(extras)};
- const result=book(sw,scenarioRows.concat(added),driver,leave,marks).get(k);
+ const result=flagged235(book(sw,scenarioRows.concat(added),driver,leave,marks).get(k),projection235&&review235(projection235,rows.concat(added),k));
  const unknown=z=>z.payrollIncomplete167||z.absence172?.review;
- return {ok:true,baseline,result,delta:result.net-baseline.net,incomplete:!!(unknown(baseline)||unknown(result)),estimated:!!(result.estimated||baseline.estimated),addedMinutes:added.reduce((n,r)=>n+(r.b-r.a+1440)%1440,0),planMinutes:projectedRows.flatMap(parts).filter(p=>same(p.d,k)).reduce((n,p)=>n+p.n,0)}
+ return {ok:true,baseline,result,delta:result.net-baseline.net,incomplete:!!(unknown(baseline)||unknown(result)),estimated:!!(result.estimated||baseline.estimated),addedMinutes:added.reduce((n,r)=>n+length233(r),0),planMinutes:projectedRows.flatMap(parts).filter(p=>same(p.d,k)).reduce((n,p)=>n+p.n,0)}
 }
 // The goal uses the same net and projected minutes as the planner (not tips or transfers).
 function goalGuide652(w,k,goal,actual,projected,baseRate,today){
@@ -512,5 +637,5 @@ function goalGuide652(w,k,goal,actual,projected,baseRate,today){
  }
  return {pay,hours,extra,past,incomplete,actualIncomplete,estimated:!!projected.estimated||incomplete,actualEstimated:!!actual.estimated||actualIncomplete}
 }
-return {features178,experience176,scenario171,forecastRows171,forecastMarks174,validRule170,validRules170,config170,commission170,validSale170,validTargets169,validParts169,salaryAdvanced168,validPlan168,config168,periods168,settlement168,nextPay168,qtyAmount168,scope167,dayBases167,units167,cardAmounts166,adaptiveCard166,smartKinds661,validSmart661,smartPayday661,plannerDashboard658,planMetrics658,validPlanCard658,cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
+return {bonus284,piecePay284,rules236,business282,features178,experience176,scenario171,forecastRows171,forecastMarks174,validRule170,validRules170,config170,commission170,validSale170,validTargets169,validParts169,salaryAdvanced168,validPlan168,config168,periods168,settlement168,nextPay168,qtyAmount168,scope167,dayBases167,units167,cardAmounts166,adaptiveCard166,smartKinds661,validSmart661,smartPayday661,plannerDashboard658,planMetrics658,validPlanCard658,cardMetrics655,validCard655,cardConfig655,cardSelection655,smartShift654,goalGuide652,pending651,linkPlan651,weekDates650,planBatch650,validTemplate649,planMonth,planProjection,capYear,pensionCap,book,valid,blank,defaults,term,tax,inverse,forecast,entries}
 })();

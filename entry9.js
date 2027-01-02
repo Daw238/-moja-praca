@@ -1,6 +1,11 @@
 'use strict';
 // A camera link in the wrong browser must not trigger sign-in or a second pairing request.
 window.Entry9=(()=>{
+ let recover273=false;
+ function sunset273(){
+  const sky=document.createElement('div');sky.className='sunrise273';sky.setAttribute('aria-hidden','true');
+  sky.innerHTML='<svg viewBox="0 0 400 245" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="warm273" x2="0" y2="1"><stop stop-color="#ffda68"/><stop offset="1" stop-color="#ff6956"/></linearGradient></defs><circle cx="200" cy="127" r="95" fill="#ffa36821"/><circle cx="200" cy="127" r="84" fill="url(#warm273)"/><g stroke="#3b122c" stroke-linecap="round">'+Array.from({length:12},(_,i)=>'<path transform="rotate('+30*i+' 200 127)" d="M200 53v9" stroke-width="3"/>').join('')+'<path d="M157 95L200 127L254 79" fill="none" stroke-width="8"/><circle cx="200" cy="127" r="8" fill="#3b122c"/></g><path fill="#b33060" d="M0 94L32 124L84 82L140 145L180 164L232 152L304 94L330 118L352 95L400 137V245H0Z"/><path fill="#70194e" d="M0 114L61 148L86 109L136 176L199 194L255 169L306 115L318 162L365 127L400 151V245H0Z"/><path fill="#401139" d="M0 135L66 169L95 156L154 190L220 202L312 169L348 175L400 143V245H0Z"/><path fill="#210e27" d="M0 156L95 198L207 216L320 194L400 165V245H0Z"/>'+Array.from({length:38},(_,i)=>{const x=i*11,h=11+((i*13)%31)*(Math.abs(x-200)/160);return '<path transform="translate('+x+' '+(217-Math.abs(x-200)*.27)+')" d="M-10 8L0 -'+h+'L10 8Z" fill="#210e27"/>'}).join('')+'</svg>';return sky
+ }
  const enabled=window.Secure196?.enabled===true;
  const qr=enabled&&/^#pair8=/.test(location.hash);
  const localKey=()=>'fajranto:local9:'+localName;
@@ -25,10 +30,10 @@ window.Entry9=(()=>{
   if(qr){
    const note=el(d,'div','','qrTip9');
    el(note,'strong',T('Kod otworzył się w innej przeglądarce?','Did the code open in another browser?','Код відкрився в іншому браузері?'));
-   el(note,'p',T('Wróć do Fajranto, w którym widzisz swoje wpisy. Stuknij kłódkę u góry i wybierz „Skanuj kod QR”. Możesz też porównać cyfry w prośbie o dostęp. Tutaj nie musisz się logować.','Go back to the browser where you see your entries. Tap the padlock at the top and choose “Scan QR code”. You can also compare the digits in the access request. You do not need to sign in here.','Поверніться до браузера зі своїми записами. Натисніть замок угорі й виберіть «Сканувати QR-код». Також можна порівняти цифри в запиті на доступ. Тут не потрібно входити.'));
+  el(note,'p',T('Wróć do przeglądarki z wpisami. Otwórz suwaki, potem Prywatność i Skanuj kod QR. Możesz też porównać cyfry w prośbie o dostęp. Tutaj nie musisz się logować.','Return to the browser with your entries. Open the sliders, Privacy and Scan QR code. You can also compare the request digits. No sign-in needed here.','Поверніться до браузера із записами. Відкрийте повзунки, Приватність і Сканувати QR-код. Можна також звірити цифри запиту. Тут вхід не потрібен.'));
   }
-  el(d,'p',T('Zaloguj się przez Google, aby korzystać z historii w chmurze na swoich urządzeniach.','Sign in with Google to access your cloud history across devices.','Увійдіть через Google, щоб бачити історію на своїх пристроях.'));
-  el(d,'p',enabled?T('Masz już wpisy? Wybierz to samo konto Google. Zaszyfrowaną historię odblokujesz dodatkowo zaufanym urządzeniem lub kluczem odzyskiwania.','Use the same Google account. For encrypted history you also need a trusted device or your recovery key.','Виберіть той самий обліковий запис Google. Для зашифрованої історії також потрібен довірений пристрій або ключ відновлення.'):T('Masz już wpisy w chmurze? Wybierz to samo konto Google.','Already have cloud entries? Use the same Google account.','Уже маєте записи в хмарі? Виберіть той самий обліковий запис Google.'),'entryNote9');
+  el(d,'p',T('Google pozwala korzystać z tych samych wpisów na kilku urządzeniach.','Sign in with Google to see your entries on multiple devices.','Увійдіть через Google, щоб бачити записи на різних пристроях.'));
+  el(d,'p',enabled?T('Wybierz konto z wpisami. Do zaszyfrowanej historii potrzebujesz też klucza lub zaufanego urządzenia.','Choose the account with your entries. Encrypted history also needs a key or trusted device.','Виберіть обліковий запис із даними. Для зашифрованої історії потрібен ключ або довірений пристрій.'):T('Wybierz konto Google z wpisami.','Choose the Google account with your entries.','Виберіть обліковий запис Google із записами.'),'entryNote9');
   const msg=el(d,'p','','entryError9');msg.setAttribute('role','alert');
   const submit=el(d,'button',T('Kontynuuj z Google','Continue with Google','Продовжити з Google'),'primary');
   submit.id='enter9';submit.type='button';
@@ -39,6 +44,17 @@ window.Entry9=(()=>{
   if(enabled){
    const a=el(d,'a',T('To cudzy komputer · tylko na tę sesję','Shared computer · this session only','Чужий комп’ютер · лише на цей сеанс'));
    a.href='./?session=temporary';
+  }
+  if(!qr){
+   d.classList.add('welcome273');d.prepend(sunset273());
+   h.textContent=T('Twoje godziny i zarobki','Your hours and earnings','Ваші години й заробіток');
+   const note=d.querySelector('.entryNote9'),desc=h.nextElementSibling;
+   const details=el(d,'details'),intro=el(details,'summary',T('Jak zapisywane są dane?','How is data saved?','Як зберігаються дані?'));
+   details.append(desc,note);
+   guest.textContent=T('Zacznij','Start','Почати');guest.className='primary';submit.className='';submit.textContent=T('Mam konto · Google','Sign in with Google','Маю акаунт Google');
+   const restore=el(d,'button',T('Przywróć kopię','Restore backup','Відновити копію'));restore.id='restore273';restore.type='button';
+   restore.onclick=()=>{if(!guest.disabled){recover273=true;guest.click()}};
+   d.append(guest,split,submit,restore,details);if(d.querySelector('a'))d.append(d.querySelector('a'))
   }
   d.showModal();h.focus({preventScroll:true});
   return new Promise(resolve=>{
@@ -62,7 +78,7 @@ window.Entry9=(()=>{
     if(!navigator.onLine){msg.textContent=T('Logowanie wymaga internetu.','Sign-in requires internet access.','Для входу потрібен інтернет.');return}
     busy(true);msg.textContent=T('Logowanie…','Signing in…','Вхід…');
     try{
-     const res=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:new URL('.',location.href).href}});
+     const res=await client.auth.signInWithOAuth({provider:'google',options:{queryParams:{prompt:'select_account'},redirectTo:new URL('.',location.href).href}});
      if(res.error)throw res.error;
      if(!res.data?.url)retryGoogle();
     }catch(error){
@@ -78,5 +94,5 @@ window.Entry9=(()=>{
   if(!first())return null;
   return screen(client)
  }
- return Object.freeze({login,qr});
+ return Object.freeze({login,qr,sunset273,takeRestore(){const yes=recover273;recover273=false;return yes}});
 })();

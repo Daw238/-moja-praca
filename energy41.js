@@ -105,7 +105,9 @@ window.Energy41=(()=>{
  $('eye').before(button);
  function apply(){
  const light=choice==='light'||(choice!=='dark'&&document.body.classList.contains('light'));
- main.dataset.cards43=light?'light':'dark';
+ const value=light?'light':'dark';
+ if(main.dataset.cards43!==value)main.dataset.cards43=value;
+ document.body.dataset.cardsChoice274=choice==='dark'||choice==='light'?choice:'auto';
  button.title=light?loc312('Włącz ciemne kafelki','Use dark cards','Увімкнути темні картки'):loc312('Włącz jasne kafelki','Use light cards','Увімкнути світлі картки');
  button.setAttribute('aria-label',button.title)
  }

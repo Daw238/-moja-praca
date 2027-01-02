@@ -122,8 +122,8 @@ window.addEventListener('DOMContentLoaded',()=>{
    feedback.textContent=T('Poczekaj na zakończenie zapisu i odblokowanie danych.','Wait until saving finishes and your data is unlocked.','Дочекайтеся завершення збереження та розблокування даних.');return
   }
   feedback.textContent='';
-  const owner=ownerId,handle=db,rev=state.rev,token=state.token,gate=gateId31,id=++epoch;
-  const current=()=>id===epoch&&available()&&task.open&&owner===ownerId&&handle===db&&gate===gateId31&&state.rev===rev&&state.token===token;
+  const owner=ownerId,handle=db,rev=state.rev,token=state.token,base237=state.base,gate=gateId31,id=++epoch;
+  const current=()=>id===epoch&&available()&&task.open&&owner===ownerId&&handle===db&&gate===gateId31&&state.rev===rev&&state.token===token&&state.base===base237;
   picker={checking,current,feedback};input.click()
  }
  restore.onclick=()=>select(false);check.onclick=()=>select(true);

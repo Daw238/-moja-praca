@@ -24,7 +24,37 @@ function fitRows(m,cs,headerY,n,x){if(n<2||n>28||cs.length<8)return null;const B
  }
  return best&&best.supported>=Math.max(3,Math.ceil(n*.55))?best:null
 }
+// Require complete straight rules and a separate header before using grid geometry.
+function ruled242(raw,n=7){
+ const {width:w,height:h,data}=raw;
+ if(w<90||h<80)return null;
+ const dark=i=>data[4*i+3]>160&&data[4*i]+data[4*i+1]+data[4*i+2]<300;
+ function lines(size,cross,step,stride){
+  const out=[];let last=-2;
+  for(let i=0;i<size;i++){
+   let hits=0;
+   for(let j=0;j<cross;j+=3)if(dark(i*step+j*stride))hits++;
+   if(hits<Math.ceil(cross/3)*.95)continue;
+   if(i-last>1)out.push(i);last=i
+  }
+  if(out.length>=3&&out[0]===0&&Math.abs((size-out.at(-1))-(out.at(-1)-out.at(-2)))<=2)out.push(size);
+  if(out[0]>size*.025||out.at(-1)<size*.975)return [];
+  return out
+ }
+ const xs=lines(w,h,1,w),ys=lines(h,w,w,1);
+ if(xs.length<4||xs.length>25||ys.length!==n+2||xs.some((v,i)=>i&&v-xs[i-1]<w*.03)||ys.some((v,i)=>i&&v-ys[i-1]<h*.035))return null;
+ const columns=xs.slice(1).map((v,i)=>({x:(v+xs[i])/(2*w),y:ys[1]/(2*h)}));
+ return {columns,xs,ys}
+}
 function layout(raw,anchor,n=7){if(!anchor||!Number.isFinite(anchor.x)||!Number.isFinite(anchor.y)||anchor.x<0||anchor.x>1||anchor.y<0||anchor.y>.6)return null;
+ const ruled=ruled242(raw,n);
+ if(ruled&&anchor.y*raw.height<ruled.ys[1]){
+  const {columns,xs,ys}=ruled,i=xs.findIndex(v=>v>anchor.x*raw.width)-1;
+  if(i>=0&&Math.abs(columns[i].x-anchor.x)*raw.width<(xs[i+1]-xs[i])*.43){
+   const l=xs[i]/raw.width,r=xs[i+1]/raw.width,t=ys[1]/raw.height,b=ys.at(-1)/raw.height;
+   return {quad:[[l,t],[r,t],[r,b],[l,b]],bounds:ys.slice(1).map(v=>(v-ys[1])/(ys.at(-1)-ys[1])),header:null,anchor:columns[i],rowLabels:n,universal:true,columns}
+  }
+ }
  const use=ink(raw,true),gray=ink(raw,false);let m=use,gs=headerGroups(m,anchor.y);if(gs.length<3){const g=headerGroups(gray,anchor.y);if(g.length>gs.length){m=gray;gs=g}}
  const cs=components(m),x0=anchor.x,gaps=gs.slice(1).map((g,i)=>g.x-gs[i].x).filter(v=>v>=.045&&v<=.20),gap=clamp(med(gaps)||.105,.045,.20);
  let nearest=gs.slice().sort((a,b)=>Math.abs(a.x-x0)-Math.abs(b.x-x0))[0];if(nearest&&Math.abs(nearest.x-x0)>gap*.42)nearest=null;
@@ -37,7 +67,7 @@ function layout(raw,anchor,n=7){if(!anchor||!Number.isFinite(anchor.x)||!Number.
  if(!S.validBounds(bounds,n))return A.layout(raw,anchor,n);
  return {quad,bounds,header:nearest?{sig:nearest.sig,y:nearest.y}:null,anchor:{x,y},rowLabels:fit.supported,universal:true,columns:gs.map(g=>({x:g.x,y:g.y}))}
 }
-function columns(raw){let best=[];const m=ink(raw,true),gray=ink(raw,false);for(let y of [.04,.07,.10,.14,.18,.23]){let gs=headerGroups(m,y);if(gs.length<3){const g=headerGroups(gray,y);if(g.length>gs.length)gs=g}if(gs.length>best.length)best=gs}
+function columns(raw){const ruled=ruled242(raw);if(ruled)return ruled.columns;let best=[];const m=ink(raw,true),gray=ink(raw,false);for(let y of [.04,.07,.10,.14,.18,.23]){let gs=headerGroups(m,y);if(gs.length<3){const g=headerGroups(gray,y);if(g.length>gs.length)gs=g}if(gs.length>best.length)best=gs}
  // A number is simply a candidate spatial slot, not a recognized employee name.
  return best.slice(0,24).map(g=>({x:g.x,y:g.y}))
 }
